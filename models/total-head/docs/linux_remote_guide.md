@@ -55,6 +55,28 @@ bash scripts/train_linux_3090.sh totalhead-base-v3-3090
 
 ---
 
+## 3-B. Option C `TotalHead-AR v2` (55M 네이티브 쿼드 리토포 · 이중 대칭/쿼드수 제어) 원격 학습
+
+1. **Windows에서 AR v2 전용 전송 번들 생성 (`--mode ar`):**
+   ```powershell
+   & "D:/AIProjects/ComfyUI-3D/ComfyUI-Easy-Install/python_embeded/python.exe" `
+     D:\AIProjects\3ho-my-ai-models\models\total-head\scripts\package_for_linux.py `
+     --tag ar-v2 --mode ar
+   ```
+2. **Linux RTX 3090 서버에서 다운로드 → 환경 구성 → Full AR v2(55M) 120 에폭 학습:**
+   ```bash
+   bash download_from_gdrive.sh --folder-id <GDRIVE_FOLDER_ID> --dest ./total-head-ar-v2
+   cd total-head-ar-v2
+   bash scripts/linux_bootstrap.sh
+   bash scripts/train_ar_linux_3090.sh totalhead-ar-v2-3090
+   ```
+   - `train_ar_linux_3090.sh`는 `d_model=512, n_layers=12, n_heads=8, max_seq_len=8192, batch_size=2, grad_accum=8, --grad-ckpt` 구성으로 24GB VRAM 내에서 안정적으로 학습하고, `11.2시간` 도달 시 자동 저장·압축 후 종료합니다.
+   - 추론 예시:
+     - 대칭 반쪽 + 목표 1,400쿼드: `python total_head/ar/infer_ar.py best.pt input.glb out.npz --sym half --target-quads 1400`
+     - 비대칭 전체 생성: `python total_head/ar/infer_ar.py best.pt input.glb out.npz --sym full --target-quads 1600`
+
+---
+
 ## 4. 12시간 세션 이어 학습 (`--resume`) & 결과 회수
 
 1. `train_linux_3090.sh`는 `--max-hours 11.2`에 도달하면 검증을 수행하고 `latest.pt` / `best.pt`를 저장한 뒤 **정상 종료(exit 0)** 하고 `scripts/pack_results.sh`로 `transfer/totalhead-results-<RUN_NAME>-<TS>.tar.gz`를 자동 생성합니다.

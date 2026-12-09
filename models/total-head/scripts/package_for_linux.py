@@ -82,16 +82,16 @@ def collect_code_entries() -> List[Tuple[Path, str, bool]]:
 
 def _is_forbidden_data(rel_posix: str) -> bool:
     low = rel_posix.lower()
-    if any(seg in low for seg in ("/raw/", "/renders/", "/raw_extract/", "witch_diag", "broadside")):
+    if any(seg in low for seg in ("/raw/", "/renders/", "/raw_extract/", "/meshes/", "witch_diag", "broadside")):
         return True
     if low.endswith((".blend", ".blend1", ".vrm", ".png", ".jpg", ".jpeg", ".glb")):
         return True
     return False
 
 
-def collect_data_entries() -> List[Tuple[Path, str, bool]]:
+def collect_data_entries(mode: str = "v3") -> List[Tuple[Path, str, bool]]:
     entries: List[Tuple[Path, str, bool]] = []
-    allow_patterns = [
+    v3_patterns = [
         "data/archetypes/*.npz",
         "data/ict/ict_basis.npz",
         "data/ict/manifest.json",
@@ -109,6 +109,22 @@ def collect_data_entries() -> List[Tuple[Path, str, bool]]:
         "data/eval/samples/*.npz",
         "data/eval/tokens/*.npz",
     ]
+    ar_v1_patterns = [
+        "data/ar_corpus/manifest.json",
+        "data/ar_corpus/samples/*.npz",
+    ]
+    ar_patterns = [
+        "data/ar_corpus_v2/manifest.json",
+        "data/ar_corpus_v2/samples/*.npz",
+    ]
+    if mode == "ar":
+        allow_patterns = ar_patterns
+    elif mode == "ar-v1":
+        allow_patterns = ar_v1_patterns
+    elif mode == "all":
+        allow_patterns = v3_patterns + ar_patterns
+    else:
+        allow_patterns = v3_patterns
     seen = set()
     for pat in allow_patterns:
         for p in sorted(ROOT.glob(pat)):
@@ -146,6 +162,7 @@ def collect_ckpt_entries(ckpts: List[Path], lora: Path | None) -> List[Tuple[Pat
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", type=str, default="v3")
+    ap.add_argument("--mode", choices=("v3", "ar", "ar-v1", "all"), default="v3")
     ap.add_argument("--out-dir", type=Path, default=ROOT / "transfer")
     ap.add_argument("--include-ckpt", type=Path, action="append", default=[])
     ap.add_argument("--include-lora", type=Path, default=None)
@@ -161,7 +178,7 @@ def main() -> None:
     artifacts.append({"filename": code_tar.name, "sha256": sha, "size_bytes": sz, "files": len(code_entries)})
     print(f"{sha}  {code_tar.name} ({sz / 1024:.1f} KiB, {len(code_entries)} files)")
 
-    data_entries = collect_data_entries()
+    data_entries = collect_data_entries(mode=args.mode)
     data_tar = out_dir / f"totalhead-data-{args.tag}.tar.gz"
     sha, sz = _write_tar_gz(data_tar, data_entries)
     artifacts.append({"filename": data_tar.name, "sha256": sha, "size_bytes": sz, "files": len(data_entries)})
