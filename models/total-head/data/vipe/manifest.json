@@ -1,0 +1,2238 @@
+{
+  "schema": 1,
+  "source": "ToxSam/open-source-avatars (VIPE Heroes Genesis)",
+  "license": "CC-BY-4.0",
+  "yaws": [
+    0.0,
+    -35.0,
+    35.0
+  ],
+  "samples": [
+    {
+      "id": "vipe_0010",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "35a2d4a1c2df31520df129773a9e8f0acb5f14b3b1bfb226efdf4280e354d3f9",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0010_v0.png",
+        "data\\vipe\\renders\\vipe_0010_v1.png",
+        "data\\vipe\\renders\\vipe_0010_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0010.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0010.npz"
+    },
+    {
+      "id": "vipe_0019",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "c6da978a6cea218596d0ec13114fa2fc4082f1001fbae34e488250853fad6276",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0019_v0.png",
+        "data\\vipe\\renders\\vipe_0019_v1.png",
+        "data\\vipe\\renders\\vipe_0019_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0019.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0019.npz"
+    },
+    {
+      "id": "vipe_0034",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "d69fcbb68f9621708a6ade72c9feb27f7a34c17a768123c7e9793ca009fa8c41",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0034_v0.png",
+        "data\\vipe\\renders\\vipe_0034_v1.png",
+        "data\\vipe\\renders\\vipe_0034_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0034.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0034.npz"
+    },
+    {
+      "id": "vipe_0045",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "9d07c7494dc027c2e4f7a88cc3a6f26ff7ca8c7fd90b29365e38238a7339993c",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0045_v0.png",
+        "data\\vipe\\renders\\vipe_0045_v1.png",
+        "data\\vipe\\renders\\vipe_0045_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0045.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0045.npz"
+    },
+    {
+      "id": "vipe_0062",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "e9da805fb5f2adf54dedc964fb55400efe3ef59d4c74aa87aa9ee59beaab0ac1",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0062_v0.png",
+        "data\\vipe\\renders\\vipe_0062_v1.png",
+        "data\\vipe\\renders\\vipe_0062_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0062.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0062.npz"
+    },
+    {
+      "id": "vipe_0066",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "0f89b7e19f8a8d7e310704753487a8ae14f9a804edb05c28bdd54ecfc283b1e7",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0066_v0.png",
+        "data\\vipe\\renders\\vipe_0066_v1.png",
+        "data\\vipe\\renders\\vipe_0066_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0066.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0066.npz"
+    },
+    {
+      "id": "vipe_0099",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "4a0ed0ae5f05017979362fa48130b8339061aa1d63fbd450db43140c1f826295",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0099_v0.png",
+        "data\\vipe\\renders\\vipe_0099_v1.png",
+        "data\\vipe\\renders\\vipe_0099_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0099.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0099.npz"
+    },
+    {
+      "id": "vipe_0104",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "4f441db45fa16ee4ef22be1cba396f4ea62c53ed1aa3e0d9025a080b7107b206",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0104_v0.png",
+        "data\\vipe\\renders\\vipe_0104_v1.png",
+        "data\\vipe\\renders\\vipe_0104_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0104.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0104.npz"
+    },
+    {
+      "id": "vipe_0136",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "c79c4d41f3a5cd3a2623da10c29f6e3f72274f17c0cbef5ccdc2dea16d9ceaeb",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0136_v0.png",
+        "data\\vipe\\renders\\vipe_0136_v1.png",
+        "data\\vipe\\renders\\vipe_0136_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0136.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0136.npz"
+    },
+    {
+      "id": "vipe_0173",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "cd3308c03998af4562c25472e13ed25788245fb3f64525f7e03e00c226ea913e",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0173_v0.png",
+        "data\\vipe\\renders\\vipe_0173_v1.png",
+        "data\\vipe\\renders\\vipe_0173_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0173.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0173.npz"
+    },
+    {
+      "id": "vipe_0223",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "6ff0b8aa6396f9b441e421f75a944a8cd010149421af4f8436b7d4773bd6b470",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0223_v0.png",
+        "data\\vipe\\renders\\vipe_0223_v1.png",
+        "data\\vipe\\renders\\vipe_0223_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0223.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0223.npz"
+    },
+    {
+      "id": "vipe_0271",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "c5db1f2f762d324cfcec1686a9bbc8521478cd8f8ca913783a1f1262797c709a",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0271_v0.png",
+        "data\\vipe\\renders\\vipe_0271_v1.png",
+        "data\\vipe\\renders\\vipe_0271_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0271.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0271.npz"
+    },
+    {
+      "id": "vipe_0272",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "862282152ca6a9fd49552a486617926b4ca4868532ae743d537af9ef0a2727da",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0272_v0.png",
+        "data\\vipe\\renders\\vipe_0272_v1.png",
+        "data\\vipe\\renders\\vipe_0272_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0272.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0272.npz"
+    },
+    {
+      "id": "vipe_0291",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "1b8d525e559fd68a937469b56547e3b4c07a6119adc49f86d69feccebd1bce3f",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0291_v0.png",
+        "data\\vipe\\renders\\vipe_0291_v1.png",
+        "data\\vipe\\renders\\vipe_0291_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0291.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0291.npz"
+    },
+    {
+      "id": "vipe_0301",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "b5784e3808561e386c8979c0d3a34174eaf9963de86a6a32f40f7b8adde1640b",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0301_v0.png",
+        "data\\vipe\\renders\\vipe_0301_v1.png",
+        "data\\vipe\\renders\\vipe_0301_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0301.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0301.npz"
+    },
+    {
+      "id": "vipe_0333",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "543f754e0aa7f98a610d1ef238983eda622cfc10829f294cdf058dcea6bc76c5",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0333_v0.png",
+        "data\\vipe\\renders\\vipe_0333_v1.png",
+        "data\\vipe\\renders\\vipe_0333_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0333.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0333.npz"
+    },
+    {
+      "id": "vipe_0335",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "3bf832a4efbdf507441f069eaffeb9a657df5c4045d0c0a85add36e5048dc76a",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0335_v0.png",
+        "data\\vipe\\renders\\vipe_0335_v1.png",
+        "data\\vipe\\renders\\vipe_0335_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0335.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0335.npz"
+    },
+    {
+      "id": "vipe_0343",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "e1430d91966349b36a1eaf36c8abc05d9dda408165183612a493032dd7dab3f9",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0343_v0.png",
+        "data\\vipe\\renders\\vipe_0343_v1.png",
+        "data\\vipe\\renders\\vipe_0343_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0343.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0343.npz"
+    },
+    {
+      "id": "vipe_0347",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "3adf90d89c4b7e1054350290d47af9754214237b3052edc743033352364eb184",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0347_v0.png",
+        "data\\vipe\\renders\\vipe_0347_v1.png",
+        "data\\vipe\\renders\\vipe_0347_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0347.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0347.npz"
+    },
+    {
+      "id": "vipe_0350",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "e6b6d200493e1afe940b6ec222f3bcac3a7948fd731142215c3fb07a1dd42fcf",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0350_v0.png",
+        "data\\vipe\\renders\\vipe_0350_v1.png",
+        "data\\vipe\\renders\\vipe_0350_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0350.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0350.npz"
+    },
+    {
+      "id": "vipe_0354",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "4c69cc78c207cdc7075ef1fe142169cd0d26fac74970f2d71b2d6d1a9056aa6f",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0354_v0.png",
+        "data\\vipe\\renders\\vipe_0354_v1.png",
+        "data\\vipe\\renders\\vipe_0354_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0354.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0354.npz"
+    },
+    {
+      "id": "vipe_0392",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "d830162f89356d299ddd4977008e95580699c42ab5a20463c195e5af447b374d",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0392_v0.png",
+        "data\\vipe\\renders\\vipe_0392_v1.png",
+        "data\\vipe\\renders\\vipe_0392_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0392.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0392.npz"
+    },
+    {
+      "id": "vipe_0412",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "9bb6bc90dd69c6abe5810f3c1506a804ec4fc7e3915cc8be8a2d5fa12dd999d0",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0412_v0.png",
+        "data\\vipe\\renders\\vipe_0412_v1.png",
+        "data\\vipe\\renders\\vipe_0412_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0412.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0412.npz"
+    },
+    {
+      "id": "vipe_0462",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "e22563b027068696310c0974e609f314c9082bcd444c79fd19fe19b0e1a16066",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0462_v0.png",
+        "data\\vipe\\renders\\vipe_0462_v1.png",
+        "data\\vipe\\renders\\vipe_0462_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0462.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0462.npz"
+    },
+    {
+      "id": "vipe_0499",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "3af58c1d6252a9e282cb36df3f6ef5041e0b2f04c1479228bd625cdc594c4ff8",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0499_v0.png",
+        "data\\vipe\\renders\\vipe_0499_v1.png",
+        "data\\vipe\\renders\\vipe_0499_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0499.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0499.npz"
+    },
+    {
+      "id": "vipe_0544",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "afc5485ed8bcd92e52b8b292538f0fdd1dff5c1e1bb93c3f18b5ba0dd1a7f35b",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0544_v0.png",
+        "data\\vipe\\renders\\vipe_0544_v1.png",
+        "data\\vipe\\renders\\vipe_0544_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0544.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0544.npz"
+    },
+    {
+      "id": "vipe_0547",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "12ae8205874fb6332ca35fb06f7046101872e189da2a2e6b9884a8b6945c5579",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0547_v0.png",
+        "data\\vipe\\renders\\vipe_0547_v1.png",
+        "data\\vipe\\renders\\vipe_0547_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0547.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0547.npz"
+    },
+    {
+      "id": "vipe_0553",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "6931c4169b614de17c1e81ded04eb5452662b1855bd31301ddb9c35c79c8c9b9",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0553_v0.png",
+        "data\\vipe\\renders\\vipe_0553_v1.png",
+        "data\\vipe\\renders\\vipe_0553_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0553.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0553.npz"
+    },
+    {
+      "id": "vipe_0593",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "b4a5b497bb0b10cdf956230cba14d561368e7d3eebb5ffe60ff92c0fef44d13b",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0593_v0.png",
+        "data\\vipe\\renders\\vipe_0593_v1.png",
+        "data\\vipe\\renders\\vipe_0593_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0593.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0593.npz"
+    },
+    {
+      "id": "vipe_0641",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "454130a185f70a099875b00e056fc59e92396196e444d45dd62cf3ac050ca680",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0641_v0.png",
+        "data\\vipe\\renders\\vipe_0641_v1.png",
+        "data\\vipe\\renders\\vipe_0641_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0641.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0641.npz"
+    },
+    {
+      "id": "vipe_0670",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "fc4358f166fc2bc658325eac593d56469b107a6b19c6a9354f0c4f5a43adb4eb",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0670_v0.png",
+        "data\\vipe\\renders\\vipe_0670_v1.png",
+        "data\\vipe\\renders\\vipe_0670_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0670.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0670.npz"
+    },
+    {
+      "id": "vipe_0694",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "1deffc2502586ce6fda289da878df0f5b2a58c13944a40ebdc70b7477d8f602c",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0694_v0.png",
+        "data\\vipe\\renders\\vipe_0694_v1.png",
+        "data\\vipe\\renders\\vipe_0694_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0694.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0694.npz"
+    },
+    {
+      "id": "vipe_0695",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "4dd18a196b9dcba2784f1caa62f19bfcfa046f3315061bb908a650d644686637",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0695_v0.png",
+        "data\\vipe\\renders\\vipe_0695_v1.png",
+        "data\\vipe\\renders\\vipe_0695_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0695.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0695.npz"
+    },
+    {
+      "id": "vipe_0738",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "d01c6be7ec31e881fa24607b9fc151da92fd729d6b585727552b70c0ee62f696",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0738_v0.png",
+        "data\\vipe\\renders\\vipe_0738_v1.png",
+        "data\\vipe\\renders\\vipe_0738_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0738.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0738.npz"
+    },
+    {
+      "id": "vipe_0785",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "865f125ffaa6acd4a6a47c94a117aa46ff8adebdaff0c2581825f9e61ab79aeb",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0785_v0.png",
+        "data\\vipe\\renders\\vipe_0785_v1.png",
+        "data\\vipe\\renders\\vipe_0785_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0785.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0785.npz"
+    },
+    {
+      "id": "vipe_0813",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "982a5e15c76e70c9479a435b5dd015f1903a06cfe49aa525f284735528739176",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0813_v0.png",
+        "data\\vipe\\renders\\vipe_0813_v1.png",
+        "data\\vipe\\renders\\vipe_0813_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0813.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0813.npz"
+    },
+    {
+      "id": "vipe_0815",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "f6a3e4a225fb380ce189ad0e4518056d49d8ddef3d8df0f1eff204719bda6180",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0815_v0.png",
+        "data\\vipe\\renders\\vipe_0815_v1.png",
+        "data\\vipe\\renders\\vipe_0815_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0815.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0815.npz"
+    },
+    {
+      "id": "vipe_0822",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "412451bd97a9f4fcb1597fc03f05b03f34030355723416c97481ab3e473670b8",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0822_v0.png",
+        "data\\vipe\\renders\\vipe_0822_v1.png",
+        "data\\vipe\\renders\\vipe_0822_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0822.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0822.npz"
+    },
+    {
+      "id": "vipe_0825",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "9d4cbc4edf650c42054f0a1dccd31aa4c8b4f37282d75c5ae1327abd01e046a8",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0825_v0.png",
+        "data\\vipe\\renders\\vipe_0825_v1.png",
+        "data\\vipe\\renders\\vipe_0825_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0825.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0825.npz"
+    },
+    {
+      "id": "vipe_0887",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "26da4c5b308678d6ccca70c0a0381baf26f6e107ecd7d75f3efd1f24d725de51",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0887_v0.png",
+        "data\\vipe\\renders\\vipe_0887_v1.png",
+        "data\\vipe\\renders\\vipe_0887_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0887.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0887.npz"
+    },
+    {
+      "id": "vipe_0894",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "dc24010a3de17120aac4d3279f495cc86eeb01334b2656eaa7a7fb33ae83ba4c",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0894_v0.png",
+        "data\\vipe\\renders\\vipe_0894_v1.png",
+        "data\\vipe\\renders\\vipe_0894_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0894.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0894.npz"
+    },
+    {
+      "id": "vipe_0906",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "45756b0106532a286653e601bc8d09e2660f0dd0b2a6ed16c40070226e3564a8",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0906_v0.png",
+        "data\\vipe\\renders\\vipe_0906_v1.png",
+        "data\\vipe\\renders\\vipe_0906_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0906.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0906.npz"
+    },
+    {
+      "id": "vipe_0912",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "9e5aa501f8a0e2b316e0de1a41ff63668411a7fdc70b50c95c319a82c6ad61b9",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0912_v0.png",
+        "data\\vipe\\renders\\vipe_0912_v1.png",
+        "data\\vipe\\renders\\vipe_0912_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0912.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0912.npz"
+    },
+    {
+      "id": "vipe_0925",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "66247bbfa90c223b2c55ce2feb2e343b3238471885bdfc8e9d3c2845ecf50b38",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0925_v0.png",
+        "data\\vipe\\renders\\vipe_0925_v1.png",
+        "data\\vipe\\renders\\vipe_0925_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0925.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0925.npz"
+    },
+    {
+      "id": "vipe_0930",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "a4820fc71e349b6c74fa186abcad4ce1ecd891e0ffd99bb48c89a45602386fbf",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0930_v0.png",
+        "data\\vipe\\renders\\vipe_0930_v1.png",
+        "data\\vipe\\renders\\vipe_0930_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0930.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0930.npz"
+    },
+    {
+      "id": "vipe_0961",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "96800f003f4a04d1b89d7d34315bae41f4e6644c5b7fcfcf72505f13f018201b",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0961_v0.png",
+        "data\\vipe\\renders\\vipe_0961_v1.png",
+        "data\\vipe\\renders\\vipe_0961_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0961.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0961.npz"
+    },
+    {
+      "id": "vipe_0971",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "47e951ae489e8285ac90fe29373700eb508714d83d51da967a3eb15d754c6568",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0971_v0.png",
+        "data\\vipe\\renders\\vipe_0971_v1.png",
+        "data\\vipe\\renders\\vipe_0971_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0971.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0971.npz"
+    },
+    {
+      "id": "vipe_0977",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "1fde4b7dc3fd10aeb120e9779e01810e4b0c68e2e4348cc3afe9511f01527815",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0977_v0.png",
+        "data\\vipe\\renders\\vipe_0977_v1.png",
+        "data\\vipe\\renders\\vipe_0977_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0977.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0977.npz"
+    },
+    {
+      "id": "vipe_0978",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "c5d4261359b99bb6c3da11355fe0010b61a0e87fff8ea1fd543367ae337e1596",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0978_v0.png",
+        "data\\vipe\\renders\\vipe_0978_v1.png",
+        "data\\vipe\\renders\\vipe_0978_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0978.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0978.npz"
+    },
+    {
+      "id": "vipe_0989",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "08d389b9bc4eb54075b26e2a7790402267aaffed0c538424e2efdcca8eeaca91",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_0989_v0.png",
+        "data\\vipe\\renders\\vipe_0989_v1.png",
+        "data\\vipe\\renders\\vipe_0989_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_0989.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_0989.npz"
+    },
+    {
+      "id": "vipe_1021",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "29d13d40e06b142932841637100043af72a7512813121e76789583072877aa87",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1021_v0.png",
+        "data\\vipe\\renders\\vipe_1021_v1.png",
+        "data\\vipe\\renders\\vipe_1021_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1021.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1021.npz"
+    },
+    {
+      "id": "vipe_1023",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "ddc42ab4c6841a065ba33dcddd035346d8f4a769d56479eb0954f257d5c6e6b3",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1023_v0.png",
+        "data\\vipe\\renders\\vipe_1023_v1.png",
+        "data\\vipe\\renders\\vipe_1023_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1023.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1023.npz"
+    },
+    {
+      "id": "vipe_1049",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "1a43107a4f52c0c39687e73473b1685c8d186e6ffd98b7ebcd80e271f182fa6c",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1049_v0.png",
+        "data\\vipe\\renders\\vipe_1049_v1.png",
+        "data\\vipe\\renders\\vipe_1049_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1049.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1049.npz"
+    },
+    {
+      "id": "vipe_1055",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "378e71d53c9e4851a792875ce43a81d57eea7cdb2cf8ffb3f99a826b42b1ec0e",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1055_v0.png",
+        "data\\vipe\\renders\\vipe_1055_v1.png",
+        "data\\vipe\\renders\\vipe_1055_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1055.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1055.npz"
+    },
+    {
+      "id": "vipe_1064",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "b36830969266177474d26f5580dabe0c3d9eeec5b4c19c759d510e87fa8ca3c0",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1064_v0.png",
+        "data\\vipe\\renders\\vipe_1064_v1.png",
+        "data\\vipe\\renders\\vipe_1064_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1064.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1064.npz"
+    },
+    {
+      "id": "vipe_1079",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "1e74cdf9be6e289ee5e22c27ea4c801a5722fefa554aabdf2dfcbf0a274b6ab8",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1079_v0.png",
+        "data\\vipe\\renders\\vipe_1079_v1.png",
+        "data\\vipe\\renders\\vipe_1079_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1079.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1079.npz"
+    },
+    {
+      "id": "vipe_1091",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "26082d696ac0e45c4fd34a3d2dc0ff0b2504a5dfdb37f45ecee05026512d38fd",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1091_v0.png",
+        "data\\vipe\\renders\\vipe_1091_v1.png",
+        "data\\vipe\\renders\\vipe_1091_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1091.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1091.npz"
+    },
+    {
+      "id": "vipe_1110",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "661cc58803ad175e6ce3a624382e14b3b53af116f987615ffecee3737790f8ce",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1110_v0.png",
+        "data\\vipe\\renders\\vipe_1110_v1.png",
+        "data\\vipe\\renders\\vipe_1110_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1110.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1110.npz"
+    },
+    {
+      "id": "vipe_1137",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "579eff3af4d80282c3c2aaf7776d463f8292daf7ba510ac7cc078e30656b27a0",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1137_v0.png",
+        "data\\vipe\\renders\\vipe_1137_v1.png",
+        "data\\vipe\\renders\\vipe_1137_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1137.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1137.npz"
+    },
+    {
+      "id": "vipe_1162",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "2fa90b4b71116f6decd105d6635303fab8eed1c2d287d5b77d5619fbf06e594b",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1162_v0.png",
+        "data\\vipe\\renders\\vipe_1162_v1.png",
+        "data\\vipe\\renders\\vipe_1162_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1162.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1162.npz"
+    },
+    {
+      "id": "vipe_1170",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "95595a80778c3a855d3bd1ad534d8b0af34709a25389ed22a913e6260b64b437",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1170_v0.png",
+        "data\\vipe\\renders\\vipe_1170_v1.png",
+        "data\\vipe\\renders\\vipe_1170_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1170.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1170.npz"
+    },
+    {
+      "id": "vipe_1176",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "5f37d56c6cf7d34f8056245c36de94f96096c89e765f2f011a8d66eeed2bbc78",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1176_v0.png",
+        "data\\vipe\\renders\\vipe_1176_v1.png",
+        "data\\vipe\\renders\\vipe_1176_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1176.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1176.npz"
+    },
+    {
+      "id": "vipe_1197",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "f94f7e825d42942a4fd9ea0956c4cbe0d40deab04faad3c7da814dc666665ff5",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1197_v0.png",
+        "data\\vipe\\renders\\vipe_1197_v1.png",
+        "data\\vipe\\renders\\vipe_1197_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1197.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1197.npz"
+    },
+    {
+      "id": "vipe_1202",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "72c62f4eccef7be14da33f21c2c00c138611e0c6601ac126ac8da26d01a450d8",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1202_v0.png",
+        "data\\vipe\\renders\\vipe_1202_v1.png",
+        "data\\vipe\\renders\\vipe_1202_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1202.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1202.npz"
+    },
+    {
+      "id": "vipe_1204",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "07a35b1d68c8a30a1034ca84cf670146ded7b9331b6f50b8224a5cdf8d19f620",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1204_v0.png",
+        "data\\vipe\\renders\\vipe_1204_v1.png",
+        "data\\vipe\\renders\\vipe_1204_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1204.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1204.npz"
+    },
+    {
+      "id": "vipe_1242",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "853b536e79987a5cf4b3b93e0045f240592c5ca6e88530976c48322b144301ec",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1242_v0.png",
+        "data\\vipe\\renders\\vipe_1242_v1.png",
+        "data\\vipe\\renders\\vipe_1242_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1242.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1242.npz"
+    },
+    {
+      "id": "vipe_1331",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "8e0af00a57c4a2b03c67ed03f586b0467a4cd6a3e75e62b0c2b1f72a23dfbe64",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1331_v0.png",
+        "data\\vipe\\renders\\vipe_1331_v1.png",
+        "data\\vipe\\renders\\vipe_1331_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1331.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1331.npz"
+    },
+    {
+      "id": "vipe_1369",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "5f9eabefd7a4cd6d9749922a96f66f31f7b40c1253ad093996e0249e8fe99acf",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1369_v0.png",
+        "data\\vipe\\renders\\vipe_1369_v1.png",
+        "data\\vipe\\renders\\vipe_1369_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1369.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1369.npz"
+    },
+    {
+      "id": "vipe_1375",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "3ba5d6d574020be3e38e1028604a1059981a61c2c99e14fbdca5132ea537c690",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1375_v0.png",
+        "data\\vipe\\renders\\vipe_1375_v1.png",
+        "data\\vipe\\renders\\vipe_1375_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1375.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1375.npz"
+    },
+    {
+      "id": "vipe_1397",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "bdee312fcb1465666c5407c12871e200f1e6512baf703cf96d60cff4876f309c",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1397_v0.png",
+        "data\\vipe\\renders\\vipe_1397_v1.png",
+        "data\\vipe\\renders\\vipe_1397_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1397.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1397.npz"
+    },
+    {
+      "id": "vipe_1399",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "c5ee8b62e0bece3cceb5ace6c724efbb338fe5cab02edf64377993367d018298",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1399_v0.png",
+        "data\\vipe\\renders\\vipe_1399_v1.png",
+        "data\\vipe\\renders\\vipe_1399_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1399.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1399.npz"
+    },
+    {
+      "id": "vipe_1423",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "ead448b5eb9055026cf10faf61cb48a6f7a3b688615e35dc599fa83b377a63ac",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1423_v0.png",
+        "data\\vipe\\renders\\vipe_1423_v1.png",
+        "data\\vipe\\renders\\vipe_1423_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1423.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1423.npz"
+    },
+    {
+      "id": "vipe_1436",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "4281a4dde43b21653e5a05dee448ab07cf236723f600bef894891832b2638067",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1436_v0.png",
+        "data\\vipe\\renders\\vipe_1436_v1.png",
+        "data\\vipe\\renders\\vipe_1436_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1436.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1436.npz"
+    },
+    {
+      "id": "vipe_1450",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "6dc73aec7c921b015b49d48870b1c5de72d6208a63b266c96e6a85f224c52770",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1450_v0.png",
+        "data\\vipe\\renders\\vipe_1450_v1.png",
+        "data\\vipe\\renders\\vipe_1450_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1450.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1450.npz"
+    },
+    {
+      "id": "vipe_1490",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "905f834b52b9ae5683ce954bb20c4e2ac7e1d93559ebb7e72e8fd9dde6cd8eeb",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1490_v0.png",
+        "data\\vipe\\renders\\vipe_1490_v1.png",
+        "data\\vipe\\renders\\vipe_1490_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1490.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1490.npz"
+    },
+    {
+      "id": "vipe_1509",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "8714b479ed7bee2520c189daa979d5a0ce714298c6bfdcb710f81f35ac38425c",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1509_v0.png",
+        "data\\vipe\\renders\\vipe_1509_v1.png",
+        "data\\vipe\\renders\\vipe_1509_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1509.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1509.npz"
+    },
+    {
+      "id": "vipe_1525",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "0ff3a85c419ce12fffd9f171fc98736438961dab44747ed135104353373241a6",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1525_v0.png",
+        "data\\vipe\\renders\\vipe_1525_v1.png",
+        "data\\vipe\\renders\\vipe_1525_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1525.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1525.npz"
+    },
+    {
+      "id": "vipe_1540",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "d7e06a10fa91e9a6eb8974e9ea66b0b793195e29a17a76cc41d67e3ded98be24",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1540_v0.png",
+        "data\\vipe\\renders\\vipe_1540_v1.png",
+        "data\\vipe\\renders\\vipe_1540_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1540.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1540.npz"
+    },
+    {
+      "id": "vipe_1568",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "e294e6c8ae19abb7792ea0cab70c9f71d5be06b3cf508d851b50d4b0f2f75d06",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1568_v0.png",
+        "data\\vipe\\renders\\vipe_1568_v1.png",
+        "data\\vipe\\renders\\vipe_1568_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1568.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1568.npz"
+    },
+    {
+      "id": "vipe_1581",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "a727ea36a8169429929a0e7c77cdf259b20ed4028f9e7a0d0aed3e6d071c7b81",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1581_v0.png",
+        "data\\vipe\\renders\\vipe_1581_v1.png",
+        "data\\vipe\\renders\\vipe_1581_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1581.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1581.npz"
+    },
+    {
+      "id": "vipe_1592",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "940463e5dff4dfb89b318a486f5ebe0e62076993dcc58e4bbddb7181e25ee5c9",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1592_v0.png",
+        "data\\vipe\\renders\\vipe_1592_v1.png",
+        "data\\vipe\\renders\\vipe_1592_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1592.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1592.npz"
+    },
+    {
+      "id": "vipe_1648",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "b55035a17cbb6be69c6e81aeb8f6dd858ace7c3e88378ecb78238d5bcdb49a06",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1648_v0.png",
+        "data\\vipe\\renders\\vipe_1648_v1.png",
+        "data\\vipe\\renders\\vipe_1648_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1648.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1648.npz"
+    },
+    {
+      "id": "vipe_1719",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "b44c53b2e60d43088e0a3e5f8566bac70ebbd87e76d1eec2d9b687cadd870424",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1719_v0.png",
+        "data\\vipe\\renders\\vipe_1719_v1.png",
+        "data\\vipe\\renders\\vipe_1719_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1719.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1719.npz"
+    },
+    {
+      "id": "vipe_1721",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "83a40fd098a1a0af1a387cae7a82d4e0f4e99a1da69f55c2d2f8e2d2b58f7d2a",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1721_v0.png",
+        "data\\vipe\\renders\\vipe_1721_v1.png",
+        "data\\vipe\\renders\\vipe_1721_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1721.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1721.npz"
+    },
+    {
+      "id": "vipe_1753",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "942cc2930dff4daf9a79e3112c319d4e8dbd8590d616e93dfaa1c3fca2a3f284",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1753_v0.png",
+        "data\\vipe\\renders\\vipe_1753_v1.png",
+        "data\\vipe\\renders\\vipe_1753_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1753.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1753.npz"
+    },
+    {
+      "id": "vipe_1773",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "85814c74b83c4c09e7d9b4d06a79403e31369cd2c121d97b2623c44b81e26b43",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1773_v0.png",
+        "data\\vipe\\renders\\vipe_1773_v1.png",
+        "data\\vipe\\renders\\vipe_1773_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1773.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1773.npz"
+    },
+    {
+      "id": "vipe_1774",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "b3b2e856ab433eb8d48eff900f13cd278e4a94aba11579035e88cd6181f04c5d",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1774_v0.png",
+        "data\\vipe\\renders\\vipe_1774_v1.png",
+        "data\\vipe\\renders\\vipe_1774_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1774.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1774.npz"
+    },
+    {
+      "id": "vipe_1779",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "ad45f457e0b0702d67dedf94d617b17a3f7d96b71bc2607d1a008d63139f5f82",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1779_v0.png",
+        "data\\vipe\\renders\\vipe_1779_v1.png",
+        "data\\vipe\\renders\\vipe_1779_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1779.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1779.npz"
+    },
+    {
+      "id": "vipe_1780",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "7d2524c7da8f410ca6b6e00867e7008749312ad50b2c6a7de3409e19b76cd978",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1780_v0.png",
+        "data\\vipe\\renders\\vipe_1780_v1.png",
+        "data\\vipe\\renders\\vipe_1780_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1780.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1780.npz"
+    },
+    {
+      "id": "vipe_1793",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "bc2ca33cceeb126b90a7d560f887bec6eb0861c02e8fc2ef289fea1bbf55ee61",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1793_v0.png",
+        "data\\vipe\\renders\\vipe_1793_v1.png",
+        "data\\vipe\\renders\\vipe_1793_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1793.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1793.npz"
+    },
+    {
+      "id": "vipe_1808",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "912a2f7520e16b409c95d491c38e3a41fc44632fde8e568392a52f992f54f348",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1808_v0.png",
+        "data\\vipe\\renders\\vipe_1808_v1.png",
+        "data\\vipe\\renders\\vipe_1808_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1808.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1808.npz"
+    },
+    {
+      "id": "vipe_1815",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "df1d3efa58a1af9b81448af2513fdb574293df47af276251d14d211cb2f5e76b",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1815_v0.png",
+        "data\\vipe\\renders\\vipe_1815_v1.png",
+        "data\\vipe\\renders\\vipe_1815_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1815.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1815.npz"
+    },
+    {
+      "id": "vipe_1851",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "e58f3dd22387e0c557d3c1f72a8cf2b4f75874465d87c1bc0a05c184bfe15320",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1851_v0.png",
+        "data\\vipe\\renders\\vipe_1851_v1.png",
+        "data\\vipe\\renders\\vipe_1851_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1851.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1851.npz"
+    },
+    {
+      "id": "vipe_1854",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "e2f021498ed607feb40f913346a133821ae1463452bb86a4c08caf5afc8b569d",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1854_v0.png",
+        "data\\vipe\\renders\\vipe_1854_v1.png",
+        "data\\vipe\\renders\\vipe_1854_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1854.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1854.npz"
+    },
+    {
+      "id": "vipe_1864",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "9c3628f68c3e72a15ea45fe4afe1c12c02d2b58a88ae43e71e31b9c18d21f8c0",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1864_v0.png",
+        "data\\vipe\\renders\\vipe_1864_v1.png",
+        "data\\vipe\\renders\\vipe_1864_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1864.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1864.npz"
+    },
+    {
+      "id": "vipe_1865",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "d59fa9bbd00f6a9cb835029a57ae425705f8244027a3d7b3d23d2a1f9ad87dd6",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1865_v0.png",
+        "data\\vipe\\renders\\vipe_1865_v1.png",
+        "data\\vipe\\renders\\vipe_1865_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1865.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1865.npz"
+    },
+    {
+      "id": "vipe_1868",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "531ffe7c281887e89b4e46f9bedecd244d793e2f652e251893af958e546468b0",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1868_v0.png",
+        "data\\vipe\\renders\\vipe_1868_v1.png",
+        "data\\vipe\\renders\\vipe_1868_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1868.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1868.npz"
+    },
+    {
+      "id": "vipe_1869",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "5850b1b6ad52fcd47c8f7fa7591aa7e363b5bf7de5dade662f43435d9be50ce6",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1869_v0.png",
+        "data\\vipe\\renders\\vipe_1869_v1.png",
+        "data\\vipe\\renders\\vipe_1869_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1869.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1869.npz"
+    },
+    {
+      "id": "vipe_1940",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "9ce92f07cab412325a56209ae0428ac550c4333b2246fca9054ff45637961bec",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1940_v0.png",
+        "data\\vipe\\renders\\vipe_1940_v1.png",
+        "data\\vipe\\renders\\vipe_1940_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1940.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1940.npz"
+    },
+    {
+      "id": "vipe_1983",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "5631b96f03e316a1378b3aab3f1742bd6162de4901ca818207e7201d915e9f80",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1983_v0.png",
+        "data\\vipe\\renders\\vipe_1983_v1.png",
+        "data\\vipe\\renders\\vipe_1983_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1983.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1983.npz"
+    },
+    {
+      "id": "vipe_1987",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "697a2bd51ddf42c5067fdccc7732c0137ac2f4ad0fe0b403a86397840002ee07",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1987_v0.png",
+        "data\\vipe\\renders\\vipe_1987_v1.png",
+        "data\\vipe\\renders\\vipe_1987_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1987.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1987.npz"
+    },
+    {
+      "id": "vipe_1997",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "52f2866b603bc3cf84e93e5ed57187cb4df584604e0fd8252ee8917c98718dc3",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_1997_v0.png",
+        "data\\vipe\\renders\\vipe_1997_v1.png",
+        "data\\vipe\\renders\\vipe_1997_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_1997.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_1997.npz"
+    },
+    {
+      "id": "vipe_2000",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "94a67a498fb8bb684f913e3f7fa1739175ec247ec2e68c4a8b80f6ed14fbbff1",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2000_v0.png",
+        "data\\vipe\\renders\\vipe_2000_v1.png",
+        "data\\vipe\\renders\\vipe_2000_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2000.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2000.npz"
+    },
+    {
+      "id": "vipe_2031",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "788761749c41a8beb0266e722df5f5b69180e763ff2ff92edd57747bb8daeffc",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2031_v0.png",
+        "data\\vipe\\renders\\vipe_2031_v1.png",
+        "data\\vipe\\renders\\vipe_2031_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2031.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2031.npz"
+    },
+    {
+      "id": "vipe_2042",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "394bdc692b5aab79a06ae257b34df2057cfa63946b3b881b704b30e1eea26c7b",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2042_v0.png",
+        "data\\vipe\\renders\\vipe_2042_v1.png",
+        "data\\vipe\\renders\\vipe_2042_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2042.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2042.npz"
+    },
+    {
+      "id": "vipe_2050",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "cfd2dbda85ebeac1586e1f45d017b1306733e2da8b400047a0d53cb8120f9dd4",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2050_v0.png",
+        "data\\vipe\\renders\\vipe_2050_v1.png",
+        "data\\vipe\\renders\\vipe_2050_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2050.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2050.npz"
+    },
+    {
+      "id": "vipe_2053",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "2cc02cd255ba465295c1aed707cd2a4c0510f3f19d01412fa28219bcbdc6aaca",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2053_v0.png",
+        "data\\vipe\\renders\\vipe_2053_v1.png",
+        "data\\vipe\\renders\\vipe_2053_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2053.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2053.npz"
+    },
+    {
+      "id": "vipe_2056",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "4ab508e9bedc4c8d6269c0f5fe225aa6366536c92e34e6d83418b5d08fa47c1e",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2056_v0.png",
+        "data\\vipe\\renders\\vipe_2056_v1.png",
+        "data\\vipe\\renders\\vipe_2056_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2056.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2056.npz"
+    },
+    {
+      "id": "vipe_2061",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "04a76ddde3ad614efe14617d78a30e3982b70bf4fa72a2637b82a67acd68f1ec",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2061_v0.png",
+        "data\\vipe\\renders\\vipe_2061_v1.png",
+        "data\\vipe\\renders\\vipe_2061_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2061.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2061.npz"
+    },
+    {
+      "id": "vipe_2159",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "cbba81fe3e4755bab8af6698b1d287d20b7fafbdd03444d83fa4fc1fe81c27b2",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2159_v0.png",
+        "data\\vipe\\renders\\vipe_2159_v1.png",
+        "data\\vipe\\renders\\vipe_2159_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2159.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2159.npz"
+    },
+    {
+      "id": "vipe_2183",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "8c3faf65a2c84ef97a2d09ea2b5d31196ddf64b9ae46d51b91e201e87324074c",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2183_v0.png",
+        "data\\vipe\\renders\\vipe_2183_v1.png",
+        "data\\vipe\\renders\\vipe_2183_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2183.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2183.npz"
+    },
+    {
+      "id": "vipe_2188",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "dce36db34dba5fb253a1df82e38acb8e1a501af3fc13a1340b2696b313a7a3f2",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2188_v0.png",
+        "data\\vipe\\renders\\vipe_2188_v1.png",
+        "data\\vipe\\renders\\vipe_2188_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2188.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2188.npz"
+    },
+    {
+      "id": "vipe_2194",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "94cbc294226b243d159ede050e5655ed86ce288c579465d0a61f4e4506a6bf30",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2194_v0.png",
+        "data\\vipe\\renders\\vipe_2194_v1.png",
+        "data\\vipe\\renders\\vipe_2194_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2194.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2194.npz"
+    },
+    {
+      "id": "vipe_2209",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "885c765a39bdcd55c629763ec5a952082a665960e66924a83a6ca54810e625dc",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2209_v0.png",
+        "data\\vipe\\renders\\vipe_2209_v1.png",
+        "data\\vipe\\renders\\vipe_2209_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2209.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2209.npz"
+    },
+    {
+      "id": "vipe_2237",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "bcf6793013cc5a29fa4d8fb0db485b6c5656c9a0dbe186669f3d93cec562e2aa",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2237_v0.png",
+        "data\\vipe\\renders\\vipe_2237_v1.png",
+        "data\\vipe\\renders\\vipe_2237_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2237.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2237.npz"
+    },
+    {
+      "id": "vipe_2243",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "72dd8465cc8b90b21ae620a009701174672b71303cd2a6a210c0dd5396619c4a",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2243_v0.png",
+        "data\\vipe\\renders\\vipe_2243_v1.png",
+        "data\\vipe\\renders\\vipe_2243_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2243.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2243.npz"
+    },
+    {
+      "id": "vipe_2269",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "970d010a51044134766dcca5a2fca584d8166ded9d9206fe270cf940cac8d9b9",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2269_v0.png",
+        "data\\vipe\\renders\\vipe_2269_v1.png",
+        "data\\vipe\\renders\\vipe_2269_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2269.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2269.npz"
+    },
+    {
+      "id": "vipe_2286",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "ec2fc61790edf1dba4cb8e3c247fc9748219a2a3406e32938fa7b4f94e4a3d13",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2286_v0.png",
+        "data\\vipe\\renders\\vipe_2286_v1.png",
+        "data\\vipe\\renders\\vipe_2286_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2286.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2286.npz"
+    },
+    {
+      "id": "vipe_2298",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "dc142aab46fd4483376d1ca2cdc8a5167c2c5f2fdf5de1469ca0feb57c611b14",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2298_v0.png",
+        "data\\vipe\\renders\\vipe_2298_v1.png",
+        "data\\vipe\\renders\\vipe_2298_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2298.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2298.npz"
+    },
+    {
+      "id": "vipe_2311",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "bf20352fa209bee705ad7b8ac14b5ae9a02f3cbb6fdf48519369ac61c750d1f1",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2311_v0.png",
+        "data\\vipe\\renders\\vipe_2311_v1.png",
+        "data\\vipe\\renders\\vipe_2311_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2311.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2311.npz"
+    },
+    {
+      "id": "vipe_2328",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "bad2abc48d16c52a22c71a6a4c36699f9b90884650c75f6b5a232a617766ff41",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2328_v0.png",
+        "data\\vipe\\renders\\vipe_2328_v1.png",
+        "data\\vipe\\renders\\vipe_2328_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2328.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2328.npz"
+    },
+    {
+      "id": "vipe_2348",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "9b07e6ac95355244b3189c306ab196a9bd81cf773d28783b88dacb28d052b36d",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2348_v0.png",
+        "data\\vipe\\renders\\vipe_2348_v1.png",
+        "data\\vipe\\renders\\vipe_2348_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2348.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2348.npz"
+    },
+    {
+      "id": "vipe_2351",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "194bf9a6ddd5533752fbe4134ad9d951f69e24af9d2356b7872305ba2a0c18b3",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2351_v0.png",
+        "data\\vipe\\renders\\vipe_2351_v1.png",
+        "data\\vipe\\renders\\vipe_2351_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2351.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2351.npz"
+    },
+    {
+      "id": "vipe_2358",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "baffbeb636cfd2bee183d9295853a3aa968267fd058ea372d77b124416c27aca",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2358_v0.png",
+        "data\\vipe\\renders\\vipe_2358_v1.png",
+        "data\\vipe\\renders\\vipe_2358_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2358.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2358.npz"
+    },
+    {
+      "id": "vipe_2377",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "e735bba65c0a1bb44acc6232a840b67a2abf62f40e60b0e960bcf3089649a424",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2377_v0.png",
+        "data\\vipe\\renders\\vipe_2377_v1.png",
+        "data\\vipe\\renders\\vipe_2377_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2377.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2377.npz"
+    },
+    {
+      "id": "vipe_2395",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "241729cc61141f3022e1f52a1064c01a1903c76282e6f7116466f8bb63a14c44",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2395_v0.png",
+        "data\\vipe\\renders\\vipe_2395_v1.png",
+        "data\\vipe\\renders\\vipe_2395_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2395.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2395.npz"
+    },
+    {
+      "id": "vipe_2415",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "53f111843488fb56c4bda5ff36e5aae3410a6c690fafc9acba2be59ee083826a",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2415_v0.png",
+        "data\\vipe\\renders\\vipe_2415_v1.png",
+        "data\\vipe\\renders\\vipe_2415_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2415.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2415.npz"
+    },
+    {
+      "id": "vipe_2430",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "71c97a90efba60ec10ee3235fd69a09744594ebd797d5924fbc4a13211e80a9d",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2430_v0.png",
+        "data\\vipe\\renders\\vipe_2430_v1.png",
+        "data\\vipe\\renders\\vipe_2430_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2430.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2430.npz"
+    },
+    {
+      "id": "vipe_2450",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "7d51819acf93dbf401dabddf45d6ad97f78cfd1959fb16b684e4419f1300774f",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2450_v0.png",
+        "data\\vipe\\renders\\vipe_2450_v1.png",
+        "data\\vipe\\renders\\vipe_2450_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2450.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2450.npz"
+    },
+    {
+      "id": "vipe_2485",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "5f1522ead514b83d46faf2c3740d3b01a19153d11c30fa7918ae88df6a2ad06b",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2485_v0.png",
+        "data\\vipe\\renders\\vipe_2485_v1.png",
+        "data\\vipe\\renders\\vipe_2485_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2485.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2485.npz"
+    },
+    {
+      "id": "vipe_2493",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "1704296ff6ffbdd13a194d857048c2be873fe2b767b935c5b7c202b1203ecbb9",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2493_v0.png",
+        "data\\vipe\\renders\\vipe_2493_v1.png",
+        "data\\vipe\\renders\\vipe_2493_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2493.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2493.npz"
+    },
+    {
+      "id": "vipe_2509",
+      "split": "train",
+      "archetype": "anime_sheet",
+      "sha256": "142921811d6924d4c0ccfaca3ffbb9c83dc996081b7295ea37eec4a8b941db1b",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2509_v0.png",
+        "data\\vipe\\renders\\vipe_2509_v1.png",
+        "data\\vipe\\renders\\vipe_2509_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2509.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2509.npz"
+    },
+    {
+      "id": "vipe_2517",
+      "split": "val",
+      "archetype": "anime_sheet",
+      "sha256": "6d8c384a15401520016b2c024665d6c49cb5af1c3a50454a7b1447833594aece",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2517_v0.png",
+        "data\\vipe\\renders\\vipe_2517_v1.png",
+        "data\\vipe\\renders\\vipe_2517_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2517.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2517.npz"
+    },
+    {
+      "id": "vipe_2603",
+      "split": "val",
+      "archetype": "anime_sheet",
+      "sha256": "0a596c4da3a7ca443f040262a6b635f060ffa07ed18d5875dc08c8c834aed124",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2603_v0.png",
+        "data\\vipe\\renders\\vipe_2603_v1.png",
+        "data\\vipe\\renders\\vipe_2603_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2603.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2603.npz"
+    },
+    {
+      "id": "vipe_2619",
+      "split": "val",
+      "archetype": "anime_sheet",
+      "sha256": "ef287ea905985b4b0691e9a945c87271ce9fb5dafaa2166c33fcd2202e5a34cc",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2619_v0.png",
+        "data\\vipe\\renders\\vipe_2619_v1.png",
+        "data\\vipe\\renders\\vipe_2619_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2619.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2619.npz"
+    },
+    {
+      "id": "vipe_2627",
+      "split": "val",
+      "archetype": "anime_sheet",
+      "sha256": "53f9e9fdf2b56baafdbb5e6cabcf54f253c01be7da975285e941db9bf4190d78",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2627_v0.png",
+        "data\\vipe\\renders\\vipe_2627_v1.png",
+        "data\\vipe\\renders\\vipe_2627_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2627.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2627.npz"
+    },
+    {
+      "id": "vipe_2634",
+      "split": "val",
+      "archetype": "anime_sheet",
+      "sha256": "ee677a1e4337b742876216f4bd4c009dd3899682d18b349b7027f9a14b677afc",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2634_v0.png",
+        "data\\vipe\\renders\\vipe_2634_v1.png",
+        "data\\vipe\\renders\\vipe_2634_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2634.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2634.npz"
+    },
+    {
+      "id": "vipe_2635",
+      "split": "val",
+      "archetype": "anime_sheet",
+      "sha256": "0fd2491e179f3fd04b922c53d24d094819a8fbdc009e239072f7580fa2251542",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2635_v0.png",
+        "data\\vipe\\renders\\vipe_2635_v1.png",
+        "data\\vipe\\renders\\vipe_2635_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2635.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2635.npz"
+    },
+    {
+      "id": "vipe_2654",
+      "split": "val",
+      "archetype": "anime_sheet",
+      "sha256": "30de5956303e1aefa24c3ea803c1c5ccc47a8c75754d4215a5125f9b63feea2f",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2654_v0.png",
+        "data\\vipe\\renders\\vipe_2654_v1.png",
+        "data\\vipe\\renders\\vipe_2654_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2654.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2654.npz"
+    },
+    {
+      "id": "vipe_2671",
+      "split": "val",
+      "archetype": "anime_sheet",
+      "sha256": "ce1135a38aebe3ca3640e93f138ef619b8386206b42e8bd462fe2536e0cf6299",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2671_v0.png",
+        "data\\vipe\\renders\\vipe_2671_v1.png",
+        "data\\vipe\\renders\\vipe_2671_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2671.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2671.npz"
+    },
+    {
+      "id": "vipe_2681",
+      "split": "val",
+      "archetype": "anime_sheet",
+      "sha256": "d54ae8a4ae142b7ec117b6e3d9ac01fa928662ea9c33e33a2b9aadfa3e01af49",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2681_v0.png",
+        "data\\vipe\\renders\\vipe_2681_v1.png",
+        "data\\vipe\\renders\\vipe_2681_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2681.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2681.npz"
+    },
+    {
+      "id": "vipe_2688",
+      "split": "val",
+      "archetype": "anime_sheet",
+      "sha256": "8ae586d66fe74462d47b9ffa0965f7ce224f1e825aa1b0cd5bb4809780d78d80",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2688_v0.png",
+        "data\\vipe\\renders\\vipe_2688_v1.png",
+        "data\\vipe\\renders\\vipe_2688_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2688.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2688.npz"
+    },
+    {
+      "id": "vipe_2708",
+      "split": "val",
+      "archetype": "anime_sheet",
+      "sha256": "4c7ee663c2155c1272fc879b85c0797359894c8b4a26db53cc725710d49f2ac8",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2708_v0.png",
+        "data\\vipe\\renders\\vipe_2708_v1.png",
+        "data\\vipe\\renders\\vipe_2708_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2708.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2708.npz"
+    },
+    {
+      "id": "vipe_2712",
+      "split": "val",
+      "archetype": "anime_sheet",
+      "sha256": "e2ca43977a407cf66f710d63d9212daccddd6576c6bebce15894c9a71b2a440b",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2712_v0.png",
+        "data\\vipe\\renders\\vipe_2712_v1.png",
+        "data\\vipe\\renders\\vipe_2712_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2712.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2712.npz"
+    },
+    {
+      "id": "vipe_2748",
+      "split": "val",
+      "archetype": "anime_sheet",
+      "sha256": "eadc002977caf9dc94f7d2e2f057985fd1be9c1df7d1fd0df879cdfedd6b1509",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2748_v0.png",
+        "data\\vipe\\renders\\vipe_2748_v1.png",
+        "data\\vipe\\renders\\vipe_2748_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2748.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2748.npz"
+    },
+    {
+      "id": "vipe_2774",
+      "split": "test",
+      "archetype": "anime_sheet",
+      "sha256": "0b9fe5a3cc308e2c29a7f8728869f5074dbf432619a8f453924219456050efc7",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2774_v0.png",
+        "data\\vipe\\renders\\vipe_2774_v1.png",
+        "data\\vipe\\renders\\vipe_2774_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2774.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2774.npz"
+    },
+    {
+      "id": "vipe_2779",
+      "split": "test",
+      "archetype": "anime_sheet",
+      "sha256": "200fb2ffea808d3d6efebed64bd2f78c20a779025c29e652584bc4b21e4842e9",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2779_v0.png",
+        "data\\vipe\\renders\\vipe_2779_v1.png",
+        "data\\vipe\\renders\\vipe_2779_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2779.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2779.npz"
+    },
+    {
+      "id": "vipe_2801",
+      "split": "test",
+      "archetype": "anime_sheet",
+      "sha256": "5674f9d700028ac51f18ffb53e1815034d3b1dfc9a0ebf5b896f3f3a583d7267",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2801_v0.png",
+        "data\\vipe\\renders\\vipe_2801_v1.png",
+        "data\\vipe\\renders\\vipe_2801_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2801.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2801.npz"
+    },
+    {
+      "id": "vipe_2820",
+      "split": "test",
+      "archetype": "anime_sheet",
+      "sha256": "23e7a435a6b3869734af7c5a73b35d094028609adeec95b2cc4a0a9d2196b203",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2820_v0.png",
+        "data\\vipe\\renders\\vipe_2820_v1.png",
+        "data\\vipe\\renders\\vipe_2820_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2820.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2820.npz"
+    },
+    {
+      "id": "vipe_2821",
+      "split": "test",
+      "archetype": "anime_sheet",
+      "sha256": "98a025c66896ead85d50d5f02df86a8f4be7b74f5d3a395d53ae83ffde6007ef",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2821_v0.png",
+        "data\\vipe\\renders\\vipe_2821_v1.png",
+        "data\\vipe\\renders\\vipe_2821_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2821.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2821.npz"
+    },
+    {
+      "id": "vipe_2841",
+      "split": "test",
+      "archetype": "anime_sheet",
+      "sha256": "235f921083af9d28406e1798b0730ea12c94a82fe406a500f5039d74bb8d7023",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2841_v0.png",
+        "data\\vipe\\renders\\vipe_2841_v1.png",
+        "data\\vipe\\renders\\vipe_2841_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2841.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2841.npz"
+    },
+    {
+      "id": "vipe_2843",
+      "split": "test",
+      "archetype": "anime_sheet",
+      "sha256": "8dcdec6b0768408581211ee7063e0b3d279a442429991e1320a95b91a147617c",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2843_v0.png",
+        "data\\vipe\\renders\\vipe_2843_v1.png",
+        "data\\vipe\\renders\\vipe_2843_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2843.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2843.npz"
+    },
+    {
+      "id": "vipe_2849",
+      "split": "test",
+      "archetype": "anime_sheet",
+      "sha256": "c13893eceb5fbf93e32aa96fb6d15baf639fc4f01ef3a21cffdafd33d00a1dac",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2849_v0.png",
+        "data\\vipe\\renders\\vipe_2849_v1.png",
+        "data\\vipe\\renders\\vipe_2849_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2849.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2849.npz"
+    },
+    {
+      "id": "vipe_2872",
+      "split": "test",
+      "archetype": "anime_sheet",
+      "sha256": "d68633cbe32c37e5ed4f55a0146800b303cd8c2888a5582e7113dcefa553bc3f",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2872_v0.png",
+        "data\\vipe\\renders\\vipe_2872_v1.png",
+        "data\\vipe\\renders\\vipe_2872_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2872.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2872.npz"
+    },
+    {
+      "id": "vipe_2880",
+      "split": "test",
+      "archetype": "anime_sheet",
+      "sha256": "dce6cd12c06ef0a00d690a5df8528b9edfc6d0962c998557de245e823cce9963",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2880_v0.png",
+        "data\\vipe\\renders\\vipe_2880_v1.png",
+        "data\\vipe\\renders\\vipe_2880_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2880.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2880.npz"
+    },
+    {
+      "id": "vipe_2894",
+      "split": "test",
+      "archetype": "anime_sheet",
+      "sha256": "c2c25b72e627740d6a2f0b2fc0508818d824391b089abb2cc82a8381f4de0d85",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2894_v0.png",
+        "data\\vipe\\renders\\vipe_2894_v1.png",
+        "data\\vipe\\renders\\vipe_2894_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2894.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2894.npz"
+    },
+    {
+      "id": "vipe_2926",
+      "split": "test",
+      "archetype": "anime_sheet",
+      "sha256": "69ccb9da427f5228bbf178891f168ea94a9f178de47c5badb17000cb101aa08a",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2926_v0.png",
+        "data\\vipe\\renders\\vipe_2926_v1.png",
+        "data\\vipe\\renders\\vipe_2926_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2926.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2926.npz"
+    },
+    {
+      "id": "vipe_2975",
+      "split": "test",
+      "archetype": "anime_sheet",
+      "sha256": "5f89635f300a4153a6c3e02537f426da04623ec937356f96a174cb32d5a1a9ee",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2975_v0.png",
+        "data\\vipe\\renders\\vipe_2975_v1.png",
+        "data\\vipe\\renders\\vipe_2975_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2975.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2975.npz"
+    },
+    {
+      "id": "vipe_2985",
+      "split": "test",
+      "archetype": "anime_sheet",
+      "sha256": "9834e808bb75a0c5f2afc00b09ef52ef2eb343f9ceacefc5cf05cc1e55a40227",
+      "license": "CC_BY",
+      "renders": [
+        "data\\vipe\\renders\\vipe_2985_v0.png",
+        "data\\vipe\\renders\\vipe_2985_v1.png",
+        "data\\vipe\\renders\\vipe_2985_v2.png"
+      ],
+      "npz": "data/vipe/samples/vipe_2985.npz",
+      "raw_extract": "data\\vipe\\raw_extract\\vipe_2985.npz"
+    }
+  ]
+}

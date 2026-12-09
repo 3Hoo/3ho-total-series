@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "samples": [
+    {
+      "id": "ellie-v1",
+      "split": "lora_train",
+      "archetype": "stylized_globe",
+      "license": "CC-BY-4.0",
+      "views": [
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\ellie-v1\\view-front.png",
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\ellie-v1\\view-left.png",
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\ellie-v1\\view-right.png"
+      ],
+      "yaws": [
+        0.0,
+        -35.0,
+        35.0
+      ],
+      "npz": "data/eval/samples/ellie-v1.npz",
+      "tokens": "data/eval/tokens/ellie-v1.npz"
+    },
+    {
+      "id": "rex-v1",
+      "split": "lora_train",
+      "archetype": "stylized_globe",
+      "license": "CC-BY-4.0",
+      "views": [
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\rex-v1\\view-front.png",
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\rex-v1\\view-left.png",
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\rex-v1\\view-right.png"
+      ],
+      "yaws": [
+        0.0,
+        -35.0,
+        35.0
+      ],
+      "npz": "data/eval/samples/rex-v1.npz",
+      "tokens": "data/eval/tokens/rex-v1.npz"
+    },
+    {
+      "id": "victoria-v1",
+      "split": "lora_train",
+      "archetype": "stylized_globe",
+      "license": "CC-BY-4.0",
+      "views": [
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\victoria-v1\\view-front.png",
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\victoria-v1\\view-left.png",
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\victoria-v1\\view-right.png"
+      ],
+      "yaws": [
+        0.0,
+        -35.0,
+        35.0
+      ],
+      "npz": "data/eval/samples/victoria-v1.npz",
+      "tokens": "data/eval/tokens/victoria-v1.npz"
+    },
+    {
+      "id": "phil-v1",
+      "split": "lora_train",
+      "archetype": "stylized_globe",
+      "license": "CC-BY-4.0",
+      "views": [
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\phil-v1\\view-front.png",
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\phil-v1\\view-left.png",
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\phil-v1\\view-right.png"
+      ],
+      "yaws": [
+        0.0,
+        -35.0,
+        35.0
+      ],
+      "npz": "data/eval/samples/phil-v1.npz",
+      "tokens": "data/eval/tokens/phil-v1.npz"
+    },
+    {
+      "id": "jay-v1",
+      "split": "lora_train",
+      "archetype": "stylized_globe",
+      "license": "CC-BY-4.0",
+      "views": [
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\jay-v1\\view-front.png",
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\jay-v1\\view-left.png",
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\jay-v1\\view-right.png"
+      ],
+      "yaws": [
+        0.0,
+        -35.0,
+        35.0
+      ],
+      "npz": "data/eval/samples/jay-v1.npz",
+      "tokens": "data/eval/tokens/jay-v1.npz"
+    },
+    {
+      "id": "spring-v1",
+      "split": "lora_train",
+      "archetype": "stylized_globe",
+      "license": "CC-BY-4.0",
+      "views": [
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\spring-v1\\view-front.png",
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\spring-v1\\view-left.png",
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\spring-v1\\view-right.png"
+      ],
+      "yaws": [
+        0.0,
+        -35.0,
+        35.0
+      ],
+      "npz": "data/eval/samples/spring-v1.npz",
+      "tokens": "data/eval/tokens/spring-v1.npz"
+    },
+    {
+      "id": "amarillo-blender-chan",
+      "split": "held_out_test",
+      "archetype": "anime_sheet",
+      "license": "CC0-1.0",
+      "views": [
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\amarillo-blender-chan\\view-front.png",
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\amarillo-blender-chan\\view-left.png",
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\amarillo-blender-chan\\view-right.png"
+      ],
+      "yaws": [
+        0.0,
+        -35.0,
+        35.0
+      ],
+      "npz": "data/eval/samples/amarillo-blender-chan.npz",
+      "tokens": "data/eval/tokens/amarillo-blender-chan.npz"
+    },
+    {
+      "id": "rain-v4",
+      "split": "held_out_test",
+      "archetype": "stylized_globe",
+      "license": "CC-BY-4.0",
+      "views": [
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\rain-v4\\view-front.png",
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\rain-v4\\view-left.png",
+        "D:\\AIProjects\\3ho-my-ai-models\\models\\rig-graph-head\\data\\paired-native-film-anime\\rain-v4\\view-right.png"
+      ],
+      "yaws": [
+        0.0,
+        -35.0,
+        35.0
+      ],
+      "npz": "data/eval/samples/rain-v4.npz",
+      "tokens": "data/eval/tokens/rain-v4.npz"
+    }
+  ]
+}
