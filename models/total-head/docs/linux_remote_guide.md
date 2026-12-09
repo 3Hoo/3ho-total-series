@@ -1,0 +1,67 @@
+# TotalHead 원격 Linux RTX 3090 (24GB) 학습 & Google Drive 연동 가이드
+
+로컬 Windows 환경(RTX 5070 Ti 16GB)과 격리된 원격 **Linux RTX 3090 (24GB VRAM, 32GB RAM, 12시간 세션 제한)** 서버 간에 데이터·코드·체크포인트를 안전하게 주고받기 위한 절차입니다.
+
+---
+
+## 1. Windows 로컬에서 전송 번들 생성
+
+단위 테스트 및 데이터셋 검증이 끝난 상태에서 아래를 실행합니다. (`data/raw/`, `renders/`, `.blend`, `.vrm`, 개인 진단 이미지는 자동으로 제외됩니다.)
+
+```powershell
+& "D:/AIProjects/ComfyUI-3D/ComfyUI-Easy-Install/python_embeded/python.exe" `
+  D:\AIProjects\3ho-my-ai-models\models\total-head\scripts\package_for_linux.py `
+  --tag v3 `
+  --include-ckpt D:\AIProjects\3ho-my-ai-models\models\total-head\runs\totalhead-base-v3\best.pt
+```
+
+생성 결과물 (`models/total-head/transfer/`):
+- `totalhead-code-v3.tar.gz` — `total_head/`, `tools/`, `tests/`, `scripts/`, `docs/`
+- `totalhead-data-v3.tar.gz` — 아키타입 `.npz` + ICT/VIPE/Warped/Eval `samples/` + `tokens/` + `tokens_aug/`
+- `totalhead-ckpt-v3.tar.gz` — 선택적으로 포함한 `.pt` 체크포인트 (`checkpoints/`)
+- `manifest-v3.sha256` — 무결성 검증용 SHA-256 해시 목록
+- `gdrive_manifest-v3.json` — 파일별 Drive ID 기입용 템플릿
+
+---
+
+## 2. Google Drive 업로드 (택 1)
+
+- **방법 A (브라우저 업로드):** Google Drive에 새 폴더(예: `totalhead-v3`)를 만들고 `transfer/` 안의 `.tar.gz` + `manifest-v3.sha256` 파일을 올린 뒤 폴더를 **"링크가 있는 모든 사용자 - 뷰어"**로 공유하고 폴더 URL의 ID를 복사합니다.
+- **방법 B (`rclone`):** 로컬에 `rclone`이 설정되어 있으면 아래 한 줄로 업로드합니다.
+  ```bash
+  rclone copy models/total-head/transfer gdrive:totalhead-v3 --progress
+  ```
+
+---
+
+## 3. Linux RTX 3090 서버에서 다운로드 → 환경 구성 → 학습 (3단계)
+
+```bash
+# 1) Google Drive에서 다운로드 + SHA-256 검증 + 압축 해제
+# (방법 A: 폴더 ID 사용)
+bash download_from_gdrive.sh --folder-id <GDRIVE_FOLDER_ID> --dest ./total-head-work
+# (방법 B: rclone 사용 시)
+# bash download_from_gdrive.sh --rclone-remote gdrive:totalhead-v3 --dest ./total-head-work
+
+# 2) 환경 구성 + CUDA BF16 + 유닛 테스트 확인
+cd total-head-work
+bash scripts/linux_bootstrap.sh
+# (RunPod/Docker 등 시스템 PyTorch가 이미 깔려 있다면 --use-system-torch 추가)
+# bash scripts/linux_bootstrap.sh --use-system-torch
+
+# 3) RTX 3090 학습 실행 (12시간 제한 대비 11.2시간 자동 안전 종료 + 결과 패키징)
+bash scripts/train_linux_3090.sh totalhead-base-v3-3090
+```
+
+---
+
+## 4. 12시간 세션 이어 학습 (`--resume`) & 결과 회수
+
+1. `train_linux_3090.sh`는 `--max-hours 11.2`에 도달하면 검증을 수행하고 `latest.pt` / `best.pt`를 저장한 뒤 **정상 종료(exit 0)** 하고 `scripts/pack_results.sh`로 `transfer/totalhead-results-<RUN_NAME>-<TS>.tar.gz`를 자동 생성합니다.
+2. 새 12시간 세션을 열었을 때 같은 디렉터리에서 아래를 그대로 다시 실행하면 `runs/<RUN_NAME>/latest.pt`를 자동 감지하여 이어서 학습합니다.
+   ```bash
+   cd total-head-work
+   EPOCHS=120 bash scripts/train_linux_3090.sh totalhead-base-v3-3090
+   ```
+3. `RCLONE_DEST="gdrive:totalhead-v3/results"` 환경변수를 지정하고 실행하면 종료 시 결과 아카이브가 Google Drive로 자동 업로드됩니다.
+4. Windows 로컬로 돌아온 뒤 `tar -xzf totalhead-results-*.tar.gz -C D:\AIProjects\3ho-my-ai-models\models\total-head` 후 `tools/run_audit_suite.py`로 Blender/ZZZ 품질 게이트를 재검증합니다.
