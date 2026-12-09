@@ -241,6 +241,7 @@ class TotalHeadNet(nn.Module):
 
         # Rigid+scale preservation for eye_left (1) and eye_right (2) so eyeballs stay spherical & cards planar!
         disp = raw_disp.clone()
+        eye_transforms: Dict[int, Tuple[torch.Tensor, torch.Tensor, torch.Tensor]] = {}
         for eye_pid in (1, 2):
             em = arch_parts == eye_pid
             if em.any():
@@ -249,15 +250,48 @@ class TotalHeadNet(nn.Module):
                 rig = self.eye_rigid_head(eye_feat)  # (B, 4): (tx, ty, tz, log_s)
                 t = rig[:, None, :3]
                 s = torch.exp(rig[:, None, 3:4].clamp(-0.5, 0.5)) - 1.0
+                eye_transforms[eye_pid] = (t, s, eye_center)
                 # Combine rigid+scale eye transform with tiny non-rigid residual (0.15x) for eye shape fitting
                 rigid_disp = (arch_verts[em][None, :, :] - eye_center[None, :, :]) * s + t
                 disp[:, em] = (rigid_disp + 0.15 * raw_disp[:, em]).to(disp.dtype)
 
+        # Oral part (4 = teeth/gums/tongue) is internal: subordinate rigidly to surrounding mouth-skin + mouth width scale
+        om = arch_parts == 4
+        skin_mask = arch_parts == 0
+        if om.any() and skin_mask.any():
+            mouth_center = arch_landmarks[46:58].mean(dim=0, keepdim=True)  # (1, 3)
+            skin_idx = torch.nonzero(skin_mask, as_tuple=False).squeeze(-1)
+            d_skin = (arch_verts[skin_idx] - mouth_center).norm(dim=-1)
+            near_m = d_skin <= 0.28
+            if int(near_m.sum().item()) >= 16:
+                anchor_idx = skin_idx[near_m]
+            else:
+                k_top = min(64, len(skin_idx))
+                anchor_idx = skin_idx[torch.topk(d_skin, k=k_top, largest=False).indices]
+            mouth_skin_t = disp[:, anchor_idx].mean(dim=1, keepdim=True)  # (B, 1, 3)
+            arch_mw = (arch_landmarks[46] - arch_landmarks[52]).norm().clamp_min(1e-4)
+            pred_mw = (pred_landmarks[:, 46] - pred_landmarks[:, 52]).norm(dim=-1, keepdim=True).clamp_min(1e-4)
+            s_oral = (pred_mw / arch_mw - 1.0).clamp(-0.20, 0.20).unsqueeze(-1)  # (B, 1, 1)
+            oral_center = arch_verts[om].mean(dim=0, keepdim=True)  # (1, 3)
+            disp[:, om] = (mouth_skin_t + (arch_verts[om][None, :, :] - oral_center[None, :, :]) * s_oral).to(disp.dtype)
+
+        # Other part (5 = eye overlays / tearline): keep locked to corresponding left/right eyeball transform
+        oth = arch_parts == 5
+        if oth.any() and eye_transforms:
+            for eye_pid, is_left in ((1, True), (2, False)):
+                if eye_pid not in eye_transforms:
+                    continue
+                side_m = oth & (arch_verts[:, 0] >= 0.0 if is_left else arch_verts[:, 0] < 0.0)
+                if side_m.any():
+                    t, s, ec = eye_transforms[eye_pid]
+                    disp[:, side_m] = ((arch_verts[side_m][None, :, :] - ec[None, :, :]) * s + t).to(disp.dtype)
+
         pred_verts = arch_verts[None, :, :] + disp
         expr_res = self.expr_head(h).view(B, V, len(EXPR_CHANNELS), 3).permute(0, 2, 1, 3)  # (B, 10, V, 3)
         if arch_expr is not None:
-            motion_mask = (arch_expr.norm(dim=-1, keepdim=True) > 1e-4).to(expr_res.dtype)
-            expr_res = 0.20 * torch.tanh(expr_res) * motion_mask[None, :, :, :]
+            expr_mag = arch_expr.norm(dim=-1, keepdim=True)  # (10, V, 1)
+            motion_env = ((expr_mag - 1.5e-3).clamp_min(0.0) / 0.025).clamp_max(1.0).to(expr_res.dtype)
+            expr_res = 0.08 * torch.tanh(expr_res) * motion_env[None, :, :, :]
             pred_expr = arch_expr[None, :, :, :] + expr_res
         else:
             pred_expr = expr_res

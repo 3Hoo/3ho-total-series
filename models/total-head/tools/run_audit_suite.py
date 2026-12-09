@@ -19,7 +19,7 @@ from total_head.export_blender import export_and_render  # noqa: E402
 from total_head.infer import run_inference  # noqa: E402
 from total_head.losses import part_chamfer_and_normal_loss, sample_pred_surface_points  # noqa: E402
 from total_head.model import TotalHeadNet  # noqa: E402
-from total_head.train import load_archetype, load_ict_split, load_vipe_split  # noqa: E402
+from total_head.train import load_archetype, load_ict_split, load_vipe_split, load_warped_anime_split  # noqa: E402
 from total_head.train_lora import eval_case_chamfer, load_eval_cases  # noqa: E402
 
 
@@ -54,6 +54,41 @@ def compute_ict_test_metrics(net: TotalHeadNet, arch_b: Dict[str, torch.Tensor],
             base_lm_errs.append(float((arch_b["landmarks"] - gt_lm[0]).abs().mean().item()))
     return {
         "n": len(ict_test),
+        "router_acc": float(np.mean(r_acc)),
+        "pred_vert_l1": float(np.mean(v_errs)),
+        "baseline_vert_l1": float(np.mean(base_v_errs)),
+        "pred_lm_l1": float(np.mean(lm_errs)),
+        "baseline_lm_l1": float(np.mean(base_lm_errs)),
+    }
+
+
+def compute_warped_test_metrics(net: TotalHeadNet, arch_a: Dict[str, torch.Tensor], dev: torch.device) -> Dict[str, float]:
+    warped_test = load_warped_anime_split("test")
+    if not warped_test:
+        return {}
+    v_errs, base_v_errs, lm_errs, base_lm_errs, r_acc = [], [], [], [], []
+    net.eval()
+    with torch.no_grad():
+        for s in warped_test:
+            p = torch.as_tensor(s["patches"][0:1], dtype=torch.float32, device=dev)
+            c = torch.as_tensor(s["cls"][0:1], dtype=torch.float32, device=dev)
+            y = torch.as_tensor(s["yaws"][0:1], dtype=torch.float32, device=dev)
+            gt_lm = torch.as_tensor(s["landmarks"][None], dtype=torch.float32, device=dev)
+            gt_v = torch.as_tensor(s["vertices"], dtype=torch.float32, device=dev)
+
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                out = net(
+                    p, c, y,
+                    arch_a["verts"], arch_a["normals"], arch_a["vert_parts"],
+                    arch_a["edges"], arch_a["landmarks"], arch_a["id"], arch_a["expr_deltas"],
+                )
+            r_acc.append(float(out["arch_logits"].argmax(-1).item() == 0))
+            v_errs.append(float((out["pred_verts"][0] - gt_v).abs().mean().item()))
+            base_v_errs.append(float((arch_a["verts"] - gt_v).abs().mean().item()))
+            lm_errs.append(float((out["pred_landmarks"][0] - gt_lm[0]).abs().mean().item()))
+            base_lm_errs.append(float((arch_a["landmarks"] - gt_lm[0]).abs().mean().item()))
+    return {
+        "n": len(warped_test),
         "router_acc": float(np.mean(r_acc)),
         "pred_vert_l1": float(np.mean(v_errs)),
         "baseline_vert_l1": float(np.mean(base_v_errs)),
@@ -100,6 +135,41 @@ def compute_vipe_test_metrics(net: TotalHeadNet, arch_a: Dict[str, torch.Tensor]
     }
 
 
+def compute_warped_test_metrics(net: TotalHeadNet, arch_a: Dict[str, torch.Tensor], dev: torch.device) -> Dict[str, float]:
+    warped_test = load_warped_anime_split("test")
+    if not warped_test:
+        return {}
+    v_errs, base_v_errs, lm_errs, base_lm_errs, r_acc = [], [], [], [], []
+    net.eval()
+    with torch.no_grad():
+        for s in warped_test:
+            p = torch.as_tensor(s["patches"][0:1], dtype=torch.float32, device=dev)
+            c = torch.as_tensor(s["cls"][0:1], dtype=torch.float32, device=dev)
+            y = torch.as_tensor(s["yaws"][0:1], dtype=torch.float32, device=dev)
+            gt_lm = torch.as_tensor(s["landmarks"][None], dtype=torch.float32, device=dev)
+            gt_v = torch.as_tensor(s["vertices"], dtype=torch.float32, device=dev)
+
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                out = net(
+                    p, c, y,
+                    arch_a["verts"], arch_a["normals"], arch_a["vert_parts"],
+                    arch_a["edges"], arch_a["landmarks"], arch_a["id"], arch_a["expr_deltas"],
+                )
+            r_acc.append(float(out["arch_logits"].argmax(-1).item() == 0))
+            v_errs.append(float((out["pred_verts"][0] - gt_v).abs().mean().item()))
+            base_v_errs.append(float((arch_a["verts"] - gt_v).abs().mean().item()))
+            lm_errs.append(float((out["pred_landmarks"][0] - gt_lm[0]).abs().mean().item()))
+            base_lm_errs.append(float((arch_a["landmarks"] - gt_lm[0]).abs().mean().item()))
+    return {
+        "n": len(warped_test),
+        "router_acc": float(np.mean(r_acc)),
+        "pred_vert_l1": float(np.mean(v_errs)),
+        "baseline_vert_l1": float(np.mean(base_v_errs)),
+        "pred_lm_l1": float(np.mean(lm_errs)),
+        "baseline_lm_l1": float(np.mean(base_lm_errs)),
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", type=Path, default=ROOT / "runs/totalhead-base-v1/best.pt")
@@ -119,6 +189,7 @@ def main() -> None:
 
     ict_metrics = compute_ict_test_metrics(net, arch_b, dev)
     vipe_metrics = compute_vipe_test_metrics(net, arch_a, dev)
+    warped_metrics = compute_warped_test_metrics(net, arch_a, dev)
 
     # Neutral baseline vs Base on Amarillo (CC0 anime)
     held_out = load_eval_cases("held_out_test")
@@ -129,6 +200,7 @@ def main() -> None:
     summary = {
         "ict_heldout_test": ict_metrics,
         "vipe_heldout_test": vipe_metrics,
+        "warped_anime_heldout_test": warped_metrics,
         "amarillo_zero_shot": am_base_m,
     }
     lora_eval_path = args.lora.parent / "eval_comparison.json"
@@ -184,6 +256,7 @@ def main() -> None:
     if witch_img.exists():
         witch_npz = args.out / "witch_diag_pred.npz"
         run_inference(args.ckpt, witch_img, witch_npz, force_archetype="anime_sheet")
+        summary["witch_diag_auto_router_probs"] = np.load(witch_npz)["arch_probs"].tolist()
         visual_sheets.append(export_and_render(witch_npz, args.out / "witch_diag", stem="witch_diag", ref_image=witch_img))
 
     # Combine all visual audit rows into one master sheet

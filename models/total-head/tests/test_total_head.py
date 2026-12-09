@@ -28,6 +28,7 @@ from total_head.losses import (  # noqa: E402
     sample_pred_surface_points,
 )
 from total_head.model import TotalHeadNet  # noqa: E402
+from total_head.train import compute_val_score  # noqa: E402
 
 
 class TestTotalHead(unittest.TestCase):
@@ -154,6 +155,72 @@ class TestTotalHead(unittest.TestCase):
                 av, an, ap, ae, alm, 0,
             )
         out["pred_verts"].float().sum().backward()
+
+    def test_oral_subordination_no_extrusion(self) -> None:
+        torch.manual_seed(23)
+        net = TotalHeadNet(dino_dim=1024, d_model=96, num_heads=4).eval()
+        # Inject a strong forward (-Y) bias on neutral_head so unconstrained vertices would protrude
+        with torch.no_grad():
+            net.neutral_head[-1].bias.copy_(torch.tensor([0.0, -0.5, 0.0]))
+
+        V = 48
+        av = torch.zeros(V, 3)
+        av[:32] = torch.randn(32, 3) * 0.25  # skin around mouth
+        av[32:44] = torch.tensor([0.0, 0.05, -0.25]) + torch.randn(12, 3) * 0.03  # oral (part 4)
+        av[44:48] = torch.tensor([0.0, -0.2, 0.1])  # other eye overlay (part 5)
+        ap = torch.zeros(V, dtype=torch.long)
+        ap[32:44] = 4
+        ap[44:48] = 5
+        an = torch.nn.functional.normalize(torch.randn(V, 3), dim=-1)
+        ae = torch.stack([torch.arange(0, V - 1), torch.arange(1, V)], dim=-1)
+        alm = torch.zeros(NUM_LANDMARK_PTS, 3)
+        alm[46] = torch.tensor([0.15, -0.2, -0.25])
+        alm[52] = torch.tensor([-0.15, -0.2, -0.25])
+
+        img_tok = torch.randn(1, 257, 96)
+        g_ctx = torch.randn(1, 96)
+        arch_expr = torch.zeros(10, V, 3)
+        arch_expr[0, :16] = torch.tensor([0.0, 0.0, 5e-4])  # forehead noise < 1.5e-3 must stay 0 residual
+        arch_expr[0, 16:24] = torch.tensor([0.0, 0.0, -0.05])  # active eyelid
+        # Keep mouth width unchanged -> oral displacement must match anchor skin displacement closely
+        with torch.no_grad():
+            out = net.deform_archetype(img_tok, g_ctx, alm[None], av, an, ap, ae, alm, 1, arch_expr=arch_expr)
+        oral_disp = out["pred_disp"][0, ap == 4]
+        self.assertLess((oral_disp - oral_disp.mean(dim=0, keepdim=True)).abs().max().item(), 0.08)
+        self.assertEqual(float(out["expr_residual"][0, 0, :16].abs().max().item()), 0.0)
+
+    def test_normalized_val_score_and_oral_chamfer_exclusion(self) -> None:
+        m = {
+            "router_acc": 1.0,
+            "ict_vert_l1": 0.02,
+            "ict_base_l1": 0.04,
+            "ict_lm_l1": 0.015,
+            "ict_base_lm_l1": 0.03,
+            "vipe_chamfer": 0.20,
+            "vipe_base_chamfer": 0.40,
+            "vipe_lm_l1": 0.05,
+            "vipe_base_lm_l1": 0.10,
+        }
+        # All error metrics are exactly 0.5x baseline -> score should equal 0.5
+        self.assertAlmostEqual(compute_val_score(m), 0.5, places=6)
+
+        pts = torch.randn(1, 32, 3) * 0.2
+        nrms = torch.nn.functional.normalize(torch.randn(1, 32, 3), dim=-1)
+        parts = torch.zeros(32, dtype=torch.long)
+        gt_parts = torch.zeros(1, 32, dtype=torch.long)
+        gt_parts[:, 24:] = 4  # oral points in GT
+        gt_pts_a = pts.clone()
+        gt_pts_b = pts.clone()
+        gt_pts_b[:, 24:] += 100.0  # huge perturbation ONLY on oral points
+
+        loss_a = part_chamfer_and_normal_loss(pts, nrms, parts, gt_pts_a, nrms, gt_parts)
+        loss_b = part_chamfer_and_normal_loss(pts, nrms, parts, gt_pts_b, nrms, gt_parts)
+        # Global Chamfer sees gt_pts_b, whereas per-part loop skips pid==4 safely without failing
+        self.assertTrue(torch.isfinite(loss_a) and torch.isfinite(loss_b))
+        # Also verify pred_parts==4 never adds extra part-specific penalty when isolated
+        p4_only_a = part_chamfer_and_normal_loss(pts, nrms, torch.full((32,), 4, dtype=torch.long), gt_pts_a, nrms, gt_parts)
+        p4_only_b = part_chamfer_and_normal_loss(pts, nrms, torch.full((32,), 4, dtype=torch.long), gt_pts_a, nrms, torch.zeros_like(gt_parts))
+        torch.testing.assert_close(p4_only_a, p4_only_b)
 
 
 if __name__ == "__main__":

@@ -81,9 +81,10 @@ def part_chamfer_and_normal_loss(
     matched_gt_n = torch.gather(gt_nrms, 1, idx_p2g.unsqueeze(-1).expand(-1, -1, 3))
     nrm_loss = (1.0 - (pred_nrms * matched_gt_n).sum(dim=-1)).mean()
 
-    # Part-specific matching for eyes (1, 2) and brows/lashes (3) so eyes align to eyes
+    # Part-specific matching for eyes (1, 2) and brows/lashes (3) so eyes align to eyes;
+    # exclude internal oral (4) so internal teeth/gums are never pulled toward external Chamfer targets.
     part_losses = []
-    for pid in (1, 2, 3, 4):
+    for pid in (1, 2, 3):
         pm = pred_parts == pid
         if not pm.any():
             continue
