@@ -24,7 +24,7 @@
 ---
 
 ## 3. 다중 토폴로지·스타일 분리 파츠 합법 코퍼스 (`data/ar_corpus_v2/`)
-단일 토폴로지 암기를 방지하기 위해 서로 다른 **203종 고유 토폴로지**(`train=1,479 / val=149 / test=108` + `held_out_eval=3`, 총 **1,739** 샘플; `<SYM_HALF>=1,395`, `<SYM_FULL>=344`; `<QUAD_LOW>=468`, `<QUAD_MID>=1,163`, `<QUAD_HIGH>=108`)를 결합합니다.
+단일 토폴로지 암기를 방지하기 위해 서로 다른 **203종 고유 토폴로지**(`train=1,481 / val=190 / test=149` + `held_out_eval=3`, 총 **1,823** 샘플; `<SYM_HALF>=1,399`, `<SYM_FULL>=424`; `<QUAD_LOW>=552`, `<QUAD_MID>=1,163`, `<QUAD_HIGH>=108`)를 결합하며, 모든 계열이 `train/val/test`에 고르게 배분됩니다.
 - **Objaverse 검증 리깅 다중 스타일 24종 (`CC-BY-4.0` / `CC0`)**: 애니메(9)·모비안(8)·퍼리/앤스로(4)·게임 스타일라이즈드(3) — glTF 직후 추출한 `uv_seam_edges` 보존 + 3종 비공개 토폴로지(`Kite HxH`, `Nazo`, `Dragon`) val/test 분리
 - **Objaverse 분리 눈 단독 헤드 2종 (`CC-BY-4.0`)**: `F3head`(퍼리) · `Goblin`(텍스처 의존 단일 메시 제외)
 - **Blender Studio Film Rigs (`CC-BY-4.0`)**: `ellie`, `jay`, `phil`, `rex`, `spring`, `victoria`, `studio_sprite` 7종 상용급 영화 토폴로지 + 변형

@@ -21,6 +21,9 @@ for f in best.pt latest.pt history.jsonl train.log lora.pt eval_comparison.json;
         FILES+=("${RUN_DIR}/${f}")
     fi
 done
+if [[ -d "${RUN_DIR}/previews" ]]; then
+    FILES+=("${RUN_DIR}/previews")
+fi
 
 if [[ ${#FILES[@]} -eq 0 ]]; then
     echo "No result files found in ${RUN_DIR}" >&2

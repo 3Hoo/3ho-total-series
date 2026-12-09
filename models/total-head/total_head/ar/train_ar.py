@@ -8,7 +8,7 @@ import math
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
@@ -18,7 +18,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from total_head.ar.model import TotalHeadARNet  # noqa: E402
+from total_head.ar.symmetry import mirror_half_to_full  # noqa: E402
 from total_head.ar.tokenizer import QuadStripTokenizer  # noqa: E402
+
+_PART_NAMES = ("skin", "eye_left", "eye_right", "brow_lash", "oral")
 
 
 class ARHeadDataset(Dataset):
@@ -141,6 +144,78 @@ def eval_ar_val(
     }
 
 
+def _write_mesh_obj(path: Path, verts: np.ndarray, faces: np.ndarray, face_parts: np.ndarray) -> None:
+    """Export canonical quad+tri mesh with part groups (`skin`, `eye_left`, ...) as a standard OBJ."""
+    lines = ["# TotalHead-AR v2 training preview"]
+    for v in verts:
+        lines.append(f"v {float(v[0]):.6f} {float(v[1]):.6f} {float(v[2]):.6f}")
+    for pid, gname in enumerate(_PART_NAMES):
+        mask = face_parts == pid
+        if not np.any(mask):
+            continue
+        lines.append(f"g {gname}")
+        for f in faces[mask]:
+            idx = [str(int(x) + 1) for x in f if int(x) >= 0]
+            if len(idx) >= 3:
+                lines.append("f " + " ".join(idx))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+@torch.no_grad()
+def save_training_preview(
+    net: TotalHeadARNet,
+    tok: QuadStripTokenizer,
+    preview_input: Path,
+    out_dir: Path,
+    epoch: int,
+    dev: torch.device,
+    n_points: int = 4096,
+) -> Dict[str, object]:
+    """Run deterministic half + full inference on a held-out sample and save .obj/.npz previews."""
+    d = dict(np.load(preview_input, allow_pickle=False))
+    arr = (d["hp_pts_nrms"] if "hp_pts_nrms" in d else d["pts_nrms"]).astype(np.float32)
+    rng = np.random.default_rng(2026)
+    sel = rng.choice(len(arr), size=n_points, replace=(len(arr) < n_points))
+    pc_t = torch.from_numpy(arr[sel][None]).to(dev)
+
+    net.eval()
+    prev_dir = out_dir / "previews"
+    prev_dir.mkdir(parents=True, exist_ok=True)
+    stats: Dict[str, object] = {}
+    for sym_mode in ("half", "full"):
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+            seq = net.generate(
+                pc_t,
+                tok,
+                max_new_tokens=net.max_seq_len - 3,
+                temperature=0.25,
+                top_p=0.90,
+                top_k=50,
+                sym_mode=sym_mode,
+                target_quads=1400,
+            )
+        eos_hit = len(seq) > 0 and seq[-1] == tok.EOS_TOKEN
+        rv, rf, rp = tok.decode(seq)
+        if tok.detect_sym_mode(seq) == "half":
+            fv, ff, fp = mirror_half_to_full(rv, rf, rp, seam_tol=0.004)
+        else:
+            fv, ff, fp = rv, rf, rp
+        stem = f"ep{epoch:03d}_{sym_mode}"
+        _write_mesh_obj(prev_dir / f"{stem}.obj", fv, ff, fp)
+        np.savez_compressed(
+            prev_dir / f"{stem}.npz",
+            vertices=fv.astype(np.float32),
+            faces=ff.astype(np.int32),
+            face_parts=fp.astype(np.uint8),
+            tokens=np.asarray(seq, dtype=np.int32),
+            sym_mode=np.asarray(sym_mode),
+        )
+        stats[f"preview_{sym_mode}_faces"] = int(len(ff))
+        stats[f"preview_{sym_mode}_eos"] = bool(eos_hit)
+    return stats
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-root", type=Path, default=ROOT / "data/ar_corpus_v2")
@@ -161,7 +236,15 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--resume", type=Path, default=None)
     ap.add_argument("--max-hours", type=float, default=0.0)
+    ap.add_argument("--preview-every", type=int, default=20, help="Export OBJ/NPZ previews every N epochs (0 disables)")
+    ap.add_argument("--preview-input", type=Path, default=None, help="Sample .npz for periodic preview export")
     args = ap.parse_args()
+
+    preview_input: Optional[Path] = args.preview_input
+    if preview_input is None:
+        cand = args.data_root / "samples/heldout_amarillo.npz"
+        if cand.exists():
+            preview_input = cand
 
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
@@ -173,6 +256,12 @@ def main() -> None:
     manifest = json.loads((args.data_root / "manifest.json").read_text(encoding="utf-8"))
     tok_meta = manifest["tokenizer"]
     vocab_size = int(tok_meta["vocab_size"])
+    tok = QuadStripTokenizer(
+        resolution=int(tok_meta["resolution"]),
+        block_size=int(tok_meta["block_size"]),
+        offset_size=int(tok_meta["offset_size"]),
+        half_mode=bool(tok_meta.get("half_mode", True)),
+    )
 
     train_meta = [s for s in manifest["samples"] if s["split"] == "train"]
     val_meta = [s for s in manifest["samples"] if s["split"] == "val"]
@@ -279,6 +368,11 @@ def main() -> None:
             if val_m["val_loss"] < best_val:
                 best_val = val_m["val_loss"]
                 torch.save(ckpt, args.out / "best.pt")
+
+        if args.preview_every > 0 and preview_input is not None and (ep % args.preview_every == 0 or ep == args.epochs or time_budget_hit):
+            prev_m = save_training_preview(net, tok, preview_input, args.out, ep, dev, n_points=args.n_points)
+            row.update(prev_m)
+            torch.cuda.empty_cache()
 
         with (args.out / "history.jsonl").open("a", encoding="utf-8") as f:
             f.write(json.dumps(row) + "\n")

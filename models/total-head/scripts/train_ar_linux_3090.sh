@@ -11,6 +11,7 @@ RUN_NAME="${1:-totalhead-ar-v2-3090}"
 EPOCHS="${EPOCHS:-120}"
 LR="${LR:-3e-4}"
 MAX_HOURS="${MAX_HOURS:-11.2}"
+PREVIEW_EVERY="${PREVIEW_EVERY:-20}"
 INIT_CKPT="${INIT_CKPT:-}"
 RUN_DIR="runs/${RUN_NAME}"
 mkdir -p "$RUN_DIR"
@@ -46,6 +47,7 @@ python total_head/ar/train_ar.py \
     --lr "$LR" \
     --grad-ckpt \
     --max-hours "$MAX_HOURS" \
+    --preview-every "$PREVIEW_EVERY" \
     "${RESUME_ARGS[@]}" \
     2>&1 | tee -a "${RUN_DIR}/train.log"
 

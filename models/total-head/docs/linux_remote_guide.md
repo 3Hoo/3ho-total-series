@@ -71,6 +71,7 @@ bash scripts/train_linux_3090.sh totalhead-base-v3-3090
    bash scripts/train_ar_linux_3090.sh totalhead-ar-v2-3090
    ```
    - `train_ar_linux_3090.sh`는 `d_model=512, n_layers=12, n_heads=8, max_seq_len=8192, batch_size=2, grad_accum=8, --grad-ckpt` 구성으로 24GB VRAM 내에서 안정적으로 학습하고, `11.2시간` 도달 시 자동 저장·압축 후 종료합니다.
+   - 학습 중 매 20에폭(`PREVIEW_EVERY=20`)마다 `runs/<RUN_NAME>/previews/epXXX_half.obj` 및 `epXXX_full.obj`(+`.npz`)가 자동 저장되며, [pack_results.sh](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/scripts/pack_results.sh)가 결과 아카이브에 함께 묶어 줍니다.
    - 추론 예시:
      - 대칭 반쪽 + 목표 1,400쿼드: `python total_head/ar/infer_ar.py best.pt input.glb out.npz --sym half --target-quads 1400`
      - 비대칭 전체 생성: `python total_head/ar/infer_ar.py best.pt input.glb out.npz --sym full --target-quads 1600`

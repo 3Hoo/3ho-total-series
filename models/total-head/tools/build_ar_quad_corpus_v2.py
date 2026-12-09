@@ -1147,36 +1147,43 @@ def main() -> None:
     has_mpfb_lod = "lod_half_faces" in md
     if has_mpfb_lod:
         nn_mlod = np.linalg.norm(md["lod_half_verts"][:, None, :] - m_base_c[None, :, :], axis=-1).argmin(axis=1)
+        nn_mlod_f = np.linalg.norm(md["lod_vertices"][:, None, :] - m_base_c[None, :, :], axis=-1).argmin(axis=1)
+    mpfb_use_lod_full = len(tok.encode(mfv0, mff, mfp, sym_mode="full", quad_bucket="mid")) > args.max_seq_len and ("lod_faces" in md)
 
-    for i in range(260):
-        sp = "train" if i < 230 else ("val" if i < 245 else "test")
-        if i == 0:
-            delta_orig = np.zeros_like(m_base_c)
+    def _sample_mpfb_delta() -> np.ndarray:
+        k_act = int(rng.integers(8, min(17, n_morphs)))
+        sel = rng.choice(n_morphs, size=k_act, replace=False)
+        w = rng.uniform(-0.55, 0.55, size=k_act).astype(np.float32)
+        return np.tensordot(w, m_basis_c[sel], axes=(0, 0))
+
+    for i in range(180):
+        sp = "train" if i < 150 else ("val" if i < 165 else "test")
+        delta_orig = np.zeros_like(m_base_c) if i == 0 else _sample_mpfb_delta()
+        wh = mhv0 + delta_orig[nn_half]
+        wh[:, 0] = np.where(np.abs(mhv0[:, 0]) < 1e-4, 0.0, np.maximum(wh[:, 0], 0.0))
+        if i > 0 and float(rng.random()) < 0.5:
+            wh = symmetric_anatomical_warp(wh, mhp, mhf, rng, strength=0.60, is_half=True)
         else:
-            k_act = int(rng.integers(8, min(17, n_morphs)))
-            sel = rng.choice(n_morphs, size=k_act, replace=False)
-            w = rng.uniform(-0.55, 0.55, size=k_act).astype(np.float32)
-            delta_orig = np.tensordot(w, m_basis_c[sel], axes=(0, 0))
+            wh = symmetric_anatomical_warp(wh, mhp, mhf, rng, strength=0.0, is_half=True)
+        sf, sff, sfp = mirror_half_to_full(wh, mhf, mhp)
+        add_sample(f"mpfb_h{i:04d}", "mpfb2", "mpfb2_base", "CC0-1.0", sp, "half", wh, mhf, mhp, sf, sff, sfp)
+        if has_mpfb_lod and (i < 32 or i >= 150 and i < 156 or i >= 165 and i < 171):
+            wl = md["lod_half_verts"] + delta_orig[nn_mlod]
+            wl[:, 0] = np.where(np.abs(md["lod_half_verts"][:, 0]) < 1e-4, 0.0, np.maximum(wl[:, 0], 0.0))
+            add_sample(f"mpfb_lod{i:04d}", "mpfb2", "mpfb2_base", "CC0-1.0", sp, "half", wl, md["lod_half_faces"], md["lod_half_parts"], sf, sff, sfp)
 
-        if i < 180:
-            wh = mhv0 + delta_orig[nn_half]
-            wh[:, 0] = np.where(np.abs(mhv0[:, 0]) < 1e-4, 0.0, np.maximum(wh[:, 0], 0.0))
-            if i > 0 and float(rng.random()) < 0.5:
-                wh = symmetric_anatomical_warp(wh, mhp, mhf, rng, strength=0.60, is_half=True)
-            else:
-                wh = symmetric_anatomical_warp(wh, mhp, mhf, rng, strength=0.0, is_half=True)
-            sf, sff, sfp = mirror_half_to_full(wh, mhf, mhp)
-            add_sample(f"mpfb_h{i:04d}", "mpfb2", "mpfb2_base", "CC0-1.0", sp, "half", wh, mhf, mhp, sf, sff, sfp)
-            if has_mpfb_lod and i < 40:
-                wl = md["lod_half_verts"] + delta_orig[nn_mlod]
-                wl[:, 0] = np.where(np.abs(md["lod_half_verts"][:, 0]) < 1e-4, 0.0, np.maximum(wl[:, 0], 0.0))
-                add_sample(f"mpfb_lod{i:04d}", "mpfb2", "mpfb2_base", "CC0-1.0", sp, "half", wl, md["lod_half_faces"], md["lod_half_parts"], sf, sff, sfp)
+    for j in range(80):
+        sp = "train" if j < 64 else ("val" if j < 72 else "test")
+        delta_orig = np.zeros_like(m_base_c) if j == 0 else _sample_mpfb_delta()
+        if mpfb_use_lod_full:
+            tv, tf, tp, nni = md["lod_vertices"], md["lod_faces"], md["lod_face_parts"], nn_mlod_f
         else:
-            wf = mfv0 + delta_orig[nn_full]
-            wf = asymmetric_anatomical_warp(wf, mfp, mff, rng, strength=0.80)
-            add_sample(f"mpfb_f{i:04d}", "mpfb2", "mpfb2_base", "CC0-1.0", sp, "full", wf, mff, mfp, wf, mff, mfp)
+            tv, tf, tp, nni = mfv0, mff, mfp, nn_full
+        wf = tv + delta_orig[nni]
+        wf = asymmetric_anatomical_warp(wf, tp, tf, rng, strength=0.80)
+        add_sample(f"mpfb_f{j:04d}", "mpfb2", "mpfb2_base", "CC0-1.0", sp, "full", wf, tf, tp, wf, tf, tp)
 
-    # --- 8. ICT-FaceKit Clean LOD (MIT, 200 samples: 160 half + 40 full) ---
+    # --- 8. ICT-FaceKit Clean LOD (MIT, 200 samples: 160 half + 40 full, balanced train/val/test) ---
     if "ict_lod_clean" in by_id:
         id_d = dict(np.load(by_id["ict_lod_clean"]["npz"], allow_pickle=False))
         ict_basis = dict(np.load(ROOT / "data/ict/ict_basis.npz", allow_pickle=False))
@@ -1192,26 +1199,29 @@ def main() -> None:
         has_ilod = "lod_faces" in id_d
         if has_ilod:
             nn_ilf = np.linalg.norm(id_d["lod_vertices"][:, None, :] - neut_cn[None, :, :], axis=-1).argmin(axis=1)
+        ict_use_l = len(tok.encode(ifv0, iff, ifp, sym_mode="full", quad_bucket="mid")) > args.max_seq_len and has_ilod
+        sigma = np.linspace(1.2, 0.55, 100, dtype=np.float32)
 
-        for i in range(200):
-            sp = "train" if i < 180 else ("val" if i < 190 else "test")
-            sigma = np.linspace(1.2, 0.55, 100, dtype=np.float32)
+        for i in range(160):
+            sp = "train" if i < 136 else ("val" if i < 148 else "test")
             w_id = np.clip(rng.normal(0.0, sigma), -2.5, 2.5).astype(np.float32) if i > 0 else np.zeros(100, dtype=np.float32)
             delta = np.tensordot(w_id, basis_cn, axes=(0, 0))
-            if i < 160:
-                wh = ihv0 + delta[nn_ih]
-                wh[:, 0] = np.where(np.abs(ihv0[:, 0]) < 1e-4, 0.0, np.maximum(wh[:, 0], 0.0))
-                wh = symmetric_anatomical_warp(wh, ihp, ihf, rng, strength=0.0, is_half=True)
-                sf, sff, sfp = mirror_half_to_full(wh, ihf, ihp)
-                ok = add_sample(f"ict_h{i:04d}", "ict_lod", "ict_lod_clean", "MIT", sp, "half", wh, ihf, ihp, sf, sff, sfp)
-                if ok and i == 0:
-                    preview_items.append({"tag": "ict_lod", "label": "HALF|ict_lod_clean", "verts": sf, "faces": sff})
-            else:
-                use_l = len(tok.encode(ifv0, iff, ifp, sym_mode="full", quad_bucket="mid")) > args.max_seq_len and has_ilod
-                tv, tf, tp, nni = (id_d["lod_vertices"], id_d["lod_faces"], id_d["lod_face_parts"], nn_ilf) if use_l else (ifv0, iff, ifp, nn_if)
-                wf = tv + delta[nni]
-                wf = asymmetric_anatomical_warp(wf, tp, tf, rng, strength=0.65)
-                add_sample(f"ict_f{i:04d}", "ict_lod", "ict_lod_clean", "MIT", sp, "full", wf, tf, tp, wf, tf, tp)
+            wh = ihv0 + delta[nn_ih]
+            wh[:, 0] = np.where(np.abs(ihv0[:, 0]) < 1e-4, 0.0, np.maximum(wh[:, 0], 0.0))
+            wh = symmetric_anatomical_warp(wh, ihp, ihf, rng, strength=0.0, is_half=True)
+            sf, sff, sfp = mirror_half_to_full(wh, ihf, ihp)
+            ok = add_sample(f"ict_h{i:04d}", "ict_lod", "ict_lod_clean", "MIT", sp, "half", wh, ihf, ihp, sf, sff, sfp)
+            if ok and i == 0:
+                preview_items.append({"tag": "ict_lod", "label": "HALF|ict_lod_clean", "verts": sf, "faces": sff})
+
+        for j in range(40):
+            sp = "train" if j < 32 else ("val" if j < 36 else "test")
+            w_id = np.clip(rng.normal(0.0, sigma), -2.5, 2.5).astype(np.float32) if j > 0 else np.zeros(100, dtype=np.float32)
+            delta = np.tensordot(w_id, basis_cn, axes=(0, 0))
+            tv, tf, tp, nni = (id_d["lod_vertices"], id_d["lod_faces"], id_d["lod_face_parts"], nn_ilf) if ict_use_l else (ifv0, iff, ifp, nn_if)
+            wf = tv + delta[nni]
+            wf = asymmetric_anatomical_warp(wf, tp, tf, rng, strength=0.65)
+            add_sample(f"ict_f{j:04d}", "ict_lod", "ict_lod_clean", "MIT", sp, "full", wf, tf, tp, wf, tf, tp)
 
     # --- 9. Held-Out Zero-Shot Evaluation (amarillo, rain, snow) with FIXED HP! ---
     for item in [e for e in extracted if e["family"] == "held_out_eval"]:
