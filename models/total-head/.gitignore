@@ -26,6 +26,13 @@ data/warped_anime/tokens/
 data/warped_anime/samples/
 data/warped_anime/*.png
 data/aug_sanity_sheet.png
+data/ar_corpus/meshes/
+data/ar_corpus/samples/
+data/ar_corpus/*.png
+data/ar_corpus_v2/meshes/
+data/ar_corpus_v2/samples/
+data/ar_corpus_v2/*.png
+data/raw/mpfb2/
 *.pt
 *.tar.gz
 *.sha256
