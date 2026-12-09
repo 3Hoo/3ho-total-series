@@ -1,0 +1,5 @@
+**/data/raw/
+**/runs/
+.venv/
+__pycache__/
+*.pyc
