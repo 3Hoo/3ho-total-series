@@ -1,0 +1,295 @@
+"""Train TotalHead-AR: Point-Cloud-Conditioned Native Quad Autoregressive Transformer."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+import time
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader, Dataset
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from total_head.ar.model import TotalHeadARNet  # noqa: E402
+from total_head.ar.tokenizer import QuadStripTokenizer  # noqa: E402
+
+
+class ARHeadDataset(Dataset):
+    """In-memory multi-topology quad-head dataset with synthetic Stage 1 noise/dropout augmentation."""
+
+    def __init__(
+        self,
+        samples_meta: List[Dict],
+        data_root: Path,
+        max_seq_len: int = 4096,
+        n_points: int = 4096,
+        augment: bool = True,
+        seed: int = 2026,
+    ) -> None:
+        self.max_seq_len = max_seq_len
+        self.n_points = n_points
+        self.augment = augment
+        self.rng = np.random.default_rng(seed)
+        self.items: List[Tuple[np.ndarray, np.ndarray, float]] = []
+
+        for s in samples_meta:
+            rel = Path(s["npz"].replace("\\", "/"))
+            p = data_root / "samples" / f"{s['id']}.npz"
+            if not p.exists():
+                if rel.parts and rel.parts[0] == "data" and len(rel.parts) >= 3 and rel.parts[1] in ("ar_corpus", "ar_corpus_v2"):
+                    p = data_root.joinpath(*rel.parts[2:])
+                else:
+                    p = ROOT / rel
+            d = np.load(p, allow_pickle=False)
+            toks = d["tokens"][:max_seq_len].astype(np.int32)
+            pts_nrms = d["pts_nrms"].astype(np.float16)  # (8192, 6)
+            tq = float(s.get("full_quads", int(d["full_quads"]) if "full_quads" in d else 0))
+            self.items.append((pts_nrms, toks, tq))
+
+    def __len__(self) -> int:
+        return len(self.items)
+
+    def __getitem__(self, idx: int) -> Tuple[torch.Tensor, torch.Tensor, float]:
+        pts_all, toks_raw, tq = self.items[idx]
+        toks = toks_raw.copy()
+        total_p = len(pts_all)
+        sel = self.rng.choice(total_p, size=self.n_points, replace=(total_p < self.n_points))
+        pc = pts_all[sel].astype(np.float32)
+
+        if self.augment and float(self.rng.random()) < 0.70:
+            # Simulate imperfect Stage 1 (TRELLIS/Marching-Cubes) highpoly point clouds
+            sigma_p = float(self.rng.uniform(0.001, 0.006))
+            sigma_n = float(self.rng.uniform(0.01, 0.045))
+            pc[:, :3] += self.rng.normal(0.0, sigma_p, size=(self.n_points, 3)).astype(np.float32)
+            nrm = pc[:, 3:6] + self.rng.normal(0.0, sigma_n, size=(self.n_points, 3)).astype(np.float32)
+            nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-8)
+            pc[:, 3:6] = nrm
+
+        if (
+            self.augment
+            and len(toks) > 2
+            and int(toks[1]) in (QuadStripTokenizer.SYM_HALF, QuadStripTokenizer.SYM_FULL)
+            and float(self.rng.random()) < 0.15
+        ):
+            # Target-quad conditioning dropout -> teaches <QUAD_AUTO> unconstrained generation
+            toks[2] = QuadStripTokenizer.QUAD_AUTO
+            tq = 0.0
+
+        return torch.from_numpy(pc), torch.from_numpy(toks.astype(np.int64)), float(tq)
+
+
+def collate_ar_batch(
+    batch: List[Tuple[torch.Tensor, torch.Tensor, float]],
+) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    pcs = torch.stack([b[0] for b in batch], dim=0)
+    tqs = torch.tensor([b[2] for b in batch], dtype=torch.float32)
+    max_len = max(int(b[1].shape[0]) for b in batch)
+    seqs = torch.zeros((len(batch), max_len), dtype=torch.long)  # PAD = 0
+    for i, (_, t, _) in enumerate(batch):
+        seqs[i, : len(t)] = t
+    return pcs, seqs, tqs
+
+
+def _prepare_ar_io(seqs: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+    inp = seqs[:, :-1]
+    tgt = seqs[:, 1:].clone()
+    if tgt.shape[1] >= 2:
+        is_v2 = (seqs[:, 1] == QuadStripTokenizer.SYM_HALF) | (seqs[:, 1] == QuadStripTokenizer.SYM_FULL)
+        if bool(is_v2.any()):
+            tgt[is_v2, :2] = QuadStripTokenizer.PAD_TOKEN
+    return inp, tgt
+
+
+@torch.no_grad()
+def eval_ar_val(
+    net: TotalHeadARNet,
+    val_loader: DataLoader,
+    dev: torch.device,
+) -> Dict[str, float]:
+    net.eval()
+    losses = []
+    correct, total = 0, 0
+    for pcs, seqs, tqs in val_loader:
+        pcs = pcs.to(dev, non_blocking=True)
+        seqs = seqs.to(dev, non_blocking=True)
+        tqs = tqs.to(dev, non_blocking=True)
+        inp, tgt = _prepare_ar_io(seqs)
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+            out = net(
+                pcs,
+                inp,
+                tgt,
+                target_quads=tqs,
+                pad_id=QuadStripTokenizer.PAD_TOKEN,
+                label_smoothing=0.0,
+            )
+        losses.append(float(out["loss"].item()))
+        preds = out["logits"].argmax(dim=-1)
+        valid = tgt != QuadStripTokenizer.PAD_TOKEN
+        correct += int((preds[valid] == tgt[valid]).sum().item())
+        total += int(valid.sum().item())
+    return {
+        "val_loss": float(np.mean(losses)) if losses else 0.0,
+        "val_tok_acc": float(correct / max(total, 1)),
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data-root", type=Path, default=ROOT / "data/ar_corpus_v2")
+    ap.add_argument("--out", type=Path, default=ROOT / "runs/totalhead-ar-v2")
+    ap.add_argument("--d-model", type=int, default=384)
+    ap.add_argument("--n-layers", type=int, default=8)
+    ap.add_argument("--n-heads", type=int, default=6)
+    ap.add_argument("--ffn-dim", type=int, default=1024)
+    ap.add_argument("--max-seq-len", type=int, default=8192)
+    ap.add_argument("--pc-latents", type=int, default=256)
+    ap.add_argument("--pc-self-layers", type=int, default=4)
+    ap.add_argument("--n-points", type=int, default=4096)
+    ap.add_argument("--batch-size", type=int, default=4)
+    ap.add_argument("--grad-accum", type=int, default=2)
+    ap.add_argument("--epochs", type=int, default=25)
+    ap.add_argument("--lr", type=float, default=3e-4)
+    ap.add_argument("--grad-ckpt", action="store_true")
+    ap.add_argument("--seed", type=int, default=2026)
+    ap.add_argument("--resume", type=Path, default=None)
+    ap.add_argument("--max-hours", type=float, default=0.0)
+    args = ap.parse_args()
+
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    dev = torch.device("cuda")
+    torch.set_float32_matmul_precision("high")
+    torch.cuda.set_per_process_memory_fraction(0.88)
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    manifest = json.loads((args.data_root / "manifest.json").read_text(encoding="utf-8"))
+    tok_meta = manifest["tokenizer"]
+    vocab_size = int(tok_meta["vocab_size"])
+
+    train_meta = [s for s in manifest["samples"] if s["split"] == "train"]
+    val_meta = [s for s in manifest["samples"] if s["split"] == "val"]
+    print(f"Loaded AR corpus from {args.data_root}: train={len(train_meta)}, val={len(val_meta)}, vocab={vocab_size}")
+
+    train_ds = ARHeadDataset(train_meta, args.data_root, max_seq_len=args.max_seq_len, n_points=args.n_points, augment=True, seed=args.seed)
+    val_ds = ARHeadDataset(val_meta, args.data_root, max_seq_len=args.max_seq_len, n_points=args.n_points, augment=False, seed=args.seed + 1)
+
+    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, drop_last=False, collate_fn=collate_ar_batch)
+    val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, drop_last=False, collate_fn=collate_ar_batch)
+
+    net = TotalHeadARNet(
+        vocab_size=vocab_size,
+        d_model=args.d_model,
+        n_layers=args.n_layers,
+        n_heads=args.n_heads,
+        ffn_dim=args.ffn_dim,
+        max_seq_len=args.max_seq_len,
+        pc_latents=args.pc_latents,
+        pc_self_layers=args.pc_self_layers,
+        dropout=0.05,
+        use_checkpoint=args.grad_ckpt,
+    ).to(dev)
+    n_params = sum(p.numel() for p in net.parameters())
+    print(f"TotalHeadARNet parameters: {n_params:,} (grad_ckpt={args.grad_ckpt})")
+
+    opt = torch.optim.AdamW(net.parameters(), lr=args.lr, weight_decay=0.05, betas=(0.9, 0.95))
+    total_opt_steps = max(1, math.ceil(len(train_loader) / args.grad_accum) * args.epochs)
+    warmup_steps = min(200, max(10, int(0.05 * total_opt_steps)))
+
+    def lr_lambda(step: int) -> float:
+        if step < warmup_steps:
+            return float(step + 1) / float(warmup_steps)
+        prog = float(step - warmup_steps) / float(max(1, total_opt_steps - warmup_steps))
+        return max(0.05, 0.5 * (1.0 + math.cos(math.pi * min(1.0, prog))))
+
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda)
+
+    start_ep = 1
+    best_val = float("inf")
+    if args.resume and args.resume.exists():
+        ck = torch.load(args.resume, map_location="cpu", weights_only=True)
+        net.load_state_dict(ck["model"])
+        if "opt" in ck:
+            opt.load_state_dict(ck["opt"])
+        if "sched" in ck:
+            sched.load_state_dict(ck["sched"])
+        start_ep = int(ck.get("epoch", 0)) + 1
+        best_val = float(ck.get("best_val", float("inf")))
+        print(f"Resumed AR training from {args.resume} at epoch {start_ep}")
+
+    t0 = time.perf_counter()
+    for ep in range(start_ep, args.epochs + 1):
+        net.train()
+        opt.zero_grad(set_to_none=True)
+        ep_losses = []
+        for step_i, (pcs, seqs, tqs) in enumerate(train_loader):
+            pcs = pcs.to(dev, non_blocking=True)
+            seqs = seqs.to(dev, non_blocking=True)
+            tqs = tqs.to(dev, non_blocking=True)
+            inp, tgt = _prepare_ar_io(seqs)
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                out = net(
+                    pcs,
+                    inp,
+                    tgt,
+                    target_quads=tqs,
+                    pad_id=QuadStripTokenizer.PAD_TOKEN,
+                    label_smoothing=0.02,
+                )
+                loss = out["loss"] / float(args.grad_accum)
+            loss.backward()
+            ep_losses.append(float(out["loss"].detach()))
+
+            if (step_i + 1) % args.grad_accum == 0 or (step_i + 1) == len(train_loader):
+                torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
+                opt.step()
+                sched.step()
+                opt.zero_grad(set_to_none=True)
+
+        elapsed_h = (time.perf_counter() - t0) / 3600.0
+        time_budget_hit = args.max_hours > 0.0 and elapsed_h >= args.max_hours
+        row = {
+            "epoch": ep,
+            "train_loss": float(np.mean(ep_losses)),
+            "lr": float(opt.param_groups[0]["lr"]),
+            "elapsed_s": time.perf_counter() - t0,
+        }
+        if ep == 1 or ep % 5 == 0 or ep == args.epochs or time_budget_hit:
+            val_m = eval_ar_val(net, val_loader, dev)
+            row.update(val_m)
+            ckpt = {
+                "ar_version": 2,
+                "epoch": ep,
+                "model": net.state_dict(),
+                "opt": opt.state_dict(),
+                "sched": sched.state_dict(),
+                "best_val": min(best_val, val_m["val_loss"]),
+                "metrics": row,
+                "config": net.config_dict(),
+                "tokenizer": tok_meta,
+            }
+            torch.save(ckpt, args.out / "latest.pt")
+            if val_m["val_loss"] < best_val:
+                best_val = val_m["val_loss"]
+                torch.save(ckpt, args.out / "best.pt")
+
+        with (args.out / "history.jsonl").open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row) + "\n")
+        print(json.dumps(row), flush=True)
+        if time_budget_hit:
+            msg = {"stopped_for_time_budget": True, "epoch": ep, "elapsed_hours": elapsed_h}
+            with (args.out / "history.jsonl").open("a", encoding="utf-8") as f:
+                f.write(json.dumps(msg) + "\n")
+            print(json.dumps(msg), flush=True)
+            break
+
+
+if __name__ == "__main__":
+    main()
