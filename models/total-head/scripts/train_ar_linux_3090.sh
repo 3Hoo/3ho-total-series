@@ -57,3 +57,33 @@ if [[ -n "${RCLONE_DEST:-}" ]]; then
     echo "Uploading packaged AR results to ${RCLONE_DEST}..."
     rclone copy transfer/ "${RCLONE_DEST}" --include "totalhead-results-${RUN_NAME}-*" --progress
 fi
+
+if [[ -n "${HF_RESULTS_REPO:-}" ]]; then
+    echo "Uploading newest AR results to Hugging Face dataset ${HF_RESULTS_REPO}..."
+    python - "$HF_RESULTS_REPO" "$RUN_NAME" <<'PY'
+import glob, os, subprocess, sys
+from pathlib import Path
+
+repo_id, run_name = sys.argv[1], sys.argv[2]
+try:
+    from huggingface_hub import HfApi
+except ImportError:
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "huggingface_hub"], check=True)
+    from huggingface_hub import HfApi
+
+tars = sorted(glob.glob(f"transfer/totalhead-results-{run_name}-*.tar.gz"))
+if not tars:
+    raise SystemExit(f"No result tarball found for {run_name}")
+latest_tar = Path(tars[-1])
+latest_sha = latest_tar.with_suffix("").with_suffix(".sha256")
+api = HfApi(token=os.environ.get("HF_TOKEN") or None)
+for fpath in [p for p in (latest_tar, latest_sha) if p.is_file()]:
+    print(f"Uploading {fpath.name} -> {repo_id}/results/{fpath.name}")
+    api.upload_file(
+        path_or_fileobj=str(fpath),
+        path_in_repo=f"results/{fpath.name}",
+        repo_id=repo_id,
+        repo_type="dataset",
+    )
+PY
+fi

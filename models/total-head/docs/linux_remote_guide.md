@@ -72,6 +72,27 @@ bash scripts/train_linux_3090.sh totalhead-base-v3-3090
    ```
    - `train_ar_linux_3090.sh`는 `d_model=512, n_layers=12, n_heads=8, max_seq_len=8192, batch_size=2, grad_accum=8, --grad-ckpt` 구성으로 24GB VRAM 내에서 안정적으로 학습하고, `11.2시간` 도달 시 자동 저장·압축 후 종료합니다.
    - 학습 중 매 20에폭(`PREVIEW_EVERY=20`)마다 `runs/<RUN_NAME>/previews/epXXX_half.obj` 및 `epXXX_full.obj`(+`.npz`)가 자동 저장되며, [pack_results.sh](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/scripts/pack_results.sh)가 결과 아카이브에 함께 묶어 줍니다.
+
+---
+
+## 3-C. Hugging Face Private Dataset (`3Ho/totalhead-ar-v2`) 연동 워크플로우 (권장)
+
+Google Drive OAuth 브라우저 인증 없이 Hugging Face Private Dataset을 통해 번들 다운로드 및 결과 자동 업로드를 수행합니다.
+
+```bash
+export HF_TOKEN="<YOUR_HF_WRITE_TOKEN>"
+
+# 1) 부트스트랩 스크립트만 먼저 받고 실행 (다운로드 + SHA-256 검증 + 압축 해제)
+curl -fL -H "Authorization: Bearer ${HF_TOKEN}" \
+  -o download_from_hf.sh \
+  "https://huggingface.co/datasets/3Ho/totalhead-ar-v2/resolve/main/download_from_hf.sh"
+bash download_from_hf.sh --repo 3Ho/totalhead-ar-v2 --tag ar-v2 --dest ./total-head-ar-v2
+
+# 2) 환경 구성 + Full AR v2 (55M) 학습 + 완료 시 results/ 자동 업로드
+cd total-head-ar-v2
+bash scripts/linux_bootstrap.sh
+HF_RESULTS_REPO="3Ho/totalhead-ar-v2" bash scripts/train_ar_linux_3090.sh totalhead-ar-v2-3090
+```
    - 추론 예시:
      - 대칭 반쪽 + 목표 1,400쿼드: `python total_head/ar/infer_ar.py best.pt input.glb out.npz --sym half --target-quads 1400`
      - 비대칭 전체 생성: `python total_head/ar/infer_ar.py best.pt input.glb out.npz --sym full --target-quads 1600`
