@@ -175,10 +175,14 @@ def _extract_mpfb2_uv_sample() -> Dict | None:
     return _pack_skin_seam_sample(v_bl, np.asarray(faces_pad, dtype=np.int32), seam_pairs)
 
 
-def extract_blender_uv_skins(raw_cache_dir: Path, vipe_limit: int = 45) -> List[Dict]:
-    """Run one headless Blender pass to extract Skin + artist UV seams from Studio, HumanBase, VIPE, and Held-Out."""
-    idx_json = raw_cache_dir / "blender_uv_skins.json"
-    if idx_json.exists():
+def extract_blender_uv_skins(
+    raw_cache_dir: Path,
+    vipe_limit: int = 120,
+    rebuild_cache: bool = False,
+) -> List[Dict]:
+    """Run one headless Blender pass to extract Skin + artist UV seams from Studio, HumanBase, Objaverse_cc, ICT, VIPE, and Held-Out."""
+    idx_json = raw_cache_dir / "blender_uv_skins_v3.json"
+    if idx_json.exists() and not rebuild_cache:
         return json.loads(idx_json.read_text(encoding="utf-8"))
 
     raw_cache_dir.mkdir(parents=True, exist_ok=True)
@@ -189,6 +193,34 @@ def extract_blender_uv_skins(raw_cache_dir: Path, vipe_limit: int = 45) -> List[
         if (ROOT / "data/raw/vipe" / f"{s['id']}.vrm").exists()
     ]
 
+    # Curated Objaverse-CC heads (44 verified GLBs with clean UV maps)
+    occ_root = ROOT / "data/raw/objaverse_cc"
+    occ_cm = json.loads((occ_root / "curated_manifest.json").read_text(encoding="utf-8"))["accepted"]
+    occ_ex = json.loads((occ_root / "extra_mobian_anthro_passed.json").read_text(encoding="utf-8"))
+    occ_val_cats = {"anime_head", "game_stylized_head", "human_real_head", "mobian_cartoon_head"}
+    seen_val_cats: Set[str] = set()
+    objaverse_cc_items = []
+    for item in {x["uid"]: x for x in (occ_cm + occ_ex)}.values():
+        cat = str(item["category"])
+        glb_p = occ_root / "glbs" / cat / f"{item['uid']}.glb"
+        if not glb_p.exists():
+            continue
+        if cat in occ_val_cats and cat not in seen_val_cats:
+            sp = "val"
+            seen_val_cats.add(cat)
+        else:
+            sp = "train"
+        lic = "CC0-1.0" if str(item.get("license", "by")).lower() == "cc0" else "CC-BY-4.0"
+        objaverse_cc_items.append({
+            "id": f"uv_occ_{item['uid'][:8]}",
+            "family": f"objaverse_cc_{cat}",
+            "license": lic,
+            "split": sp,
+            "glb": str(glb_p.resolve()),
+            "flipped_init": bool(item.get("flipped_init", False)),
+        })
+
+    ict_obj = ROOT / "data/raw/ict-facekit/FaceXModel/generic_neutral_mesh.obj"
     cfg = {
         "out_dir": str(raw_cache_dir.resolve()),
         "human_base": str(CHAR_TOPO_RAW / "human-base-meshes-v1.4.1/human_base_meshes_bundle.blend"),
@@ -205,6 +237,8 @@ def extract_blender_uv_skins(raw_cache_dir: Path, vipe_limit: int = 45) -> List[
             ("rain", str(RIG_GRAPH_RAW / "native-head-sources/rain-v4/rain-v4.blend"), "heldout_ccby"),
             ("snow", str(CHAR_TOPO_RAW / "snow-v2/snow_v02.blend"), "heldout_ccby"),
         ],
+        "objaverse_cc": objaverse_cc_items,
+        "ict_obj": str(ict_obj.resolve()) if ict_obj.exists() else None,
         "vipe_candidates": vipe_candidates,
     }
     tmp = Path(tempfile.mkdtemp(prefix="uv_seam_ext_"))
@@ -227,6 +261,49 @@ def _rk(co):
 def _ek(ka, kb):
     return (ka, kb) if ka <= kb else (kb, ka)
 
+def _has_uv_jump(e, uv_lay):
+    if uv_lay is None or len(e.link_faces) != 2:
+        return False
+    f0, f1 = e.link_faces[0], e.link_faces[1]
+    v0, v1 = e.verts[0], e.verts[1]
+    l0_a = next((l for l in f0.loops if l.vert == v0), None)
+    l1_a = next((l for l in f1.loops if l.vert == v0), None)
+    l0_b = next((l for l in f0.loops if l.vert == v1), None)
+    l1_b = next((l for l in f1.loops if l.vert == v1), None)
+    if l0_a and l1_a and (l0_a[uv_lay].uv - l1_a[uv_lay].uv).length > 1e-4:
+        return True
+    if l0_b and l1_b and (l0_b[uv_lay].uv - l1_b[uv_lay].uv).length > 1e-4:
+        return True
+    return False
+
+def _keep_largest_component(bm, min_faces=120):
+    from collections import deque as _dq
+    v_to_f = {{}}
+    for f in bm.faces:
+        for v in f.verts:
+            v_to_f.setdefault(_rk(v.co), []).append(f)
+    seen_f = set()
+    best_comp = []
+    for f0 in bm.faces:
+        if f0 in seen_f:
+            continue
+        comp = []; q = _dq([f0]); seen_f.add(f0)
+        while q:
+            cf = q.popleft(); comp.append(cf)
+            for v in cf.verts:
+                for nf in v_to_f.get(_rk(v.co), ()):
+                    if nf not in seen_f:
+                        seen_f.add(nf); q.append(nf)
+        if len(comp) > len(best_comp):
+            best_comp = comp
+    if len(best_comp) < min_faces:
+        return False
+    bc_set = set(best_comp)
+    drop_f = [f for f in bm.faces if f not in bc_set]
+    if drop_f:
+        bmesh.ops.delete(bm, geom=drop_f, context="FACES")
+    return True
+
 def _extract_skin_and_uv_seams(bm, max_faces=2800):
     uv_lay = bm.loops.layers.uv.active
     seam_coord_pairs = set()
@@ -234,21 +311,10 @@ def _extract_skin_and_uv_seams(bm, max_faces=2800):
 
     for e in bm.edges:
         kpair = _ek(_rk(e.verts[0].co), _rk(e.verts[1].co))
-        if e.seam:
+        if e.seam or _has_uv_jump(e, uv_lay):
             seam_coord_pairs.add(kpair)
         if len(e.link_faces) == 1:
             bnd_pairs[kpair] += 1
-        elif len(e.link_faces) == 2 and uv_lay is not None:
-            f0, f1 = e.link_faces[0], e.link_faces[1]
-            v0, v1 = e.verts[0], e.verts[1]
-            l0_a = next((l for l in f0.loops if l.vert == v0), None)
-            l1_a = next((l for l in f1.loops if l.vert == v0), None)
-            l0_b = next((l for l in f0.loops if l.vert == v1), None)
-            l1_b = next((l for l in f1.loops if l.vert == v1), None)
-            if l0_a and l1_a and (l0_a[uv_lay].uv - l1_a[uv_lay].uv).length > 1e-4:
-                seam_coord_pairs.add(kpair)
-            elif l0_b and l1_b and (l0_b[uv_lay].uv - l1_b[uv_lay].uv).length > 1e-4:
-                seam_coord_pairs.add(kpair)
 
     for kpair, cnt in bnd_pairs.items():
         if cnt >= 2:
@@ -264,7 +330,11 @@ def _extract_skin_and_uv_seams(bm, max_faces=2800):
         angle_face_threshold=1.05, angle_shape_threshold=1.05,
     )
 
-    # Optionally UNSUBDIV once only if ultra-dense (> 4500), matching nearest seam midpoints cleanly
+    # Mark e.seam BEFORE UNSUBDIV so Blender preserves seam flags and UV loops across decimation
+    for e in bm.edges:
+        if _ek(_rk(e.verts[0].co), _rk(e.verts[1].co)) in seam_coord_pairs:
+            e.seam = True
+
     if len(bm.faces) > max_faces:
         tme = bpy.data.meshes.new("tmp_dec")
         bm.to_mesh(tme)
@@ -273,7 +343,7 @@ def _extract_skin_and_uv_seams(bm, max_faces=2800):
         bpy.context.view_layer.objects.active = to
         mod = to.modifiers.new("Dec", "DECIMATE")
         mod.decimate_type = "UNSUBDIV"
-        mod.iterations = 2
+        mod.iterations = 4 if len(bm.faces) > 12000 else 2
         bpy.ops.object.modifier_apply(modifier="Dec")
         bm.clear()
         bm.from_mesh(tme)
@@ -286,8 +356,8 @@ def _extract_skin_and_uv_seams(bm, max_faces=2800):
         bpy.data.meshes.remove(tme)
 
     bm.verts.index_update()
+    uv_lay = bm.loops.layers.uv.active
     verts = np.asarray([[float(v.co.x), float(v.co.y), float(v.co.z)] for v in bm.verts], dtype=np.float32)
-    coord_by_vid = [_rk(v.co) for v in bm.verts]
     faces = []
     for f in bm.faces:
         vs = [int(v.index) for v in f.verts]
@@ -301,8 +371,8 @@ def _extract_skin_and_uv_seams(bm, max_faces=2800):
 
     seam_edges = []
     for e in bm.edges:
-        a, b = int(e.verts[0].index), int(e.verts[1].index)
-        if _ek(coord_by_vid[a], coord_by_vid[b]) in seam_coord_pairs:
+        if e.seam or _has_uv_jump(e, uv_lay):
+            a, b = int(e.verts[0].index), int(e.verts[1].index)
             seam_edges.append([min(a, b), max(a, b)])
     if len(seam_edges) < 6 or len(faces) < 100:
         return None
@@ -342,8 +412,15 @@ for i, (sid, nm, crop) in enumerate(hb_specs):
 # 2. Blender Studio (6 film rigs)
 for i, (bid, fpath, head_name) in enumerate(cfg["blender_studio"]):
     bpy.ops.wm.open_mainfile(filepath=fpath)
-    if head_name not in bpy.data.objects: continue
-    o = bpy.data.objects[head_name]
+    o = bpy.data.objects.get(head_name)
+    if o is None:
+        o = max(
+            [obj for obj in bpy.data.objects if obj.type == "MESH" and "head" in obj.name.lower()],
+            key=lambda obj: len(obj.data.polygons),
+            default=None,
+        )
+    if o is None:
+        continue
     bm = bmesh.new(); bm.from_mesh(o.data)
     bmesh.ops.transform(bm, matrix=o.matrix_world, verts=bm.verts)
     if "victoria" in bid:
@@ -404,35 +481,57 @@ for vc in cfg["vipe_candidates"]:
             bmesh.ops.delete(bm, geom=del_f, context="FACES")
         bmesh.ops.transform(bm, matrix=body_obj.matrix_world, verts=bm.verts)
         # Keep only the largest connected geometric component (Head Skin, dropping detached eyes/brows/teeth)
-        from collections import deque as _dq
-        v_to_f = {{}}
-        for f in bm.faces:
-            for v in f.verts:
-                v_to_f.setdefault(_rk(v.co), []).append(f)
-        seen_f = set()
-        best_comp = []
-        for f0 in bm.faces:
-            if f0 in seen_f: continue
-            comp = []; q = _dq([f0]); seen_f.add(f0)
-            while q:
-                cf = q.popleft(); comp.append(cf)
-                for v in cf.verts:
-                    for nf in v_to_f.get(_rk(v.co), ()):
-                        if nf not in seen_f:
-                            seen_f.add(nf); q.append(nf)
-            if len(comp) > len(best_comp):
-                best_comp = comp
-        if len(best_comp) >= 120:
-            bc_set = set(best_comp)
-            drop_f = [f for f in bm.faces if f not in bc_set]
-            if drop_f:
-                bmesh.ops.delete(bm, geom=drop_f, context="FACES")
+        if _keep_largest_component(bm, min_faces=120):
             _save(f"uv_{{vc['id']}}", "vipe", "CC-BY-4.0", vc["split"], _extract_skin_and_uv_seams(bm, max_faces=4500))
         bm.free()
     except Exception as ex:
         print("VIPE UV skip", vc["id"], ex)
 
-idx_json = out_dir / "blender_uv_skins.json"
+# 5. Objaverse-CC Curated Heads (44 verified GLBs)
+for occ in cfg["objaverse_cc"]:
+    try:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.import_scene.gltf(filepath=occ["glb"])
+        meshes = [o for o in bpy.data.objects if o.type == "MESH" and len(o.data.polygons) > 0]
+        if not meshes:
+            continue
+        skin_meshes = [o for o in meshes if not NON_SKIN_RE.search(o.name)] or meshes
+        bm = bmesh.new()
+        for mo in skin_meshes:
+            if len(mo.data.uv_layers) > 0:
+                mo.data.uv_layers[0].name = "UVMap"
+            tbm = bmesh.new(); tbm.from_mesh(mo.data)
+            bmesh.ops.transform(tbm, matrix=mo.matrix_world, verts=tbm.verts)
+            tme = bpy.data.meshes.new("_tmp_join"); tbm.to_mesh(tme); tbm.free()
+            bm.from_mesh(tme)
+            bpy.data.meshes.remove(tme)
+        if occ.get("flipped_init"):
+            for vv in bm.verts:
+                vv.co.x = -vv.co.x
+                vv.co.y = -vv.co.y
+        if _keep_largest_component(bm, min_faces=120):
+            _save(occ["id"], occ["family"], occ["license"], occ["split"], _extract_skin_and_uv_seams(bm, max_faces=3200))
+        bm.free()
+    except Exception as ex:
+        print("Objaverse_cc UV skip", occ["id"], ex)
+
+# 6. ICT-FaceKit Studio Neutral Head (UNSUBDIV + UV Seam preserve)
+if cfg.get("ict_obj"):
+    try:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.wm.obj_import(filepath=cfg["ict_obj"])
+        meshes = [o for o in bpy.data.objects if o.type == "MESH" and len(o.data.polygons) > 0]
+        if meshes:
+            mo = max(meshes, key=lambda o: len(o.data.polygons))
+            bm = bmesh.new(); bm.from_mesh(mo.data)
+            bmesh.ops.transform(bm, matrix=mo.matrix_world, verts=bm.verts)
+            if _keep_largest_component(bm, min_faces=120):
+                _save("uv_ict_neutral", "ict_facekit", "ICT-Research", "train", _extract_skin_and_uv_seams(bm, max_faces=2800))
+            bm.free()
+    except Exception as ex:
+        print("ICT UV skip", ex)
+
+idx_json = out_dir / "blender_uv_skins_v3.json"
 idx_json.write_text(json.dumps(results, indent=2), encoding="utf-8")
 print(f"Extracted {{len(results)}} Blender UV Skin samples")
 """
@@ -444,7 +543,8 @@ print(f"Extracted {{len(results)}} Blender UV Skin samples")
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--vipe-limit", type=int, default=45)
+    ap.add_argument("--vipe-limit", type=int, default=120)
+    ap.add_argument("--rebuild-cache", action="store_true")
     args = ap.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -521,7 +621,7 @@ def main() -> None:
     record("uv_mpfb2_base", "mpfb2", "CC0-1.0", "train", _extract_mpfb2_uv_sample())
 
     # 3. Blender Studio, HumanBase, VIPE VRMs, Held-Out
-    bl_items = extract_blender_uv_skins(raw_cache_dir, vipe_limit=args.vipe_limit)
+    bl_items = extract_blender_uv_skins(raw_cache_dir, vipe_limit=args.vipe_limit, rebuild_cache=args.rebuild_cache)
     for it in bl_items:
         bd = dict(np.load(it["npz"], allow_pickle=False))
         spairs = {(int(a), int(b)) for a, b in bd["seam_edges"]}

@@ -97,7 +97,9 @@ class TestStage1AndUV(unittest.TestCase):
         self.assertEqual(g["edge_face_pairs"].shape, (n_e, 2))
         self.assertEqual(g["sym_edge_idx"].shape, (n_e,))
 
-        net = UVSeamEdgeGNN(in_dim=EDGE_FEAT_DIM, dim=64, n_layers=3, dropout=0.0)
+        net = UVSeamEdgeGNN(
+            in_dim=EDGE_FEAT_DIM, dim=64, n_layers=3, dropout=0.0, global_attn_every=3, n_heads=4
+        )
         dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         net = net.to(dev)
         ef = torch.from_numpy(g["edge_feats"]).to(dev)
@@ -119,6 +121,22 @@ class TestStage1AndUV(unittest.TestCase):
         self.assertGreater(gsum, 0.0)
         chart_grad = sum(p.grad.abs().sum().item() for p in net.chart_proj.parameters() if p.grad is not None)
         self.assertGreater(chart_grad, 0.0)
+        attn_grad = sum(p.grad.abs().sum().item() for p in net.global_blocks.parameters() if p.grad is not None)
+        self.assertGreater(attn_grad, 0.0)
+
+        # Verify bf16 autocast forward+backward parity (ensures index_add_ dtypes match)
+        net.zero_grad(set_to_none=True)
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(dev.type == "cuda")):
+            logits_b, adj_cos_b, _ = net(
+                ef, asrc, adst, edge_face_pairs=efp, num_faces=len(f_arr), return_chart_sim=True
+            )
+            loss_b = (
+                torch.nn.functional.binary_cross_entropy_with_logits(logits_b.float(), tgt)
+                + 0.1 * adj_cos_b.float().pow(2).mean()
+            )
+        self.assertTrue(torch.isfinite(loss_b))
+        loss_b.backward()
+        self.assertGreater(sum(p.grad.abs().sum().item() for p in net.parameters() if p.grad is not None), 0.0)
 
     def test_tiny_uv_island_merge(self) -> None:
         from total_head.uv.unwrap_blender import _face_charts_from_seams, _merge_tiny_uv_islands

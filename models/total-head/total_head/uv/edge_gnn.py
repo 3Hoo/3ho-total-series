@@ -17,12 +17,13 @@ def _sigmoid_np(x: np.ndarray) -> np.ndarray:
     return 1.0 / (1.0 + np.exp(-np.clip(x, -30.0, 30.0)))
 
 
-def build_edge_graph(verts: np.ndarray, faces: np.ndarray) -> Dict[str, np.ndarray]:
+def build_edge_graph(verts: np.ndarray, faces: np.ndarray, compute_sym: bool = True) -> Dict[str, np.ndarray]:
     """Build undirected edge graph, 22-dim artist-cue features, and topology descriptors.
 
     Args:
         verts: (V, 3) float32 canonical Skin vertices (+Z up, -Y front, +X left).
         faces: (F, 4) int32 -1-padded quad/tri Skin faces (or (F, 3) tris).
+        compute_sym: Whether to compute O(E^2) mirrored edge indices (skip during geometry aug).
     Returns:
         Dict with:
           edges: (E, 2) int32 sorted vertex index pairs (u < v)
@@ -205,11 +206,14 @@ def build_edge_graph(verts: np.ndarray, faces: np.ndarray) -> Dict[str, np.ndarr
         adj_dst = np.asarray(dst_list, dtype=np.int64)
 
     # Exact X-mirrored nearest edge index (within 0.08 radius)
-    mir_mid = mid.copy()
-    mir_mid[:, 0] = -mir_mid[:, 0]
-    dm_sym = np.linalg.norm(mir_mid[:, None, :] - mid[None, :, :], axis=-1)
-    nn_sym = dm_sym.argmin(axis=1)
-    sym_edge_idx = np.where(dm_sym[np.arange(n_e), nn_sym] < 0.08, nn_sym, -1).astype(np.int64)
+    if compute_sym:
+        mir_mid = mid.copy()
+        mir_mid[:, 0] = -mir_mid[:, 0]
+        dm_sym = np.linalg.norm(mir_mid[:, None, :] - mid[None, :, :], axis=-1)
+        nn_sym = dm_sym.argmin(axis=1)
+        sym_edge_idx = np.where(dm_sym[np.arange(n_e), nn_sym] < 0.08, nn_sym, -1).astype(np.int64)
+    else:
+        sym_edge_idx = np.full(n_e, -1, dtype=np.int64)
 
     feats = np.concatenate(
         [
@@ -296,12 +300,12 @@ class _EdgeMPBlock(nn.Module):
             dst_feat = x[adj_dst]
             pair = torch.cat([dst_feat, src_feat - dst_feat], dim=-1)
             msg = torch.sigmoid(self.gate_lin(pair)) * self.msg_lin(pair)
-            agg = torch.zeros_like(x)
-            deg = torch.zeros((x.shape[0], 1), device=x.device, dtype=x.dtype)
+            agg = torch.zeros(x.shape, device=x.device, dtype=msg.dtype)
+            deg = torch.zeros((x.shape[0], 1), device=x.device, dtype=msg.dtype)
             agg.index_add_(0, adj_dst, msg)
-            ones = torch.ones((len(adj_dst), 1), device=x.device, dtype=x.dtype)
+            ones = torch.ones((len(adj_dst), 1), device=x.device, dtype=msg.dtype)
             deg.index_add_(0, adj_dst, ones)
-            agg = agg / deg.clamp_min(1.0)
+            agg = (agg / deg.clamp_min(1.0)).to(x.dtype)
         else:
             agg = torch.zeros_like(x)
         h = h + self.drop(self.out_lin(agg))
@@ -311,21 +315,74 @@ class _EdgeMPBlock(nn.Module):
         return h
 
 
-class UVSeamEdgeGNN(nn.Module):
-    """Lightweight (~2.5M param) Edge-GNN predicting Skin UV seam logits and face-chart embeddings."""
+class _GlobalEdgeAttnBlock(nn.Module):
+    """Global Multi-Head Self-Attention + SwiGLU FFN connecting all edges (head-level loops & symmetry)."""
 
-    def __init__(self, in_dim: int = EDGE_FEAT_DIM, dim: int = 192, n_layers: int = 6, dropout: float = 0.05) -> None:
+    def __init__(self, dim: int, n_heads: int = 4, dropout: float = 0.15) -> None:
+        super().__init__()
+        if dim % n_heads != 0:
+            raise ValueError(f"dim ({dim}) must be divisible by n_heads ({n_heads})")
+        self.dim = dim
+        self.n_heads = n_heads
+        self.head_dim = dim // n_heads
+        self.dropout = dropout
+        self.norm1 = _EdgeRMSNorm(dim)
+        self.qkv = nn.Linear(dim, dim * 3, bias=False)
+        self.proj = nn.Linear(dim, dim, bias=False)
+        self.drop = nn.Dropout(dropout)
+
+        self.norm2 = _EdgeRMSNorm(dim)
+        ffn_h = int(dim * 2)
+        self.w_gate = nn.Linear(dim, ffn_h, bias=False)
+        self.w_up = nn.Linear(dim, ffn_h, bias=False)
+        self.w_down = nn.Linear(ffn_h, dim, bias=False)
+
+    def forward(self, h: torch.Tensor) -> torch.Tensor:
+        e_cnt, dim = h.shape
+        if e_cnt > 0:
+            x = self.norm1(h)
+            qkv = self.qkv(x).view(1, e_cnt, 3, self.n_heads, self.head_dim).permute(2, 0, 3, 1, 4)
+            q, k, v = qkv[0], qkv[1], qkv[2]
+            out = F.scaled_dot_product_attention(q, k, v, dropout_p=self.dropout if self.training else 0.0)
+            out = out.transpose(1, 2).contiguous().view(e_cnt, dim)
+            h = h + self.drop(self.proj(out))
+        y = self.norm2(h)
+        h = h + self.drop(self.w_down(F.silu(self.w_gate(y)) * self.w_up(y)))
+        return h
+
+
+class UVSeamEdgeGNN(nn.Module):
+    """Hybrid Local Edge-GNN + Global Self-Attention predicting Skin UV seam logits and chart embeddings."""
+
+    def __init__(
+        self,
+        in_dim: int = EDGE_FEAT_DIM,
+        dim: int = 160,
+        n_layers: int = 6,
+        dropout: float = 0.15,
+        global_attn_every: int = 3,
+        n_heads: int = 4,
+    ) -> None:
         super().__init__()
         self.in_dim = in_dim
         self.dim = dim
         self.n_layers = n_layers
         self.dropout = dropout
+        self.global_attn_every = global_attn_every
+        self.n_heads = n_heads
         self.in_proj = nn.Sequential(
             nn.Linear(in_dim, dim),
             nn.SiLU(),
             nn.Linear(dim, dim),
         )
         self.blocks = nn.ModuleList([_EdgeMPBlock(dim, dropout=dropout) for _ in range(n_layers)])
+        self.global_blocks = nn.ModuleDict(
+            {
+                str(i): _GlobalEdgeAttnBlock(dim, n_heads=n_heads, dropout=dropout)
+                for i in range(n_layers)
+                if global_attn_every > 0 and (i + 1) % global_attn_every == 0
+            }
+        )
         self.out_norm = _EdgeRMSNorm(dim)
         self.head = nn.Linear(dim, 1)
         self.chart_proj = nn.Linear(dim, 32)
@@ -336,6 +393,8 @@ class UVSeamEdgeGNN(nn.Module):
             "dim": self.dim,
             "n_layers": self.n_layers,
             "dropout": self.dropout,
+            "global_attn_every": self.global_attn_every,
+            "n_heads": self.n_heads,
         }
 
     def forward(
@@ -348,8 +407,11 @@ class UVSeamEdgeGNN(nn.Module):
         return_chart_sim: bool = False,
     ) -> Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor, torch.Tensor]]:
         h = self.in_proj(edge_feats)
-        for blk in self.blocks:
+        for i, blk in enumerate(self.blocks):
             h = blk(h, adj_src, adj_dst)
+            key = str(i)
+            if key in self.global_blocks:
+                h = self.global_blocks[key](h)
         h_out = self.out_norm(h)
         logits = self.head(h_out).squeeze(-1)
         if not return_chart_sim:
