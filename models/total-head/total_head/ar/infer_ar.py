@@ -15,13 +15,19 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from total_head.ar.model import TotalHeadARNet  # noqa: E402
+from total_head.ar.stage1_bridge import load_stage1_mesh, sample_canonical_point_cloud  # noqa: E402
 from total_head.ar.symmetry import mirror_half_to_full  # noqa: E402
 from total_head.ar.tokenizer import QuadStripTokenizer  # noqa: E402
 from total_head.contracts import fit_canonical_box  # noqa: E402
 from total_head.geometry import faces_to_padded_quads, load_obj_mesh  # noqa: E402
 
 
-def load_input_point_cloud(input_path: Path, n_pts: int = 4096, seed: int = 2026) -> np.ndarray:
+def load_input_point_cloud(
+    input_path: Path,
+    n_pts: int = 4096,
+    seed: int = 2026,
+    up_axis: str = "auto",
+) -> np.ndarray:
     """Load (n_pts, 6) [xyz, normal] canonical point cloud from .npz or .obj/.ply/.glb highpoly."""
     rng = np.random.default_rng(seed)
     suf = input_path.suffix.lower()
@@ -34,38 +40,15 @@ def load_input_point_cloud(input_path: Path, n_pts: int = 4096, seed: int = 2026
                 return arr[sel]
         raise KeyError(f"Expected hp_pts_nrms or pts_nrms in {input_path}")
 
-    if suf == ".obj":
+    if suf == ".obj" and up_axis in ("auto", "z"):
         v_raw, raw_f, _, _ = load_obj_mesh(input_path)
         faces = faces_to_padded_quads(raw_f)
-    else:
-        import open3d as o3d
+        box = fit_canonical_box(v_raw, margin=1.05)
+        v = box.to_canonical(v_raw)
+        return sample_canonical_point_cloud(v, faces, n_pts=n_pts, seed=seed)
 
-        mesh = o3d.io.read_triangle_mesh(str(input_path))
-        v_raw = np.asarray(mesh.vertices, dtype=np.float32)
-        tris = np.asarray(mesh.triangles, dtype=np.int32)
-        faces = np.full((len(tris), 4), -1, dtype=np.int32)
-        faces[:, :3] = tris
-
-    box = fit_canonical_box(v_raw, margin=1.05)
-    v = box.to_canonical(v_raw)
-    tris = []
-    for f in faces:
-        if f[3] < 0:
-            tris.append([int(f[0]), int(f[1]), int(f[2])])
-        else:
-            tris.append([int(f[0]), int(f[1]), int(f[2])])
-            tris.append([int(f[0]), int(f[2]), int(f[3])])
-    tarr = np.asarray(tris, dtype=np.int32)
-    v0, v1, v2 = v[tarr[:, 0]], v[tarr[:, 1]], v[tarr[:, 2]]
-    fn = np.cross(v1 - v0, v2 - v0)
-    norms = np.linalg.norm(fn, axis=1, keepdims=True)
-    probs = (0.5 * norms[:, 0]) / max(float((0.5 * norms[:, 0]).sum()), 1e-10)
-    idx = rng.choice(len(tarr), size=n_pts, replace=True, p=probs)
-    r1 = np.sqrt(rng.random((n_pts, 1), dtype=np.float32))
-    r2 = rng.random((n_pts, 1), dtype=np.float32)
-    pts = (1.0 - r1) * v0[idx] + (r1 * (1.0 - r2)) * v1[idx] + (r1 * r2) * v2[idx]
-    unit_n = fn[idx] / np.maximum(norms[idx], 1e-8)
-    return np.concatenate([pts, unit_n], axis=1).astype(np.float32)
+    v, tris = load_stage1_mesh(input_path, up_axis=up_axis, yaw_deg=0.0, crop_top_ratio=0.0, center_x_symmetry=True)
+    return sample_canonical_point_cloud(v, tris, n_pts=n_pts, seed=seed)
 
 
 def polish_surface_projection(

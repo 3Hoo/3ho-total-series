@@ -1,4 +1,4 @@
-"""Audit TotalHead-AR on held-out voxel-remeshed highpoly cases and unseen corpus test samples."""
+"""Audit TotalHead-AR v2 on held-out solid highpoly cases, unseen rigged/VIPE topologies, and dual-sym / LOD sweeps."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 import numpy as np
 import torch
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from total_head.ar.infer_ar import run_ar_inference  # noqa: E402
-from tools.build_ar_quad_corpus import sample_surface_points_np  # noqa: E402
+from total_head.ar.stage1_bridge import sample_canonical_point_cloud  # noqa: E402
 
 BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
 
@@ -26,8 +26,7 @@ BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"
 def compute_bidirectional_chamfer(pred_v: np.ndarray, pred_f: np.ndarray, gt_pts: np.ndarray) -> float:
     if len(pred_v) == 0 or len(pred_f) == 0:
         return 999.0
-    rng = np.random.default_rng(0)
-    p_surf = sample_surface_points_np(pred_v, pred_f, 2048, rng)[:, :3]
+    p_surf = sample_canonical_point_cloud(pred_v, pred_f, n_pts=2048, seed=0)[:, :3]
     g_pts = gt_pts[:2048, :3].astype(np.float32)
     with torch.no_grad():
         dm = torch.cdist(torch.from_numpy(p_surf), torch.from_numpy(g_pts))
@@ -37,7 +36,7 @@ def compute_bidirectional_chamfer(pred_v: np.ndarray, pred_f: np.ndarray, gt_pts
 
 def render_ar_audit_cases(cases: List[Dict], out_png: Path) -> None:
     """Use Blender 5.2 to export .blend/.glb, measure bmesh manifoldness, and stitch contact sheet."""
-    tmp = Path(tempfile.mkdtemp(prefix="ar_audit_"))
+    tmp = Path(tempfile.mkdtemp(prefix="ar_audit_v2_"))
     jobs = []
     for c in cases:
         jobs.append(
@@ -55,10 +54,16 @@ def render_ar_audit_cases(cases: List[Dict], out_png: Path) -> None:
     cfg_p.write_text(json.dumps(jobs), encoding="utf-8")
 
     bscript = f"""
-import bpy, bmesh, json, math
+import sys
+sys.path.insert(0, {str(ROOT)!r})
+import bpy, bmesh, json, math, importlib.util
 from pathlib import Path
 import numpy as np
 from mathutils import Vector
+
+_spec = importlib.util.spec_from_file_location("_sym", str(Path({str(ROOT / "total_head/ar/symmetry.py")!r})))
+_sym = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_sym)
 
 jobs = json.loads(open({str(cfg_p)!r}, "r", encoding="utf-8").read())
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -97,16 +102,12 @@ hp_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (
 
 for job in jobs:
     sdir = Path(job["shots_dir"]); sdir.mkdir(parents=True, exist_ok=True)
-    # 1. Render Input Highpoly (if hp_verts/hp_faces exist; else reference GT surface)
     inp_d = np.load(job["input_npz"])
     if "hp_verts" in inp_d and "hp_faces" in inp_d:
         hv, hf = inp_d["hp_verts"].astype(np.float32), inp_d["hp_faces"]
+    elif "vertices" in inp_d and "faces" in inp_d:
+        hv, hf = inp_d["vertices"].astype(np.float32), inp_d["faces"]
     else:
-        # Mirror half GT mesh for input visualization (load symmetry.py directly so Blender skips torch import)
-        import importlib.util as _ilu
-        _spec = _ilu.spec_from_file_location("_sym", str(Path({str(ROOT / "total_head/ar/symmetry.py")!r})))
-        _sym = _ilu.module_from_spec(_spec)
-        _spec.loader.exec_module(_sym)
         hv, hf, _ = _sym.mirror_half_to_full(inp_d["half_verts"], inp_d["half_faces"], inp_d["half_parts"])
     hp_me = bpy.data.meshes.new("HP_In")
     hp_me.from_pydata(hv.tolist(), [], [[int(x) for x in f if x >= 0] for f in hf])
@@ -118,7 +119,6 @@ for job in jobs:
     bpy.ops.render.render(write_still=True)
     bpy.data.objects.remove(hp_o, do_unlink=True); bpy.data.meshes.remove(hp_me)
 
-    # 2. Build generated separated-part quad objects & check bmesh stats
     pd = np.load(job["pred_npz"])
     verts = pd["vertices"].astype(np.float32)
     faces = pd["faces"]
@@ -149,7 +149,8 @@ for job in jobs:
 
     Path(job["stats_json"]).write_text(json.dumps(stats, indent=2), encoding="utf-8")
     bpy.ops.wm.save_as_mainfile(filepath=job["out_blend"])
-    bpy.ops.export_scene.gltf(filepath=job["out_glb"], export_format="GLB", export_apply=False)
+    if objs:
+        bpy.ops.export_scene.gltf(filepath=job["out_glb"], export_format="GLB", export_apply=False)
 
     for sname, yaw, wire in [("Front", 0.0, False), ("3Q", 32.0, False), ("Profile", 75.0, False), ("WireFront", 0.0, True), ("Wire3Q", 32.0, True)]:
         set_cam(yaw)
@@ -170,13 +171,10 @@ for job in jobs:
         bpy.data.objects.remove(o, do_unlink=True)
         bpy.data.meshes.remove(me)
 """
-    # Note: make sure total_head package is importable inside Blender for mirror_half_to_full fallback
-    bscript = f"import sys\nsys.path.insert(0, {str(ROOT)!r})\n" + bscript
     spy = tmp / "ar_render.py"
     spy.write_text(bscript, encoding="utf-8")
     subprocess.run([str(BLENDER_EXE), "--factory-startup", "-b", "--python", str(spy)], check=True)
 
-    # Stitch contact sheet
     cols = ["InputHP", "Front", "3Q", "Profile", "WireFront", "Wire3Q"]
     sz = 256
     sheet = Image.new("RGB", (len(cols) * sz, len(jobs) * sz), (18, 20, 24))
@@ -186,67 +184,153 @@ for job in jobs:
         for c, col in enumerate(cols):
             im = Image.open(sdir / f"{col}.png").convert("RGB")
             sheet.paste(im, (c * sz, r * sz))
-            draw.rectangle([c * sz + 4, r * sz + 4, c * sz + 180, r * sz + 22], fill=(0, 0, 0))
+            draw.rectangle([c * sz + 4, r * sz + 4, c * sz + 220, r * sz + 22], fill=(0, 0, 0))
             lbl = f"{job['id']} | {col}" if c == 0 else col
-            draw.text((c * sz + 8, r * sz + 6), lbl, fill=(240, 240, 240))
+            draw.text((c * sz + 8, r * sz + 6), lbl[:34], fill=(240, 240, 240))
     sheet.save(out_png)
+
+
+def _resolve_sample_npz(data_root: Path, s: Dict) -> Path:
+    p = data_root / "samples" / f"{s['id']}.npz"
+    if p.exists():
+        return p
+    rel = Path(s["npz"].replace("\\", "/"))
+    if rel.parts[:2] in (("data", "ar_corpus"), ("data", "ar_corpus_v2")):
+        return data_root.joinpath(*rel.parts[2:])
+    return ROOT / rel
+
+
+def _select_cases(manifest: Dict, suite: str) -> List[Dict]:
+    samples = manifest["samples"]
+    by_id = {s["id"]: s for s in samples}
+    if suite == "quick":
+        chosen = []
+        if "heldout_amarillo" in by_id:
+            chosen.append(by_id["heldout_amarillo"])
+        for s in samples:
+            if s["split"] in ("val", "test") and s["family"].startswith("objaverse_") and s["sym_mode"] == "half":
+                chosen.append(s)
+                break
+        return chosen
+
+    # Full suite: 3 held-out + 3 unseen rigged topologies + 1 unseen vipe test + 1 mpfb2 test
+    chosen = [s for s in samples if s["split"] == "held_out_eval"]
+    unseen_rigs = [
+        "rig_anime_rig_bf4635e8_h00",
+        "rig_mobian_rig_832512f4_h00",
+        "rig_furry_rig_2d0973f9_h00",
+    ]
+    for rid in unseen_rigs:
+        if rid in by_id:
+            chosen.append(by_id[rid])
+    for fam in ("vipe", "mpfb2"):
+        cands = [s for s in samples if s["family"] == fam and s["split"] == "test" and s.get("sym_mode", "half") == "half"]
+        if cands:
+            chosen.append(cands[0])
+    return chosen
+
+
+def _eval_one(
+    case_id: str,
+    inp_npz: Path,
+    pred_npz: Path,
+    ckpt: Path,
+    temp: float,
+    sym: str,
+    target_quads: Optional[int],
+    skip_existing: bool,
+) -> Dict:
+    if skip_existing and pred_npz.exists():
+        pd = np.load(pred_npz, allow_pickle=False)
+        toks = pd["tokens"]
+        faces = pd["faces"]
+        info = {
+            "sym_mode": str(pd["sym_mode"]) if "sym_mode" in pd else sym,
+            "target_quads": int(pd["target_quads"]) if "target_quads" in pd else target_quads,
+            "seq_len": int(len(toks)),
+            "eos_terminated": bool(len(toks) > 0 and int(toks[-1]) == 2),
+            "full_verts": int(len(pd["vertices"])),
+            "full_faces": int(len(faces)),
+            "full_quads": int((faces[:, 3] >= 0).sum()) if len(faces) else 0,
+            "reused_cached": True,
+        }
+    else:
+        info = run_ar_inference(
+            ckpt,
+            inp_npz,
+            pred_npz,
+            temperature=temp,
+            top_p=0.90,
+            top_k=50,
+            max_snap=0.010,
+            sym_mode=sym,
+            target_quads=target_quads,
+        )
+        pd = np.load(pred_npz, allow_pickle=False)
+    ip = np.load(inp_npz, allow_pickle=False)
+    gt_pts = ip["hp_pts_nrms"] if "hp_pts_nrms" in ip else ip["pts_nrms"]
+    ch = compute_bidirectional_chamfer(pd["vertices"], pd["faces"], gt_pts)
+    info["chamfer_l1"] = round(ch, 5)
+    info["quad_ratio"] = round(info["full_quads"] / max(info["full_faces"], 1), 4)
+    return info
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", type=Path, required=True)
-    ap.add_argument("--data-root", type=Path, default=ROOT / "data/ar_corpus")
-    ap.add_argument("--out", type=Path, default=ROOT / "runs/audit-ar-pilot")
+    ap.add_argument("--data-root", type=Path, default=ROOT / "data/ar_corpus_v2")
+    ap.add_argument("--out", type=Path, default=ROOT / "runs/audit-ar-v2")
+    ap.add_argument("--suite", choices=("full", "quick"), default="full")
+    ap.add_argument("--sym", choices=("half", "full"), default="half")
+    ap.add_argument("--target-quads", type=int, default=1400)
+    ap.add_argument("--lod-sweep", action="store_true")
     ap.add_argument("--temp", type=float, default=0.30)
     ap.add_argument("--skip-existing", action="store_true")
     args = ap.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((args.data_root / "manifest.json").read_text(encoding="utf-8"))
-
-    # Select held-out eval (amarillo, rain, snow) + 1 MPFB2 test + 1 VIPE test
-    chosen = [s for s in manifest["samples"] if s["split"] == "held_out_eval"]
-    for fam in ("mpfb2", "vipe"):
-        cands = [s for s in manifest["samples"] if s["family"] == fam and s["split"] == "test"]
-        if cands:
-            chosen.append(cands[0])
+    chosen = _select_cases(manifest, args.suite)
 
     cases = []
-    metrics = {}
+    metrics: Dict[str, Dict] = {}
     for s in chosen:
-        rel = Path(s["npz"].replace("\\", "/"))
-        inp_npz = args.data_root.joinpath(*rel.parts[2:]) if (rel.parts[:2] == ("data", "ar_corpus")) else (ROOT / rel)
+        inp_npz = _resolve_sample_npz(args.data_root, s)
         pred_npz = args.out / f"{s['id']}_ar_pred.npz"
-        if args.skip_existing and pred_npz.exists():
-            pd = np.load(pred_npz, allow_pickle=False)
-            toks = pd["tokens"]
-            faces = pd["faces"]
-            info = {
-                "tokens": int(len(toks)),
-                "eos_hit": bool(len(toks) > 0 and int(toks[-1]) == 2),
-                "full_verts": int(len(pd["vertices"])),
-                "full_faces": int(len(faces)),
-                "full_quads": int((faces[:, 3] >= 0).sum()),
-                "reused_cached": True,
-            }
-        else:
-            info = run_ar_inference(args.ckpt, inp_npz, pred_npz, temperature=args.temp, top_p=0.90, top_k=50, max_snap=0.010)
-            pd = np.load(pred_npz, allow_pickle=False)
-        ip = np.load(inp_npz, allow_pickle=False)
-        gt_pts = ip["hp_pts_nrms"] if "hp_pts_nrms" in ip else ip["pts_nrms"]
-        ch = compute_bidirectional_chamfer(pd["vertices"], pd["faces"], gt_pts)
-        info["chamfer_l1"] = round(ch, 5)
-        info["quad_ratio"] = round(info["full_quads"] / max(info["full_faces"], 1), 4)
-        metrics[s["id"]] = info
+        metrics[s["id"]] = _eval_one(
+            s["id"], inp_npz, pred_npz, args.ckpt, args.temp, args.sym, args.target_quads, args.skip_existing
+        )
         cases.append({"id": s["id"], "pred_npz": str(pred_npz), "input_npz": str(inp_npz)})
 
-    sheet_png = args.out / "ar_audit_sheet.png"
-    render_ar_audit_cases(cases, sheet_png)
-
+    render_ar_audit_cases(cases, args.out / "ar_audit_sheet.png")
     for s in chosen:
         st_p = args.out / f"{s['id']}_stats.json"
         if st_p.exists():
             metrics[s["id"]]["bmesh_stats"] = json.loads(st_p.read_text(encoding="utf-8"))
+
+    if args.lod_sweep:
+        sweep_target = next((s for s in manifest["samples"] if s["id"] == "heldout_amarillo"), chosen[0])
+        inp_npz = _resolve_sample_npz(args.data_root, sweep_target)
+        sweep_specs = [
+            ("sweep_half_q800", "half", 800),
+            ("sweep_half_q1400", "half", 1400),
+            ("sweep_half_q2400", "half", 2400),
+            ("sweep_full_q1400", "full", 1400),
+        ]
+        sweep_cases = []
+        sweep_metrics = {}
+        for cid, sym_m, tq in sweep_specs:
+            pred_npz = args.out / f"{cid}.npz"
+            sweep_metrics[cid] = _eval_one(
+                cid, inp_npz, pred_npz, args.ckpt, args.temp, sym_m, tq, args.skip_existing
+            )
+            sweep_cases.append({"id": cid, "pred_npz": str(pred_npz), "input_npz": str(inp_npz)})
+        render_ar_audit_cases(sweep_cases, args.out / "ar_lod_sym_sheet.png")
+        for cid, _, _ in sweep_specs:
+            st_p = args.out / f"{cid}_stats.json"
+            if st_p.exists():
+                sweep_metrics[cid]["bmesh_stats"] = json.loads(st_p.read_text(encoding="utf-8"))
+        metrics["_lod_sym_sweep"] = sweep_metrics
 
     (args.out / "summary.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     print(json.dumps(metrics, indent=2))
