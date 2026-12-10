@@ -32,6 +32,9 @@ data/ar_corpus/*.png
 data/ar_corpus_v2/meshes/
 data/ar_corpus_v2/samples/
 data/ar_corpus_v2/*.png
+data/uv_seam_corpus/raw_cache/
+data/uv_seam_corpus/samples/
+data/uv_seam_corpus/*.png
 data/raw/mpfb2/
 *.pt
 *.tar.gz

@@ -35,16 +35,22 @@
 
 ---
 
-## 4. 향후 단계 (Phase 2): Post-AR UV 심(Seam) 예측 및 언랩 로드맵
+## 4. Phase 2: Post-AR UV 심(Seam) 예측 및 언랩 (구현 및 로컬 학습 완료)
 
-현재 학습 환경(RTX 5070 Ti 16GB / 원격 RTX 3090 24GB · 세션 12시간)에서는 AR 트랜스포머 시퀀스(`max_seq_len=6,144~8,192`) 안에 UV 좌표나 UV 심 토큰을 직접 포함하지 않습니다. UV 토큰을 AR에 섞으면 시퀀스 길이·엔트로피가 증가해 기하 정밀도와 루프 수렴이 저하되며, AR 예측 오차로 UV 삼각형 뒤집힘(flip)이나 겹침(overlap)이 발생할 수 있기 때문입니다.
+현재 학습 환경(RTX 5070 Ti 16GB / 원격 RTX 3090 24GB · 세션 12시간)에서는 AR 트랜스포머 시퀀스(`max_seq_len=8,192`) 안에 UV 좌표나 UV 심 토큰을 직접 포함하지 않고, **2단계 분리 파이프라인**으로 구현·검증했습니다.
 
-대신 **2단계 분리 파이프라인**으로 안전하게 확장합니다.
+1. **UV 심 학습 코퍼스 (`data/uv_seam_corpus/`, [build_uv_seam_corpus.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/tools/build_uv_seam_corpus.py)):**
+   - glTF/VRM 분할 경계·`e.seam`·UV 점프(`> 1e-4`) 기반 아티스트 실제 `Skin` UV 심 **75종** 구축 (`vipe 45`, `objaverse_*_rig 22`, `blender_studio 5`, `mpfb2 1`, `human_base 1`, `held_out_eval 1`).
+2. **경량 Post-AR Edge-GNN (`2,477,185` params, [edge_gnn.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/total_head/uv/edge_gnn.py), [train_uv_gnn.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/total_head/uv/train_uv_gnn.py)):**
+   - 16차원 회전·비율 일관 에지 기하 특징(`mid`, `|mx|`, `len`, `|dir|`, 이면각 `cos/sin`, 경계 여부, 노멀, 정규화 높이·반경) + 6계층 잔차 Gated Message-Passing + SwiGLU FFN.
+   - RTX 5070 Ti 100에폭 로컬 학습 완료 (`best_epoch=70`, `best_thresh=0.55`): `val macro F1=0.3806` (비공개 애니메 리깅 `uv_rig_bf4635e8` *Kite HxH* **`F1=0.8235`**), `held_out_eval` `F1=0.272`.
+3. **Blender `LSCM` 자동 언랩 & 체커보드 감사 ([unwrap_blender.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/total_head/uv/unwrap_blender.py)):**
+   - 예측 심(`Skin`) + 최소 컷 백업 → Blender `uv.unwrap(method='CONFORMAL')` + `pack_islands`, 분리 파츠(`Eye_L/R`, `Brow_Lash`, `Oral`) 결정론적 XZ 직교 UV 투영.
+   - 4종 미공개 헤드 감사 결과: `heldout_amarillo` (`islands=5`, `flipped=0/1484`), `heldout_rain` (`islands=19`, `flipped=4/1306`), `heldout_snow` (`islands=14`, `flipped=1/1282`), `Kite HxH` (`islands=1`, `flipped=0/984`).
 
-1. **데이터 수집 단계 선제 확보 (현재 완료, AR 학습 비용 0):**
-   - [curate_rigged_heads.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/tools/curate_rigged_heads.py)가 glTF `.glb` 임포트 직후 `remove_doubles` 이전에 웰딩될 UV 분할 경계(`boundary_pair_counts >= 2`), `e.seam`, 공유 에지 UV 점프(`> 1e-4`)를 추출해 모든 `.npz` 파일의 `uv_seam_edges` (`(E_seam, 2) int32`) 필드에 저장합니다.
-2. **Phase 2 — 경량 Post-AR Edge-GNN (~1~2M params, RTX 5070 Ti ~10분 학습):**
-   - `TotalHead-AR v2`가 생성한 `Skin` (`part == 0`) 쿼드 메시의 각 에지(양면 노멀 각도·곡률·정준 위치·루프 방향·경계 거리 특징)를 입력받아, 아티스트 UV 심 위치(귀 뒤, 목 아래, 정수리, 눈/입 주변) 확률을 이진 분류합니다.
-   - 예측된 심을 Blender `LSCM` / `ABF++` 언랩에 전달해 **UV 겹침 0% + 아티스트와 동일한 아일랜드 분할**을 생성합니다.
-3. **분리 파츠(`Eye_L`, `Eye_R`, `Brow_Lash`, `Oral`) 결정론적 UV:**
-   - 눈 시트·눈썹 카드는 정준 좌표계 평면/곡면 정규 투영(`0..1` 그리드)으로 별도 학습 없이 즉시 눈동자 텍스처를 입힐 수 있게 처리합니다.
+---
+
+## 5. Option C Stage 1 브리지 & v2 검증 도구
+
+- **Stage 1 정준 정규화 브리지 ([stage1_bridge.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/total_head/ar/stage1_bridge.py), [run_stage1_to_ar.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/tools/run_stage1_to_ar.py)):** `TRELLIS.2` / `VecShape` / `Hi3D`의 `.glb` (`+Y up, +Z front`)를 `+Z up, -Y front` 정준 좌표로 변환하고 벡터화 면적 가중 샘플링(`8,192` pts+normal)을 수행합니다 (`6.64M`-face TRELLIS.2 GLB 기준 Open3D vertex-clustering 프리뷰 포함 `7.26s`).
+- **v2 8케이스·LOD 스윕 감사 ([run_ar_audit.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/tools/run_ar_audit.py)):** `held_out_eval` 3종 + 미공개 리깅 3종 + `vipe`/`mpfb2` 테스트 2종 및 `--lod-sweep` (`half q800/1400/2400` + `full q1400`) 비교 시트 생성.
