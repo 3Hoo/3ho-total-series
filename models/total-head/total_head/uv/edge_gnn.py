@@ -1,19 +1,24 @@
-"""Geometric Edge Graph & Lightweight Edge-GNN (~1.1M params) for Post-AR Skin UV Seam Prediction."""
+"""Geometric Edge Graph (22-dim) & Artist-Aligned Edge-GNN (~2.5M params) for Post-AR Skin UV Seam Prediction."""
 
 from __future__ import annotations
 
-from typing import Dict, Tuple
+from collections import deque
+from typing import Dict, Optional, Tuple, Union
 
 import numpy as np
 import torch
 from torch import nn
 from torch.nn import functional as F
 
-EDGE_FEAT_DIM = 16
+EDGE_FEAT_DIM = 22
+
+
+def _sigmoid_np(x: np.ndarray) -> np.ndarray:
+    return 1.0 / (1.0 + np.exp(-np.clip(x, -30.0, 30.0)))
 
 
 def build_edge_graph(verts: np.ndarray, faces: np.ndarray) -> Dict[str, np.ndarray]:
-    """Build undirected edge graph, 16-dim geometric features, and vertex-incidence edge adjacency.
+    """Build undirected edge graph, 22-dim artist-cue features, and topology descriptors.
 
     Args:
         verts: (V, 3) float32 canonical Skin vertices (+Z up, -Y front, +X left).
@@ -21,24 +26,35 @@ def build_edge_graph(verts: np.ndarray, faces: np.ndarray) -> Dict[str, np.ndarr
     Returns:
         Dict with:
           edges: (E, 2) int32 sorted vertex index pairs (u < v)
-          edge_feats: (E, 16) float32 geometric edge descriptors
+          edge_feats: (E, 22) float32 edge descriptors
           adj_src: (A,) int64 source edge indices
           adj_dst: (A,) int64 destination edge indices (undirected incidence through shared vertices)
+          num_verts: (1,) int32
+          num_faces: (1,) int32
+          edge_face_pairs: (E, 2) int32 adjacent face indices (-1 if boundary/non-manifold)
+          is_interior_vert: (V,) bool (True if vertex does not touch any open mesh boundary edge)
+          sym_edge_idx: (E,) int64 index of nearest X-mirrored edge (-1 if > 0.08 away)
     """
     v = np.asarray(verts, dtype=np.float32)
     f_arr = np.asarray(faces, dtype=np.int32)
-    if len(v) == 0 or len(f_arr) == 0:
+    n_v = len(v)
+    n_f = len(f_arr)
+    if n_v == 0 or n_f == 0:
         return {
             "edges": np.zeros((0, 2), dtype=np.int32),
             "edge_feats": np.zeros((0, EDGE_FEAT_DIM), dtype=np.float32),
             "adj_src": np.zeros((0,), dtype=np.int64),
             "adj_dst": np.zeros((0,), dtype=np.int64),
+            "num_verts": np.asarray([n_v], dtype=np.int32),
+            "num_faces": np.asarray([n_f], dtype=np.int32),
+            "edge_face_pairs": np.zeros((0, 2), dtype=np.int32),
+            "is_interior_vert": np.zeros((n_v,), dtype=bool),
+            "sym_edge_idx": np.zeros((0,), dtype=np.int64),
         }
 
-    # Compute face normals via first 3 valid vertices (or Newell for quads)
-    n_f = len(f_arr)
     f_nrms = np.zeros((n_f, 3), dtype=np.float32)
     edge_faces: Dict[Tuple[int, int], list[int]] = {}
+    vert_adj: list[list[int]] = [[] for _ in range(n_v)]
 
     for fi, row in enumerate(f_arr):
         vs = [int(x) for x in row if int(x) >= 0]
@@ -46,11 +62,7 @@ def build_edge_graph(verts: np.ndarray, faces: np.ndarray) -> Dict[str, np.ndarr
         if k < 3:
             continue
         pts = v[vs]
-        if k == 3:
-            fn = np.cross(pts[1] - pts[0], pts[2] - pts[0])
-        else:
-            # Diagonal cross product handles slightly non-planar quads smoothly
-            fn = np.cross(pts[2] - pts[0], pts[3] - pts[1])
+        fn = np.cross(pts[1] - pts[0], pts[2] - pts[0]) if k == 3 else np.cross(pts[2] - pts[0], pts[3] - pts[1])
         norm = float(np.linalg.norm(fn))
         if norm > 1e-8:
             f_nrms[fi] = fn / norm
@@ -69,6 +81,11 @@ def build_edge_graph(verts: np.ndarray, faces: np.ndarray) -> Dict[str, np.ndarr
             "edge_feats": np.zeros((0, EDGE_FEAT_DIM), dtype=np.float32),
             "adj_src": np.zeros((0,), dtype=np.int64),
             "adj_dst": np.zeros((0,), dtype=np.int64),
+            "num_verts": np.asarray([n_v], dtype=np.int32),
+            "num_faces": np.asarray([n_f], dtype=np.int32),
+            "edge_face_pairs": np.zeros((0, 2), dtype=np.int32),
+            "is_interior_vert": np.zeros((n_v,), dtype=bool),
+            "sym_edge_idx": np.zeros((0,), dtype=np.int64),
         }
 
     edges = np.asarray(edges_list, dtype=np.int32)
@@ -78,7 +95,6 @@ def build_edge_graph(verts: np.ndarray, faces: np.ndarray) -> Dict[str, np.ndarr
     diff = w - u
     elen = np.linalg.norm(diff, axis=1, keepdims=True)
     edir = diff / np.maximum(elen, 1e-8)
-    # Canonicalize edge tangent orientation so flipping u/v yields identical direction features
     abs_edir = np.abs(edir)
 
     z_min = float(v[:, 2].min())
@@ -90,13 +106,28 @@ def build_edge_graph(verts: np.ndarray, faces: np.ndarray) -> Dict[str, np.ndarr
     sin_th = np.zeros((n_e, 1), dtype=np.float32)
     is_bnd = np.zeros((n_e, 1), dtype=np.float32)
     avg_n = np.zeros((n_e, 3), dtype=np.float32)
+    edge_face_pairs = np.full((n_e, 2), -1, dtype=np.int32)
+    is_interior_vert = np.ones(n_v, dtype=bool)
+    bnd_verts: list[int] = []
 
     for ei, key in enumerate(edges_list):
+        va, vb = key
+        vert_adj[va].append(vb)
+        vert_adj[vb].append(va)
         flist = edge_faces[key]
         if len(flist) == 1:
             is_bnd[ei, 0] = 1.0
             avg_n[ei] = f_nrms[flist[0]]
+            edge_face_pairs[ei, 0] = flist[0]
+            if is_interior_vert[va]:
+                is_interior_vert[va] = False
+                bnd_verts.append(va)
+            if is_interior_vert[vb]:
+                is_interior_vert[vb] = False
+                bnd_verts.append(vb)
         else:
+            edge_face_pairs[ei, 0] = flist[0]
+            edge_face_pairs[ei, 1] = flist[1]
             n0 = f_nrms[flist[0]]
             n1 = f_nrms[flist[1]]
             c = float(np.clip(np.dot(n0, n1), -1.0, 1.0))
@@ -106,23 +137,35 @@ def build_edge_graph(verts: np.ndarray, faces: np.ndarray) -> Dict[str, np.ndarr
             sn_norm = float(np.linalg.norm(sn))
             avg_n[ei] = (sn / sn_norm) if sn_norm > 1e-8 else n0
 
-    feats = np.concatenate(
-        [
-            mid,                         # 0..2: (mx, my, mz)
-            np.abs(mid[:, 0:1]),         # 3: |mx| bilateral distance to centerline
-            elen,                        # 4: edge length
-            abs_edir,                    # 5..7: |dx|, |dy|, |dz|
-            cos_th,                      # 8: dihedral cos(theta)
-            sin_th,                      # 9: dihedral sin(theta)
-            is_bnd,                      # 10: mesh boundary indicator
-            avg_n,                       # 11..13: smoothed surface normal
-            z_norm,                      # 14: normalized height above neck
-            radial,                      # 15: cylindrical radius from head axis
-        ],
-        axis=1,
-    ).astype(np.float32)
+    # BFS hop distance from open mesh boundary vertices (neck/eye/mouth rims)
+    v_hop = np.full(n_v, 10, dtype=np.int32)
+    if bnd_verts:
+        q = deque()
+        for bv in bnd_verts:
+            v_hop[bv] = 0
+            q.append(bv)
+        while q:
+            cur = q.popleft()
+            nd = v_hop[cur] + 1
+            if nd >= 10:
+                continue
+            for nb in vert_adj[cur]:
+                if nd < v_hop[nb]:
+                    v_hop[nb] = nd
+                    q.append(nb)
+    dist_to_bnd_norm = (np.minimum(v_hop[edges[:, 0]], v_hop[edges[:, 1]]).astype(np.float32) / 10.0)[:, None]
 
-    # Edge-to-edge incidence: edges sharing a vertex interact during message passing
+    # Artist spatial priors: hidden nape centerline vs visible front face
+    mx, my, mz = mid[:, 0:1], mid[:, 1:2], mid[:, 2:3]
+    centerline_back = np.exp(-((mx / 0.045) ** 2)) * _sigmoid_np(my / 0.15)
+    front_visibility = (
+        _sigmoid_np((-my - 0.25) / 0.12)
+        * np.exp(-((mx / 0.42) ** 2))
+        * _sigmoid_np((mz + 0.45) / 0.15)
+    )
+    signed_x = np.tanh(mx / 0.10)
+
+    # Edge-to-edge incidence + loop collinearity & local crease cues
     vert_to_edges: Dict[int, list[int]] = {}
     for ei, (va, vb) in enumerate(edges_list):
         vert_to_edges.setdefault(va, []).append(ei)
@@ -130,6 +173,19 @@ def build_edge_graph(verts: np.ndarray, faces: np.ndarray) -> Dict[str, np.ndarr
 
     src_list = []
     dst_list = []
+    loop_collinearity = np.zeros((n_e, 1), dtype=np.float32)
+    local_crease = np.zeros((n_e, 1), dtype=np.float32)
+    sin_flat = sin_th[:, 0]
+
+    for ei, (va, vb) in enumerate(edges_list):
+        inc = set(vert_to_edges[va]) | set(vert_to_edges[vb])
+        inc.discard(ei)
+        if inc:
+            nb_idx = np.fromiter(inc, dtype=np.int64)
+            dots = np.abs((edir[nb_idx] * edir[ei : ei + 1]).sum(axis=1))
+            loop_collinearity[ei, 0] = float(dots.max())
+            local_crease[ei, 0] = float(sin_flat[nb_idx].mean())
+
     for inc in vert_to_edges.values():
         k = len(inc)
         if k < 2:
@@ -148,12 +204,62 @@ def build_edge_graph(verts: np.ndarray, faces: np.ndarray) -> Dict[str, np.ndarr
         adj_src = np.asarray(src_list, dtype=np.int64)
         adj_dst = np.asarray(dst_list, dtype=np.int64)
 
+    # Exact X-mirrored nearest edge index (within 0.08 radius)
+    mir_mid = mid.copy()
+    mir_mid[:, 0] = -mir_mid[:, 0]
+    dm_sym = np.linalg.norm(mir_mid[:, None, :] - mid[None, :, :], axis=-1)
+    nn_sym = dm_sym.argmin(axis=1)
+    sym_edge_idx = np.where(dm_sym[np.arange(n_e), nn_sym] < 0.08, nn_sym, -1).astype(np.int64)
+
+    feats = np.concatenate(
+        [
+            mid,                 # 0..2: (mx, my, mz)
+            np.abs(mx),          # 3: |mx| bilateral distance to centerline
+            elen,                # 4: edge length
+            abs_edir,            # 5..7: |dx|, |dy|, |dz|
+            cos_th,              # 8: dihedral cos(theta)
+            sin_th,              # 9: dihedral sin(theta)
+            is_bnd,              # 10: mesh boundary indicator
+            avg_n,               # 11..13: smoothed surface normal
+            z_norm,              # 14: normalized height above neck
+            radial,              # 15: cylindrical radius from head axis
+            centerline_back,     # 16: hidden nape/crown midline score
+            front_visibility,    # 17: front-face visibility penalty prior
+            dist_to_bnd_norm,    # 18: normalized hop distance to mesh boundary
+            loop_collinearity,   # 19: straight quad loop continuation cue
+            local_crease,        # 20: neighborhood dihedral crease cue
+            signed_x,            # 21: smooth signed lateral position
+        ],
+        axis=1,
+    ).astype(np.float32)
+
     return {
         "edges": edges,
         "edge_feats": feats,
         "adj_src": adj_src,
         "adj_dst": adj_dst,
+        "num_verts": np.asarray([n_v], dtype=np.int32),
+        "num_faces": np.asarray([n_f], dtype=np.int32),
+        "edge_face_pairs": edge_face_pairs,
+        "is_interior_vert": is_interior_vert,
+        "sym_edge_idx": sym_edge_idx,
     }
+
+
+def compute_face_chart_embeddings(
+    edge_h: torch.Tensor,
+    edge_face_pairs: torch.Tensor,
+    num_faces: int,
+) -> torch.Tensor:
+    """Pool edge chart embeddings onto incident faces and L2-normalize -> (F, C)."""
+    dim = edge_h.shape[1]
+    z_f = torch.zeros((num_faces, dim), device=edge_h.device, dtype=edge_h.dtype)
+    for col in (0, 1):
+        f_idx = edge_face_pairs[:, col]
+        valid = f_idx >= 0
+        if bool(valid.any()):
+            z_f.index_add_(0, f_idx[valid].long(), edge_h[valid])
+    return F.normalize(z_f, p=2, dim=-1, eps=1e-6)
 
 
 class _EdgeRMSNorm(nn.Module):
@@ -206,7 +312,7 @@ class _EdgeMPBlock(nn.Module):
 
 
 class UVSeamEdgeGNN(nn.Module):
-    """Lightweight (~1.1M param) Edge Graph Neural Network predicting binary Skin UV seam probabilities."""
+    """Lightweight (~2.5M param) Edge-GNN predicting Skin UV seam logits and face-chart embeddings."""
 
     def __init__(self, in_dim: int = EDGE_FEAT_DIM, dim: int = 192, n_layers: int = 6, dropout: float = 0.05) -> None:
         super().__init__()
@@ -222,6 +328,7 @@ class UVSeamEdgeGNN(nn.Module):
         self.blocks = nn.ModuleList([_EdgeMPBlock(dim, dropout=dropout) for _ in range(n_layers)])
         self.out_norm = _EdgeRMSNorm(dim)
         self.head = nn.Linear(dim, 1)
+        self.chart_proj = nn.Linear(dim, 32)
 
     def config_dict(self) -> Dict:
         return {
@@ -231,8 +338,27 @@ class UVSeamEdgeGNN(nn.Module):
             "dropout": self.dropout,
         }
 
-    def forward(self, edge_feats: torch.Tensor, adj_src: torch.Tensor, adj_dst: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self,
+        edge_feats: torch.Tensor,
+        adj_src: torch.Tensor,
+        adj_dst: torch.Tensor,
+        edge_face_pairs: Optional[torch.Tensor] = None,
+        num_faces: int = 0,
+        return_chart_sim: bool = False,
+    ) -> Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor, torch.Tensor]]:
         h = self.in_proj(edge_feats)
         for blk in self.blocks:
             h = blk(h, adj_src, adj_dst)
-        return self.head(self.out_norm(h)).squeeze(-1)
+        h_out = self.out_norm(h)
+        logits = self.head(h_out).squeeze(-1)
+        if not return_chart_sim:
+            return logits
+        if edge_face_pairs is None or num_faces <= 0:
+            raise ValueError("edge_face_pairs and num_faces > 0 required when return_chart_sim=True")
+        z_f = compute_face_chart_embeddings(self.chart_proj(h_out), edge_face_pairs, num_faces)
+        interior_e = (edge_face_pairs[:, 0] >= 0) & (edge_face_pairs[:, 1] >= 0)
+        f0 = edge_face_pairs[interior_e, 0].long()
+        f1 = edge_face_pairs[interior_e, 1].long()
+        adj_cos = (z_f[f0] * z_f[f1]).sum(dim=-1)
+        return logits, adj_cos, interior_e

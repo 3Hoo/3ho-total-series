@@ -90,9 +90,12 @@ class TestStage1AndUV(unittest.TestCase):
         g = build_edge_graph(v_arr, f_arr)
         n_e = len(g["edges"])
         self.assertGreater(n_e, 20)
+        self.assertEqual(EDGE_FEAT_DIM, 22)
         self.assertEqual(g["edge_feats"].shape, (n_e, EDGE_FEAT_DIM))
         self.assertTrue(np.all(np.isfinite(g["edge_feats"])))
         self.assertEqual(g["adj_src"].shape, g["adj_dst"].shape)
+        self.assertEqual(g["edge_face_pairs"].shape, (n_e, 2))
+        self.assertEqual(g["sym_edge_idx"].shape, (n_e,))
 
         net = UVSeamEdgeGNN(in_dim=EDGE_FEAT_DIM, dim=64, n_layers=3, dropout=0.0)
         dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -100,16 +103,42 @@ class TestStage1AndUV(unittest.TestCase):
         ef = torch.from_numpy(g["edge_feats"]).to(dev)
         asrc = torch.from_numpy(g["adj_src"]).to(dev)
         adst = torch.from_numpy(g["adj_dst"]).to(dev)
+        efp = torch.from_numpy(g["edge_face_pairs"]).to(dev)
         tgt = torch.zeros(n_e, device=dev)
         tgt[:4] = 1.0
 
-        logits = net(ef, asrc, adst)
+        logits, adj_cos, interior_e = net(
+            ef, asrc, adst, edge_face_pairs=efp, num_faces=len(f_arr), return_chart_sim=True
+        )
         self.assertEqual(logits.shape, (n_e,))
-        loss = torch.nn.functional.binary_cross_entropy_with_logits(logits, tgt)
+        self.assertEqual(adj_cos.shape[0], int(interior_e.sum().item()))
+        loss = torch.nn.functional.binary_cross_entropy_with_logits(logits, tgt) + 0.1 * adj_cos.pow(2).mean()
         self.assertTrue(torch.isfinite(loss))
         loss.backward()
         gsum = sum(p.grad.abs().sum().item() for p in net.parameters() if p.grad is not None)
         self.assertGreater(gsum, 0.0)
+        chart_grad = sum(p.grad.abs().sum().item() for p in net.chart_proj.parameters() if p.grad is not None)
+        self.assertGreater(chart_grad, 0.0)
+
+    def test_tiny_uv_island_merge(self) -> None:
+        from total_head.uv.unwrap_blender import _face_charts_from_seams, _merge_tiny_uv_islands
+
+        # Component A (faces 0..14) + 1-face pocket (face 15 separated by seams) + disconnected component B (faces 16..18)
+        efp = []
+        for fi in range(15):
+            efp.append([fi, fi + 1])
+        efp.append([16, 17])
+        efp.append([17, 18])
+        efp_arr = np.asarray(efp, dtype=np.int32)
+        probs = np.full(len(efp_arr), 0.1, dtype=np.float32)
+        sel = np.zeros(len(efp_arr), dtype=bool)
+        sel[14] = True  # enclose 1-face pocket at face 15
+        probs[14] = 0.6
+
+        merged_sel = _merge_tiny_uv_islands(19, efp_arr, probs, sel, min_island_faces=4)
+        _, charts = _face_charts_from_seams(19, efp_arr, merged_sel)
+        self.assertEqual(len(charts), 2)
+        self.assertFalse(bool(merged_sel[14]))
 
 
 if __name__ == "__main__":

@@ -35,18 +35,26 @@
 
 ---
 
-## 4. Phase 2: Post-AR UV 심(Seam) 예측 및 언랩 (구현 및 로컬 학습 완료)
+## 4. Phase 2: Post-AR UV 심(Seam) 예측 및 아티스트 기준 언랩 (v2 고도화 완료)
 
 현재 학습 환경(RTX 5070 Ti 16GB / 원격 RTX 3090 24GB · 세션 12시간)에서는 AR 트랜스포머 시퀀스(`max_seq_len=8,192`) 안에 UV 좌표나 UV 심 토큰을 직접 포함하지 않고, **2단계 분리 파이프라인**으로 구현·검증했습니다.
 
-1. **UV 심 학습 코퍼스 (`data/uv_seam_corpus/`, [build_uv_seam_corpus.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/tools/build_uv_seam_corpus.py)):**
-   - glTF/VRM 분할 경계·`e.seam`·UV 점프(`> 1e-4`) 기반 아티스트 실제 `Skin` UV 심 **75종** 구축 (`vipe 45`, `objaverse_*_rig 22`, `blender_studio 5`, `mpfb2 1`, `human_base 1`, `held_out_eval 1`).
-2. **경량 Post-AR Edge-GNN (`2,477,185` params, [edge_gnn.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/total_head/uv/edge_gnn.py), [train_uv_gnn.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/total_head/uv/train_uv_gnn.py)):**
-   - 16차원 회전·비율 일관 에지 기하 특징(`mid`, `|mx|`, `len`, `|dir|`, 이면각 `cos/sin`, 경계 여부, 노멀, 정규화 높이·반경) + 6계층 잔차 Gated Message-Passing + SwiGLU FFN.
-   - RTX 5070 Ti 100에폭 로컬 학습 완료 (`best_epoch=70`, `best_thresh=0.55`): `val macro F1=0.3806` (비공개 애니메 리깅 `uv_rig_bf4635e8` *Kite HxH* **`F1=0.8235`**), `held_out_eval` `F1=0.272`.
-3. **Blender `LSCM` 자동 언랩 & 체커보드 감사 ([unwrap_blender.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/total_head/uv/unwrap_blender.py)):**
-   - 예측 심(`Skin`) + 최소 컷 백업 → Blender `uv.unwrap(method='CONFORMAL')` + `pack_islands`, 분리 파츠(`Eye_L/R`, `Brow_Lash`, `Oral`) 결정론적 XZ 직교 UV 투영.
-   - 4종 미공개 헤드 감사 결과: `heldout_amarillo` (`islands=5`, `flipped=0/1484`), `heldout_rain` (`islands=19`, `flipped=4/1306`), `heldout_snow` (`islands=14`, `flipped=1/1282`), `Kite HxH` (`islands=1`, `flipped=0/984`).
+1. **상용 게임·애니메 헤드 좋은 UV 기준 연구 (`SeamGPT`, `ArtUV`, `PartUV`, `SeamCrafter`, `MeshTailor`, `SeamFlow`):**
+   - 단순 Conformal Stretch 최소화만으로는 아티스트 UV에 못 미침. 실무 4대 핵심 기준은 **(a) 전면부 가시성 무결점** (코/볼/이마 위 절단 금지, 뒤통수 정중선·귀 뒤·목·두피 경계로 숨김), **(b) 닫힌 심 루프 & 적은 아일랜드 파편화** (`deg-1` 끊긴 스퍼를 억제해 `1~4`개 주 아일랜드로 깔끔히 분할), **(c) X=0 좌우 대칭 일관성**, **(d) 정립(Upright) 히어로 페이스 아일랜드 + 텍셀 밀도 우선 배분**입니다.
+2. **UV 심 학습 코퍼스 (`data/uv_seam_corpus/`, [build_uv_seam_corpus.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/tools/build_uv_seam_corpus.py)):**
+   - glTF/VRM 분할 경계·`e.seam`·UV 점프(`> 1e-4`) 기반 아티스트 실제 `Skin` UV 심 **75종** (`train=69, val=3, test=2, held_out_eval=1`; `edge_face_pairs`, `is_interior_vert`, `sym_edge_idx`, `gt_face_island`, `sym_rate` 포함).
+3. **UVSeamEdgeGNN v2 (`2,484,513` params, [edge_gnn.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/total_head/uv/edge_gnn.py), [train_uv_gnn.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/total_head/uv/train_uv_gnn.py)):**
+   - **22차원** 에지 기하·아티스트 단서 특징 (`16` 기본 특징 + `centerline_back`, `front_visibility`, `dist_to_bnd_norm`, `loop_collinearity`, `local_crease`, `signed_x`) + `chart_proj(dim -> 32)` 대조 학습 헤드.
+   - 다중 기준 손실: 전면부 오탐 페널티(`2.5x`) + `deg-1` 스퍼 억제(`0.25`) + 대칭 일관성(`0.20`) + 면 차트 분리 대조 손실(`0.15`), 복합 `artist_score` 기반 체크포인트 선택.
+   - RTX 5070 Ti 로컬 학습 (`best_epoch=50`, `best_thresh=0.50`): `val macro F1=0.3327`, `artist_score=0.5985`, `test macro F1=0.3034` (`macro_front_ratio=0.0435`).
+4. **그래프 후처리 & Blender LSCM 히어로 페이스 언랩 ([unwrap_blender.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/total_head/uv/unwrap_blender.py), [compare_artist_vs_pred_uv.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/tools/compare_artist_vs_pred_uv.py)):**
+   - 추론 후 양측 대칭 확률 블렌딩(`0.65/0.35`) → 짧은 내부 스퍼 제거 + Dijkstra 브리징(`max_hops=6`, `min_bridge_prob=0.18`) → 전면·후면이 한 셸에 말릴 때만 동작하는 대칭 관상(Coronal) Dinic 최소 컷(`_split_overwrapped_hero_chart`) → `< 5` faces 파편 아일랜드 병합(`_merge_tiny_uv_islands`) → 닫힌 3D 컴포넌트(뿔/귀) 최소 심 보장(`_ensure_closed_components_have_seams`).
+   - Blender 5.2 `LSCM(method='CONFORMAL')` → `average_islands_scale()` → 히어로 페이스 아일랜드 `+Z -> +V` 정립 회전 + `1.45x` 선형 텍셀 밀도 부스트 → `pack_islands(margin=0.025, rotate=False)`, 분리 파츠 결정론적 XZ 직교 투영.
+   - **미공개 4종 헤드 v1 → v2 비교 ([artist_vs_pred_uv_summary.json](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/runs/uv-seam-gnn/artist_vs_pred_uv_summary.json)):**
+     - `Amarillo` (Held-out): `F1` `0.2812 → 0.3563`, `islands` `5 → 4`, `flipped` `0 → 0`, `stretch` `1.0916 → 1.0639`, `pred_sym=0.9712`, `face_texel_ratio=0.9234` (Artist LSCM `0.9191`).
+     - `Kite HxH` (Val): `F1` `0.8187 → 0.8354`, `seam_chamfer` `0.1021 → 0.0508`, `front_seam` `0.1111 → 0.0000`, `islands` `4 → 8`, `area_std` `2.170 → 0.4384`, `face_texel_ratio=1.037`, `flipped=0`.
+     - `Victoria` (Test): `F1` `0.2639 → 0.3473`, `front_seam` `0.1014 → 0.0543`, `islands` `5 → 7`, `area_std` `1.8632 → 0.9017`, `face_texel_ratio=1.6029`, `flipped=0`.
+     - `Dragon` (Test): `F1` `0.1997 → 0.2240`, `islands` `34 → 34` (Artist LSCM `47`), `flipped` `99 → 9`, `pred_sym=0.70`, `face_texel_ratio=1.8814`.
 
 ---
 

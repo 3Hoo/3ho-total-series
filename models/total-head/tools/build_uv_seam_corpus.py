@@ -18,7 +18,7 @@ import re
 import subprocess
 import sys
 import tempfile
-from collections import defaultdict
+from collections import defaultdict, deque
 from pathlib import Path
 from typing import Dict, List, Set, Tuple
 
@@ -67,6 +67,42 @@ def _pack_skin_seam_sample(
     if seam_ratio < 0.008 or seam_ratio > 0.35:
         return None
 
+    # Compute GT face chart (island) labels via BFS across non-seam interior edges
+    n_f = len(faces)
+    efp = g["edge_face_pairs"]
+    face_adj: list[list[int]] = [[] for _ in range(n_f)]
+    for ei, is_s in enumerate(edge_seam):
+        if is_s:
+            continue
+        f0, f1 = int(efp[ei, 0]), int(efp[ei, 1])
+        if f0 >= 0 and f1 >= 0:
+            face_adj[f0].append(f1)
+            face_adj[f1].append(f0)
+    gt_face_island = np.full(n_f, -1, dtype=np.int32)
+    cur_isl = 0
+    for fi in range(n_f):
+        if gt_face_island[fi] >= 0:
+            continue
+        q = deque([fi])
+        gt_face_island[fi] = cur_isl
+        while q:
+            u = q.popleft()
+            for nb in face_adj[u]:
+                if gt_face_island[nb] < 0:
+                    gt_face_island[nb] = cur_isl
+                    q.append(nb)
+        cur_isl += 1
+
+    # Ground-truth bilateral symmetry rate
+    se = edges[edge_seam.astype(bool)]
+    sym_rate = 0.0
+    if len(se) > 0:
+        gt_mids = 0.5 * (v_c[se[:, 0]] + v_c[se[:, 1]])
+        mir = gt_mids.copy()
+        mir[:, 0] = -mir[:, 0]
+        dist_sym = np.linalg.norm(gt_mids[:, None, :] - mir[None, :, :], axis=-1).min(axis=1)
+        sym_rate = float((dist_sym < 0.06).mean())
+
     return {
         "vertices": v_c,
         "faces": np.asarray(faces, dtype=np.int32),
@@ -76,6 +112,11 @@ def _pack_skin_seam_sample(
         "adj_dst": g["adj_dst"],
         "edge_seam": edge_seam,
         "seam_ratio": seam_ratio,
+        "edge_face_pairs": efp,
+        "is_interior_vert": g["is_interior_vert"],
+        "sym_edge_idx": g["sym_edge_idx"],
+        "gt_face_island": gt_face_island,
+        "sym_rate": sym_rate,
     }
 
 
@@ -428,6 +469,11 @@ def main() -> None:
             adj_src=packed["adj_src"],
             adj_dst=packed["adj_dst"],
             edge_seam=packed["edge_seam"],
+            edge_face_pairs=packed["edge_face_pairs"],
+            is_interior_vert=packed["is_interior_vert"],
+            sym_edge_idx=packed["sym_edge_idx"],
+            gt_face_island=packed["gt_face_island"],
+            sym_rate=np.asarray(packed["sym_rate"], dtype=np.float32),
         )
         manifest["samples"].append({
             "id": sid,
