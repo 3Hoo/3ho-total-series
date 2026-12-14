@@ -1,0 +1,55 @@
+{
+  "schema": "total.head.bindings_m7/1",
+  "controls": [
+    "Blink_L",
+    "Blink_R",
+    "JawOpen",
+    "Smile_L",
+    "Smile_R",
+    "BrowUp",
+    "LookLeft",
+    "LookRight",
+    "LookUp",
+    "LookDown"
+  ],
+  "bones": [
+    "Neck",
+    "Head"
+  ],
+  "blend": "TotalHead custom properties drive shape keys and trigonometric gaze/center-blink correctives; Blender Standard view transform.",
+  "glb": "Apply matching morph names across meshes. For each gaze axis use trigonometric weights; CenterBlink_Fix = min(Blink_L, Blink_R) when present.",
+  "uv": {
+    "UVMap": "corner UV0",
+    "BakeUV": "TEXCOORD_1"
+  },
+  "gaze": {
+    "yaw": [
+      "LookLeft",
+      "LookRight",
+      18
+    ],
+    "pitch": [
+      "LookUp",
+      "LookDown",
+      12
+    ],
+    "formula": "a=radians(degrees); t=a*(positive-negative); common=(1-cos(t))/(1-cos(a)); skew=sin(t)/sin(a); positive_weight=(common+skew)/2; negative_weight=(common-skew)/2"
+  },
+  "correctives": {
+    "LidArc_L": "4*Blink_L*(1-Blink_L)",
+    "LidArc_R": "4*Blink_R*(1-Blink_R)",
+    "CenterBlink_Fix": "0.0"
+  },
+  "textures": {
+    "Skin.png": "sRGB",
+    "Eye_L.png": "sRGB",
+    "Eye_R.png": "sRGB",
+    "Eyebrow_Eyelash.png": "sRGB",
+    "Oral.png": "sRGB",
+    "FaceSDF_Map.png": "Non-Color",
+    "ILM_Mask_Map.png": "Non-Color"
+  },
+  "shadow": "FaceSDF_Map R for +X, G for -X; multiply linear albedo by mix(1, [0.62,0.52,0.64], ILM.R*(1-smoothstep(-.025,.025,threshold-abs(azimuth_deg)/180)))",
+  "materials": "KHR_materials_unlit",
+  "engine_status": "pending"
+}

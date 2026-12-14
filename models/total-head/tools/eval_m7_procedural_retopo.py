@@ -163,7 +163,7 @@ def _author_blender(folder: Path) -> None:
     export_assembly(objects, root, images, folder)
     bpy.ops.wm.open_mainfile(filepath=str(folder / "head.blend"), load_ui=False, use_scripts=False)
     _apply_m7_drivers(bpy.data.objects["TotalHead"])
-    bpy.ops.wm.save_as_mainfile(filepath=str(folder / "head.blend"))
+    bpy.ops.wm.save_as_mainfile(filepath=str(folder / "head.blend"), compress=True)
 
 
 def _contacts_bvh(frame: list[np.ndarray], triangles: list[np.ndarray], seam_weld_tol: float = 2.5e-4) -> dict:
@@ -607,6 +607,104 @@ def render_proof_sheet(out_root: Path) -> Path:
     return out_png
 
 
+def publish_showcase(out_root: Path, showcase_dir: Path | None = None) -> Path:
+    import hashlib
+    import shutil
+
+    dst_root = showcase_dir if showcase_dir is not None else (ROOT / "showcase")
+    dst_root.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(out_root / "m7_zero_master_proof_sheet.png", dst_root / "m7_zero_master_proof_sheet.png")
+    shutil.copyfile(out_root / "summary_report.json", dst_root / "summary_report.json")
+
+    deliverable_files = (
+        "head.blend",
+        "head.glb",
+        "report.json",
+        "Skin.png",
+        "FaceSDF_Map.png",
+        "ILM_Mask_Map.png",
+        "Eye_L.png",
+        "Eye_R.png",
+        "Eyebrow_Eyelash.png",
+        "Oral.png",
+    )
+
+    for case_id in ("styleb_2eye", "styleb_triclops_elf"):
+        src_c = out_root / case_id
+        dst_c = dst_root / case_id
+        dst_c.mkdir(parents=True, exist_ok=True)
+        for fname in deliverable_files:
+            shutil.copyfile(src_c / fname, dst_c / fname)
+
+        rep = json.loads((src_c / "report.json").read_text(encoding="utf-8"))
+        asm = dict(np.load(src_c / "assembly_m7.npz"))
+        neck_vids = asm["neck"].astype(int)
+        neck_coords = asm["v0"][neck_vids].tolist()
+
+        bindings = {
+            "schema": "total.head.bindings_m7/1",
+            "controls": list(CHANNELS),
+            "bones": ["Neck", "Head"],
+            "blend": "TotalHead custom properties drive shape keys and trigonometric gaze/center-blink correctives; Blender Standard view transform.",
+            "glb": "Apply matching morph names across meshes. For each gaze axis use trigonometric weights; CenterBlink_Fix = min(Blink_L, Blink_R) when present.",
+            "uv": {"UVMap": "corner UV0", "BakeUV": "TEXCOORD_1"},
+            "gaze": {
+                "yaw": ["LookLeft", "LookRight", 18],
+                "pitch": ["LookUp", "LookDown", 12],
+                "formula": "a=radians(degrees); t=a*(positive-negative); common=(1-cos(t))/(1-cos(a)); skew=sin(t)/sin(a); positive_weight=(common+skew)/2; negative_weight=(common-skew)/2",
+            },
+            "correctives": {
+                "LidArc_L": "4*Blink_L*(1-Blink_L)",
+                "LidArc_R": "4*Blink_R*(1-Blink_R)",
+                "CenterBlink_Fix": "-min(Blink_L, Blink_R)" if rep.get("eye_count", 2) > 2 else "0.0",
+            },
+            "textures": {
+                "Skin.png": "sRGB",
+                "Eye_L.png": "sRGB",
+                "Eye_R.png": "sRGB",
+                "Eyebrow_Eyelash.png": "sRGB",
+                "Oral.png": "sRGB",
+                "FaceSDF_Map.png": "Non-Color",
+                "ILM_Mask_Map.png": "Non-Color",
+            },
+            "shadow": "FaceSDF_Map R for +X, G for -X; multiply linear albedo by mix(1, [0.62,0.52,0.64], ILM.R*(1-smoothstep(-.025,.025,threshold-abs(azimuth_deg)/180)))",
+            "materials": "KHR_materials_unlit",
+            "engine_status": "pending",
+        }
+        c.atomic_write_json(dst_c / "bindings.json", bindings)
+
+        hashes = {}
+        for fname in (*deliverable_files, "bindings.json"):
+            hashes[fname] = hashlib.sha256((dst_c / fname).read_bytes()).hexdigest()
+
+        asset_manifest = {
+            "schema": "total.head.asset_m7/1",
+            "case_id": case_id,
+            "zero_master_reuse": True,
+            "canonical_frame": {"up": "+Z", "front": "-Y", "left": "+X", "bounds": [-1.0, 1.0]},
+            "parts": list(PARTS),
+            "eye_count": rep["eye_count"],
+            "mouth_count": rep["mouth_count"],
+            "skin_quads": rep["skin_quads"],
+            "total_quads": rep["total_quads"],
+            "quad_fraction": rep["quad_fraction"],
+            "sockets": {
+                "neck_16v": {
+                    "owner": "TotalBody",
+                    "mate": "TotalHead.Skin",
+                    "vertex_count": int(len(neck_vids)),
+                    "skin_vertex_indices": neck_vids.tolist(),
+                    "coords_canonical_xyz": [[round(float(x), 6) for x in pt] for pt in neck_coords],
+                }
+            },
+            "roundtrip_passed": bool(rep["passed"]),
+            "engine_status": "pending",
+            "sha256": hashes,
+        }
+        c.atomic_write_json(dst_c / "asset.json", asset_manifest)
+    return dst_root
+
+
 def main() -> None:
     if len(sys.argv) >= 3 and sys.argv[-2] in ("author", "audit_blend", "audit_glb"):
         mode = sys.argv[-2]
@@ -647,6 +745,8 @@ def main() -> None:
     print("[M7-Eval] Saved master proof sheet:", proof_png)
     if not (rep_2eye["passed"] and rep_3eye["passed"]):
         raise SystemExit(1)
+    sc = publish_showcase(out_root)
+    print("[M7-Eval] Published showcase deliverables:", sc)
 
 
 if __name__ == "__main__":

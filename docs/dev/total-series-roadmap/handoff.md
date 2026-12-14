@@ -9,7 +9,7 @@
 1. **`TotalHead` 무마스터 올쿼드 E2E 완성 (`models/total-head/`)**:
    - **Stage 0–1**: `P-H3` 무참조 2-Pass 4뷰 시트 → `TRELLIS.2 MV` → `CuMesh` / `WindingRule` 내부 이중벽 제거 → ComfyUI 코어 내장 **`Direct3D-V3 1.1` 4뷰 풀 캐스케이드(`512→1024→1536`)** 단일 쉘 하이폴리(`~/.pi/agent/skills/comfyui-workflows` 동기화 및 `origin/Trunk` 푸시 완료).
    - **Stage 2–3 (`retopo_m7` + `vendor/port_quadloom`)**: 사전 제작 마스터 메시/위상/UV 참조 `0%`(AST 감사 검증). 절차적 동심 개구부 띠·`16→32` 목 칼라·귓바퀴 첨단 핀 분리 심·2열 크리즈 베벨 + Safe Rust `port-quadloom` 올쿼드 직조(`~22s`) + 자동 심 LSCM 히어로 차트 UV + 가변 N-안구/속눈썹/볼록 구강 + Embree `FaceSDF_Map` + 측지선 10채널 표정 리그.
-   - **검증 증거**: `models/total-head/runs/m7_procedural_eval/{m7_zero_master_proof_sheet.png,summary_report.json}` — 표준 2눈(`Skin` `2,316Q`, `P95 = 0.782 mm`, 귀 능선 `max = 0.359 mm`) 및 비정형 3눈+뾰족한 엘프귀(`Skin` `2,525Q`, `P95 = 0.859 mm`, 엘프귀 능선 `max = 0.252 mm`) 모두 `.blend`/`.glb` 62포즈 충돌 `0`건, `16`정점 목 소켓 오차 `6.27e-5 mm`, 누적 테스트 **`251 / 251` 통과**.
+   - **검증 증거 및 Git 추적 출고 번들**: [models/total-head/showcase/](../../../models/total-head/showcase/README.md) (`m7_zero_master_proof_sheet.png`, `stage1_direct3d_v3_1_1_cascade.png`, `summary_report.json`, `styleb_2eye/{head.blend,head.glb,asset.json,bindings.json,...}`, `styleb_triclops_elf/{head.blend,head.glb,asset.json,bindings.json,...}`) — 표준 2눈(`Skin` `2,316Q`, `P95 = 0.782 mm`, 귀 능선 `max = 0.359 mm`) 및 비정형 3눈+뾰족한 엘프귀(`Skin` `2,525Q`, `P95 = 0.859 mm`, 엘프귀 능선 `max = 0.252 mm`) 모두 `.blend`/`.glb` 62포즈 충돌 `0`건, 16정점 목 소켓 오차 `6.27e-5 mm`, 누적 테스트 **`251 / 251` 통과**.
 2. **모노레포 구조 정리 완료**:
    - `packages/total-core/` (공용 정준 좌표·소켓 계약 패키지 스캐폴드)
    - `models/total-head/` (검증 완료 첫 프로덕션 모듈 및 `vendor/port_quadloom` Safe Rust 소스 포함)

@@ -1,0 +1,149 @@
+{
+  "schema": "total.head.stage2_m7_report/1",
+  "passed": true,
+  "engine_status": "pending",
+  "eye_count": 2,
+  "mouth_count": 1,
+  "skin_quads": 2316,
+  "total_quads": 5580,
+  "quad_fraction": 1.0,
+  "gates": {
+    "zero_master_reuse": true,
+    "all_quads": true,
+    "surface_p95": true,
+    "ear_helix_fidelity": true,
+    "uv_valid": true,
+    "sdf_valid": true,
+    "albedo_delighted": true,
+    "blend_roundtrip": true,
+    "glb_roundtrip": true
+  },
+  "surface": {
+    "mean_mm": 0.28411375342350065,
+    "p95_mm": 0.7817240737477069,
+    "p95_over_D": 0.0035529395926376293,
+    "ear_helix_mean_mm": 0.14249975979328156,
+    "ear_helix_max_mm": 0.3591828942298889
+  },
+  "uv": {
+    "td_front": 0.2796519792404296,
+    "td_back": 0.1997514160438471,
+    "hero_scale": 1.4,
+    "new_uv_flips": 0,
+    "overlaps": 0,
+    "seam_edges": 274,
+    "posterior_edges": 34,
+    "chart_count": 5,
+    "methods": {
+      "CONFORMAL": 4,
+      "MINIMUM_STRETCH": 1
+    },
+    "gutter": 0.003,
+    "occupied_area": 0.4418151633100888
+  },
+  "bake": {
+    "FaceSDF": {
+      "directions_per_side": 91,
+      "sculpt_skin_triangles": 74112,
+      "sample_vertices": 37214,
+      "raw_off_to_on_transitions": [
+        16924,
+        16927
+      ],
+      "sweep": "Embree horizontal ±X from -Y, integrated visibility / pi",
+      "monotonic_violations": 0,
+      "max_one_degree_change": [
+        0.16597367584167816,
+        0.16597367584167816
+      ]
+    },
+    "projection": {
+      "view_samples": [
+        14568,
+        13480,
+        13128,
+        13572
+      ],
+      "median_rgb": [
+        203.27324439489598,
+        184.97580101576415,
+        176.14460503329462
+      ],
+      "fallback_samples": 4929,
+      "samples": 37214,
+      "max_exterior_luma_deviation": 0.08420549019607848
+    }
+  },
+  "blend": {
+    "parts": {
+      "Skin": {
+        "quads": 2316,
+        "nonmanifold": 0,
+        "boundary": 80
+      },
+      "Eye_L": {
+        "quads": 640,
+        "nonmanifold": 0,
+        "boundary": 0
+      },
+      "Eye_R": {
+        "quads": 640,
+        "nonmanifold": 0,
+        "boundary": 0
+      },
+      "Eyebrow_Eyelash": {
+        "quads": 960,
+        "nonmanifold": 0,
+        "boundary": 528
+      },
+      "Oral": {
+        "quads": 1024,
+        "nonmanifold": 0,
+        "boundary": 320
+      }
+    },
+    "poses": 62,
+    "max_pose_drift_mm": 1.17861028578305e-05,
+    "max_neck_mm": 6.594441115383533e-05,
+    "degenerate": 0,
+    "nonmanifold": 0,
+    "custom_normal_min_dot": 0.9999997176776454,
+    "contacts": {}
+  },
+  "glb": {
+    "parts": {
+      "Skin": {
+        "quads": 2316,
+        "nonmanifold": 0,
+        "boundary": 80
+      },
+      "Eye_L": {
+        "quads": 640,
+        "nonmanifold": 0,
+        "boundary": 0
+      },
+      "Eye_R": {
+        "quads": 640,
+        "nonmanifold": 0,
+        "boundary": 0
+      },
+      "Eyebrow_Eyelash": {
+        "quads": 960,
+        "nonmanifold": 0,
+        "boundary": 528
+      },
+      "Oral": {
+        "quads": 1024,
+        "nonmanifold": 0,
+        "boundary": 320
+      }
+    },
+    "poses": 62,
+    "max_pose_drift_mm": 2.6736381514095184e-05,
+    "max_neck_mm": 6.266111481713945e-05,
+    "degenerate": 0,
+    "nonmanifold": 0,
+    "custom_normal_min_dot": 0.9999833993052323,
+    "contacts": {}
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "schema": "total.head.asset_m7/1",
+  "case_id": "styleb_triclops_elf",
+  "zero_master_reuse": true,
+  "canonical_frame": {
+    "up": "+Z",
+    "front": "-Y",
+    "left": "+X",
+    "bounds": [
+      -1.0,
+      1.0
+    ]
+  },
+  "parts": [
+    "Skin",
+    "Eye_L",
+    "Eye_R",
+    "Eyebrow_Eyelash",
+    "Oral"
+  ],
+  "eye_count": 3,
+  "mouth_count": 1,
+  "skin_quads": 2525,
+  "total_quads": 6909,
+  "quad_fraction": 1.0,
+  "sockets": {
+    "neck_16v": {
+      "owner": "TotalBody",
+      "mate": "TotalHead.Skin",
+      "vertex_count": 16,
+      "skin_vertex_indices": [
+        2540,
+        2541,
+        2542,
+        2543,
+        2544,
+        2545,
+        2546,
+        2547,
+        2548,
+        2549,
+        2550,
+        2551,
+        2552,
+        2553,
+        2554,
+        2555
+      ],
+      "coords_canonical_xyz": [
+        [
+          0.0,
+          -0.089326,
+          -0.948492
+        ],
+        [
+          0.056946,
+          -0.084463,
+          -0.949137
+        ],
+        [
+          0.11343,
+          -0.059446,
+          -0.95073
+        ],
+        [
+          0.168387,
+          -0.002651,
+          -0.95238
+        ],
+        [
+          0.219924,
+          0.089279,
+          -0.952098
+        ],
+        [
+          0.205949,
+          0.213248,
+          -0.930079
+        ],
+        [
+          0.15821,
+          0.295734,
+          -0.919609
+        ],
+        [
+          0.08564,
+          0.331604,
+          -0.915295
+        ],
+        [
+          0.0,
+          0.338075,
+          -0.914444
+        ],
+        [
+          -0.08564,
+          0.331604,
+          -0.915295
+        ],
+        [
+          -0.15821,
+          0.295734,
+          -0.919609
+        ],
+        [
+          -0.205949,
+          0.213248,
+          -0.930079
+        ],
+        [
+          -0.219924,
+          0.089279,
+          -0.952098
+        ],
+        [
+          -0.168387,
+          -0.002651,
+          -0.95238
+        ],
+        [
+          -0.11343,
+          -0.059446,
+          -0.95073
+        ],
+        [
+          -0.056946,
+          -0.084463,
+          -0.949137
+        ]
+      ]
+    }
+  },
+  "roundtrip_passed": true,
+  "engine_status": "pending",
+  "sha256": {
+    "head.blend": "e75663129b96b244274c809ff5ae1b28ac170804d639d38e4e229a8e785a687e",
+    "head.glb": "a6eb5f97710deadca6bfb5be4cb631099aa0216b912d2726f6bbf2d13fd078bf",
+    "report.json": "412aa0a5cca455acba4692f887fb256a11c519e1c1c09b15bce1e3e387b6656f",
+    "Skin.png": "dfbb0b10365790474c0c5a038519d993dfe07c8a9bfc4094b91cfd88b805d6b5",
+    "FaceSDF_Map.png": "903a7e68c957768035a4b5da04aaaa68e8830f7d00fe9ffd30ee46cfe176d3bb",
+    "ILM_Mask_Map.png": "0fa4da0d1dae6dfcb7a26b5ecb422ad1a33735f62b771595d99f5b567165fb04",
+    "Eye_L.png": "12ffcc8ee90ac6828998109b217f233e099f0a6cc19681f2a3e3352ed32ef363",
+    "Eye_R.png": "7e8b9e8a66e1fcc5be97cda07b04029e6681dd1dca094e9deb3deac66415a6d9",
+    "Eyebrow_Eyelash.png": "a39b04e47fc1f2330e7ae9e69434327fb3ba321f5e98667017adeec0b50e3c8f",
+    "Oral.png": "2bf705ccbfdb8f81389f05059c7e96ba53ee77b1e8403ae89af8b4f7b50271dc",
+    "bindings.json": "0ff1f9e7530bdc7a8db02793793e757bd46da14231e36f0478e67a178fbd0dba"
+  }
+}

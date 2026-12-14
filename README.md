@@ -1,8 +1,11 @@
 # 3ho-total-series
 
-상용 게임(ZZZ급 아니메 NPR 및 스타일라이즈드 PBR) 투입을 위한 모듈러 3D 에셋 생성 엔진 및 전용 AI 모델 모노레포입니다. 멀티뷰 하이폴리 형상 복원(Stage 0–1)과 무마스터 절차적 쿼드 띠 + 포트 잠금 Safe Rust 크로스필드 리토폴로지(Stage 2), 분리 가동 파츠·자동 UV·베이킹·리깅(Stage 3)을 결합해 소켓 단위로 조립 가능한 에셋 번들을 생성합니다.
+상용 게임(ZZZ급 아니메 NPR 및 스타일라이즈드 PBR) 투입을 위한 모듈러 3D 에셋 생성 엔진 및 전용 AI 모델 모노레포입니다. 멀티뷰 하이폴리 형상 복원(Stage 0–1)과 무마스터 절차적·크로스필드 리토폴로지(Stage 2), 분리 가동 파츠·자동 UV·베이킹·리깅(Stage 3)을 결합해 소켓 단위로 조립 가능한 에셋 번들을 생성합니다.
 
-전체 파이프라인 구조와 런타임 흐름은 [시리즈 학습 청사진](docs/learn/index.html)에서, 핵심 설계 채택 배경과 트레이드오프는 [아키텍처 결정 기록](docs/decisions/INDEX.md)에서, 현재 검증 기준선과 다음 세션 착수 과제는 [개발 Handoff 인덱스](docs/dev/INDEX.md)에서 확인합니다.
+전체 파이프라인 구조와 런타임 흐름은 [시리즈 학습 청사진](docs/learn/index.html)에서, 핵심 설계 채택 배경과 트레이드오프는 [아키텍처 결정 기록](docs/decisions/INDEX.md)에서 확인합니다. 실제 생성된 `.blend`·`.glb`·텍스처 번들은 [TotalHead 산출물 쇼케이스](models/total-head/showcase/README.md)에 수록되어 있으며, 개발 현황 및 작업 명세는 [개발 Handoff 인덱스](docs/dev/INDEX.md)에서 관리합니다.
+
+![TotalHead Zero-Master Proof Sheet](models/total-head/showcase/m7_zero_master_proof_sheet.png)
+*무마스터 절차적 커브 띠 + `port-quadloom`으로 생성된 표준 2눈 및 3눈+엘프귀 100% 올쿼드 두상·자동 UV·`FaceSDF`·가동 표정 결과 ([상세 번들 보기](models/total-head/showcase/README.md)).*
 
 ## 디렉터리 구성
 
