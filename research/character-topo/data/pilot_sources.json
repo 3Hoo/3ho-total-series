@@ -1,0 +1,39 @@
+[
+  {
+    "id": "blender-human-base-meshes-1.4.1",
+    "family": "blender-human-base-meshes",
+    "file": "raw/human-base-meshes-v1.4.1/human_base_meshes_bundle.blend",
+    "archive": "raw/human-base-meshes-v1.4.1.zip",
+    "archive_member": "human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend",
+    "expected_archive_sha256": "811f43accbb31a88266d932f8f5563b2d13586fca0ba2693aad1f5fe582b3515",
+    "expected_blend_sha256": "3c121505651140ceb4d69fd1d8923f7788ffadd81672f5be14845a5f2c75c137",
+    "creator": "Blender Studio and community contributors",
+    "source": "https://download.blender.org/demo/asset-bundles/human-base-meshes/",
+    "download": "https://download.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip",
+    "license": "CC0-1.0",
+    "license_evidence": "https://github.com/blender/blender/commit/4c4293010c2e21122b54681cd22556b727efbb11"
+  },
+  {
+    "id": "studio-snow-v2",
+    "family": "studio-snow",
+    "file": "raw/snow-v2/snow_v02.blend",
+    "archive": "raw/snow-v2.zip",
+    "archive_member": "snow_v02.blend",
+    "expected_archive_sha256": "fbc5a6fe43a4c38a10eceeb6e1b283d79e2589e5429e2d94e35dfed26635b712",
+    "expected_blend_sha256": "038463b0d793c2a619fbcd93a0220b21191f87079af03698e4056642d7032876",
+    "creator": "Snow Rig (CC) Blender Foundation | studio.blender.org",
+    "source": "https://studio.blender.org/characters/snow/v2/",
+    "download": "https://studio.blender.org/download-source/files/8b/8b8cfa3e2d0781c893d952513152347f/8b8cfa3e2d0781c893d952513152347f.zip",
+    "license": "CC-BY-4.0"
+  },
+  {
+    "id": "studio-sprite-v1",
+    "family": "studio-sprite-fright",
+    "file": "raw/sprite-v1.blend",
+    "expected_blend_sha256": "f0dfeae2b529a712f0c7fdf0d5870627067e996f5e5a0af66bc8b5c8e22c7d5e",
+    "creator": "Blender Studio | Sprite Fright | published by Demeter Dzadik",
+    "source": "https://studio.blender.org/characters/sprite/v1/",
+    "download": "https://studio.blender.org/download-source/files/d9/d985a2f5f303ad2f1abe49c316b566b1/d985a2f5f303ad2f1abe49c316b566b1.blend",
+    "license": "CC-BY-4.0"
+  }
+]

@@ -7,7 +7,7 @@ from mathutils import Vector
 
 OUT = Path("models/total-head/data/raw/osa_probe/probe_renders.png")
 VRMS = [
-    Path("models/character-topo/data/raw/stylized-probe/broadside-virgil-43.vrm"),
+    Path("research/character-topo/data/raw/stylized-probe/broadside-virgil-43.vrm"),
     Path("models/total-head/data/raw/osa_probe/100avatars-r1_0.vrm"),
     Path("models/total-head/data/raw/osa_probe/100avatars-r1_25.vrm"),
     Path("models/total-head/data/raw/osa_probe/100avatars-r2_10.vrm"),

@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "scope": "candidate-source-acquisition-only; not a training manifest",
+  "credits": {
+    "vitruvian": {
+      "style": "realistic",
+      "source": "https://github.com/ibrews/VitruvianGodot/tree/8b643c3e72f39cb2f775ddeeac1612f70a9e1606",
+      "license": "CC0-1.0 for native character, textures and morphs; no Mixamo clips or Godot project copied",
+      "credit": "Sean Buckley, Olaf Delgado-Friedrichs, CharMorph contributors; GLB by Alex Coulombe Presents"
+    },
+    "rain": {
+      "style": "western_stylized",
+      "source": "https://studio.blender.org/characters/rain/v4/",
+      "license": "CC-BY-4.0",
+      "credit": "Rain Rig (CC) Blender Foundation | studio.blender.org"
+    }
+  },
+  "files": [
+    {
+      "family": "vitruvian",
+      "path": "vitruvian/NOTICE.md",
+      "url": "https://raw.githubusercontent.com/ibrews/VitruvianGodot/8b643c3e72f39cb2f775ddeeac1612f70a9e1606/NOTICE.md",
+      "bytes": 1628,
+      "sha256": "1f0203c80876f83f1a83ca397ff9919bfa1705bbaf95caa86d0cf6699d68326d"
+    },
+    {
+      "family": "vitruvian",
+      "path": "vitruvian/source-head.glb",
+      "url": "https://raw.githubusercontent.com/ibrews/VitruvianGodot/8b643c3e72f39cb2f775ddeeac1612f70a9e1606/godot_project/vitruvian_head.glb",
+      "bytes": 10189832,
+      "sha256": "54efb42e9f3dd7e7cf3c3e86ed5298f3ba26e341d5743245cbe2621c547c5f1f"
+    },
+    {
+      "family": "vitruvian",
+      "path": "vitruvian/native-char.blend",
+      "url": "https://media.githubusercontent.com/media/Upliner/CharMorph-Vitruvian/c252d1fc7f00ba59d87b66b3d32fa3471fc6ee44/char.blend",
+      "bytes": 27534400,
+      "sha256": "7e9581c30b48f1409dfeec4a5ec0736014318fc8825ca6d4728f2b543bb02126"
+    },
+    {
+      "family": "vitruvian",
+      "path": "vitruvian/Eyes_Closed_Left.npz",
+      "url": "https://raw.githubusercontent.com/Upliner/CharMorph-Vitruvian/c252d1fc7f00ba59d87b66b3d32fa3471fc6ee44/morphs/L3/Eyes_Closed_Left.npz",
+      "bytes": 20214,
+      "sha256": "79898e8c332845a4294155b49497ca8710fca93908b477ba766bced812f5aa91"
+    },
+    {
+      "family": "vitruvian",
+      "path": "vitruvian/Eyes_Closed_Right.npz",
+      "url": "https://raw.githubusercontent.com/Upliner/CharMorph-Vitruvian/c252d1fc7f00ba59d87b66b3d32fa3471fc6ee44/morphs/L3/Eyes_Closed_Right.npz",
+      "bytes": 20214,
+      "sha256": "32df4f19de741bce69cc57b4e2ea2b0c624d9671698d66a911de99992d304bff"
+    },
+    {
+      "family": "vitruvian",
+      "path": "vitruvian/Mouth_Large_Opened.npz",
+      "url": "https://raw.githubusercontent.com/Upliner/CharMorph-Vitruvian/c252d1fc7f00ba59d87b66b3d32fa3471fc6ee44/morphs/L3/Mouth_Large_Opened.npz",
+      "bytes": 101232,
+      "sha256": "92a8451ea30b377c11170fb8a71326d02c77faa39d97d0b4e54d244a97e242cd"
+    },
+    {
+      "family": "vitruvian",
+      "path": "vitruvian/Smile_Lips_Closed.npz",
+      "url": "https://raw.githubusercontent.com/Upliner/CharMorph-Vitruvian/c252d1fc7f00ba59d87b66b3d32fa3471fc6ee44/morphs/L3/Smile_Lips_Closed.npz",
+      "bytes": 30630,
+      "sha256": "8af63fc497823cc669d5c1fa7e59bd8e39417a6e42ea4d1ded91bb96ba8f292a"
+    },
+    {
+      "family": "rain",
+      "path": "rain/source-v4.blend",
+      "url": "https://studio.blender.org/download-source/files/ec/a3/eca33a5611bd4ac174e6e03c4e5f4c7d-4.blend",
+      "bytes": 67313509,
+      "sha256": "b146bdfe74ead7d80468325a4fb410eb785b6a7c880ad39a69eafb52bf32784d"
+    }
+  ]
+}

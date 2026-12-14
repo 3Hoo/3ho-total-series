@@ -1,24 +1,33 @@
-# 목표
-- 원하는 ai 모델을 직접 학습 또는 파인튜닝한다
-- 이를 위해 필요한 지식이나 기술이 있다면 논문/코드 등을 우선 탐색 후 분석 한다
+# 3ho-total-series (`Total` Series Monorepo)
 
-# 리포 구조
-- 모델별 코드·데이터 목록·테스트·실험 문서는 `models/<모델명>/`에 둔다. 작업 전에 해당 모델의 `AGENTS.md`를 읽는다.
-- 원본 데이터와 로컬 실행 결과는 각 모델의 `data/raw/`, `runs/`로 격리한다. 모델 간 공유 도구는 실제 재사용 필요가 생겼을 때 분리한다.
+## 목표
+- 외부 유료 3D API 없이 로컬 환경에서 상용 게임(젠레스 존 제로, ZZZ급) 납품 기준의 가동 미드폴리 3D 에셋을 생성하는 **`Total` 시리즈(`TotalHead`, `TotalBody`, `TotalCloth`, `TotalProp`)** 의 헤드리스 기하·리토폴로지·베이킹·리깅 엔진과 전용 AI 모델을 개발·학습한다.
+- 새로운 기법이나 구조가 필요할 때는 논문과 실제 구현 코드를 먼저 탐색·실측한 뒤 설계에 반영한다.
 
-# 3D 제작 품질 — 필수 게이트
-- 캐릭터의 최소 기준은 **상용 게임에 납품할 수 있는 젠레스 존 제로(ZZZ)급 모델링·조립 완성도**다. 단순한 스타일 유사성이나 높은 폴리곤 수가 아니라 제작 결과의 완성도를 비교한다.
-- 구·원통·평면 등 기본 도형을 대충 변형한 메시, 임시 대역, 장난감 수준 테스트 씬을 **제작하거나 3D 검증에 사용하는 것은 금지**한다. 개인 벤치마크·스모크·회귀 테스트·데모·검수 이미지도 예외가 없다. 기존의 해당 코드와 결과는 폐기된 것으로 취급하고 재실행·재사용·증거 인용을 금지한다.
-- 기준을 충족하고 용도별 사용권이 확인된 실제 제작급 에셋이 없으면 해당 3D 작업을 시작하지 않는다. 대체 메시로 진행하거나 품질 기준을 낮추지 않는다.
+## 리포지토리 구조 및 탐색 등급 (Tier 1 / Tier 3)
+- **Tier 1 — 현행 코어 및 프로덕션 모듈 (적극 개발·검증 대상)**:
+  - `packages/total-core/`: 모듈 간 공용 정준 좌표계, `owner/mate` 접합 소켓(`neck` 16정점, `scalp`, `SOCKET_*`), 범용 리토포·UV 브리지 공용 패키지.
+  - `models/total-<module>/`: 부위·도메인별 생성 모듈(예: `models/total-head/`, `total-prop`, `total-body`, `total-cloth`). 작업 전 해당 모듈의 `AGENTS.md`와 루트 `docs/dev/INDEX.md`를 먼저 확인한다.
+- **Tier 3 — 읽기 전용 선행 연구 보관소 및 런타임 산출물 (임의 탐색·수정 금지)**:
+  - `research/{character-topo,face-head,rig-graph-head}/`: 초기 아키텍처 탐색 및 공개 데이터셋 실사 기록이다. 과거 근거 대조가 필요할 때만 읽기 전용으로 열람하며 코드를 수정하거나 신규 기능을 추가하지 않는다.
+  - `**/data/raw/`, `**/runs/`, `**/target/`: 대용량 원본 데이터, 로컬 실험 산출물, Rust 빌드 캐시다. 각 모듈 내부로 격리하며 Git 추적에서 제외한다.
 
-# 학습환경
-- windows + RTX 5070ti + 32gb RAM (홈)
-- linux + RTX 3090(24gb vram) + 32gb RAM (원격 gpu 서버)
-- 서로 연결되어 있지는 않다
-- 한 번의 실행에 최대 12시간 세션 유지 가능  
+## 문서 역할 경계
+- `README.md`: 사람용 3분 온보딩·실행·테스트 사용 설명서(과거 히스토리·진행 로그 누적 금지).
+- `docs/learn/`: 시스템 전체 구조와 런타임 흐름을 시각화한 Zero-build C4 HTML 학습 청사진.
+- `docs/decisions/`: 모노레포 전역 아키텍처 결정 기록(Nygard 4필드 포맷 + `INDEX.md`).
+- `docs/dev/`: 진행 현황, 다음 세션 착수 Handoff, 수용 기준 및 작업 단위 명세(`docs/dev/INDEX.md` 진입).
 
-# 관련 프로젝트
-- 3ho-pi-settings의 3d-pipeline 및 comfyui-workflows 스킬: `~/.pi/agent`
-- 3HoComfyCustomNodes: `D:\AIProjects\3HoComfyCustomNodes`
-- 3ho-blender-extensions: `D:\3ho-blender-extensions`
+## 전역 아키텍처 및 품질 불변식 (필수 게이트)
+1. **3D 제작 품질 하한선**: 캐릭터·에셋의 최소 기준은 **상용 게임에 납품 가능한 젠레스 존 제로(ZZZ)급 조형·토폴로지·조립 완성도**다. 구·원통·평면 등 기본 도형을 대충 변형한 메시, 임시 대역, 장난감 수준 테스트 씬을 제작하거나 3D 검증·스모크·벤치마크·데모에 사용하는 것은 전면 금지한다(과거 대역 코드는 폐기 취급하며 재실행·증거 인용 금지). 적격 에셋과 용도별 사용권이 확인되기 전에는 3D 검증을 시작하지 않는다.
+2. **정준 좌표계 및 파츠 분리**: 모든 3D 모듈은 Blender 정준 좌표계(`+Z` 상단, `-Y` 정면, `+X` 해부학적 좌측, `[-1, 1]³` 정규화 + 실척 메타데이터)를 공유하며, 안구·속눈썹·구강·헤어·의상·무기를 단일 덩어리 메시로 병합하지 않는다.
+3. **상용 라이선스 게이트**: 프로덕션 경로와 학습 데이터는 `MIT`, `Apache-2.0`, `BSD`, 또는 프로세스 격리된 `GPL-3.0`(`quadloom.exe` CLI, Blender 헤드리스 스크립트)만 허용한다. `Hunyuan3D` 계열(한국 지역 제외), `NoAI`, 비상용(`NC`), 공식 MMD, `AGPL` 자산은 제외한다.
 
+## 학습 및 실행 환경
+- **로컬 워크스테이션**: Windows 11 + RTX 5070 Ti (16GB VRAM) + 32GB RAM + Blender 5.2 + Rust 1.94+
+- **원격 GPU 서버**: Linux + RTX 3090 (24GB VRAM) + 32GB RAM (로컬과 직접 네트워크 비연결, 1회 최대 12시간 세션)
+
+## 연동 리포지토리 생태계
+- 에이전트 상위 라우터 스킬 (`total-3d` / `total-pixel` / `total-vfx` 로드맵 및 `comfyui-workflows`): `~/.pi/agent` (`3Hoo/3ho-pi-settings`)
+- ComfyUI 커스텀 노드 (`P-H3` 시트 분할, `UltraTexFit`, `MoCapAnything3Ho`): `D:\AIProjects\3HoComfyCustomNodes`
+- Blender 뷰포트 대화형 리토포 애드온 (`modular_retopo`, `stroke_retopo`): `D:\3ho-blender-extensions`

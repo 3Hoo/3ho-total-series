@@ -252,7 +252,7 @@ def main() -> None:
         visual_sheets.append(export_and_render(rain_lora_npz, args.out / "rain_lora", stem="rain_lora", ref_image=rain_img))
 
     # 5. Private local diagnostic probe (witch illustration, diagnostic only)
-    witch_img = Path("D:/AIProjects/3ho-my-ai-models/models/rig-graph-head/runs/witch-topos-7301/condition.png")
+    witch_img = Path("D:/AIProjects/3ho-my-ai-models/research/rig-graph-head/runs/witch-topos-7301/condition.png")
     if witch_img.exists():
         witch_npz = args.out / "witch_diag_pred.npz"
         run_inference(args.ckpt, witch_img, witch_npz, force_archetype="anime_sheet")

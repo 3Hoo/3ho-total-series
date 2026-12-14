@@ -56,4 +56,4 @@ ComfyUI 내장 `python_embeded\python.exe`는 `python312._pth` 설정으로 인�
 
 - **정준 좌표계 및 `TotalBody` 결합 소켓**: 모든 산출물은 Blender 정준 좌표(`+Z` 상단, `-Y` 정면, `+X` 해부학적 좌측, `[-1, 1]³`)를 따르며, 하단 목 경계는 `TotalBody`와 무변형 결합되는 16정점 소켓 링을 유지해야 합니다.
 - **파츠 분리 및 품질 게이트**: 안구·속눈썹·구강을 피부와 단일 덩어리로 병합하지 않으며, 기본 도형(구·원통·평면) 변형 대역 메시를 3D 검증이나 벤치마크 입력으로 사용하지 않습니다.
-- **디렉터리 격리**: 상위 리포의 형제 모델 디렉터리(`models/character-topo`, `models/face-head`, `models/rig-graph-head`)는 읽기 전용으로 취급하며 모든 실험 데이터와 출력은 `data/raw/` 및 `runs/` 내부로 격리합니다.
+- **디렉터리 격리**: 보관된 선행 탐색 디렉터리(`research/character-topo`, `research/face-head`, `research/rig-graph-head`)는 읽기 전용으로 취급하며 모든 실험 데이터와 출력은 `data/raw/` 및 `runs/` 내부로 격리합니다.

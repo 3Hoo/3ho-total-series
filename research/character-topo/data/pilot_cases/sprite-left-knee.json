@@ -1,0 +1,21 @@
+{
+  "asset": "studio-sprite-v1",
+  "mesh": "GEO-sprite_body_legs",
+  "pivot_bone": "DEF-Knee1.L",
+  "axis_world": [
+    1,
+    0,
+    0
+  ],
+  "angle_degrees": 65,
+  "moving_bones": [
+    "DEF-Knee1.L",
+    "DEF-Knee2.L",
+    "DEF-Foot.L",
+    "DEF-Toes.L",
+    "DEF-Toe1.L",
+    "DEF-Toe2.L",
+    "DEF-Toe3.L",
+    "DEF-Toe4.L"
+  ]
+}

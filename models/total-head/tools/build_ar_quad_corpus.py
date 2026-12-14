@@ -34,9 +34,9 @@ from total_head.ar.tokenizer import QuadStripTokenizer  # noqa: E402
 from total_head.contracts import fit_canonical_box, ict_to_blender  # noqa: E402
 
 BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
-CHAR_TOPO_RAW = Path("D:/AIProjects/3ho-my-ai-models/models/character-topo/data/raw")
-FACE_HEAD_RAW = Path("D:/AIProjects/3ho-my-ai-models/models/face-head/data/raw")
-RIG_GRAPH_RAW = Path("D:/AIProjects/3ho-my-ai-models/models/rig-graph-head/data/raw")
+CHAR_TOPO_RAW = Path("D:/AIProjects/3ho-my-ai-models/research/character-topo/data/raw")
+FACE_HEAD_RAW = Path("D:/AIProjects/3ho-my-ai-models/research/face-head/data/raw")
+RIG_GRAPH_RAW = Path("D:/AIProjects/3ho-my-ai-models/research/rig-graph-head/data/raw")
 MPFB_DIR = ROOT / "data/raw/mpfb2/src/mpfb/data"
 VIPE_RAW = ROOT / "data/raw/vipe"
 OUT_DIR = ROOT / "data/ar_corpus"

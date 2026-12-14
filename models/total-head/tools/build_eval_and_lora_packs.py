@@ -24,7 +24,7 @@ from total_head.geometry import (  # noqa: E402
     resample_polyline,
 )
 
-SRC_CORPUS = Path("D:/AIProjects/3ho-my-ai-models/models/rig-graph-head/data/paired-native-film-anime")
+SRC_CORPUS = Path("D:/AIProjects/3ho-my-ai-models/research/rig-graph-head/data/paired-native-film-anime")
 OUT_DIR = ROOT / "data/eval"
 
 # Mapping from paired-native-film-anime roles:

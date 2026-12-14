@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "candidates": [
+    {
+      "id": "akane",
+      "name": "Akane / 山野重工赤山派閥独立支部",
+      "source": "https://booth.pm/ja/items/8861598",
+      "family": "siroino-sotai",
+      "quality": {"status": "shortlist", "evidence": "v1.0 PC 원본 .blend를 Blender에서 확인했다. 16개 스킨 메시, 얼굴 3,257쿼드·267개 비Basis 키, 눈 본·기하 시선 모프, 분리된 쿼드 재킷·팔 커버가 있다. 내측 소체·밀착복은 대부분 삼각화되어 있으며, ZZZ급 제작 품질 전체 승인과 Unity/Unreal 인계 검증은 아직 없다."},
+      "rights": {"private-eval": "confirmed", "train": "confirmed", "source": "https://booth.pm/ja/items/8861598", "evidence": "배포자가 캐릭터 디자인 및 각 에디션의 .blend·FBX·VRM·텍스처에 CC0 1.0을 명시한다. 참조된 VRChat SDK·lilToon 등 외부 데이터는 제외한다. 수신한 v1.0 ZIP의 배포 파일 구성을 대조했다."},
+      "local_source": {"path": "raw/akane/PC_akane.blend", "sha256": "f8723f46a987d33048f6ada8b104caff746a0aa1cce73c6df0b5ea17b0601046"}
+    },
+    {
+      "id": "sashimi",
+      "name": "Sashimi / Sahket",
+      "source": "https://booth.pm/ja/items/5563421",
+      "quality": {"status": "shortlist", "evidence": "공개 렌더에서 근접 얼굴과 여러 표정 확인. 배포 안내: .blend/FBX, 99,000 poly 표기, 표정 모프 210개, 바디 키 40개, PhysBone. 원본 면·의상 전신과 포즈 미검증."},
+      "rights": {"private-eval": "unverified", "train": "unverified", "source": "https://booth.pm/ja/items/5563421", "evidence": "판매자가 ‘AI学習OK’라고 명시했다. 우선 적용 일본어 VN3 PDF는 개인 이용·가공 허용, 재배포 금지이며 학습을 추가로 제한하지 않는다. 판매자 본인 창작 메시와 자료를 분리하고, 별도 권리의 Armature·재질·스티커 등 패키지 외부 구성은 확인 전 제외한다. 전체 패키지는 승인하지 않았다."}
+    },
+    {
+      "id": "manuka",
+      "name": "Manuka / STUDIO JINGO",
+      "source": "https://booth.pm/ja/items/5058077",
+      "quality": {"status": "shortlist", "evidence": "배포 렌더에서 얼굴·머리·의상 확인. 배포 안내: .blend / FBX / VRM, 22개 메시, 표정 shape key 406개, 아이트래킹용 키 포함. 원본 면·게임 포즈 미검증."},
+      "rights": {"private-eval": "unverified", "train": "unverified", "source": "https://drive.google.com/file/d/1W8tL5Yywt1Xue2381wnbOUZEBl3QZR_R/view?usp=sharing", "evidence": "우선 적용 한국어 VN3 PDF를 확인했다. 조정·개변 허용, 원본·개변본 재배포 금지. 로컬 모델 평가와 학습 허가는 확인되지 않았다."}
+    },
+    {
+      "id": "kikyo",
+      "name": "Kikyo / Ponderonium",
+      "source": "https://ponderogen.booth.pm/items/3681787",
+      "quality": {"status": "shortlist", "evidence": "공개 렌더에서 눈·머리·의상 확인. 배포 안내: .blend, 소체, 의상 탈착, 표정·조정 키 196개, 별도 MMD 호환 키 39개. 원본 면·게임 포즈 미검증."},
+      "rights": {"private-eval": "unverified", "train": "unverified", "source": "https://drive.google.com/file/d/1Sskl4TJ4fN7_hc1MJBe0FzmqGTJBhkDX/view?usp=sharing", "evidence": "우선 적용 일본어 VN3 PDF를 확인했다. 조정·개변 허용, 원본·개변본 재배포 금지. 배포자가 별도 허락 문의 폼을 제공한다."}
+    },
+    {
+      "id": "chocolat",
+      "name": "Chocolat / komado",
+      "source": "https://komado.booth.pm/items/6405390",
+      "family": "komado-chocolat-plum-chiffon-lime",
+      "quality": {"status": "shortlist", "evidence": "공개 렌더에서 눈·속눈썹·헤어와 의상 확인. 20개 메시, 표정 키 542개, 편집용 FBX 제공. Plum·Chiffon·Lime과 동일 소체라고 배포자가 명시. 원본 쿼드는 미확인."},
+      "rights": {"private-eval": "unverified", "train": "unverified", "source": "https://drive.google.com/file/d/1DuVNYmahJTelmDbZ1RVXXKQ7wuYPYy3u/view?usp=sharing", "evidence": "우선 적용 일본어 VN3 PDF를 확인했다. 조정·개변 허용, 원본·개변본 재배포 금지. 로컬 모델 평가와 학습 허가는 확인되지 않았다."}
+    },
+    {
+      "id": "sio",
+      "name": "Sio / Chocolate rice",
+      "source": "https://chocolaterice.booth.pm/items/5650156",
+      "quality": {"status": "shortlist", "evidence": "공개 렌더에서 눈·헤어·얼굴 클로즈업 확인. FBX·소체·표정 자료는 후보이며 원본 쿼드와 의상 포즈 미확인."},
+      "rights": {"private-eval": "unverified", "train": "unverified", "source": "https://chocolaterice.booth.pm/items/5650156", "evidence": "배포 페이지를 확인했으며 원약관의 용도별 권한은 미확인."}
+    },
+    {
+      "id": "lucifera",
+      "name": "Lucifera / Mohammad Madani",
+      "source": "https://www.blendkit.com/asset-gallery-detail/90341506-c32e-4758-a5fd-924ff75f71e6/",
+      "quality": {"status": "shortlist", "evidence": "여러 자세·표정의 NPR 공개 렌더 확인. 단순한 복서 의상이라 레이어 의상 기준에는 부족. 면 흐름·실제 컨트롤·씬은 미확인."},
+      "rights": {"private-eval": "unverified", "train": "unverified", "source": "https://www.blendkit.com/terms-and-conditions/", "evidence": "로열티 프리와 게임 사용 안내를 학습·평가 허가로 확대하지 않는다. 직접 확인 전 원본을 포함하지 않는다."}
+    },
+    {
+      "id": "b-mag",
+      "name": "b-MAG / Murilo Kleine",
+      "source": "https://sketchfab.com/3d-models/rigged-anime-girl-outfits-facial-expressions-7deb2ee3b4da42769c2578e5d761a73c",
+      "quality": {"status": "screened-out", "evidence": "편집 소체·착장 3종·텍스처 표정 자료는 유용하지만 확인한 홍보 렌더로는 얼굴 클로즈업·의상 레이어·가동 완성도가 이 품질 하한을 충족한다고 판단하지 않았다."},
+      "rights": {"private-eval": "unverified", "train": "unverified", "source": "https://sketchfab.com/3d-models/rigged-anime-girl-outfits-facial-expressions-7deb2ee3b4da42769c2578e5d761a73c", "evidence": "목록에는 CC Attribution으로 표기. 원본 패키지·최종 권리 범위는 실사하지 않았다."}
+    },
+    {
+      "id": "dawn-mage",
+      "name": "3D Anime Female Mage / Dawn to Dusk Games",
+      "source": "https://dawn-to-dusk-games.itch.io/3d-anime-female-mage-character",
+      "quality": {"status": "screened-out", "evidence": "배포 렌더에서 단순 표면 표현을 확인했고, 원작자가 두 배포판 모두 전체 이너 바디가 없다고 명시. 이너 바디와 의상 조립을 함께 볼 첫 기준 자산으로 제외."},
+      "rights": {"private-eval": "unverified", "train": "unverified", "source": "https://dawn-to-dusk-games.itch.io/3d-anime-female-mage-character", "evidence": "무료 전달판은 FBX/GLB, 편집 원본은 유료. 확인한 배포 설명에서 개별 원본 파일의 용도별 권한은 확정하지 않았다."}
+    },
+    {
+      "id": "nyan-chan",
+      "name": "Nyan Chan / Kasuga",
+      "source": "https://sketchfab.com/3d-models/anime-school-girl-nyan-chan-6a4da8a4754f4edca6c1d2af8e20d0bd",
+      "quality": {"status": "unreviewed", "evidence": "배포 설명에 UV·리그·얼굴 키가 있으나 원본 검수하지 않았다."},
+      "rights": {"private-eval": "restricted", "train": "restricted", "source": "https://sketchfab.com/3d-models/anime-school-girl-nyan-chan-6a4da8a4754f4edca6c1d2af8e20d0bd", "evidence": "공식 게시물 NoAI 표기가 생성형 AI 데이터셋·개발·입력 사용을 금지한다. 일반 사람이 공개 결과를 보는 것과 구분한다."}
+    },
+    {
+      "id": "zzz-miyabi",
+      "name": "Hoshimi Miyabi / Zenless Zone Zero",
+      "source": "https://www.aplaybox.com/details/model/UeIhHCMfZfBm",
+      "quality": {"status": "reference-only", "evidence": "공식 캐릭터의 공개 시각 자료를 품질 레퍼런스로만 사용. PMX 원본은 네이티브 쿼드 정답이 아니며 현 작업에서 다운로드하지 않았다."},
+      "rights": {"private-eval": "restricted", "train": "restricted", "source": "https://www.aplaybox.com/u/352588796/model", "evidence": "공식 게시물은 영상 제작 외 사용을 금지한다. 별도의 로컬 리토폴로지 평가나 학습 예외는 확인되지 않았다."}
+    },
+    {
+      "id": "crimson-witch",
+      "name": "Crimson Witch / local 3D pipeline",
+      "source": "local:crimson_witch/modeling/uv_stage_a/parts_assembly_review.png",
+      "quality": {"status": "screened-out", "evidence": "기존 로컬 네 방향 조립 이미지를 확인했다. 미완성 얼굴·머리·기하/재질이 남은 파츠 작업본으로, 완성 의상·얼굴 리그 평가 기준이 아니다."},
+      "rights": {"private-eval": "unverified", "train": "unverified", "source": "local:crimson_witch/modeling/design_constraints.md", "evidence": "로컬 파일이라는 것만으로 학습 권리를 가정하지 않는다. 형상 원본 권리 실사하지 않음."}
+    }
+  ]
+}

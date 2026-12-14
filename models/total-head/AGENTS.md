@@ -21,8 +21,8 @@
   - 기본 도형(구·원통·평면) 변형이나 조잡한 임시 메시로 3D 검증·데모·스모크 테스트를 수행하는 것은 금지한다. 소프트웨어 단위 테스트는 수치 텐서만 사용한다.
 
 ## 격리 규칙
-- 이 디렉터리(`models/total-head/`) 내부에서만 코드·데이터·실행 결과를 관리한다.
-- 기존 `models/rig-graph-head/`, `models/face-head/`, `models/character-topo/`의 파일은 읽기 전용으로만 참조하고 수정하지 않는다.
+- 이 디렉터리(`models/total-head/`) 및 공용 코어(`packages/total-core/`) 경계 안에서만 코드·데이터·실행 결과를 관리한다.
+- 보관된 선행 연구 디렉터리(`research/rig-graph-head/`, `research/face-head/`, `research/character-topo/`)의 파일은 읽기 전용으로만 참조하고 수정하지 않는다.
 
 ## 향후 로드맵 (TODO)
 - **LLM(Agent) 및 사용자 텍스트 기반 3D 결과물 편집 (Text-driven 3D Editing)**: 생성된 멀티파트 3D 헤드·토폴로지·UV·페이셜 리그를 에이전트와 사용자가 자연어 지시로 수정/보정할 수 있는 인터랙티브 편집 파이프라인 구축 (기록 전용).

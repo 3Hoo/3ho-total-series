@@ -1,0 +1,35 @@
+{
+  "asset": "studio-snow-v2",
+  "mesh": "GEO-snow_body",
+  "pivot_bone": "DEF-Forearm1.L",
+  "axis_world": [
+    0,
+    0,
+    -1
+  ],
+  "angle_degrees": 70,
+  "moving_bones": [
+    "DEF-Forearm1.L",
+    "DEF-Forearm2.L",
+    "DEF-Wrist.L",
+    "DEF-Finger_Index1.L",
+    "DEF-Finger_Index2.L",
+    "DEF-Finger_Index3.L",
+    "DEF-Finger_Index_Carpal.L",
+    "DEF-Finger_Middle1.L",
+    "DEF-Finger_Middle2.L",
+    "DEF-Finger_Middle3.L",
+    "DEF-Finger_Middle_Carpal.L",
+    "DEF-Finger_Pinky1.L",
+    "DEF-Finger_Pinky2.L",
+    "DEF-Finger_Pinky3.L",
+    "DEF-Finger_Pinky_Carpal.L",
+    "DEF-Finger_Ring1.L",
+    "DEF-Finger_Ring2.L",
+    "DEF-Finger_Ring3.L",
+    "DEF-Finger_Ring_Carpal.L",
+    "DEF-Finger_Thumb1.L",
+    "DEF-Finger_Thumb2.L",
+    "DEF-Finger_Thumb3.L"
+  ]
+}

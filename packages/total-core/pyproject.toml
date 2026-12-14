@@ -1,0 +1,11 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "total-core"
+version = "0.1.0"
+description = "Shared canonical coordinate, socket handshake, and port-locked quadrangulation contracts for the 3ho-total-series monorepo."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["numpy>=1.26", "scipy>=1.11"]

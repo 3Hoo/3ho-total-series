@@ -1,0 +1,15 @@
+{
+  "source_sha256": "f8723f46a987d33048f6ada8b104caff746a0aa1cce73c6df0b5ea17b0601046",
+  "object": "Body",
+  "eye_bones": {"left": "Eye.L", "right": "Eye.R"},
+  "morphs": {
+    "look_left": "PUPIL_left",
+    "look_right": "PUPIL_right",
+    "look_up": "PUPIL_top",
+    "look_down": "PUPIL_under",
+    "blink_both": "EYE_close",
+    "blink_left": "EYE_close.L",
+    "blink_right": "EYE_close.R",
+    "pien_left": "EYE_pien.L"
+  }
+}

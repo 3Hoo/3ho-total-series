@@ -1,0 +1,17 @@
+{
+  "asset": "studio-snow-v2",
+  "mesh": "GEO-snow_body",
+  "pivot_bone": "DEF-Knee1.L",
+  "axis_world": [
+    1,
+    0,
+    0
+  ],
+  "angle_degrees": 70,
+  "moving_bones": [
+    "DEF-Knee1.L",
+    "DEF-Knee2.L",
+    "DEF-Foot.L",
+    "DEF-Toes.L"
+  ]
+}

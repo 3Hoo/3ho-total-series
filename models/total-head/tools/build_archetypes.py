@@ -34,7 +34,7 @@ from total_head.geometry import (  # noqa: E402
 )
 
 BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
-AKANE_BLEND = Path("D:/AIProjects/3ho-my-ai-models/models/character-topo/data/raw/akane/PC_akane.blend")
+AKANE_BLEND = Path("D:/AIProjects/3ho-my-ai-models/research/character-topo/data/raw/akane/PC_akane.blend")
 ICT_BASIS = ROOT / "data/ict/ict_basis.npz"
 ARCH_DIR = ROOT / "data/archetypes"
 

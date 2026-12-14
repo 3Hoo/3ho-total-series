@@ -1,9 +1,38 @@
-# 3ho My AI Models
+# 3ho-total-series
 
-게임·애니메이션 제작에 쓸 로컬 AI 모델을 연구하고 학습합니다. 각 모델의 코드·데이터 목록·재현 방법은 `models/<모델명>/`에 둡니다.
+상용 게임(ZZZ급 아니메 NPR 및 스타일라이즈드 PBR) 투입을 위한 모듈러 3D 에셋 생성 엔진 및 전용 AI 모델 모노레포입니다. 멀티뷰 하이폴리 형상 복원(Stage 0–1)과 무마스터 절차적 쿼드 띠 + 포트 잠금 Safe Rust 크로스필드 리토폴로지(Stage 2), 분리 가동 파츠·자동 UV·베이킹·리깅(Stage 3)을 결합해 소켓 단위로 조립 가능한 에셋 번들을 생성합니다.
 
-| 모델 | 목적 | 현재 제공 |
+전체 파이프라인 구조와 런타임 흐름은 [시리즈 학습 청사진](docs/learn/index.html)에서, 핵심 설계 채택 배경과 트레이드오프는 [아키텍처 결정 기록](docs/decisions/INDEX.md)에서, 현재 검증 기준선과 다음 세션 착수 과제는 [개발 Handoff 인덱스](docs/dev/INDEX.md)에서 확인합니다.
+
+## 디렉터리 구성
+
+| 경로 | 구분 | 역할 및 현재 상태 |
 |---|---|---|
-| [TotalHead](models/total-head/README.md) | 컨셉 원화·멀티뷰 하이폴리 기반 가변 안구 수(N) 무마스터 올쿼드 두상·NPR 텍스처·페이셜 리그 생성 | 멀티뷰 하이폴리 패킷 추출기, 무마스터 절차적 커브 띠 + Safe Rust `port-quadloom` 올쿼드·자동 UV·가동 리그 조립기 |
-| [FaceHead](models/face-head/README.md) | 실사·아니메·서양 카툰 컨셉에서 저폴리 헤드와 표정 변형 생성 | 승인 데이터 전처리, CUDA 훈련·재개, Linux 실행 번들 |
-| [CharacterTopo](models/character-topo/README.md) | 3ho-pi-settings의 3D 캐릭터 파이프라인용 모션 조건부 토폴로지·파츠 조립 | 공개 원본 기반 전처리 도구와 제작급 조립 검증 명세 |
+| [packages/total-core](packages/total-core/README.md) | 공용 코어 | 정준 좌표(`+Z` 위, `-Y` 정면), 16정점 목 소켓 등 모듈 간 결합 계약 패키지 |
+| [models/total-head](models/total-head/README.md) | 프로덕션 모듈 | **검증 완료** — 무마스터 절차적 쿼드 띠 + `port-quadloom` 올쿼드 외피, 가변 N-안구·속눈썹·구강, 자동 코너 UV, `FaceSDF_Map`, 10채널 표정 리그 |
+| `research/` | 읽기 전용 보관 | 선행 탐색 기록 (`character-topo`, `face-head`, `rig-graph-head` — 공개 자산 감사 및 초기 실험 보존) |
+
+## 사전 요구 사항
+
+- Windows 11, NVIDIA GPU (`≥16 GB VRAM`), **Blender 5.2** (`C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`)
+- Python 3.12 (`numpy`, `scipy`, `trimesh`, `meshlib`, `pillow`, `torch`, `pytest`)
+- Rust 1.94+ (`cargo`) — 포트 잠금 올쿼드 솔버(`models/total-head/vendor/port_quadloom`) 빌드용
+
+## 빠른 실행 및 검증
+
+1. **`TotalHead` Safe Rust 포트 잠금 솔버 빌드 및 무마스터 E2E 평가 (2눈 표준 + 3눈·엘프귀):**
+   ```powershell
+   cargo build --release --manifest-path models/total-head/vendor/port_quadloom/Cargo.toml -p quadloom-cli
+   python models/total-head/tools/eval_m7_procedural_retopo.py
+   ```
+
+2. **`TotalHead` 전체 회귀·계약 테스트 스위트 실행:**
+   ```powershell
+   python -m pytest -q models/total-head/tests
+   ```
+   *(ComfyUI 내장 `python_embeded` 사용 시 `PYTHONPATH` 무시 우회 명령은 [models/total-head/README.md](models/total-head/README.md)를 참고합니다.)*
+
+## 운영 불변식
+
+- **소켓 및 파츠 분리**: 모든 모듈은 정준 좌표계(`+Z` 위, `-Y` 정면, `+X` 좌측)와 명시적 `owner/mate` 접합 소켓(`neck` 16정점 링, `scalp`, `SOCKET_*`)을 준수하며, 눈·구강·헤어·의상·소품을 단일 메시로 합치지 않습니다.
+- **품질 및 라이선스 방어선**: 기본 도형 변형 대역 메시를 3D 검증에 사용하지 않으며, 상용 활용이 확인된 `MIT` / `Apache-2.0` / `BSD` / 프로세스 격리 `GPL-3.0` 구성 요소만 프로덕션 경로에 편입합니다.

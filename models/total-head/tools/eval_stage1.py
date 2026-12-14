@@ -419,8 +419,8 @@ def run(master):
             c.atomic_write_json(dest / "intake.json", candidates)
             report.update(intake=(dest / "intake.json").relative_to(ROOT).as_posix(), candidates=candidates)
             report["eligibility_evidence"] = [
-                "models/character-topo/data/asset_candidates.json#akane",
-                "models/character-topo/runs/asset-qualification/akane-native/eye-references.json",
+                "research/character-topo/data/asset_candidates.json#akane",
+                "research/character-topo/runs/asset-qualification/akane-native/eye-references.json",
                 "models/total-head/data/ar_corpus_v2/manifest.json",
                 "models/total-head/tools/build_archetypes.py",
             ]

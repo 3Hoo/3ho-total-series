@@ -1,0 +1,13 @@
+{
+  "task": "Single RGB portrait to native polygon connectivity, face roles and masked per-vertex facial controls without a runtime donor.",
+  "training": "All qualified cases from CharMorph Vitruvian, Sprite Fright, licensed VRoid groups and other newly audited non-held-out families supplied by intake; do not expand a family count with views or expressions. Do not train on Snow, Rain, Akane or Crimson Witch.",
+  "test": "Hold out Rain if extraction qualified, across all views. If Rain is not qualified, use an independently authored new film family never used for training. Do not select checkpoints or methods using the held-out family.",
+  "seed": 7143,
+  "epochs": 12,
+  "primary_checkpoints": [1,12],
+  "learning_rate": 0.0008,
+  "batch_blocks": 12,
+  "report": ["exact dataset and licensed lineage counts", "full-epoch coverage", "image-only compared with nearest DINO training exemplar", "symmetric vertex distance (not an aligned surface metric)", "unused vertices, boundary/nonmanifold edges and winding contradictions relative to each native target", "part histogram and nearest-vertex action residual compared with zero displacement", "standalone image inference consistency"],
+  "production_gate": "No animation-ready claim based on point distance, one head, or exact codec replay. Reject a generated topology with unintended nonmanifold edges, inverted edge adjacency or large loose-vertex fractions; no Blender production export on failure.",
+  "adaptation": "Adapter-only update smoke test on training-only assets, separate from unseen style adaptation; test family is not available for adaptation or tuning in this experiment."
+}
