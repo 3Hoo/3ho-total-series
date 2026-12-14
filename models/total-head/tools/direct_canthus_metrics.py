@@ -1,0 +1,11 @@
+"""Evaluate the front view against the same production references as aperture."""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from total_head.direct.aperture_metrics import evaluate
+from total_head.direct.canthus import BASE, OUT
+
+if __name__ == "__main__":
+    evaluate(OUT, BASE / "aperture")

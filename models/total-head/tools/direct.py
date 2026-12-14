@@ -1,0 +1,88 @@
+"""Launch TotalHead Direct from standard or isolated embedded Python."""
+
+import runpy
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+actions = {
+    "data",
+    "train",
+    "infer",
+    "evaluate",
+    "calibration",
+    "spatial",
+    "patches",
+    "audit_spatial",
+    "continuous",
+    "audit_controls",
+    "artist",
+    "komachi",
+    "generalization",
+    "identity",
+    "layers",
+    "identity_inputs",
+    "shape_rl",
+    "audit_identity",
+    "globe",
+    "audit_rings",
+    "orbits",
+    "transfer",
+    "cross_eval",
+    "portable",
+    "evidence",
+    "diverse",
+    "diverse_fit",
+    "diverse_eval",
+    "fit_fiducials",
+    "audit_fiducials",
+    "dentition",
+    "fit_envelope",
+    "depth_signal",
+    "audit_envelope",
+    "tissue",
+    "fit_framing",
+    "audit_framing",
+    "anime_rig",
+    "sheet",
+    "fit_sheet",
+    "audit_sheet",
+    "cranial",
+    "ocular_audit",
+    "oral_audit",
+    "fit_contour",
+    "contour_audit",
+    "contour_metrics",
+    "contour_ablation",
+    "fit_profile",
+    "profile_audit",
+    "profile_metrics",
+    "profile_ablation",
+    "fit_aperture",
+    "eye_pixels",
+    "aperture_audit",
+    "aperture_metrics",
+    "aperture_ablation",
+    "canthus_audit",
+    "fit_orbital",
+    "orbital_audit",
+    "orbital_metrics",
+    "fit_sagittal",
+    "fit_brow",
+    "brow_pixels",
+    "brow_audit",
+    "brow_metrics",
+    "sagittal_audit",
+    "sagittal_metrics",
+    "cranial_fit",
+    "crown_policy",
+    "cranial_audit",
+    "cranial_metrics",
+}
+if len(sys.argv) < 2 or sys.argv[1] not in actions:
+    raise SystemExit(
+        "Usage: python tools/direct.py {" + ",".join(sorted(actions)) + "} ..."
+    )
+action = sys.argv.pop(1)
+runpy.run_module("total_head.direct." + action, run_name="__main__")

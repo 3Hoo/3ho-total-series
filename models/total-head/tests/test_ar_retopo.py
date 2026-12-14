@@ -234,6 +234,54 @@ class TestTotalHeadAR(unittest.TestCase):
             self.assertEqual(gen_f[:3], [tok.BOS_TOKEN, tok.SYM_FULL, tok.QUAD_AUTO])
             self.assertGreater(len(gen_f), 4)
 
+    def test_pointer_quad_tokenizer_lossless_roundtrip_and_fsm(self) -> None:
+        from total_head.ar.pointer_tokenizer import PointerQuadTokenizer
+
+        tok = PointerQuadTokenizer(resolution=128, block_size=8, offset_size=16, max_ptr=256, half_mode=True)
+        self.assertEqual(tok.vocab_size, 4883)
+        verts, faces, parts = _make_grid_half_mesh()
+
+        seq, st = tok.encode_with_stats(verts, faces, parts, sym_mode="half", quad_bucket="low")
+        self.assertGreater(st["ptr_hits"], 20)
+        self.assertGreater(st["attach_faces"], 30)
+        self.assertEqual(seq[:3].tolist(), [tok.BOS_TOKEN, tok.SYM_HALF, tok.QUAD_LOW])
+        self.assertEqual(int(seq[-1]), tok.EOS_TOKEN)
+
+        # Verify FSM accepts every encoded token step-by-step
+        fsm = tok.init_fsm_state()
+        for t in seq[:3]:
+            fsm = tok.advance_fsm(fsm, int(t))
+        for t in seq[3:]:
+            mask = tok.valid_token_mask(fsm)
+            self.assertTrue(bool(mask[int(t)]), f"FSM rejected encoded token {t} at phase={fsm.phase}")
+            fsm = tok.advance_fsm(fsm, int(t))
+        self.assertEqual(fsm.phase, "DONE")
+
+        dec_v, dec_f, dec_p = tok.decode(seq)
+        self.assertEqual(len(dec_f), len(faces))
+        self.assertEqual(sorted(dec_p.tolist()), sorted(parts.tolist()))
+        tol = 1.0 / (tok.resolution - 1) + 1e-5
+        d_mat = np.linalg.norm(dec_v[:, None, :] - verts[None, :, :], axis=-1)
+        self.assertLessEqual(float(d_mat.min(axis=1).max()), tol * 2.0)
+
+        # Verify on real held-out Amarillo half-head
+        am_p = ROOT / "data/ar_corpus_v2/samples/heldout_amarillo.npz"
+        if am_p.exists():
+            ad = np.load(am_p, allow_pickle=False)
+            hv, hf, hp = ad["half_verts"], ad["half_faces"], ad["half_parts"]
+            am_seq, am_st = tok.encode_with_stats(hv, hf, hp, sym_mode="half", quad_bucket="mid")
+            self.assertGreater(am_st["ptr_hits"], 100)
+            fsm_a = tok.init_fsm_state()
+            for t in am_seq[:3]:
+                fsm_a = tok.advance_fsm(fsm_a, int(t))
+            for t in am_seq[3:]:
+                self.assertTrue(bool(tok.valid_token_mask(fsm_a)[int(t)]))
+                fsm_a = tok.advance_fsm(fsm_a, int(t))
+            dv, df, dp = tok.decode(am_seq)
+            self.assertEqual(len(df), am_st["attach_faces"] + am_st["seed_faces"])
+            self.assertGreaterEqual(len(df), int(0.98 * len(hf)))
+            self.assertEqual(len(dp), len(df))
+
 
 if __name__ == "__main__":
     unittest.main()

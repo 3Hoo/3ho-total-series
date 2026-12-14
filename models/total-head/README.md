@@ -1,19 +1,59 @@
 # TotalHead
 
-단일 컨셉 이미지로부터 **스타일에 맞는 눈 구조(다층 카드/곡면 UV vs 3D 구형 안구)와 분리된 파츠, 애니메이션 가능한 쿼드 토폴로지, 페이셜 리깅(Shape Keys)** 을 갖춘 3D 헤드를 생성하는 로컬 AI 모델입니다.
+상용 게임(ZZZ급 아니메 NPR 및 스타일라이즈드) 투입을 위한 로컬 가동 3D 두상 생성·리토폴로지·베이킹·리깅 패키지입니다. 멀티뷰 하이폴리 스컬프에서 사전 제작 마스터 메시 없이 절차적 개구부 쿼드 띠와 포트 잠금 Safe Rust 크로스필드(`port-quadloom`)를 결합해 다음 산출물을 일괄 조립합니다.
 
-## 아키텍처 개요
-1. **StdGEN 스타일 모듈 분해 (`TotalHead` / `HairDeck` / `TotalCloth`):**
-   - 입력 초상(헤어·의상 포함)에서 머리카락·가림 요소를 분리하고 **순수 헤드 + 의미 파츠(`Skin`, `Eye.L`, `Eye.R`, `Brow/Lash`)** 만 정준 좌표계(`+Z` 위, `-Y` 정면)로 생성합니다.
-2. **이중 분기 구조 (`total_head/model.py`):**
-   - **Branch 1 (Semantic Router & 3D Landmark Predictor):** frozen DINOv2 ViT-L/14 패치 토큰 + 다중 스케일 공간 피라미드로부터 아키타입 모드(`anime_sheet` vs `stylized_globe`)와 3D 눈꺼풀 자유연·입술·눈썹 경계 곡선을 예측합니다.
-   - **Branch 2 (Archetype-Conditioned Cross-Attention Quad Generator):** 선택된 마스터 쿼드 아키타입의 각 정점(파츠 임베딩 포함)이 2D 이미지 패치 토큰에 Cross-Attention하고, **실제 쿼드 에지 그래프 위에서 메시지 패싱**하여 찢어짐 없는 중립 조형과 표정 보정 잔차(`Blink_L/R`, `JawOpen`, `Smile_L/R`, `Gaze`)를 예측합니다.
-   - **LoRA 어댑터 (`total_head/lora.py`):** 이미지 투영·Cross-Attention·잔차 헤드에 내장되어 소수 캐릭터만으로 서양 카툰·특정 화풍을 추가 적응할 수 있습니다.
+- 100% 올쿼드 외피(`Skin`) 및 분리 가동 파츠(가변 N개 안구 `Eye_L`/`Eye_R`, `Eyebrow_Eyelash`, `Oral`)
+- 자동 심 절개 코너 UV, 2048² 디라이팅 알베도 및 Embree 광원 스윕 `FaceSDF_Map`
+- 10채널 표정·시선 리그 및 엔진 바인딩 번들(`.blend`, `.glb`, `bindings.json`)
 
-## 주요 스크립트
-- `tools/build_ict_dataset.py`: ICT-FaceKit Light (MIT) 기반 대량 쿼드 헤드 + ARKit 표정 코퍼스 생성
-- `tools/build_broadside_dataset.py`: Broadside 2037 (CC0) 아니메 VRM 수집, 헤어-온 입력 렌더 및 헤어-스트립 타깃 추출
-- `tools/build_archetypes.py`: 마스터 쿼드 아키타입(`anime_akane`, `ict_globe`) 및 검증/LoRA 벤치마크 팩 구축
-- `total_head/train.py`: 베이스 모델 학습
-- `total_head/train_lora.py`: 스타일 LoRA 어댑터 학습
-- `total_head/infer.py` / `total_head/export_blender.py`: 단일 이미지 → 분리 파츠 쿼드 `.blend`/`.glb` 내보내기
+시스템 전체 청사진과 단계별 런타임 흐름은 [학습 가이드](docs/learn/index.html)에서, 아키텍처 채택 배경과 트레이드오프는 [아키텍처 결정 기록](docs/decisions/INDEX.md)에서, 수용 기준과 현재 검증 현황은 [기능 명세](docs/dev/e2e-training/functional-spec.md) 및 [Handoff](docs/dev/e2e-training/handoff.md)에서 확인합니다.
+
+## 사전 요구 사항
+
+- Windows 11, NVIDIA GPU (`≥16 GB VRAM`), **Blender 5.2** (`C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`)
+- Python 3.12 (`numpy`, `scipy`, `trimesh`, `meshlib`, `pillow`, `torch`)
+- Rust 1.94+ (`cargo`) — `vendor/port_quadloom` Safe Rust 솔버 빌드용
+
+## 빌드 및 실행
+
+모든 명령은 `models/total-head` 디렉터리 기준으로 실행합니다.
+
+1. **포트 잠금 올쿼드 솔버(`port-quadloom`) 빌드** (`vendor/port_quadloom/target/release/quadloom.exe` 미존재 시 자동 호출됨):
+   ```powershell
+   cargo build --release --manifest-path vendor/port_quadloom/Cargo.toml -p quadloom-cli
+   ```
+
+2. **Stage-1 하이폴리 패킷 추출** (`Direct3D-V3 1.1` 정제 `.glb` + 4뷰 시트 → 정준 `[-1, 1]³` 패킷 `packet.npz`):
+   ```powershell
+   python tools/extract_m6_stage1_packet.py
+   ```
+
+3. **Stage-2 무마스터 올쿼드 조립·베이킹·62포즈 왕복 검증** (표준 2눈 및 비정형 3눈+엘프귀 E2E 평가):
+   ```powershell
+   python tools/eval_m7_procedural_retopo.py
+   ```
+   코드에서 직접 단일 패킷을 조립할 때는 `total_head/retopo_m7/assemble_m7.py`의 `assemble_m7_from_packet()`을 호출합니다.
+
+4. **단일 원화 고정 마스터 비교 기준선 CLI**:
+   ```powershell
+   python tools/build_head.py --image <portrait.png> --out runs/single_build
+   ```
+
+## 테스트
+
+```powershell
+python -m pytest -q tests
+```
+
+ComfyUI 내장 `python_embeded\python.exe`는 `python312._pth` 설정으로 인해 `PYTHONPATH` 환경변수를 무시하므로, 내장 파이썬으로 테스트를 실행할 때는 `sys.path`에 패키지 루트를 명시 주입합니다.
+
+```powershell
+& "<COMFYUI_ROOT>\python_embeded\python.exe" -c `
+  "import sys, pytest; sys.path[:0] = ['.', 'runs/m6_stage2_eval/test_deps']; raise SystemExit(pytest.main(['-q', 'tests']))"
+```
+
+## 핵심 불변식 및 주의 사항
+
+- **정준 좌표계 및 `TotalBody` 결합 소켓**: 모든 산출물은 Blender 정준 좌표(`+Z` 상단, `-Y` 정면, `+X` 해부학적 좌측, `[-1, 1]³`)를 따르며, 하단 목 경계는 `TotalBody`와 무변형 결합되는 16정점 소켓 링을 유지해야 합니다.
+- **파츠 분리 및 품질 게이트**: 안구·속눈썹·구강을 피부와 단일 덩어리로 병합하지 않으며, 기본 도형(구·원통·평면) 변형 대역 메시를 3D 검증이나 벤치마크 입력으로 사용하지 않습니다.
+- **디렉터리 격리**: 상위 리포의 형제 모델 디렉터리(`models/character-topo`, `models/face-head`, `models/rig-graph-head`)는 읽기 전용으로 취급하며 모든 실험 데이터와 출력은 `data/raw/` 및 `runs/` 내부로 격리합니다.

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TotalHead & Total Series 아키텍처 가이드</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="learn.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h1>TotalHead Blueprint</h1>
+      <p>무마스터 절차적 커브 띠 × Safe Rust 포트 잠금 올쿼드 아키텍처</p>
+      <nav>
+        <a href="#context">1. C4 시스템 컨텍스트</a>
+        <a href="#containers">2. C4 컨테이너 &amp; 모듈 경계</a>
+        <a href="#runtime">3. Stage 0–3 런타임 결정 코어</a>
+        <a href="#series">4. Total 시리즈 확장 매트릭스</a>
+        <a href="#docs">5. 스펙 및 결정 기록 연결</a>
+      </nav>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <h2>TotalHead &amp; Total Series 학습 청사진</h2>
+        <p>단일 캐릭터 컨셉으로부터 사전 제작 베이스 메시(Master Mesh) 재사용 0%로 100% 올쿼드 외피, 분리 가동 기관(N-안구·속눈썹·구강), 자동 코너 UV, FaceSDF 툰 맵, 10채널 표정 리그를 조립하는 로컬 AI × 결정론적 기하 파이프라인입니다.</p>
+      </header>
+
+      <section id="context">
+        <h2>1. C4 System Context — 외부 도구 및 엔진 경계</h2>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 960 300" width="100%" role="img" aria-label="TotalHead C4 System Context Diagram">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+              </marker>
+            </defs>
+            <!-- Legend -->
+            <rect x="16" y="14" width="928" height="36" rx="6" fill="#162033" stroke="#334155"/>
+            <circle cx="38" cy="32" r="7" fill="#2563eb"/><text x="52" y="36" fill="#e2e8f0" font-size="12" font-weight="600">Person</text>
+            <circle cx="132" cy="32" r="7" fill="#059669"/><text x="146" y="36" fill="#e2e8f0" font-size="12" font-weight="600">Core System</text>
+            <circle cx="262" cy="32" r="7" fill="#475569"/><text x="276" y="36" fill="#e2e8f0" font-size="12" font-weight="600">External Runtime</text>
+            <circle cx="422" cy="32" r="7" fill="#7c3aed"/><text x="436" y="36" fill="#e2e8f0" font-size="12" font-weight="600">Artifact Contract</text>
+
+            <!-- Person -->
+            <rect x="24" y="96" width="180" height="118" rx="10" fill="#1d4ed8" stroke="#60a5fa" stroke-width="1.5"/>
+            <text x="114" y="124" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="700">Character Artist / TA</text>
+            <text x="114" y="143" text-anchor="middle" fill="#bfdbfe" font-size="11.5">[Person]</text>
+            <text x="114" y="168" text-anchor="middle" fill="#eff6ff" font-size="12">원화 1장 또는 하이폴리 입력</text>
+            <text x="114" y="186" text-anchor="middle" fill="#eff6ff" font-size="12">및 HITL 시각 검수</text>
+
+            <!-- External ComfyUI -->
+            <rect x="256" y="72" width="204" height="82" rx="10" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="358" y="97" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Local ComfyUI 3D</text>
+            <text x="358" y="114" text-anchor="middle" fill="#cbd5e1" font-size="11.5">[External · P-H3 + Direct3D-V3 1.1]</text>
+            <text x="358" y="135" text-anchor="middle" fill="#f1f5f9" font-size="12">4뷰 디라이팅 시트 &amp; 단일 쉘 하이폴리</text>
+
+            <!-- Core TotalHead -->
+            <rect x="256" y="178" width="204" height="98" rx="10" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+            <text x="358" y="204" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">TotalHead Engine</text>
+            <text x="358" y="221" text-anchor="middle" fill="#a7f3d0" font-size="11.5">[Core System · Python + Safe Rust]</text>
+            <text x="358" y="243" text-anchor="middle" fill="#ecfdf5" font-size="12">무마스터 절차적 띠 + port-quadloom</text>
+            <text x="358" y="260" text-anchor="middle" fill="#ecfdf5" font-size="12">분리 N-안구 · 자동 UV · 10채널 리그</text>
+
+            <!-- Headless Blender -->
+            <rect x="520" y="72" width="190" height="82" rx="10" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="615" y="97" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Headless Blender 5.2</text>
+            <text x="615" y="114" text-anchor="middle" fill="#cbd5e1" font-size="11.5">[External · LSCM &amp; glTF Audit]</text>
+            <text x="615" y="135" text-anchor="middle" fill="#f1f5f9" font-size="12">코너 UV 언랩 및 62포즈 BVH 검증</text>
+
+            <!-- Output Bundle / Unreal -->
+            <rect x="752" y="118" width="188" height="126" rx="10" fill="#5b21b6" stroke="#c4b5fd" stroke-width="1.5"/>
+            <text x="846" y="145" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="700">Unreal Engine / TotalBody</text>
+            <text x="846" y="163" text-anchor="middle" fill="#ddd6fe" font-size="11.5">[Target Store &amp; Consumer]</text>
+            <text x="846" y="186" text-anchor="middle" fill="#f5f3ff" font-size="12">head.glb · head.blend</text>
+            <text x="846" y="204" text-anchor="middle" fill="#f5f3ff" font-size="12">FaceSDF_Map · bindings.json</text>
+            <text x="846" y="222" text-anchor="middle" fill="#f5f3ff" font-size="12">16정점 목 소켓 무변형 결합</text>
+
+            <!-- Arrows -->
+            <line x1="204" y1="130" x2="250" y2="114" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <text x="226" y="110" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="600">원화</text>
+
+            <line x1="358" y1="154" x2="358" y2="174" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <text x="348" y="168" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-weight="600">GLB + 4뷰 시트</text>
+
+            <line x1="460" y1="206" x2="520" y2="142" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <text x="518" y="182" fill="#cbd5e1" font-size="11.5" font-weight="600">LSCM / BVH 호출</text>
+
+            <line x1="460" y1="226" x2="746" y2="192" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <text x="604" y="226" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="600">검증 통과 번들 (.glb + bindings.json)</text>
+          </svg>
+        </div>
+      </section>
+
+      <section id="containers">
+        <h2>2. C4 Container — 무공유 파일 계약 및 프로세스 격리</h2>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 960 270" width="100%" role="img" aria-label="TotalHead C4 Container Diagram">
+            <defs>
+              <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+              </marker>
+            </defs>
+            <!-- Stage 1 Extractor -->
+            <rect x="20" y="34" width="205" height="106" rx="10" fill="#3730a3" stroke="#818cf8" stroke-width="1.5"/>
+            <text x="122" y="60" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Stage-1 Packet Extractor</text>
+            <text x="122" y="77" text-anchor="middle" fill="#c7d2fe" font-size="11.5">[Container · Python / MeshLib]</text>
+            <text x="122" y="99" text-anchor="middle" fill="#eef2ff" font-size="12">정준 [-1,1]³ 정렬 · 핀홀 복원</text>
+            <text x="122" y="117" text-anchor="middle" fill="#eef2ff" font-size="12">3D 베지어 안검/입술/귀 커브 추출</text>
+
+            <!-- Packet Store -->
+            <rect x="260" y="48" width="150" height="78" rx="10" fill="#5b21b6" stroke="#c4b5fd" stroke-width="1.5"/>
+            <text x="335" y="74" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">packet.npz</text>
+            <text x="335" y="91" text-anchor="middle" fill="#ddd6fe" font-size="11.5">[Store · Pickle-Free]</text>
+            <text x="335" y="111" text-anchor="middle" fill="#f5f3ff" font-size="12">stage1_highpoly_m6/1</text>
+
+            <!-- Procedural Skin -->
+            <rect x="446" y="34" width="234" height="106" rx="10" fill="#3730a3" stroke="#818cf8" stroke-width="1.5"/>
+            <text x="563" y="60" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Procedural Skin &amp; Strips</text>
+            <text x="563" y="77" text-anchor="middle" fill="#c7d2fe" font-size="11.5">[Container · retopo_m7]</text>
+            <text x="563" y="99" text-anchor="middle" fill="#eef2ff" font-size="12">WindingRule 외피 · φ=0 등위면 절단</text>
+            <text x="563" y="117" text-anchor="middle" fill="#eef2ff" font-size="12">동심 개구부 띠 · 16→32 목 칼라</text>
+
+            <!-- Rust port-quadloom -->
+            <rect x="446" y="168" width="234" height="84" rx="10" fill="#b45309" stroke="#fbbf24" stroke-width="1.5"/>
+            <text x="563" y="193" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">port-quadloom CLI</text>
+            <text x="563" y="210" text-anchor="middle" fill="#fde68a" font-size="11.5">[Component · Safe Rust · GPLv3 CLI]</text>
+            <text x="563" y="231" text-anchor="middle" fill="#fffbeb" font-size="12">LockedLoop 분할 잠금 · Bi-MDF 올쿼드</text>
+
+            <!-- Organs + UV + Rig -->
+            <rect x="718" y="34" width="222" height="106" rx="10" fill="#3730a3" stroke="#818cf8" stroke-width="1.5"/>
+            <text x="829" y="60" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Auto-UV · Organs · Rig</text>
+            <text x="829" y="77" text-anchor="middle" fill="#c7d2fe" font-size="11.5">[Container · Blender + Embree]</text>
+            <text x="829" y="99" text-anchor="middle" fill="#eef2ff" font-size="12">1.4× 히어로 LSCM UV · FaceSDF</text>
+            <text x="829" y="117" text-anchor="middle" fill="#eef2ff" font-size="12">N-안구/구강 · 측지선 10채널 리그</text>
+
+            <!-- Arrows -->
+            <line x1="225" y1="87" x2="256" y2="87" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow2)"/>
+            <line x1="410" y1="87" x2="442" y2="87" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow2)"/>
+            <line x1="563" y1="140" x2="563" y2="164" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arrow2)"/>
+            <text x="628" y="157" fill="#fde68a" font-size="11.5" font-weight="600">OBJ + port_spec.json</text>
+            <line x1="680" y1="87" x2="714" y2="87" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow2)"/>
+          </svg>
+        </div>
+      </section>
+
+      <section id="runtime">
+        <h2>3. Stage 0–3 런타임 결정 코어 워크스루</h2>
+        <div class="card-grid">
+          <div class="step-card">
+            <h3>Step 1. Stage-1 하이폴리 패킷 정규화</h3>
+            <p>파일: <code>tools/extract_m6_stage1_packet.py</code></p>
+            <p><code>Direct3D-V3 1.1</code> 4뷰 캐스케이드(<code>512→1024→1536</code>) 단일 외피를 정준 공간(<code>+Z</code> 위, <code>-Y</code> 정면)과 <code>16</code>정점 목 링에 정렬하고 안검·구강·귓바퀴 3D 커브를 추출합니다.</p>
+          </div>
+          <div class="step-card">
+            <h3>Step 2. 내부 이중벽 제거 및 절차적 띠 생성</h3>
+            <p>파일: <code>total_head/retopo_m7/procedural_skin.py</code> · 심볼: <code>build_procedural_skin_m7()</code></p>
+            <p>일반화 <code>WindingRule</code> 오프셋으로 하이폴리 내부 잔여 이중벽을 닫은 뒤, <code>φ = 0</code> 등위면 클리핑과 함께 N개 눈(<code>20</code>포트), M개 입(<code>24</code>포트 + 볼록 구강 포켓), <code>16→32</code> 목 칼라, 귓바퀴 첨단 핀 분리 심을 생성합니다.</p>
+          </div>
+          <div class="step-card">
+            <h3>Step 3. 포트 잠금 Safe Rust 올쿼드 직조</h3>
+            <p>파일: <code>total_head/retopo_m7/port_quad_bridge.py</code> · 매니페스트: <code>vendor/port_quadloom/Cargo.toml</code></p>
+            <p><code>solve_port_locked_quads()</code>가 열린 경계 포트 좌표열(<code>LockedLoop</code>)을 고정 세그먼트 유량 및 <code>Hold::Fixed</code> 정점으로 잠가 접합 오차 <code>&lt; 1e-9</code>의 <code>100%</code> 올쿼드를 합성합니다.</p>
+          </div>
+          <div class="step-card">
+            <h3>Step 4. 자동 코너 UV · 가변 N-안구 · 62포즈 검수</h3>
+            <p>파일: <code>total_head/retopo_m7/uv_auto.py</code>, <code>total_head/retopo_m7/rig_and_organs_m7.py</code>, <code>tools/eval_m7_procedural_retopo.py</code></p>
+            <p>후두부 정중선·귀 기저부 자동 심 절개 LSCM 언랩(<code>new_uv_flips = 0</code>), 볼록 포켓 내부 치열·혀 합성, 측지선 감쇠 10채널 표정 리그 조립 후 <code>.blend</code>/<code>.glb</code> 각 62포즈 BVH 무충돌을 검증합니다.</p>
+          </div>
+        </div>
+
+        <div class="callout danger">
+          <strong>절대 불변식 (Breaking Guards):</strong>
+          ① <code>total_head/retopo_m7</code> 내부에서 사전 제작 마스터(<code>mint_v1</code> 등) 정점·위상·UV를 참조하는 것은 AST 단위 테스트(<code>tests/test_port_quad_m7.py</code>)로 차단됩니다.
+          ② 하단 목 경계 <code>16</code>정점 좌표는 전 62포즈에서 스킨 웨이트 <code>Neck = 1.0</code>으로 잠겨 <code>TotalBody</code> 소켓과 <code>0.0 mm</code> 정합을 유지해야 합니다.
+        </div>
+      </section>
+
+      <section id="series">
+        <h2>4. Total 시리즈 확장 매트릭스</h2>
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>엔진 모듈</th>
+              <th>절차적 쿼드 띠 (하드 규칙)</th>
+              <th>자유 영역 솔버</th>
+              <th>가동 및 결합 계약</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>TotalHead</strong> (검증 완료)</td>
+              <td>N-눈 · M-입 동심 띠, <code>16→32</code> 목 칼라, 귓바퀴 능선 심</td>
+              <td><code>port-quadloom</code> 올쿼드</td>
+              <td>분리 N-안구/속눈썹/구강, <code>FaceSDF</code>, 10채널 측지선 리그</td>
+            </tr>
+            <tr>
+              <td><strong>TotalBody</strong></td>
+              <td>목 <code>16</code>정점 소켓 + 어깨/팔꿈치/무릎/손가락 관절 단면 링·거싯</td>
+              <td><code>port-quadloom</code> 올쿼드</td>
+              <td>관절 루프 기반 스킨 가중치 및 의상 하부 가림 마스크</td>
+            </tr>
+            <tr>
+              <td><strong>TotalCloth</strong></td>
+              <td>목·소매·치맛단 열린 재단선(Hem) + 두께 양면 분리 심</td>
+              <td><code>port-quadloom</code> 올쿼드</td>
+              <td>바디 스킨 전달(<code>soft_garment</code>) / 강체 소켓(<code>rigid_armor_acc</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>TotalProp</strong></td>
+              <td>하드서피스 2열 지지 베벨(<code>build_crease_bevel_strips()</code>)</td>
+              <td><code>port-quadloom</code> / 배경 <code>Decimate</code></td>
+              <td><code>BakeForger</code> + <code>UltraTex</code> PBR, 연성 체인 본 / 강체 피벗</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="docs">
+        <h2>5. 스펙 및 결정 기록 연결</h2>
+        <div class="callout">
+          <ul>
+            <li>수용 기준 및 확정된 제품 결정(<code>OQ-01~OQ-09</code>, <code>AC-01~AC-10</code>): <a href="../dev/e2e-training/functional-spec.md">기능 명세</a></li>
+            <li>현재 검증 스냅샷(<code>248/248</code> 테스트, 2눈 및 3눈+엘프귀 실측): <a href="../dev/e2e-training/handoff.md">Handoff</a> · <a href="../dev/e2e-training/implementation-spec.md">구현 명세</a></li>
+            <li>전역 아키텍처 결정 기록(Nygard 포맷): <a href="../decisions/INDEX.md">docs/decisions/INDEX.md</a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

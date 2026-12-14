@@ -184,6 +184,46 @@ for sname, yaw, ev, wire in shots:
     return out_png
 
 
+def export_assembly(objects, root, images, folder: Path) -> None:
+    import struct
+
+    import bpy
+
+    from total_head.rig.assembly_blender import connect_maps, set_drivers
+
+    for obj in objects:
+        connect_maps(obj, images, True)
+    set_drivers(root, objects, True)
+    bpy.context.scene.view_settings.view_transform = "Standard"
+    bpy.ops.wm.save_as_mainfile(filepath=str(folder / "head.blend"))
+    set_drivers(root, objects, False)
+    for obj in objects:
+        connect_maps(obj, images, False)
+    path = folder / "head.glb"
+    bpy.ops.export_scene.gltf(
+        filepath=str(path), export_format="GLB", export_apply=False, export_attributes=True,
+        export_extras=True, export_morph=True, export_morph_normal=False, export_texcoords=True,
+        export_normals=True, export_skins=True, export_animations=False, export_image_format="AUTO",
+    )
+    raw = path.read_bytes()
+    size, tag = struct.unpack_from("<I4s", raw, 12)
+    if tag != b"JSON":
+        raise ValueError("Unexpected GLB header")
+    doc = json.loads(raw[20 : 20 + size])
+    doc["extensionsUsed"] = sorted(set(doc.get("extensionsUsed", [])) | {"KHR_materials_unlit"})
+    for material in doc["materials"]:
+        material.setdefault("extensions", {})["KHR_materials_unlit"] = {}
+        base = material["pbrMetallicRoughness"]["baseColorTexture"]
+        if base.get("texCoord", 0) != 1:
+            raise ValueError("BakeUV was not exported as TEXCOORD_1")
+        if material["name"].startswith("Eyebrow_Eyelash"):
+            material.update(alphaMode="MASK", alphaCutoff=0.5)
+    data = json.dumps(doc, separators=(",", ":")).encode()
+    data += b" " * (-len(data) % 4)
+    tail = raw[20 + size :]
+    path.write_bytes(struct.pack("<4sIII4s", b"glTF", 2, 20 + len(data) + len(tail), len(data), tag) + data + tail)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("pred_npz", type=Path)

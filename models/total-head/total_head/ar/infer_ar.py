@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from total_head.ar.model import TotalHeadARNet  # noqa: E402
+from total_head.ar.pointer_tokenizer import tokenizer_from_meta  # noqa: E402
 from total_head.ar.stage1_bridge import load_stage1_mesh, sample_canonical_point_cloud  # noqa: E402
 from total_head.ar.symmetry import mirror_half_to_full  # noqa: E402
 from total_head.ar.tokenizer import QuadStripTokenizer  # noqa: E402
@@ -99,12 +100,7 @@ def run_ar_inference(
         cfg["use_quad_cond"] = any(k.startswith("quad_cond_") for k in ck["model"].keys())
     tok_meta = ck.get("tokenizer", {"resolution": 128, "block_size": 8, "offset_size": 16, "half_mode": True})
 
-    tok = QuadStripTokenizer(
-        resolution=int(tok_meta["resolution"]),
-        block_size=int(tok_meta["block_size"]),
-        offset_size=int(tok_meta["offset_size"]),
-        half_mode=bool(tok_meta.get("half_mode", True)),
-    )
+    tok = tokenizer_from_meta(tok_meta)
     net = TotalHeadARNet(**cfg).to(dev).eval()
     net.load_state_dict(ck["model"])
 

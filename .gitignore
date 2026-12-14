@@ -1,5 +1,7 @@
+.auto/
 **/data/raw/
 **/runs/
+**/target/
 .venv/
 __pycache__/
 *.pyc

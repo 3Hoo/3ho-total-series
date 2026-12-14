@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TotalHead · 루프와 표정 검수</title>
+<style>
+:root{color-scheme:dark;--line:#343b42;--accent:#7ce0cd;--dim:#b2bdc5}
+*{box-sizing:border-box}body{font:15px/1.65 "Malgun Gothic",sans-serif;color:#f1f4f5;background:#121517;margin:0 auto;max-width:1420px;padding:28px 4vw 44px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:15px}header b{font:700 18px system-ui;letter-spacing:1px}
+code,small,figcaption{font:13px/1.65 "Malgun Gothic",sans-serif;color:var(--dim)}small{letter-spacing:.04em}
+h1{font-size:clamp(24px,3vw,37px);letter-spacing:-.045em;margin:20px 0 12px}h2{margin:0;font-size:21px}
+nav{justify-content:flex-start;gap:7px;margin:14px 0}button,select,.link{border-radius:6px;border:1px solid #424a51;background:#1e2429;color:inherit;padding:8px 13px;cursor:pointer;font:inherit;line-height:1.3;text-decoration:none}button:hover,.link:hover,select:hover{border-color:#abb5c2}a{color:var(--accent);text-underline-offset:4px}button[aria-pressed=true],.link.primary{background:var(--accent);border-color:var(--accent);color:#0e251f}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(340px,1fr);gap:26px;align-items:start}
+.viewer{background:radial-gradient(ellipse at 50% 39%,#364049,#20272c 66%,#1c2126);border:1px solid var(--line);position:relative;border-radius:10px;overflow:hidden}
+canvas{display:block;touch-action:none;cursor:grab;width:100%;height:clamp(450px,62vh,740px)}canvas:active{cursor:grabbing}
+.legend{position:absolute;top:14px;left:18px;display:flex;gap:14px;flex-wrap:wrap;color:#ebf0f3;font-size:13px;pointer-events:none;text-shadow:0 1px 2px black}
+.legend span:before{content:"";display:inline-block;width:11px;height:3px;vertical-align:middle;background:var(--tone);margin-right:6px}
+.note{position:absolute;bottom:8px;left:18px;color:#d1d9e0;pointer-events:none;font-size:13px}
+.top{margin:0 0 12px}.images{display:grid;grid-template-columns:1fr 1fr;gap:10px}figure{margin:0}img{width:100%;aspect-ratio:1;border-radius:6px;display:block}figcaption{padding-top:5px}hr{height:1px;background:var(--line);border:0;margin:18px 0}
+label{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:12px 0}select{width:62%}input[type=range]{accent-color:var(--accent);width:49%}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:15px 0}.metrics strong{display:block;font:600 24px/1.5 system-ui;font-variant-numeric:tabular-nums}
+footer{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;color:var(--dim);font-size:14px}
+#message{color:#ffd18a}p{margin:10px 0}
+@media(max-width:880px){.grid{grid-template-columns:1fr;gap:6px}canvas{height:62vh;max-height:610px}.images{max-width:540px}button,.link{padding:8px 10px}}
+</style></head><body>
+<header><b>TOTALHEAD <span style="color:var(--accent)">DIRECT</span></b><small>모델 검수　/　닫힌 루프 선택 모델　/　연구용</small></header>
+<h1>두상과 표정 검수</h1>
+<nav id="tabs" aria-label="검수 사례"></nav>
+<div class="grid"><section>
+<div class="viewer">
+<canvas id="c" aria-label="회전 가능한 예측 메시"></canvas>
+<div class="legend"><span style="--tone:#ffbb42">추가 루프</span><span style="--tone:#55bdcb">눈꺼풀</span><span style="--tone:#e67965">입술·혀</span></div>
+<div class="note">드래그로 회전 · 휠로 확대</div>
+</div>
+<nav><button id="wire" aria-pressed="true">와이어</button><button id="through" aria-pressed="true">내부 루프 표시</button><button id="side">측면</button><button id="reset">시점 초기화</button></nav>
+<div id="message" role="status"></div>
+</section><aside>
+<div class="row top"><h2 id="title"></h2><small>9개 오브젝트 · 7개 그룹</small></div>
+<div class="images"><figure><a id="src"><img id="input" alt="모델 입력"></a><figcaption>입력 이미지</figcaption></figure><figure><a id="dst"><img id="render" alt="Blender 출력"></a><figcaption>원본 재질을 적용한 출력</figcaption></figure></div>
+<div class="metrics"><div><small>피부 쿼드</small><strong id="quads"></strong></div><div><small>추가 쿼드</small><strong id="added" style="color:#ffbb42"></strong></div><div><small>전체 삼각형 환산</small><strong id="tris"></strong></div></div>
+<hr>
+<label>표정과 시선<select id="pose"></select></label>
+<label>제어 강도<input id="amount" type="range" min="0" max="100" value="100"><output id="mix">100%</output></label>
+<small id="auto"></small>
+<nav><a id="blend" class="link primary">편집용 Blender</a><a id="shader" class="link">재질 포함 Blender</a><a id="obj" class="link">OBJ</a></nav>
+<p><a id="metrics">파츠와 편집 기록</a>　<a id="contact">교차 검사</a></p>
+<small>입술·눈꺼풀·혀는 피부에 연결된 정점 그룹이다. 3D 창은 모델의 제어망을 표시한다. 재질 미리보기에는 Blender의 표시용 세분화가 포함된다.</small>
+</aside></div>
+<footer><p>다른 캐릭터 5명은 중립 형상을 비교했다. Vincent 3장은 자동으로 고른 표정을 표시했다. 모델은 기존 제작망에서 닫힌 루프를 선택해 분할한다. 원본 얼굴과 헤어, 텍스처를 새로 생성하는 기능은 미완성이다. 피부와 내부 파츠 사이의 교차가 남아 있다.</p>
+<p><a href="local.json">전체 51장 검사</a>　<a href="../../../docs/rings.md">학습과 재현 절차</a>　<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p><a href="totalhead_adaptive.zip">CPU 추론 패키지</a>　<a href="totalhead_ring_training.zip">루프 학습 키트</a>　<a href="archive_check.json">재현 검사</a></p>
+<p>입력　<a id="credit"></a></p><p>기본 제작 리그　<a href="https://studio.blender.org/characters/vincent/v1/">Vincent v1 · Blender Foundation / Blender Cloud · Juan Pablo Bouza · Andy Goralczyk</a>　형상과 연결, 파츠 분리 및 제어 변경. 추가 학습 자료와 변경 사항은 각 사례의 JSON에 기록했다.</p></footer>
+<script>
+const items=/*MESHES*/[];
+const $=id=>document.getElementById(id), c=$('c'), gl=c.getContext('webgl2',{antialias:true});
+let yaw=-.29,pitch=.02,zoom=1,current,xyz,colors,tri,line,loop;
+const read=(s,T)=>new T(Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer);
+const press=(el,state)=>el.setAttribute('aria-pressed',state?'true':'false');
+const on=el=>el.getAttribute('aria-pressed')==='true';
+let prog, buffers, elbuf;
+function init(){
+ if(!gl){$('message').textContent='이 환경에서 WebGL 2를 사용할 수 없습니다. Blender 파일을 열어 확인하세요.';return}
+ prog=gl.createProgram();
+ function add(kind,text){let s=gl.createShader(kind);gl.shaderSource(s,text);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
+ add(gl.VERTEX_SHADER,`#version 300 es
+ layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec3 col;
+ out vec3 normal;out vec3 tint;uniform vec4 frame;uniform float scale;uniform float aspect;
+ void main(){mat3 z=mat3(frame.x,frame.y,0.,-frame.y,frame.x,0.,0.,0.,1.);
+ mat3 x=mat3(1.,0.,0.,0.,frame.z,frame.w,0.,-frame.w,frame.z);
+ vec3 w=x*z*p;normal=x*z*n;tint=col;gl_Position=vec4(w.x*aspect*scale,w.z*scale,w.y*.42,1.);}`);
+ add(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;in vec3 normal;in vec3 tint;uniform int mode;out vec4 outColor;
+ void main(){vec3 N=normalize(normal);float light=.45+.54*max(dot(N,normalize(vec3(-.55,-.74,.8))),0.)+.18*max(dot(N,vec3(.7,-.5,-.25)),0.);
+ outColor=mode==2?vec4(1.,.69,.12,1.):mode==1?vec4(.03,.08,.12,.56):vec4(tint*light,1.);}`);
+ gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+ gl.useProgram(prog);buffers=[0,1,2].map(i=>gl.createBuffer());elbuf=gl.createBuffer();gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+}
+function update(){
+ const p=new Float32Array(colors.length),n=new Float32Array(p.length),t=+$('amount').value/100,k=$('pose').selectedIndex;
+ $('mix').textContent=Math.round(t*100)+'%';
+ if(!gl)return;
+ for(let i=0;i<p.length;i++)p[i]=xyz[i]*(1-t)+xyz[k*p.length+i]*t;
+ for(let i=0;i<tri.length;i+=3){
+   let a=tri[i]*3,b=tri[i+1]*3,d=tri[i+2]*3;
+   const u=p[b]-p[a],v=p[b+1]-p[a+1],w=p[b+2]-p[a+2],r=p[d]-p[a],s=p[d+1]-p[a+1],h=p[d+2]-p[a+2];
+   for(const j of [a,b,d]){n[j]+=v*h-w*s;n[j+1]+=w*r-u*h;n[j+2]+=u*s-v*r}
+ }
+ ;[p,n,colors].forEach((v,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);gl.bufferData(gl.ARRAY_BUFFER,v,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(i)});
+ draw()
+}
+function draw(){
+ if(!gl||!current)return;
+ let ratio=Math.min(devicePixelRatio,2),width=Math.round(c.clientWidth*ratio),height=Math.round(c.clientHeight*ratio);
+ if(c.width!==width||c.height!==height){c.width=width;c.height=height}
+ gl.viewport(0,0,c.width,c.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+ let uniform=n=>gl.getUniformLocation(prog,n);
+ gl.uniform4f(uniform('frame'),Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));
+ gl.uniform1f(uniform('scale'),zoom*.83*Math.min(1,c.width/c.height));gl.uniform1f(uniform('aspect'),c.height/c.width);
+ function paint(mode,v){gl.uniform1i(uniform('mode'),mode);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,elbuf);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,v,gl.DYNAMIC_DRAW);gl.drawElements(mode?gl.LINES:gl.TRIANGLES,v.length,gl.UNSIGNED_SHORT,0)}
+ gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);paint(0,tri);gl.disable(gl.POLYGON_OFFSET_FILL);
+ if(on($('wire')))paint(1,line);
+ if(on($('through')))gl.disable(gl.DEPTH_TEST);
+ paint(2,loop);
+}
+function choose(it){
+ current=it;xyz=read(it.v,Float32Array);colors=read(it.c,Float32Array);tri=read(it.f,Uint16Array);line=read(it.wire,Uint16Array);loop=read(it.edits,Uint16Array);
+ $('title').textContent=it.label;$('quads').textContent=it.quads.toLocaleString();$('tris').textContent=it.triangles.toLocaleString();$('added').textContent='+'+it.added;
+ $('input').src=$('src').href=it.input;$('render').src=$('dst').href=it.folder+'/isotropic.png';
+ for(let [id,file] of Object.entries({blend:'head.blend',shader:'isotropic.blend',obj:'head.obj',metrics:'head.json',contact:'contacts.json'}))$(id).href=it.folder+'/'+file;
+ $('credit').textContent=it.credit;$('credit').href=it.url;
+ $('pose').replaceChildren(...it.poses.map(p=>new Option(p,p)));$('pose').value=it.activation;$('amount').value=100;
+ $('auto').textContent='자동 선택 '+it.predicted+'　·　저장된 상태 '+it.activation;
+ Array.from($('tabs').children).forEach((e,i)=>press(e,it===items[i]));update()
+}
+init();
+for(const item of items){let b=document.createElement('button');b.textContent=item.label;b.onclick=()=>choose(item);$('tabs').append(b)}
+choose(items[0]);$('pose').onchange=update;$('amount').oninput=update;
+for(let el of [$('wire'),$('through')])el.onclick=()=>{press(el,!on(el));draw()};
+$('side').onclick=()=>{yaw=Math.PI/2;pitch=0;draw()};$('reset').onclick=()=>{yaw=pitch=0;zoom=1;draw()};
+c.onpointerdown=e=>c.setPointerCapture(e.pointerId);c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId)){yaw+=e.movementX*.009;pitch=Math.min(1.5,Math.max(-1.5,pitch-e.movementY*.009));draw()}};
+c.onwheel=e=>{e.preventDefault();zoom=Math.min(4,Math.max(.4,zoom*Math.exp(-e.deltaY*.001)));draw()};new ResizeObserver(draw).observe(c);
+</script></body></html>

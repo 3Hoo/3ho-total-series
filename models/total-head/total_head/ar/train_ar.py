@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from total_head.ar.model import TotalHeadARNet  # noqa: E402
+from total_head.ar.pointer_tokenizer import tokenizer_from_meta  # noqa: E402
 from total_head.ar.symmetry import mirror_half_to_full  # noqa: E402
 from total_head.ar.tokenizer import QuadStripTokenizer  # noqa: E402
 
@@ -232,6 +233,8 @@ def main() -> None:
     ap.add_argument("--grad-accum", type=int, default=2)
     ap.add_argument("--epochs", type=int, default=25)
     ap.add_argument("--lr", type=float, default=3e-4)
+    ap.add_argument("--dropout", type=float, default=0.05)
+    ap.add_argument("--weight-decay", type=float, default=0.05)
     ap.add_argument("--grad-ckpt", action="store_true")
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--resume", type=Path, default=None)
@@ -256,12 +259,7 @@ def main() -> None:
     manifest = json.loads((args.data_root / "manifest.json").read_text(encoding="utf-8"))
     tok_meta = manifest["tokenizer"]
     vocab_size = int(tok_meta["vocab_size"])
-    tok = QuadStripTokenizer(
-        resolution=int(tok_meta["resolution"]),
-        block_size=int(tok_meta["block_size"]),
-        offset_size=int(tok_meta["offset_size"]),
-        half_mode=bool(tok_meta.get("half_mode", True)),
-    )
+    tok = tokenizer_from_meta(tok_meta)
 
     train_meta = [s for s in manifest["samples"] if s["split"] == "train"]
     val_meta = [s for s in manifest["samples"] if s["split"] == "val"]
@@ -282,13 +280,13 @@ def main() -> None:
         max_seq_len=args.max_seq_len,
         pc_latents=args.pc_latents,
         pc_self_layers=args.pc_self_layers,
-        dropout=0.05,
+        dropout=args.dropout,
         use_checkpoint=args.grad_ckpt,
     ).to(dev)
     n_params = sum(p.numel() for p in net.parameters())
     print(f"TotalHeadARNet parameters: {n_params:,} (grad_ckpt={args.grad_ckpt})")
 
-    opt = torch.optim.AdamW(net.parameters(), lr=args.lr, weight_decay=0.05, betas=(0.9, 0.95))
+    opt = torch.optim.AdamW(net.parameters(), lr=args.lr, weight_decay=args.weight_decay, betas=(0.9, 0.95))
     total_opt_steps = max(1, math.ceil(len(train_loader) / args.grad_accum) * args.epochs)
     warmup_steps = min(200, max(10, int(0.05 * total_opt_steps)))
 

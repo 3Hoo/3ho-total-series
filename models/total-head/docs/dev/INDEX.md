@@ -1,0 +1,1 @@
+- [e2e-training](e2e-training/handoff.md) — `M0–M7` 무마스터 절차적·포트 잠금 올쿼드 리토폴로지(2눈·3눈+엘프귀) 검증 완료 · 다중 캐릭터 체이닝 및 Unreal 라이브 검증 대기, 상태: ongoing

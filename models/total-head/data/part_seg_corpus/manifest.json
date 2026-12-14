@@ -1,0 +1,2470 @@
+{
+  "schema": 1,
+  "count": 175,
+  "train_count": 169,
+  "val_count": 6,
+  "samples": [
+    {
+      "id": "ps_rig_furry_rig_068516ac",
+      "family": "objaverse_furry_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_furry_rig_068516ac.npz",
+      "num_faces": 17153,
+      "part_counts": {
+        "0": 10033,
+        "1": 3560,
+        "2": 3560
+      }
+    },
+    {
+      "id": "ps_rig_furry_rig_068516ac_fused",
+      "family": "objaverse_furry_rig",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_rig_furry_rig_068516ac_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 4960,
+        "1": 2420,
+        "2": 2119
+      }
+    },
+    {
+      "id": "ps_rig_mobian_rig_67602777",
+      "family": "objaverse_mobian_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_mobian_rig_67602777.npz",
+      "num_faces": 15948,
+      "part_counts": {
+        "0": 8993,
+        "1": 1296,
+        "2": 1296,
+        "3": 1846,
+        "4": 2517
+      }
+    },
+    {
+      "id": "ps_rig_mobian_rig_b1846cc0",
+      "family": "objaverse_mobian_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_mobian_rig_b1846cc0.npz",
+      "num_faces": 15880,
+      "part_counts": {
+        "0": 11613,
+        "1": 1103,
+        "2": 1102,
+        "3": 1287,
+        "4": 775
+      }
+    },
+    {
+      "id": "ps_rig_game_stylized_rig_367a37bf",
+      "family": "objaverse_game_stylized_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_game_stylized_rig_367a37bf.npz",
+      "num_faces": 17419,
+      "part_counts": {
+        "0": 14255,
+        "1": 1582,
+        "2": 1582
+      }
+    },
+    {
+      "id": "ps_rig_game_stylized_rig_367a37bf_fused",
+      "family": "objaverse_game_stylized_rig",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_rig_game_stylized_rig_367a37bf_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 7298,
+        "1": 1075,
+        "2": 1126
+      }
+    },
+    {
+      "id": "ps_rig_furry_rig_d9dc5171",
+      "family": "objaverse_furry_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_furry_rig_d9dc5171.npz",
+      "num_faces": 17662,
+      "part_counts": {
+        "0": 14327,
+        "1": 440,
+        "2": 440,
+        "4": 2455
+      }
+    },
+    {
+      "id": "ps_rig_anime_rig_0aca1d5c",
+      "family": "objaverse_anime_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_anime_rig_0aca1d5c.npz",
+      "num_faces": 17019,
+      "part_counts": {
+        "0": 10500,
+        "1": 1284,
+        "2": 1284,
+        "3": 3062,
+        "4": 889
+      }
+    },
+    {
+      "id": "ps_rig_anime_rig_470b41ca",
+      "family": "objaverse_anime_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_anime_rig_470b41ca.npz",
+      "num_faces": 18331,
+      "part_counts": {
+        "0": 17579,
+        "1": 376,
+        "2": 376
+      }
+    },
+    {
+      "id": "ps_rig_anime_rig_470b41ca_fused",
+      "family": "objaverse_anime_rig",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_rig_anime_rig_470b41ca_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 9140,
+        "1": 150,
+        "2": 209
+      }
+    },
+    {
+      "id": "ps_rig_mobian_rig_0a961a95",
+      "family": "objaverse_mobian_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_mobian_rig_0a961a95.npz",
+      "num_faces": 17450,
+      "part_counts": {
+        "0": 12055,
+        "1": 2697,
+        "2": 2698
+      }
+    },
+    {
+      "id": "ps_rig_anime_rig_d2f0abad",
+      "family": "objaverse_anime_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_anime_rig_d2f0abad.npz",
+      "num_faces": 18196,
+      "part_counts": {
+        "0": 11416,
+        "1": 1707,
+        "2": 1708,
+        "3": 3365
+      }
+    },
+    {
+      "id": "ps_rig_anime_rig_6246fa1d",
+      "family": "objaverse_anime_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_anime_rig_6246fa1d.npz",
+      "num_faces": 16992,
+      "part_counts": {
+        "0": 13606,
+        "1": 1693,
+        "2": 1693
+      }
+    },
+    {
+      "id": "ps_rig_anime_rig_6246fa1d_fused",
+      "family": "objaverse_anime_rig",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_rig_anime_rig_6246fa1d_fused.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 6848,
+        "1": 1300,
+        "2": 1352
+      }
+    },
+    {
+      "id": "ps_rig_anime_rig_bf4635e8",
+      "family": "objaverse_anime_rig",
+      "split": "val",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_anime_rig_bf4635e8.npz",
+      "num_faces": 17113,
+      "part_counts": {
+        "0": 8476,
+        "1": 1299,
+        "2": 1299,
+        "3": 3669,
+        "4": 2370
+      }
+    },
+    {
+      "id": "ps_rig_anime_rig_f582ecdb",
+      "family": "objaverse_anime_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_anime_rig_f582ecdb.npz",
+      "num_faces": 15078,
+      "part_counts": {
+        "0": 10512,
+        "1": 920,
+        "2": 921,
+        "3": 748,
+        "4": 1977
+      }
+    },
+    {
+      "id": "ps_rig_anime_rig_a9c6da55",
+      "family": "objaverse_anime_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_anime_rig_a9c6da55.npz",
+      "num_faces": 17894,
+      "part_counts": {
+        "0": 16287,
+        "1": 803,
+        "2": 804
+      }
+    },
+    {
+      "id": "ps_rig_anime_rig_a9c6da55_fused",
+      "family": "objaverse_anime_rig",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_rig_anime_rig_a9c6da55_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 8651,
+        "1": 459,
+        "2": 389
+      }
+    },
+    {
+      "id": "ps_rig_anime_rig_998e923e",
+      "family": "objaverse_anime_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_anime_rig_998e923e.npz",
+      "num_faces": 17985,
+      "part_counts": {
+        "0": 16350,
+        "1": 818,
+        "2": 817
+      }
+    },
+    {
+      "id": "ps_rig_anime_rig_371b821b",
+      "family": "objaverse_anime_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_anime_rig_371b821b.npz",
+      "num_faces": 17178,
+      "part_counts": {
+        "0": 14296,
+        "1": 622,
+        "2": 622,
+        "4": 1638
+      }
+    },
+    {
+      "id": "ps_rig_furry_rig_0104e8a3",
+      "family": "objaverse_furry_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_furry_rig_0104e8a3.npz",
+      "num_faces": 14536,
+      "part_counts": {
+        "0": 9137,
+        "1": 587,
+        "2": 587,
+        "4": 4225
+      }
+    },
+    {
+      "id": "ps_rig_furry_rig_0104e8a3_fused",
+      "family": "objaverse_furry_rig",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_rig_furry_rig_0104e8a3_fused.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 5571,
+        "1": 353,
+        "2": 345,
+        "4": 3231
+      }
+    },
+    {
+      "id": "ps_rig_mobian_rig_22b3625c",
+      "family": "objaverse_mobian_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_mobian_rig_22b3625c.npz",
+      "num_faces": 17615,
+      "part_counts": {
+        "0": 12254,
+        "1": 495,
+        "2": 495,
+        "3": 870,
+        "4": 3501
+      }
+    },
+    {
+      "id": "ps_rig_mobian_rig_b30af4c1",
+      "family": "objaverse_mobian_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_mobian_rig_b30af4c1.npz",
+      "num_faces": 18331,
+      "part_counts": {
+        "0": 7585,
+        "1": 3372,
+        "2": 3372,
+        "3": 2176,
+        "4": 1826
+      }
+    },
+    {
+      "id": "ps_rig_mobian_rig_abca33f9",
+      "family": "objaverse_mobian_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_mobian_rig_abca33f9.npz",
+      "num_faces": 17941,
+      "part_counts": {
+        "0": 16198,
+        "1": 872,
+        "2": 871
+      }
+    },
+    {
+      "id": "ps_rig_mobian_rig_abca33f9_fused",
+      "family": "objaverse_mobian_rig",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_rig_mobian_rig_abca33f9_fused.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 8589,
+        "1": 444,
+        "2": 467
+      }
+    },
+    {
+      "id": "ps_rig_mobian_rig_f8d2cff2",
+      "family": "objaverse_mobian_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_mobian_rig_f8d2cff2.npz",
+      "num_faces": 17138,
+      "part_counts": {
+        "0": 16550,
+        "1": 294,
+        "2": 294
+      }
+    },
+    {
+      "id": "ps_rig_mobian_rig_832512f4",
+      "family": "objaverse_mobian_rig",
+      "split": "val",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_mobian_rig_832512f4.npz",
+      "num_faces": 15973,
+      "part_counts": {
+        "0": 10092,
+        "1": 1299,
+        "2": 1300,
+        "3": 1747,
+        "4": 1535
+      }
+    },
+    {
+      "id": "ps_rig_game_stylized_rig_4cb82518",
+      "family": "objaverse_game_stylized_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_game_stylized_rig_4cb82518.npz",
+      "num_faces": 17382,
+      "part_counts": {
+        "0": 14297,
+        "1": 1543,
+        "2": 1542
+      }
+    },
+    {
+      "id": "ps_rig_game_stylized_rig_4cb82518_fused",
+      "family": "objaverse_game_stylized_rig",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_rig_game_stylized_rig_4cb82518_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 6600,
+        "1": 1527,
+        "2": 1372
+      }
+    },
+    {
+      "id": "ps_rig_game_stylized_rig_5cb24950",
+      "family": "objaverse_game_stylized_rig",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_rig_game_stylized_rig_5cb24950.npz",
+      "num_faces": 17966,
+      "part_counts": {
+        "0": 13897,
+        "1": 812,
+        "2": 811,
+        "3": 1157,
+        "4": 1289
+      }
+    },
+    {
+      "id": "ps_sa_mobian_cartoon_head_01732756",
+      "family": "objaverse_standalone_eyes",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_sa_mobian_cartoon_head_01732756.npz",
+      "num_faces": 17294,
+      "part_counts": {
+        "0": 15932,
+        "4": 1362
+      }
+    },
+    {
+      "id": "ps_sa_anthro_furry_head_6301b1b6",
+      "family": "objaverse_standalone_eyes",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_sa_anthro_furry_head_6301b1b6.npz",
+      "num_faces": 16916,
+      "part_counts": {
+        "0": 13993,
+        "1": 1461,
+        "2": 1462
+      }
+    },
+    {
+      "id": "ps_sa_anthro_furry_head_6301b1b6_fused",
+      "family": "objaverse_standalone_eyes",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_sa_anthro_furry_head_6301b1b6_fused.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 6109,
+        "1": 1727,
+        "2": 1664
+      }
+    },
+    {
+      "id": "ps_studio_ellie",
+      "family": "blender_studio",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_studio_ellie.npz",
+      "num_faces": 17821,
+      "part_counts": {
+        "0": 6796,
+        "1": 3162,
+        "2": 3161,
+        "3": 4702
+      }
+    },
+    {
+      "id": "ps_studio_jay",
+      "family": "blender_studio",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_studio_jay.npz",
+      "num_faces": 17827,
+      "part_counts": {
+        "0": 6542,
+        "1": 3688,
+        "2": 3689,
+        "3": 3908
+      }
+    },
+    {
+      "id": "ps_studio_phil",
+      "family": "blender_studio",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_studio_phil.npz",
+      "num_faces": 17315,
+      "part_counts": {
+        "0": 7694,
+        "1": 2655,
+        "2": 2656,
+        "3": 4310
+      }
+    },
+    {
+      "id": "ps_studio_phil_fused",
+      "family": "blender_studio",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_studio_phil_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 4106,
+        "1": 1361,
+        "2": 1481,
+        "3": 2551
+      }
+    },
+    {
+      "id": "ps_studio_rex",
+      "family": "blender_studio",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_studio_rex.npz",
+      "num_faces": 17427,
+      "part_counts": {
+        "0": 11089,
+        "1": 1696,
+        "2": 1696,
+        "3": 2946
+      }
+    },
+    {
+      "id": "ps_studio_spring",
+      "family": "blender_studio",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_studio_spring.npz",
+      "num_faces": 16921,
+      "part_counts": {
+        "0": 16921
+      }
+    },
+    {
+      "id": "ps_studio_victoria",
+      "family": "blender_studio",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_studio_victoria.npz",
+      "num_faces": 18474,
+      "part_counts": {
+        "0": 9225,
+        "1": 2167,
+        "2": 2166,
+        "3": 4916
+      }
+    },
+    {
+      "id": "ps_studio_victoria_fused",
+      "family": "blender_studio",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_studio_victoria_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 4951,
+        "1": 1298,
+        "2": 1261,
+        "3": 1989
+      }
+    },
+    {
+      "id": "ps_studio_sprite",
+      "family": "blender_studio",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_studio_sprite.npz",
+      "num_faces": 18625,
+      "part_counts": {
+        "0": 13948,
+        "1": 879,
+        "2": 878,
+        "3": 2920
+      }
+    },
+    {
+      "id": "ps_cc0_akane_lod",
+      "family": "cc0_anime_char",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_cc0_akane_lod.npz",
+      "num_faces": 18997,
+      "part_counts": {
+        "0": 12772,
+        "1": 2223,
+        "2": 2223,
+        "3": 1779
+      }
+    },
+    {
+      "id": "ps_cc0_vitruvian_lod",
+      "family": "cc0_anime_char",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_cc0_vitruvian_lod.npz",
+      "num_faces": 13131,
+      "part_counts": {
+        "0": 13131
+      }
+    },
+    {
+      "id": "ps_cc0_vitruvian_lod_fused",
+      "family": "cc0_anime_char",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_cc0_vitruvian_lod_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 9499
+      }
+    },
+    {
+      "id": "ps_hb_head_anim_real",
+      "family": "human_base",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_hb_head_anim_real.npz",
+      "num_faces": 16704,
+      "part_counts": {
+        "0": 13220,
+        "1": 1742,
+        "2": 1742
+      }
+    },
+    {
+      "id": "ps_hb_head_sculpt_real",
+      "family": "human_base",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_hb_head_sculpt_real.npz",
+      "num_faces": 17202,
+      "part_counts": {
+        "0": 13582,
+        "1": 1810,
+        "2": 1810
+      }
+    },
+    {
+      "id": "ps_hb_head_stylized",
+      "family": "human_base",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_hb_head_stylized.npz",
+      "num_faces": 17652,
+      "part_counts": {
+        "0": 13304,
+        "1": 2174,
+        "2": 2174
+      }
+    },
+    {
+      "id": "ps_hb_head_stylized_fused",
+      "family": "human_base",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_hb_head_stylized_fused.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 5939,
+        "1": 1668,
+        "2": 1893
+      }
+    },
+    {
+      "id": "ps_hb_body_female_styl",
+      "family": "human_base",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_hb_body_female_styl.npz",
+      "num_faces": 17418,
+      "part_counts": {
+        "0": 11758,
+        "1": 2830,
+        "2": 2830
+      }
+    },
+    {
+      "id": "ps_hb_body_male_styl",
+      "family": "human_base",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_hb_body_male_styl.npz",
+      "num_faces": 17386,
+      "part_counts": {
+        "0": 15666,
+        "1": 860,
+        "2": 860
+      }
+    },
+    {
+      "id": "ps_hb_body_female_real",
+      "family": "human_base",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_hb_body_female_real.npz",
+      "num_faces": 17224,
+      "part_counts": {
+        "0": 13672,
+        "1": 1776,
+        "2": 1776
+      }
+    },
+    {
+      "id": "ps_hb_body_female_real_fused",
+      "family": "human_base",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_hb_body_female_real_fused.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 6591,
+        "1": 1530,
+        "2": 1379
+      }
+    },
+    {
+      "id": "ps_hb_body_male_real",
+      "family": "human_base",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_hb_body_male_real.npz",
+      "num_faces": 17239,
+      "part_counts": {
+        "0": 13675,
+        "1": 1782,
+        "2": 1782
+      }
+    },
+    {
+      "id": "ps_mpfb2_base",
+      "family": "mpfb2",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_mpfb2_base.npz",
+      "num_faces": 18018,
+      "part_counts": {
+        "0": 11523,
+        "1": 664,
+        "2": 664,
+        "3": 1747,
+        "4": 3420
+      }
+    },
+    {
+      "id": "ps_ict_lod_clean",
+      "family": "ict_lod",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_ict_lod_clean.npz",
+      "num_faces": 15397,
+      "part_counts": {
+        "0": 11622,
+        "1": 946,
+        "2": 946,
+        "3": 1883
+      }
+    },
+    {
+      "id": "ps_ict_lod_clean_fused",
+      "family": "ict_lod",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_ict_lod_clean_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 3925,
+        "1": 508,
+        "2": 561,
+        "3": 4505
+      }
+    },
+    {
+      "id": "ps_vipe_0010",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0010.npz",
+      "num_faces": 17986,
+      "part_counts": {
+        "0": 7793,
+        "1": 273,
+        "2": 273,
+        "3": 4414,
+        "4": 5233
+      }
+    },
+    {
+      "id": "ps_vipe_0019",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0019.npz",
+      "num_faces": 18104,
+      "part_counts": {
+        "0": 7718,
+        "1": 269,
+        "2": 269,
+        "3": 4665,
+        "4": 5183
+      }
+    },
+    {
+      "id": "ps_vipe_0034",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0034.npz",
+      "num_faces": 18084,
+      "part_counts": {
+        "0": 7916,
+        "1": 583,
+        "2": 584,
+        "3": 3686,
+        "4": 5315
+      }
+    },
+    {
+      "id": "ps_vipe_0034_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_0034_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 4811,
+        "1": 193,
+        "2": 126,
+        "3": 1094,
+        "4": 3275
+      }
+    },
+    {
+      "id": "ps_vipe_0045",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0045.npz",
+      "num_faces": 18027,
+      "part_counts": {
+        "0": 8418,
+        "1": 620,
+        "2": 620,
+        "3": 3920,
+        "4": 4449
+      }
+    },
+    {
+      "id": "ps_vipe_0062",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0062.npz",
+      "num_faces": 18209,
+      "part_counts": {
+        "1": 283,
+        "2": 282,
+        "3": 15287,
+        "4": 2357
+      }
+    },
+    {
+      "id": "ps_vipe_0066",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0066.npz",
+      "num_faces": 18108,
+      "part_counts": {
+        "0": 7729,
+        "1": 727,
+        "2": 728,
+        "3": 3735,
+        "4": 5189
+      }
+    },
+    {
+      "id": "ps_vipe_0066_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_0066_fused.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 4454,
+        "1": 277,
+        "2": 191,
+        "3": 1107,
+        "4": 3471
+      }
+    },
+    {
+      "id": "ps_vipe_0099",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0099.npz",
+      "num_faces": 18170,
+      "part_counts": {
+        "0": 8439,
+        "1": 597,
+        "2": 598,
+        "3": 4077,
+        "4": 4459
+      }
+    },
+    {
+      "id": "ps_vipe_0104",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0104.npz",
+      "num_faces": 18106,
+      "part_counts": {
+        "0": 8619,
+        "1": 610,
+        "2": 610,
+        "3": 3712,
+        "4": 4555
+      }
+    },
+    {
+      "id": "ps_vipe_0136",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0136.npz",
+      "num_faces": 18003,
+      "part_counts": {
+        "0": 7647,
+        "1": 541,
+        "2": 540,
+        "3": 3694,
+        "4": 5581
+      }
+    },
+    {
+      "id": "ps_vipe_0136_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_0136_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 3354,
+        "1": 194,
+        "2": 186,
+        "3": 1815,
+        "4": 3950
+      }
+    },
+    {
+      "id": "ps_vipe_0173",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0173.npz",
+      "num_faces": 17936,
+      "part_counts": {
+        "1": 566,
+        "2": 567,
+        "3": 14466,
+        "4": 2337
+      }
+    },
+    {
+      "id": "ps_vipe_0223",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0223.npz",
+      "num_faces": 18124,
+      "part_counts": {
+        "0": 8206,
+        "1": 581,
+        "2": 581,
+        "3": 3965,
+        "4": 4791
+      }
+    },
+    {
+      "id": "ps_vipe_0271",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0271.npz",
+      "num_faces": 17780,
+      "part_counts": {
+        "0": 7514,
+        "1": 263,
+        "2": 263,
+        "3": 4255,
+        "4": 5485
+      }
+    },
+    {
+      "id": "ps_vipe_0271_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_0271_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 3450,
+        "1": 75,
+        "2": 119,
+        "3": 2043,
+        "4": 3812
+      }
+    },
+    {
+      "id": "ps_vipe_0272",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0272.npz",
+      "num_faces": 18052,
+      "part_counts": {
+        "0": 8205,
+        "1": 773,
+        "2": 772,
+        "3": 3965,
+        "4": 4337
+      }
+    },
+    {
+      "id": "ps_vipe_0291",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0291.npz",
+      "num_faces": 17923,
+      "part_counts": {
+        "0": 8279,
+        "1": 289,
+        "2": 290,
+        "3": 4690,
+        "4": 4375
+      }
+    },
+    {
+      "id": "ps_vipe_0301",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0301.npz",
+      "num_faces": 18261,
+      "part_counts": {
+        "0": 8290,
+        "1": 290,
+        "2": 290,
+        "3": 5010,
+        "4": 4381
+      }
+    },
+    {
+      "id": "ps_vipe_0301_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_0301_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 3444,
+        "1": 108,
+        "2": 98,
+        "3": 3049,
+        "4": 2800
+      }
+    },
+    {
+      "id": "ps_vipe_0333",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0333.npz",
+      "num_faces": 18051,
+      "part_counts": {
+        "0": 7993,
+        "1": 280,
+        "2": 279,
+        "3": 4832,
+        "4": 4667
+      }
+    },
+    {
+      "id": "ps_vipe_0335",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0335.npz",
+      "num_faces": 17906,
+      "part_counts": {
+        "0": 8064,
+        "1": 283,
+        "2": 283,
+        "3": 4568,
+        "4": 4708
+      }
+    },
+    {
+      "id": "ps_vipe_0343",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0343.npz",
+      "num_faces": 17856,
+      "part_counts": {
+        "0": 8053,
+        "1": 282,
+        "2": 281,
+        "3": 4562,
+        "4": 4678
+      }
+    },
+    {
+      "id": "ps_vipe_0343_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_0343_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 3641,
+        "1": 122,
+        "2": 110,
+        "3": 2649,
+        "4": 2977
+      }
+    },
+    {
+      "id": "ps_vipe_0347",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0347.npz",
+      "num_faces": 18089,
+      "part_counts": {
+        "1": 264,
+        "2": 263,
+        "3": 14245,
+        "4": 3317
+      }
+    },
+    {
+      "id": "ps_vipe_0350",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0350.npz",
+      "num_faces": 18002,
+      "part_counts": {
+        "1": 764,
+        "2": 764,
+        "3": 13131,
+        "4": 3343
+      }
+    },
+    {
+      "id": "ps_vipe_0354",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0354.npz",
+      "num_faces": 18137,
+      "part_counts": {
+        "1": 954,
+        "2": 954,
+        "3": 13707,
+        "4": 2522
+      }
+    },
+    {
+      "id": "ps_vipe_0354_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_0354_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "1": 453,
+        "2": 365,
+        "3": 6620,
+        "4": 2061
+      }
+    },
+    {
+      "id": "ps_vipe_0392",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0392.npz",
+      "num_faces": 17939,
+      "part_counts": {
+        "0": 8144,
+        "1": 284,
+        "2": 285,
+        "3": 4922,
+        "4": 4304
+      }
+    },
+    {
+      "id": "ps_vipe_0412",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0412.npz",
+      "num_faces": 18087,
+      "part_counts": {
+        "0": 7522,
+        "1": 264,
+        "2": 263,
+        "3": 4547,
+        "4": 5491
+      }
+    },
+    {
+      "id": "ps_vipe_0462",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0462.npz",
+      "num_faces": 17797,
+      "part_counts": {
+        "0": 7402,
+        "1": 258,
+        "2": 259,
+        "3": 4474,
+        "4": 5404
+      }
+    },
+    {
+      "id": "ps_vipe_0462_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_0462_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 3766,
+        "1": 92,
+        "2": 104,
+        "3": 1815,
+        "4": 3722
+      }
+    },
+    {
+      "id": "ps_vipe_0499",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0499.npz",
+      "num_faces": 18088,
+      "part_counts": {
+        "1": 264,
+        "2": 264,
+        "3": 14244,
+        "4": 3316
+      }
+    },
+    {
+      "id": "ps_vipe_0544",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0544.npz",
+      "num_faces": 18170,
+      "part_counts": {
+        "0": 8440,
+        "1": 597,
+        "2": 597,
+        "3": 4077,
+        "4": 4459
+      }
+    },
+    {
+      "id": "ps_vipe_0547",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0547.npz",
+      "num_faces": 18080,
+      "part_counts": {
+        "0": 8386,
+        "1": 594,
+        "2": 593,
+        "3": 3610,
+        "4": 4897
+      }
+    },
+    {
+      "id": "ps_vipe_0547_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_0547_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 3445,
+        "1": 200,
+        "2": 224,
+        "3": 1779,
+        "4": 3851
+      }
+    },
+    {
+      "id": "ps_vipe_0553",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0553.npz",
+      "num_faces": 18139,
+      "part_counts": {
+        "0": 8782,
+        "1": 981,
+        "2": 980,
+        "3": 2755,
+        "4": 4641
+      }
+    },
+    {
+      "id": "ps_vipe_0593",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0593.npz",
+      "num_faces": 18029,
+      "part_counts": {
+        "0": 8418,
+        "1": 621,
+        "2": 621,
+        "3": 3920,
+        "4": 4449
+      }
+    },
+    {
+      "id": "ps_vipe_0641",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0641.npz",
+      "num_faces": 18162,
+      "part_counts": {
+        "1": 556,
+        "2": 556,
+        "3": 14049,
+        "4": 3001
+      }
+    },
+    {
+      "id": "ps_vipe_0641_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_0641_fused.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "1": 169,
+        "2": 205,
+        "3": 7244,
+        "4": 1882
+      }
+    },
+    {
+      "id": "ps_vipe_0670",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0670.npz",
+      "num_faces": 17921,
+      "part_counts": {
+        "0": 8278,
+        "1": 290,
+        "2": 289,
+        "3": 4690,
+        "4": 4374
+      }
+    },
+    {
+      "id": "ps_vipe_0694",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0694.npz",
+      "num_faces": 17986,
+      "part_counts": {
+        "0": 7793,
+        "1": 272,
+        "2": 273,
+        "3": 4414,
+        "4": 5234
+      }
+    },
+    {
+      "id": "ps_vipe_0695",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0695.npz",
+      "num_faces": 17990,
+      "part_counts": {
+        "0": 7925,
+        "1": 278,
+        "2": 278,
+        "3": 4789,
+        "4": 4720
+      }
+    },
+    {
+      "id": "ps_vipe_0695_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_0695_fused.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 3694,
+        "1": 101,
+        "2": 85,
+        "3": 2624,
+        "4": 2996
+      }
+    },
+    {
+      "id": "ps_vipe_0738",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0738.npz",
+      "num_faces": 18004,
+      "part_counts": {
+        "1": 272,
+        "2": 272,
+        "3": 14477,
+        "4": 2983
+      }
+    },
+    {
+      "id": "ps_vipe_0785",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0785.npz",
+      "num_faces": 17950,
+      "part_counts": {
+        "0": 8074,
+        "1": 283,
+        "2": 282,
+        "3": 4879,
+        "4": 4432
+      }
+    },
+    {
+      "id": "ps_vipe_0813",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0813.npz",
+      "num_faces": 18101,
+      "part_counts": {
+        "0": 7974,
+        "1": 279,
+        "2": 278,
+        "3": 4820,
+        "4": 4750
+      }
+    },
+    {
+      "id": "ps_vipe_0813_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_0813_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 3743,
+        "1": 152,
+        "2": 104,
+        "3": 2592,
+        "4": 2908
+      }
+    },
+    {
+      "id": "ps_vipe_0815",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0815.npz",
+      "num_faces": 17777,
+      "part_counts": {
+        "0": 7513,
+        "1": 263,
+        "2": 262,
+        "3": 4255,
+        "4": 5484
+      }
+    },
+    {
+      "id": "ps_vipe_0822",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0822.npz",
+      "num_faces": 18087,
+      "part_counts": {
+        "0": 7522,
+        "1": 264,
+        "2": 263,
+        "3": 4547,
+        "4": 5491
+      }
+    },
+    {
+      "id": "ps_vipe_0825",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0825.npz",
+      "num_faces": 18168,
+      "part_counts": {
+        "0": 8364,
+        "1": 843,
+        "2": 843,
+        "3": 3699,
+        "4": 4419
+      }
+    },
+    {
+      "id": "ps_vipe_0825_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_0825_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 3687,
+        "1": 316,
+        "2": 377,
+        "3": 2008,
+        "4": 3111
+      }
+    },
+    {
+      "id": "ps_vipe_0887",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0887.npz",
+      "num_faces": 18102,
+      "part_counts": {
+        "0": 8618,
+        "1": 609,
+        "2": 609,
+        "3": 3711,
+        "4": 4555
+      }
+    },
+    {
+      "id": "ps_vipe_0894",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0894.npz",
+      "num_faces": 17874,
+      "part_counts": {
+        "0": 7629,
+        "1": 561,
+        "2": 562,
+        "3": 3553,
+        "4": 5569
+      }
+    },
+    {
+      "id": "ps_vipe_0906",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0906.npz",
+      "num_faces": 18089,
+      "part_counts": {
+        "0": 7523,
+        "1": 264,
+        "2": 264,
+        "3": 4547,
+        "4": 5491
+      }
+    },
+    {
+      "id": "ps_vipe_0906_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_0906_fused.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 3618,
+        "1": 129,
+        "2": 106,
+        "3": 1816,
+        "4": 3831
+      }
+    },
+    {
+      "id": "ps_vipe_0912",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0912.npz",
+      "num_faces": 17959,
+      "part_counts": {
+        "0": 7802,
+        "1": 552,
+        "2": 551,
+        "3": 3360,
+        "4": 5694
+      }
+    },
+    {
+      "id": "ps_vipe_0925",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0925.npz",
+      "num_faces": 18001,
+      "part_counts": {
+        "0": 8227,
+        "1": 582,
+        "2": 582,
+        "3": 4263,
+        "4": 4347
+      }
+    },
+    {
+      "id": "ps_vipe_0930",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0930.npz",
+      "num_faces": 18030,
+      "part_counts": {
+        "0": 8375,
+        "1": 592,
+        "2": 592,
+        "3": 3606,
+        "4": 4865
+      }
+    },
+    {
+      "id": "ps_vipe_0930_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_0930_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 3632,
+        "1": 211,
+        "2": 209,
+        "3": 1666,
+        "4": 3781
+      }
+    },
+    {
+      "id": "ps_vipe_0961",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0961.npz",
+      "num_faces": 18193,
+      "part_counts": {
+        "1": 919,
+        "2": 920,
+        "3": 13204,
+        "4": 3150
+      }
+    },
+    {
+      "id": "ps_vipe_0971",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0971.npz",
+      "num_faces": 18188,
+      "part_counts": {
+        "1": 283,
+        "2": 283,
+        "3": 15268,
+        "4": 2354
+      }
+    },
+    {
+      "id": "ps_vipe_0977",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0977.npz",
+      "num_faces": 18032,
+      "part_counts": {
+        "0": 8375,
+        "1": 593,
+        "2": 592,
+        "3": 3606,
+        "4": 4866
+      }
+    },
+    {
+      "id": "ps_vipe_0977_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_0977_fused.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 3764,
+        "1": 166,
+        "2": 236,
+        "3": 1655,
+        "4": 3679
+      }
+    },
+    {
+      "id": "ps_vipe_0978",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0978.npz",
+      "num_faces": 18106,
+      "part_counts": {
+        "0": 8353,
+        "1": 590,
+        "2": 590,
+        "3": 3597,
+        "4": 4976
+      }
+    },
+    {
+      "id": "ps_vipe_0989",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_0989.npz",
+      "num_faces": 18068,
+      "part_counts": {
+        "0": 8257,
+        "1": 1205,
+        "2": 1205,
+        "3": 3038,
+        "4": 4363
+      }
+    },
+    {
+      "id": "ps_vipe_1021",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1021.npz",
+      "num_faces": 17902,
+      "part_counts": {
+        "1": 261,
+        "2": 261,
+        "3": 14098,
+        "4": 3282
+      }
+    },
+    {
+      "id": "ps_vipe_1021_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_1021_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "1": 132,
+        "2": 84,
+        "3": 6326,
+        "4": 2957
+      }
+    },
+    {
+      "id": "ps_vipe_1023",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1023.npz",
+      "num_faces": 18147,
+      "part_counts": {
+        "0": 8428,
+        "1": 596,
+        "2": 597,
+        "3": 4072,
+        "4": 4454
+      }
+    },
+    {
+      "id": "ps_vipe_1049",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1049.npz",
+      "num_faces": 17900,
+      "part_counts": {
+        "1": 260,
+        "2": 261,
+        "3": 14097,
+        "4": 3282
+      }
+    },
+    {
+      "id": "ps_vipe_1055",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1055.npz",
+      "num_faces": 17938,
+      "part_counts": {
+        "0": 8145,
+        "1": 284,
+        "2": 285,
+        "3": 4921,
+        "4": 4303
+      }
+    },
+    {
+      "id": "ps_vipe_1055_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_1055_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 3788,
+        "1": 107,
+        "2": 136,
+        "3": 2854,
+        "4": 2614
+      }
+    },
+    {
+      "id": "ps_vipe_1064",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1064.npz",
+      "num_faces": 18186,
+      "part_counts": {
+        "0": 8064,
+        "1": 282,
+        "2": 282,
+        "3": 4874,
+        "4": 4684
+      }
+    },
+    {
+      "id": "ps_vipe_1079",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1079.npz",
+      "num_faces": 17857,
+      "part_counts": {
+        "0": 8054,
+        "1": 282,
+        "2": 282,
+        "3": 4561,
+        "4": 4678
+      }
+    },
+    {
+      "id": "ps_vipe_1091",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1091.npz",
+      "num_faces": 18077,
+      "part_counts": {
+        "0": 8205,
+        "1": 287,
+        "2": 288,
+        "3": 4960,
+        "4": 4337
+      }
+    },
+    {
+      "id": "ps_vipe_1091_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_1091_fused.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 3700,
+        "1": 117,
+        "2": 137,
+        "3": 2934,
+        "4": 2612
+      }
+    },
+    {
+      "id": "ps_vipe_1110",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1110.npz",
+      "num_faces": 18028,
+      "part_counts": {
+        "0": 8418,
+        "1": 621,
+        "2": 621,
+        "3": 3920,
+        "4": 4448
+      }
+    },
+    {
+      "id": "ps_vipe_1137",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1137.npz",
+      "num_faces": 17937,
+      "part_counts": {
+        "0": 8144,
+        "1": 285,
+        "2": 284,
+        "3": 4921,
+        "4": 4303
+      }
+    },
+    {
+      "id": "ps_vipe_1162",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1162.npz",
+      "num_faces": 18149,
+      "part_counts": {
+        "0": 8428,
+        "1": 597,
+        "2": 597,
+        "3": 4073,
+        "4": 4454
+      }
+    },
+    {
+      "id": "ps_vipe_1162_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_1162_fused.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 3562,
+        "1": 243,
+        "2": 237,
+        "3": 2439,
+        "4": 3019
+      }
+    },
+    {
+      "id": "ps_vipe_1170",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1170.npz",
+      "num_faces": 18107,
+      "part_counts": {
+        "0": 8343,
+        "1": 1217,
+        "2": 1217,
+        "3": 2922,
+        "4": 4408
+      }
+    },
+    {
+      "id": "ps_vipe_1176",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1176.npz",
+      "num_faces": 17953,
+      "part_counts": {
+        "0": 8043,
+        "1": 282,
+        "2": 281,
+        "3": 4556,
+        "4": 4791
+      }
+    },
+    {
+      "id": "ps_vipe_1197",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1197.npz",
+      "num_faces": 18079,
+      "part_counts": {
+        "0": 8386,
+        "1": 593,
+        "2": 594,
+        "3": 3610,
+        "4": 4896
+      }
+    },
+    {
+      "id": "ps_vipe_1197_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_1197_fused.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 3940,
+        "1": 223,
+        "2": 236,
+        "3": 1751,
+        "4": 3350
+      }
+    },
+    {
+      "id": "ps_vipe_1202",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1202.npz",
+      "num_faces": 17921,
+      "part_counts": {
+        "0": 8278,
+        "1": 289,
+        "2": 290,
+        "3": 4689,
+        "4": 4375
+      }
+    },
+    {
+      "id": "ps_vipe_1204",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1204.npz",
+      "num_faces": 17980,
+      "part_counts": {
+        "0": 8216,
+        "1": 582,
+        "2": 582,
+        "3": 4258,
+        "4": 4342
+      }
+    },
+    {
+      "id": "ps_vipe_1242",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1242.npz",
+      "num_faces": 18028,
+      "part_counts": {
+        "0": 8418,
+        "1": 621,
+        "2": 621,
+        "3": 3920,
+        "4": 4448
+      }
+    },
+    {
+      "id": "ps_vipe_1242_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_1242_fused.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 3675,
+        "1": 315,
+        "2": 268,
+        "3": 2068,
+        "4": 3174
+      }
+    },
+    {
+      "id": "ps_vipe_1331",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1331.npz",
+      "num_faces": 17921,
+      "part_counts": {
+        "0": 8278,
+        "1": 290,
+        "2": 289,
+        "3": 4690,
+        "4": 4374
+      }
+    },
+    {
+      "id": "ps_vipe_1369",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1369.npz",
+      "num_faces": 17957,
+      "part_counts": {
+        "1": 603,
+        "2": 602,
+        "3": 14363,
+        "4": 2389
+      }
+    },
+    {
+      "id": "ps_vipe_1375",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1375.npz",
+      "num_faces": 18258,
+      "part_counts": {
+        "0": 8289,
+        "1": 290,
+        "2": 289,
+        "3": 5009,
+        "4": 4381
+      }
+    },
+    {
+      "id": "ps_vipe_1375_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_1375_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 3485,
+        "1": 111,
+        "2": 98,
+        "3": 3097,
+        "4": 2708
+      }
+    },
+    {
+      "id": "ps_vipe_1397",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1397.npz",
+      "num_faces": 18080,
+      "part_counts": {
+        "0": 8385,
+        "1": 594,
+        "2": 594,
+        "3": 3611,
+        "4": 4896
+      }
+    },
+    {
+      "id": "ps_vipe_1399",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1399.npz",
+      "num_faces": 17922,
+      "part_counts": {
+        "0": 8279,
+        "1": 289,
+        "2": 290,
+        "3": 4690,
+        "4": 4374
+      }
+    },
+    {
+      "id": "ps_vipe_1423",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1423.npz",
+      "num_faces": 18080,
+      "part_counts": {
+        "0": 8385,
+        "1": 594,
+        "2": 594,
+        "3": 3611,
+        "4": 4896
+      }
+    },
+    {
+      "id": "ps_vipe_1423_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_1423_fused.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 3924,
+        "1": 212,
+        "2": 194,
+        "3": 1846,
+        "4": 3324
+      }
+    },
+    {
+      "id": "ps_vipe_1436",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1436.npz",
+      "num_faces": 18049,
+      "part_counts": {
+        "0": 8205,
+        "1": 772,
+        "2": 772,
+        "3": 3964,
+        "4": 4336
+      }
+    },
+    {
+      "id": "ps_vipe_1450",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1450.npz",
+      "num_faces": 17940,
+      "part_counts": {
+        "0": 7793,
+        "1": 551,
+        "2": 552,
+        "3": 3356,
+        "4": 5688
+      }
+    },
+    {
+      "id": "ps_vipe_1490",
+      "family": "vipe",
+      "split": "train",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1490.npz",
+      "num_faces": 18282,
+      "part_counts": {
+        "0": 8299,
+        "1": 291,
+        "2": 290,
+        "3": 5017,
+        "4": 4385
+      }
+    },
+    {
+      "id": "ps_vipe_1490_fused",
+      "family": "vipe",
+      "split": "train",
+      "kind": "fused",
+      "npz": "samples/ps_vipe_1490_fused.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 3756,
+        "1": 184,
+        "2": 77,
+        "3": 2851,
+        "4": 2631
+      }
+    },
+    {
+      "id": "ps_vipe_1509",
+      "family": "vipe",
+      "split": "val",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1509.npz",
+      "num_faces": 18003,
+      "part_counts": {
+        "0": 7647,
+        "1": 540,
+        "2": 540,
+        "3": 3695,
+        "4": 5581
+      }
+    },
+    {
+      "id": "ps_vipe_1525",
+      "family": "vipe",
+      "split": "val",
+      "kind": "multipart",
+      "npz": "samples/ps_vipe_1525.npz",
+      "num_faces": 17934,
+      "part_counts": {
+        "0": 8003,
+        "1": 566,
+        "2": 566,
+        "3": 4148,
+        "4": 4651
+      }
+    },
+    {
+      "id": "ps_animal_11769b72",
+      "family": "objaverse_animal_skin",
+      "split": "val",
+      "kind": "pure_skin",
+      "npz": "samples/ps_animal_11769b72.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 9500
+      }
+    },
+    {
+      "id": "ps_animal_124a4c00",
+      "family": "objaverse_animal_skin",
+      "split": "val",
+      "kind": "pure_skin",
+      "npz": "samples/ps_animal_124a4c00.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 9500
+      }
+    },
+    {
+      "id": "ps_animal_39ba45ab",
+      "family": "objaverse_animal_skin",
+      "split": "train",
+      "kind": "pure_skin",
+      "npz": "samples/ps_animal_39ba45ab.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 9500
+      }
+    },
+    {
+      "id": "ps_animal_42842068",
+      "family": "objaverse_animal_skin",
+      "split": "train",
+      "kind": "pure_skin",
+      "npz": "samples/ps_animal_42842068.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 9500
+      }
+    },
+    {
+      "id": "ps_animal_4ab861f3",
+      "family": "objaverse_animal_skin",
+      "split": "train",
+      "kind": "pure_skin",
+      "npz": "samples/ps_animal_4ab861f3.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 9500
+      }
+    },
+    {
+      "id": "ps_animal_509c61a2",
+      "family": "objaverse_animal_skin",
+      "split": "train",
+      "kind": "pure_skin",
+      "npz": "samples/ps_animal_509c61a2.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 9499
+      }
+    },
+    {
+      "id": "ps_animal_5afff812",
+      "family": "objaverse_animal_skin",
+      "split": "train",
+      "kind": "pure_skin",
+      "npz": "samples/ps_animal_5afff812.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 9499
+      }
+    },
+    {
+      "id": "ps_animal_716bf79c",
+      "family": "objaverse_animal_skin",
+      "split": "train",
+      "kind": "pure_skin",
+      "npz": "samples/ps_animal_716bf79c.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 9500
+      }
+    },
+    {
+      "id": "ps_animal_78578ae2",
+      "family": "objaverse_animal_skin",
+      "split": "train",
+      "kind": "pure_skin",
+      "npz": "samples/ps_animal_78578ae2.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 9500
+      }
+    },
+    {
+      "id": "ps_animal_9ce0fc22",
+      "family": "objaverse_animal_skin",
+      "split": "train",
+      "kind": "pure_skin",
+      "npz": "samples/ps_animal_9ce0fc22.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 9500
+      }
+    },
+    {
+      "id": "ps_animal_a2bd9666",
+      "family": "objaverse_animal_skin",
+      "split": "train",
+      "kind": "pure_skin",
+      "npz": "samples/ps_animal_a2bd9666.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 9499
+      }
+    },
+    {
+      "id": "ps_animal_c6bef34c",
+      "family": "objaverse_animal_skin",
+      "split": "train",
+      "kind": "pure_skin",
+      "npz": "samples/ps_animal_c6bef34c.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 9499
+      }
+    },
+    {
+      "id": "ps_animal_d049b6a8",
+      "family": "objaverse_animal_skin",
+      "split": "train",
+      "kind": "pure_skin",
+      "npz": "samples/ps_animal_d049b6a8.npz",
+      "num_faces": 9500,
+      "part_counts": {
+        "0": 9500
+      }
+    },
+    {
+      "id": "ps_animal_d1ab30ad",
+      "family": "objaverse_animal_skin",
+      "split": "train",
+      "kind": "pure_skin",
+      "npz": "samples/ps_animal_d1ab30ad.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 9499
+      }
+    },
+    {
+      "id": "ps_animal_fe08e8a4",
+      "family": "objaverse_animal_skin",
+      "split": "train",
+      "kind": "pure_skin",
+      "npz": "samples/ps_animal_fe08e8a4.npz",
+      "num_faces": 9499,
+      "part_counts": {
+        "0": 9499
+      }
+    }
+  ]
+}
