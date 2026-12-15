@@ -60,9 +60,9 @@
             <rect x="478" y="80" width="246" height="146" rx="10" fill="#065f46" stroke="#34d399" stroke-width="2"/>
             <text x="601" y="108" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3ho-total-series</text>
             <text x="601" y="126" text-anchor="middle" fill="#a7f3d0" font-size="11.5">[Core Monorepo · Python + Safe Rust]</text>
-            <text x="601" y="150" text-anchor="middle" fill="#ecfdf5" font-size="12">packages/total-core (소켓 · 솔버)</text>
-            <text x="601" y="170" text-anchor="middle" fill="#ecfdf5" font-size="12">TotalHead (완료) · TotalProp</text>
-            <text x="601" y="190" text-anchor="middle" fill="#ecfdf5" font-size="12">TotalBody · TotalCloth · AI 학습</text>
+            <text x="601" y="150" text-anchor="middle" fill="#ecfdf5" font-size="12">packages/total-core (소켓 · 솔버 · UV)</text>
+            <text x="601" y="170" text-anchor="middle" fill="#ecfdf5" font-size="12">TotalHead · TotalProp (검증 완료)</text>
+            <text x="601" y="190" text-anchor="middle" fill="#ecfdf5" font-size="12">TotalBody · TotalCloth · TotalMotion</text>
 
             <rect x="762" y="100" width="176" height="106" rx="10" fill="#5b21b6" stroke="#c4b5fd" stroke-width="1.5"/>
             <text x="850" y="128" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Unreal Engine 5.8+</text>
@@ -93,14 +93,14 @@
             <tr>
               <td><strong>공용 코어</strong></td>
               <td><code>packages/total-core</code></td>
-              <td>Tier 1 (공용 패키지)</td>
-              <td>정준 좌표(<code>+Z</code> 위, <code>-Y</code> 정면), <code>16</code>정점 목 소켓 등 결합 상수 및 <code>port-quadloom</code> 승격 대상</td>
+              <td>Tier 1 (검증 완료)</td>
+              <td>정준 좌표(<code>+Z</code> 위, <code>-Y</code> 정면), 소켓·라이선스 계약, <code>port-quadloom</code>, <code>blender_voxel</code> 외피 정리, <code>K ∈ {3, 4}</code> 공용 LSCM UV</td>
             </tr>
             <tr>
               <td><strong>프로덕션 모듈</strong></td>
-              <td><code>models/total-head</code> (+ 차기 <code>total-*</code>)</td>
+              <td><code>models/total-head</code> · <code>models/total-prop</code></td>
               <td>Tier 1 (주력 개발)</td>
-              <td>검증 완료된 <a href="../../models/total-head/docs/learn/index.html">TotalHead 상세 청사진</a> 및 후속 신체·의상·소품 모듈</td>
+              <td>검증 완료된 <a href="../../models/total-head/docs/learn/index.html">TotalHead 상세 청사진</a> 및 <a href="../../models/total-prop/showcase/README.md">TotalProp 쇼케이스</a>, 후속 <code>TotalBody</code>·<code>TotalCloth</code> 모듈</td>
             </tr>
             <tr>
               <td><strong>선행 탐색 보관소</strong></td>
@@ -121,7 +121,7 @@
           </div>
           <div class="step-card">
             <h3>Stage 1. 멀티뷰 Highpoly &amp; 단일 외피 정제</h3>
-            <p><code>TRELLIS.2 / Pixal3D MV</code> + <code>WindingRule</code> 내부 이중벽 제거 + <code>Direct3D-V3 1.1</code> 풀 캐스케이드(<code>512→1024→1536</code>) 스컬프를 생성합니다.</p>
+            <p><code>TRELLIS.2 / Pixal3D MV</code> + <code>blender_voxel</code> 내부 이중벽 제거 + <code>Direct3D-V3 1.1</code> 풀 캐스케이드(<code>512→1024→1536</code>) 스컬프를 생성합니다.</p>
           </div>
           <div class="step-card">
             <h3>Stage 2. 무마스터 절차적 띠 + port-quadloom</h3>
@@ -137,7 +137,7 @@
       <section id="roadmap">
         <h2>4. 다음 세션 착수 지도 (Next-Session Entry)</h2>
         <div class="callout warn">
-          새 세션에서는 <a href="../dev/INDEX.md">docs/dev/INDEX.md</a> → <a href="../dev/total-series-roadmap/handoff.md">total-series-roadmap/handoff.md</a> 순서로 진입하여 <code>T1</code>(<code>packages/total-core</code> 승격) → <code>T2</code>(<code>TotalProp</code>) / <code>T3</code>(<code>TotalBody</code>) / <code>T4</code>(<code>TotalCloth</code>) / <code>T5</code>(<code>TotalHead</code> 단일 CLI &amp; Unreal 검증) / <code>T6</code>(3D 구조선 예측 신경망) 중 목표 트랙을 바로 실행합니다.
+          새 세션에서는 <a href="../dev/INDEX.md">docs/dev/INDEX.md</a> → <a href="../dev/total-series-roadmap/handoff.md">total-series-roadmap/handoff.md</a> 순서로 진입하여 완료된 <code>T1</code>(<code>packages/total-core</code>)·<code>T2</code>(<code>models/total-prop</code>)를 기반으로 다음 트랙인 <code>T5</code>(<code>TotalHead</code> 단일 CLI &amp; Unreal 라이브 검증) 또는 <code>T3</code>(<code>TotalBody</code>) / <code>T4</code>(<code>TotalCloth</code>) / <code>T8</code>(<code>TotalMotion</code>) / <code>T9</code>(<code>total-pixel</code>)에 착수합니다.
         </div>
       </section>
     </main>

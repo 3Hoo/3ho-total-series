@@ -1,0 +1,162 @@
+{
+  "schema": "total.prop.asset/1",
+  "case_id": "jrpg_chest",
+  "profile": "moving_prop",
+  "license": "CC0-1.0",
+  "source_sha256": "fba07e32230115c1b4368df20cdfc9882ef6c79a159472e29b7e0df38ba31ca6",
+  "zero_master_reuse": true,
+  "canonical_frame": {
+    "up": "+Z",
+    "front": "-Y",
+    "left": "+X",
+    "scale_m_per_unit": 1.0,
+    "physical_bbox_min_m": [
+      -0.396513,
+      -0.292673,
+      -0.001268
+    ],
+    "physical_bbox_max_m": [
+      0.396491,
+      0.270507,
+      0.699704
+    ],
+    "unit_cube_center_m": [
+      -1.1e-05,
+      -0.011083,
+      0.349218
+    ],
+    "unit_cube_half_extent_m": 0.396502,
+    "within_unit_cube": true
+  },
+  "parts": [
+    {
+      "name": "Body",
+      "faces": 1642,
+      "face_arity": 4,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "p95_over_d": 0.003063,
+      "mean_err_mm": 0.6527,
+      "p95_err_mm": 3.3025,
+      "crease_strip_count": 4
+    },
+    {
+      "name": "EnamelInlay",
+      "faces": 24,
+      "face_arity": 4,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "p95_over_d": 0.0,
+      "mean_err_mm": 0.0,
+      "p95_err_mm": 0.0,
+      "crease_strip_count": 0
+    },
+    {
+      "name": "Handle_L",
+      "faces": 437,
+      "face_arity": 4,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "p95_over_d": 0.005587,
+      "mean_err_mm": 0.419,
+      "p95_err_mm": 1.096,
+      "crease_strip_count": 4
+    },
+    {
+      "name": "Handle_R",
+      "faces": 431,
+      "face_arity": 4,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "p95_over_d": 0.006337,
+      "mean_err_mm": 0.4402,
+      "p95_err_mm": 1.2429,
+      "crease_strip_count": 4
+    },
+    {
+      "name": "Lid",
+      "faces": 857,
+      "face_arity": 4,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "p95_over_d": 0.00491,
+      "mean_err_mm": 1.0834,
+      "p95_err_mm": 4.6826,
+      "crease_strip_count": 4
+    },
+    {
+      "name": "Lock",
+      "faces": 932,
+      "face_arity": 4,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "p95_over_d": 0.006673,
+      "mean_err_mm": 0.3844,
+      "p95_err_mm": 1.442,
+      "crease_strip_count": 4
+    }
+  ],
+  "total_faces": 4323,
+  "total_tris": 8646,
+  "quad_fraction": 1.0,
+  "p95_over_d": 0.006672914991511418,
+  "sockets": {
+    "SOCKET_Ground": {
+      "name": "SOCKET_Ground",
+      "kind": "point",
+      "owner": "World",
+      "mate": "TotalProp.jrpg_chest",
+      "coords_xyz": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "SOCKET_Pivot_Handle_L": {
+      "name": "SOCKET_Pivot_Handle_L",
+      "kind": "point",
+      "owner": "TotalProp.jrpg_chest",
+      "mate": "Handle_L",
+      "coords_xyz": [
+        -0.38861,
+        -0.0,
+        0.335169
+      ]
+    },
+    "SOCKET_Pivot_Handle_R": {
+      "name": "SOCKET_Pivot_Handle_R",
+      "kind": "point",
+      "owner": "TotalProp.jrpg_chest",
+      "mate": "Handle_R",
+      "coords_xyz": [
+        0.38861,
+        -0.0,
+        0.335169
+      ]
+    },
+    "SOCKET_Pivot_Lid": {
+      "name": "SOCKET_Pivot_Lid",
+      "kind": "point",
+      "owner": "TotalProp.jrpg_chest",
+      "mate": "Lid",
+      "coords_xyz": [
+        0.0,
+        0.269963,
+        0.479372
+      ]
+    },
+    "SOCKET_Pivot_Lock": {
+      "name": "SOCKET_Pivot_Lock",
+      "kind": "point",
+      "owner": "TotalProp.jrpg_chest",
+      "mate": "Lock",
+      "coords_xyz": [
+        0.0,
+        -0.270656,
+        0.481451
+      ]
+    }
+  },
+  "lods": {},
+  "collision_meshes": []
+}

@@ -14,16 +14,17 @@
 ## 사전 요구 사항
 
 - Windows 11, NVIDIA GPU (`≥16 GB VRAM`), **Blender 5.2** (`C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`)
-- Python 3.12 (`numpy`, `scipy`, `trimesh`, `meshlib`, `pillow`, `torch`)
-- Rust 1.94+ (`cargo`) — `vendor/port_quadloom` Safe Rust 솔버 빌드용
+- Python 3.12 (`total-core`, `numpy`, `scipy`, `shapely`, `trimesh`, `open3d`, `pillow`, `torch`; Stage-2 `retopo_m7` 기본 외피 정리는 `blender_voxel`이며 Stage-1 추출기 `tools/extract_m6_stage1_packet.py` 실행 시에만 `meshlib` 추가 필요)
+- Rust 1.94+ (`cargo`) — 공용 `packages/total-core/vendor/port_quadloom` Safe Rust 솔버 빌드용
 
 ## 빌드 및 실행
 
 모든 명령은 `models/total-head` 디렉터리 기준으로 실행합니다.
 
-1. **포트 잠금 올쿼드 솔버(`port-quadloom`) 빌드** (`vendor/port_quadloom/target/release/quadloom.exe` 미존재 시 자동 호출됨):
+1. **공용 코어(`total-core`) 설치 및 포트 잠금 올쿼드 솔버(`port-quadloom`) 빌드** (`quadloom.exe` 미존재 시 자동 호출됨):
    ```powershell
-   cargo build --release --manifest-path vendor/port_quadloom/Cargo.toml -p quadloom-cli
+   python -m pip install -e ../../packages/total-core --no-deps
+   cargo build --release --manifest-path ../../packages/total-core/vendor/port_quadloom/Cargo.toml -p quadloom-cli
    ```
 
 2. **Stage-1 하이폴리 패킷 추출** (`Direct3D-V3 1.1` 정제 `.glb` + 4뷰 시트 → 정준 `[-1, 1]³` 패킷 `packet.npz`):
@@ -52,7 +53,7 @@ ComfyUI 내장 `python_embeded\python.exe`는 `python312._pth` 설정으로 인�
 
 ```powershell
 & "<COMFYUI_ROOT>\python_embeded\python.exe" -c `
-  "import sys, pytest; sys.path[:0] = ['.', 'runs/m6_stage2_eval/test_deps']; raise SystemExit(pytest.main(['-q', 'tests']))"
+  "import sys; sys.path[:0] = ['.', '../../packages/total-core', 'runs/m6_stage2_eval/test_deps']; import pytest; raise SystemExit(pytest.main(['-q', 'tests']))"
 ```
 
 ## 핵심 불변식 및 주의 사항

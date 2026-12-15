@@ -265,6 +265,7 @@ def test_zero_external_topology():
                         "PIL",
                         "bpy",
                         "shapely",
+                        "total_core",
                     }
                     for p in paths
                 )

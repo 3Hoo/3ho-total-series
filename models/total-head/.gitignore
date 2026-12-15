@@ -42,7 +42,6 @@ data/uv_seam_corpus/raw_cache/
 data/uv_seam_corpus/samples/
 data/uv_seam_corpus/*.png
 data/raw/mpfb2/
-vendor/port_quadloom/target/
 *.pt
 *.tar.gz
 *.sha256

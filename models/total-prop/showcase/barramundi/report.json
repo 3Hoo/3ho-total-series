@@ -1,0 +1,191 @@
+{
+  "status": "pass",
+  "case_id": "barramundi",
+  "profile": "organic_prop",
+  "elapsed_s": 29.58,
+  "uv": {
+    "atlas_parts": 1,
+    "atlas_overlaps": 0,
+    "per_part": {
+      "BarramundiFish": {
+        "face_arity": 4,
+        "uv_flips": 0,
+        "overlaps": 0,
+        "seam_edges": 324,
+        "chart_count": 39,
+        "methods": {
+          "MINIMUM_STRETCH": 6,
+          "intrinsic": 8,
+          "CONFORMAL": 25
+        },
+        "gutter": 0.003,
+        "occupied_area": 0.5574960976134405,
+        "mean_texel_density": 1.5171899385565835
+      }
+    },
+    "mean_texel_density": 1.5171899385565835
+  },
+  "bake": {
+    "textures": {
+      "BaseColor.png": "sRGB",
+      "Normal.png": "Non-Color",
+      "ORM.png": "Non-Color",
+      "AO.png": "Non-Color",
+      "Roughness.png": "Non-Color",
+      "Metallic.png": "Non-Color"
+    },
+    "covered_ratio": 0.5575857162475586,
+    "parts_baked": [
+      {
+        "name": "BarramundiFish",
+        "idx": 0,
+        "covered_px": 584671,
+        "cage_m": 0.03212802224215654
+      }
+    ],
+    "pbr_gate": {
+      "exit_code": 0
+    }
+  },
+  "asset": {
+    "schema": "total.prop.asset/1",
+    "case_id": "barramundi",
+    "profile": "organic_prop",
+    "license": "CC0",
+    "source_sha256": "ecc3bafb6b00f2c8b810863c388e3768a7b7ea0d0335e8cb8c574c266e571f4a",
+    "zero_master_reuse": true,
+    "canonical_frame": {
+      "up": "+Z",
+      "front": "-Y",
+      "left": "+X",
+      "scale_m_per_unit": 1.0,
+      "physical_bbox_min_m": [
+        -0.068667,
+        -0.31671,
+        0.001768
+      ],
+      "physical_bbox_max_m": [
+        0.073044,
+        0.323584,
+        0.284035
+      ],
+      "unit_cube_center_m": [
+        0.002189,
+        0.003437,
+        0.142902
+      ],
+      "unit_cube_half_extent_m": 0.320147,
+      "within_unit_cube": true
+    },
+    "parts": [
+      {
+        "name": "BarramundiFish",
+        "faces": 1473,
+        "face_arity": 4,
+        "nonmanifold_edges": 0,
+        "degenerate_faces": 0,
+        "p95_over_d": 0.002791,
+        "mean_err_mm": 0.7129,
+        "p95_err_mm": 2.0063,
+        "crease_strip_count": 0
+      }
+    ],
+    "total_faces": 1473,
+    "total_tris": 2946,
+    "quad_fraction": 1.0,
+    "p95_over_d": 0.0027911971602486304,
+    "sockets": {
+      "SOCKET_Ground": {
+        "name": "SOCKET_Ground",
+        "kind": "point",
+        "owner": "World",
+        "mate": "TotalProp.barramundi",
+        "coords_xyz": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "lods": {},
+    "collision_meshes": []
+  },
+  "bindings": {
+    "schema": "total.prop.bindings/1",
+    "profile": "organic_prop",
+    "rig_type": "articulated_chain",
+    "root_bone": "root",
+    "bones": [
+      "root",
+      "chain_00",
+      "chain_01",
+      "chain_02",
+      "chain_03",
+      "chain_04"
+    ],
+    "actions": [
+      "Articulated_Wave"
+    ],
+    "sockets": [
+      "SOCKET_Ground"
+    ],
+    "collision_meshes": [],
+    "uv": {
+      "UV0": "non-overlapping packed corner UV"
+    },
+    "textures": {
+      "BaseColor.png": "sRGB",
+      "Normal.png": "Non-Color",
+      "ORM.png": "Non-Color",
+      "AO.png": "Non-Color",
+      "Roughness.png": "Non-Color",
+      "Metallic.png": "Non-Color"
+    },
+    "material_model": "Substrate_PBR_MetalRough",
+    "orm_channels": {
+      "R": "AO",
+      "G": "Roughness",
+      "B": "Metallic"
+    },
+    "normal_space": "OpenGL_+Y_glTF (flip Green for UE DirectX -Y on import)",
+    "unreal_import_notes": "Keep ORM and Normal as Linear/Non-Color (sRGB=False); BaseColor as sRGB.",
+    "engine_status": "pending"
+  },
+  "roundtrip": {
+    "mesh_count": 1,
+    "collision_count": 0,
+    "armature_count": 1,
+    "bones": [
+      "root",
+      "chain_00",
+      "chain_01",
+      "chain_02",
+      "chain_03",
+      "chain_04"
+    ],
+    "root_bones": [
+      "root"
+    ],
+    "actions": [
+      "Articulated_Wave"
+    ],
+    "scale_unit_ok": true,
+    "sockets": {
+      "SOCKET_Ground": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "organic_intra_self_intersections": 0,
+    "organic_novel_inter_clashes": 0,
+    "organic_self_intersections": 0,
+    "collision_names": []
+  },
+  "max_socket_drift_mm": 0.0,
+  "clash": {
+    "status": "pass",
+    "novel_clashes": 0,
+    "mode": "single_mesh_bvh_self_intersection"
+  }
+}

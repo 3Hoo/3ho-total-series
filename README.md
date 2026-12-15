@@ -2,7 +2,7 @@
 
 상용 게임(ZZZ급 아니메 NPR 및 스타일라이즈드 PBR) 투입을 위한 모듈러 3D 에셋 생성 엔진 및 전용 AI 모델 모노레포입니다. 멀티뷰 하이폴리 형상 복원(Stage 0–1)과 무마스터 절차적·크로스필드 리토폴로지(Stage 2), 분리 가동 파츠·자동 UV·베이킹·리깅(Stage 3)을 결합해 소켓 단위로 조립 가능한 에셋 번들을 생성합니다.
 
-전체 파이프라인 구조와 런타임 흐름은 [시리즈 학습 청사진](docs/learn/index.html)에서, 핵심 설계 채택 배경과 트레이드오프는 [아키텍처 결정 기록](docs/decisions/INDEX.md)에서 확인합니다. 실제 생성된 `.blend`·`.glb`·텍스처 번들은 [TotalHead 산출물 쇼케이스](models/total-head/showcase/README.md)에 수록되어 있으며, 개발 현황 및 작업 명세는 [개발 Handoff 인덱스](docs/dev/INDEX.md)에서 관리합니다.
+전체 파이프라인 구조와 런타임 흐름은 [시리즈 학습 청사진](docs/learn/index.html)에서, 핵심 설계 채택 배경과 트레이드오프는 [아키텍처 결정 기록](docs/decisions/INDEX.md)에서 확인합니다. 실제 생성된 `.blend`·`.glb`·텍스처 번들은 [TotalHead 산출물 쇼케이스](models/total-head/showcase/README.md) 및 [TotalProp 산출물 쇼케이스](models/total-prop/showcase/README.md)에 수록되어 있으며, 개발 현황 및 전체 마일스톤은 [개발 Handoff 인덱스](docs/dev/INDEX.md)에서 관리합니다.
 
 ![TotalHead Zero-Master Proof Sheet](models/total-head/showcase/m7_zero_master_proof_sheet.png)
 *무마스터 절차적 커브 띠 + `port-quadloom`으로 생성된 표준 2눈 및 3눈+엘프귀 100% 올쿼드 두상·자동 UV·`FaceSDF`·가동 표정 결과 ([상세 번들 보기](models/total-head/showcase/README.md)).*
@@ -11,27 +11,35 @@
 
 | 경로 | 구분 | 역할 및 현재 상태 |
 |---|---|---|
-| [packages/total-core](packages/total-core/README.md) | 공용 코어 | 정준 좌표(`+Z` 위, `-Y` 정면), 16정점 목 소켓 등 모듈 간 결합 계약 패키지 |
+| [packages/total-core](packages/total-core/README.md) | 공용 코어 | 정준 좌표(`+Z` 위, `-Y` 정면), `16`정점 목·`SOCKET_*` 계약, Safe Rust `port-quadloom`, `blender_voxel` 외피 정리, `K ∈ {3, 4}` 공용 LSCM UV 패키지 |
 | [models/total-head](models/total-head/README.md) | 프로덕션 모듈 | **검증 완료** — 무마스터 절차적 쿼드 띠 + `port-quadloom` 올쿼드 외피, 가변 N-안구·속눈썹·구강, 자동 코너 UV, `FaceSDF_Map`, 10채널 표정 리그 |
+| [models/total-prop](models/total-prop/README.md) | 프로덕션 모듈 | **검증 완료** — 하드서피스(`moving_prop`)·유기체(`organic_prop`)·정적 LOD(`static_prop`) 소품 리토폴로지, 파츠 격리 Cycles PBR(`ORM` + glTF `occlusionTexture`), 강체/연성 리그 |
 | `research/` | 읽기 전용 보관 | 선행 탐색 기록 (`character-topo`, `face-head`, `rig-graph-head` — 공개 자산 감사 및 초기 실험 보존) |
 
 ## 사전 요구 사항
 
 - Windows 11, NVIDIA GPU (`≥16 GB VRAM`), **Blender 5.2** (`C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`)
-- Python 3.12 (`numpy`, `scipy`, `trimesh`, `meshlib`, `pillow`, `torch`, `pytest`)
-- Rust 1.94+ (`cargo`) — 포트 잠금 올쿼드 솔버(`models/total-head/vendor/port_quadloom`) 빌드용
+- Python 3.12 (`numpy`, `scipy`, `shapely`, `trimesh`, `open3d`, `pillow`, `torch`, `pytest`)
+- Rust 1.94+ (`cargo`) — 공용 포트 잠금 올쿼드 솔버(`packages/total-core/vendor/port_quadloom`) 빌드용
 
 ## 빠른 실행 및 검증
 
-1. **`TotalHead` Safe Rust 포트 잠금 솔버 빌드 및 무마스터 E2E 평가 (2눈 표준 + 3눈·엘프귀):**
+1. **공용 패키지 설치 및 Safe Rust 포트 잠금 솔버(`port-quadloom`) 빌드:**
    ```powershell
-   cargo build --release --manifest-path models/total-head/vendor/port_quadloom/Cargo.toml -p quadloom-cli
-   python models/total-head/tools/eval_m7_procedural_retopo.py
+   python -m pip install -e packages/total-core --no-deps
+   python -m pip install -e models/total-prop --no-deps
+   cargo build --release --manifest-path packages/total-core/vendor/port_quadloom/Cargo.toml -p quadloom-cli
    ```
 
-2. **`TotalHead` 전체 회귀·계약 테스트 스위트 실행:**
+2. **`TotalHead` & `TotalProp` 무마스터 E2E 평가 실행:**
    ```powershell
-   python -m pytest -q models/total-head/tests
+   python models/total-head/tools/eval_m7_procedural_retopo.py
+   python models/total-prop/tools/eval_total_prop_e2e.py
+   ```
+
+3. **전 모듈 통합 회귀·계약 테스트 스위트 실행:**
+   ```powershell
+   python -m pytest -q packages/total-core/tests models/total-prop/tests models/total-head/tests
    ```
    *(ComfyUI 내장 `python_embeded` 사용 시 `PYTHONPATH` 무시 우회 명령은 [models/total-head/README.md](models/total-head/README.md)를 참고합니다.)*
 

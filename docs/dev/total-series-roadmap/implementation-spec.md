@@ -1,73 +1,152 @@
-# 3ho-total-series 구현 명세 및 차기 세션 작업 계획
+# 3ho-total-series — 전체 마일스톤 구현 계획
 
-- **상태**: `ongoing` (`TotalHead M0–M7` 완료 · 모노레포 3구역 구조 재편 완료 · 차기 `T1`~`T6` 착수 대기)
-- **기능 명세**: [functional-spec.md](functional-spec.md)
-- **`TotalHead` 세부 구현·실측 기록**: [models/total-head 구현 명세](../../../models/total-head/docs/dev/e2e-training/implementation-spec.md)
+> 상태: in-progress | 최종 갱신: 2026-12-15 | 기획: [functional-spec.md](functional-spec.md)
 
-## 1. 재사용 가능한 검증 완료 핵심 자산 (`models/total-head/` 내 구축 완료)
+## 접근
+`TotalHead M0–M7`에서 로컬 E2E로 검증된 무마스터 절차적 쿼드 띠·Safe Rust `port-quadloom`·자동 코너 UV·소켓 잠금 엔진을 `packages/total-core`로 먼저 승격(`T1`)한 뒤, 독립 소품 모듈 `models/total-prop`(`T2`)을 하드서피스(`moving_prop`)·유기체(`organic_prop`)·정적 LOD(`static_prop`) 3종 실사 CC0 하이폴리 기준으로 완주한다. 전체 시리즈 완성 순서는 **`TotalHead` 우선 기준선 유지 및 마감(`T5`)**을 최우선 축으로 두고, `total-core` → `TotalProp`(`T2`) → `TotalBody`(`T3`) → `TotalCloth`(`T4`) → `3D 구조선 예측 신경망`(`T6`) → `TotalHair & TotalEnv`(`T7`) → `TotalMotion`(`T8`: `SkinTokens`·I2V·`MoCapAnything V2`·`Kimodo`·`RGBMoCap`·VLM 조정) → `total-pixel & See-Through`(`T9`: `MOSS`/`Krea2`·`See-Through`·`Aseprite`·`Pixel Composer`) → `2계층 스킬 명명 전환 & Unreal 5.8→UE6 통합 쇼케이스`(`T10`)로 단계 확장한다.
 
-새 세션에서 다음 모듈(`TotalProp`, `TotalBody`, `TotalCloth`)을 구현할 때 처음부터 다시 짜지 않고 즉시 승격·호출할 수 있는 검증된 코드 진입점이다.
+## 기준 코드 지도
+- 공용 코어 스캐폴드: `packages/total-core/total_core/__init__.py` (정준 좌표·16정점 목 소켓·상태 상수).
+- `TotalHead` 검증 완료 코어(`M0–M7`, `251`개 테스트):
+  - Safe Rust 포트 잠금 솔버: `models/total-head/vendor/port_quadloom/` (`T1`에서 `packages/total-core/vendor/port_quadloom/`로 승격).
+  - 브리지·절차적 띠·자동 UV: `models/total-head/total_head/retopo_m7/{port_quad_bridge.py, procedural_skin.py, uv_auto.py}`.
+  - 출고 쇼케이스: `models/total-head/showcase/` (`styleb_2eye`, `styleb_triclops_elf`, `.blend`/`.glb`/`asset.json`/`bindings.json`).
+  - 세부 기록: [models/total-head 구현 명세](../../../models/total-head/docs/dev/e2e-training/implementation-spec.md).
+- 외부 로컬 도구·검증 자산 경계(읽기 전용 참조):
+  - ComfyUI 워크플로 카탈로그: `~/.pi/agent/skills/comfyui-workflows/samples.md` (`P-H3`, `TRELLIS.2 MV`, `Pixal3D MV`, `Direct3D-V3 1.1`, `UltraTex`, `SkinTokens`, `MoCapAnything V2`, `MOSS`, `Krea2`, `MiniMax H3`).
+  - 상용 게임 파이프라인 검수 스크립트: `~/.pi/agent/skills/game-asset-pipeline/shared/review_sheet.py` (`--check-pbr-maps --profile pbr-prop`, `--resample nearest`), `~/.pi/agent/skills/game-asset-pipeline/3d-pipeline/scripts/clash_check.py`.
+  - 감사 완료 CC0 소품 하이폴리 입력: `D:\3ho-blender-extensions-refs\smart-mesh-highpoly\models\{jrpg_chest, rock_07}`, `D:\3ho-blender-extensions-refs\auto-retopo-bench\barramundi\fish.glb`.
+  - 로컬 모션·픽셀 런타임: `D:\AIProjects\ComfyUI-3D\kimodo`, `D:\AIProjects\toyxyz_RGBMocap`, `D:\MCPS\{aseprite-mcp, pixel-composer-mcp}`.
 
-1. **Safe Rust 포트 잠금 올쿼드 솔버 (`port-quadloom`)**:
-   - 소스: `models/total-head/vendor/port_quadloom/` (`crates/quadloom-core/src/quad/portlock.rs`, `crates/quadloom-cli/src/main.rs`)
-   - 브리지: `models/total-head/total_head/retopo_m7/port_quad_bridge.py` (`solve_port_locked_quads()`)
-   - 기능: 열린 경계 루프별 3D 포트 좌표열(`LockedLoop`)의 분할 수·정점 좌표 하드 잠금(`max_port_drift < 1e-9`), 국소 구형 밀도 제어(`SizingSphere`), 내부 특징/능선 심(`seam_edges`, `sharp_edges`) 분할.
-2. **절차적 스트립 & 단일 외피 전처리 프리미티브**:
-   - 소스: `models/total-head/total_head/retopo_m7/procedural_skin.py`
-   - 재사용 함수:
-     - `build_crease_bevel_strips()`: 하드서피스 날카로운 크리즈 양측 2열 지지 쿼드 스트립 생성(`TotalProp` 직결, 단위 테스트 검증 완료).
-     - `_extract_clean_outer_highpoly()`: MeshLib 일반화 `WindingRule` 오프셋으로 `TRELLIS.2` 등의 내부 잔여 이중벽(Double-shell) 및 미세 터널 제거.
-     - `_clip_highpoly_outside_scalar_field()`: 매끄러운 부호 거리장(`φ = 0`) 등위면 선형 보간 절단으로 톱니 없는 열린 경계 추출.
-     - `_trace_and_smooth_mesh_seam_chain()`: 얇은 양면 구조(귓바퀴·의상 밑단·날개) 외곽 능선을 따라 `CubicSpline` 정렬 심 체인을 생성해 앞·뒤 면 붕괴 및 자기교차 차단.
-3. **무마스터 자동 심 코너 UV 언랩**:
-   - 소스: `models/total-head/total_head/retopo_m7/uv_auto.py` (`unwrap_procedural_skin_uv()`)
-   - 기능: 임의 연결성 올쿼드 메시 자동 심 절개 + 헤드리스 Blender 5.2 `CONFORMAL` / `MINIMUM_STRETCH` 언랩 + 겹침/오목 쿼드 교정(`new_uv_flips = 0`, `overlaps = 0`).
+## 건드릴 곳
+| 파일/모듈 | 무엇을 | 왜 |
+|---|---|---|
+| `docs/dev/INDEX.md`, `docs/dev/total-series-roadmap/{handoff,functional-spec,implementation-spec}.md` | `Total` 시리즈 전체 완성 마일스톤(`T1`~`T10`, 4대 기술 축) 정리 및 진행 상태 동기화 | AC-01~AC-08 전체 로드맵 단일 진입점 |
+| `packages/total-core/vendor/port_quadloom/` (이동) | `models/total-head/vendor/port_quadloom/` 승격 | AC-02 (`T1` 공용 Rust 솔버 단일 원본) |
+| `packages/total-core/total_core/{__init__,sockets,port_quad,geometry,uv_unwrap}.py` | 포트 잠금 솔버·외피 정리·크리즈 베벨·소켓 칼라·범용 LSCM UV(쿼드/삼각형 공용) 구현 | AC-01, AC-02, AC-03 (`T1`) |
+| `models/total-head/total_head/retopo_m7/{port_quad_bridge,procedural_skin,uv_auto}.py` | `total_core` 공용 프리미티브를 import·위임하도록 리팩터링(AST 무마스터·251 테스트 무회귀) | AC-02 (`T1`) |
+| `packages/total-core/tests/test_total_core.py` (신규) | 공용 코어 AST·소켓·크리즈·솔버·LSCM UV 단위 테스트 | AC-01, AC-02 (`T1`) |
+| `models/total-prop/` (신규) | `contracts`, `comfy_bridge`, `retopo`, `baking_pbr`, `rig_and_export`, CLI/E2E 평가, 테스트, `showcase/` | AC-01, AC-03, AC-04, AC-05, AC-08 (`T2`) |
+| `README.md`, `packages/total-core/README.md`, `models/total-head/README.md`, `docs/learn/index.html`, `models/total-head/docs/learn/index.html` | 승격된 `port_quadloom` 경로와 신규 `models/total-prop` 현재 진실 반영 (`3ho-docs-wrapup --diff`) | 문서·경로 동기화 (`check_links.py`) |
 
----
+## 건드리지 않을 곳 (경계)
+- `research/{character-topo,face-head,rig-graph-head}/`: Tier 3 읽기 전용 선행 연구 보관소.
+- `models/total-head` 공개 스키마(`total.head.skin_procedural_m7/1`, `total.head.asset_m7/1`, `total.head.bindings_m7/1`) 및 `models/total-head/showcase/` 기존 검증 번들.
+- 외부 리포지토리(`~/.pi/agent`, `D:\3ho-blender-extensions`, `D:\AIProjects\toyxyz_RGBMocap`, `D:\MCPS`)의 소스 파일.
 
-## 2. 다음 세션 착수 가능 Workunits (`T1` ~ `T6`)
+## 리스크 / 롤백
+- **리스크 1 (`TotalHead` 회귀)**: `procedural_skin.py`/`uv_auto.py` 추출 중 미세 부동소수점·와인딩 변화로 251개 테스트 중 일부가 실패할 위험 → `TotalHead` 래퍼의 기본 파라미터와 연산 순서를 동일하게 유지하고 251개 전체 pytest로 즉시 검증.
+- **리스크 2 (다파츠 경첩 소품 교차·AO 흑화)**: `jrpg_chest` 원본 판재의 열린 이음 및 걸쇠-뚜껑 동시 개방 간섭 → 파츠별 적응형 `WindingRule` 단일 외피 정리, 파츠 격리 Cycles 베이킹, `Lock` 선개방→`Lid` 88° 개방 시퀀스 적용 후 `clash_check.py --step 1`로 전 프레임 0교차 강제.
+- **롤백**: `T1`·`T2`는 단일 모노레포 워킹트리에서 커밋 전 검증하므로 문제 시 `git checkout`/`git mv`로 즉시 원복 가능.
+
+## 검증 계획
+- **T1 (`packages/total-core`)**: `cargo test -p quadloom-core` (`84/84`) + `packages/total-core/tests` + `models/total-head/tests` (`251/251` 무회귀).
+- **T2 (`models/total-prop`)**: CC0 실사 하이폴리 3종(`jrpg_chest` `moving_prop`, `barramundi` `organic_prop`, `rock_07` `static_prop`) E2E 실행 → `quad_fraction = 1.0`(히어로 2종), `nonmanifold = 0`, `P95/D <= 0.015`, `review_sheet.py --check-pbr-maps --profile pbr-prop` PASS, `clash_check.py --step 1` 0건, `.glb` 빈 씬 라운드트립 통과, `models/total-prop/showcase/total_prop_proof_sheet.png` 시각 검수.
+- **문서·링크**: `check_links.py` 루트/`models/total-head`/`models/total-prop` 전원 OK + `docs/learn/*.html` 헤드리스 스크린샷 검수.
+
+## 작업 분할
 
 <!-- task:T1:start -->
-### T1: `packages/total-core` 공용 기하·소켓 코어 승격 (`pending`)
-- **목적**: 두 번째 프로덕션 모듈 착수 첫 단계로, `models/total-head` 내부에 있는 범용 리토포·UV·소켓 프리미티브를 `packages/total-core/total_core/`로 승격하고 `models/total-head`가 공용 패키지를 import하도록 리팩터링한다(기존 `251`개 테스트 무회귀 검증).
-- **승격 대상**:
-  - `vendor/port_quadloom` 및 `port_quad_bridge.py` → `packages/total-core/`
-  - 단일 외피 정리(`WindingRule`), `φ = 0` 등위면 절단, `build_crease_bevel_strips`, 스플라인 심 체인 추적, `16`정점/일반 `K`정점 소켓 칼라 빌더, 헤드리스 Blender LSCM Auto-UV 래퍼.
+### T1: `packages/total-core` 공용 기하·소켓 코어 승격
+상태: done (미커밋 · `interrogate` P0/P1/P2 반영 및 재검증 완료)
+- 목표: AC-01 (무마스터 & 위상 무결성), AC-02 (공용 코어 승격 & 무회귀), AC-03 (소켓 하드 잠금)
+- 범위: `packages/total-core/vendor/port_quadloom/` 승격, `packages/total-core/total_core/{__init__,sockets,port_quad,geometry,uv_unwrap}.py` 구현(`blender_voxel` 기본 승격 + `MeshLib` 상용 옵트인 게이트), `models/total-head/total_head/retopo_m7/` 위임 리팩터링, `packages/total-core/tests/test_total_core.py` 추가
+- acceptance: `cargo test -p quadloom-core --lib` (`391/391` 순수 솔버 수학 단위) + 통합 `pytest` (`total-core` 5 + `total-prop` 6 + `total-head` 251 = `262/262` 전량 통과)
+- 선행: 없음 (arena 설계 비교 직후 착수)
+- 사람 확인 필요: 아니오
+- plan: [tasks/T1.md](tasks/T1.md)
 <!-- task:T1:end -->
 
 <!-- task:T2:start -->
-### T2: `models/total-prop` — 하드서피스·유기체·가동 소품 E2E 파이프라인 구축 (`pending`)
-- **목적**: 독립 무기·아이템·상자·배경 프롭을 생성하는 두 번째 `Total` 모듈 완성(가장 빠르게 완주 가능한 차기 추천 트랙).
-- **구현 파이프라인**:
-  1. **Stage 0–1**: 분리 가동 파츠가 있으면 `SAM 3 + P-H3`로 파츠별 4~6뷰 플랫 시트 분리(단일 소품은 단일 시트) → `TRELLIS.2 / Pixal3D MV + Direct3D-V3 1.1` 하이폴리 + `WindingRule` 내부 이중벽 제거.
-  2. **Stage 2 (2분기 리토포)**:
-     - *히어로 / 변형 / 서브디비전 소품*: 이면각 크리즈 추출 → `build_crease_bevel_strips`(2열 베벨 + 마이터 코너) + `port-quadloom` `100%` 올쿼드.
-     - *정적 배경 소품 / LOD*: 헤드리스 Blender 단계별 `Planar + Collapse Decimate` (스무스/Weighted Normal 보존).
-  3. **Stage 3 (PBR 베이킹 & 가동 리깅 분기)**:
-     - 자동 심 LSCM UV → ComfyUI `LODTailor-Bake-Forger`(High→Low `Tangent Normal` + `AO`) + `UltraTex`(`texture_source=sheet`, `UltraTexFitViews3Ho` 6뷰 재투영 `Albedo` + `ORM`).
-     - 리깅: 연성/유기체 소품(촉수·깃발·채찍)은 `SkinTokens`(`use_skeleton=false`, `bone_names="articulated"`), 경첩/슬라이드 기계 소품(상자·총기·문)은 파츠별 피벗 축 + `1.0` 강체 웨이트 바인딩, 정적 소품은 `SOCKET_*` 그립/접지 정렬 후 `.glb` + `bindings.json` 출고.
+### T2: `models/total-prop` — 하드서피스·유기체·가동 소품 E2E 파이프라인 구축
+상태: done (미커밋 · CC0 3종 E2E·시각 검수·`interrogate` 재검증 완료)
+- 목표: AC-01, AC-03, AC-04 (PBR 베이킹), AC-05 (가동 무충돌 & 라운드트립), AC-08 (상용 라이선스 & 품질 하한)
+- 범위: `models/total-prop/` 패키지(`contracts`, `comfy_bridge`, `retopo`, `baking_pbr`, `rig_and_export`, `pipeline`), CLI/E2E 평가, CC0 3종(`jrpg_chest`, `barramundi`, `rock_07`) 쇼케이스 및 pytest 스위트
+- acceptance: 3종 CC0 E2E 전 게이트 통과(`jrpg_chest` `4323Q` `P95/D=0.00667`, `barramundi` `1473Q` `P95/D=0.00279`, `rock_07` `1798T/LOD1 600T` `P95/D=0.00175/0.00340`; `review_sheet.py --profile pbr-prop` PASS, `.blend`/`.glb` `clash_check.py --step 1` 0건, glTF `occlusionTexture` 포함 라운드트립 PASS) + 통합 `pytest` `262/262` 통과
+- 선행: T1 (`packages/total-core` 공용 코어 승격)
+- 사람 확인 필요: 아니오 (단, `UltraTex` `FLUX.2 Klein` 생성 분기 상용 실행은 OQ-01 결정 전 기본 비활성)
+- plan: [tasks/T2.md](tasks/T2.md)
 <!-- task:T2:end -->
 
+<!-- task:T5:start -->
+### T5: `TotalHead` 원클릭 CLI 통합 및 Unreal 5.7+ 라이브 검증 *(TotalHead 최우선 마감 트랙)*
+상태: pending
+- 목표: AC-04, AC-05, AC-06 (`TotalHead` 단일 CLI & Unreal 마감)
+- 범위: 원화 1장 → ComfyUI(`P-H3` 2-Pass → `TRELLIS.2 MV` → `Direct3D-V3 1.1`) → `extract_m6_stage1_packet` → `retopo_m7` 단일 CLI 체이닝, 다중 홀드아웃 캐릭터 확대 검증, Unreal Engine 5.7+ 라이브 에디터 MCP 실측(`MSM_Unlit`, `FaceSDF_Map`, `Curve Atlas Shadow`)으로 `engine_status="verified"` 전환
+- acceptance: 다중 홀드아웃 원클릭 E2E 통과 + Unreal 라이브 룩뎁 실측 리포트
+- 선행: `TotalHead M0–M7` 기준선 (완료); `T1` 이후 진행 시 `total-core` 단일 경로 사용
+- 사람 확인 필요: Unreal 에디터 기동 및 룩뎁 확인
+- plan: `tasks/T5.md` (착수 시 작성)
+<!-- task:T5:end -->
+
 <!-- task:T3:start -->
-### T3: `models/total-body` — `16`정점 목 소켓 결합 & 관절 단면 링·거싯 올쿼드 바디 (`pending`)
-- **목적**: `TotalHead`의 하단 `16`정점 목 소켓(`neck`)과 `0.0 mm` 오차로 용접·어셈블리되는 무마스터 올쿼드 캐릭터 바디 생성.
-- **핵심 구현**: 목 `16`정점 포트 잠금 + 어깨·팔꿈치·손목·골반·무릎·발목·손가락 관절 단면 링 및 굽힘 거싯(Gusset) 절차적 쿼드 띠 + `port-quadloom` 사지·몸통 채움 + 관절 루프/측지선 기반 `UE5` 호환 스킨 가중치 및 스트레스 포즈 무충돌 검증.
+### T3: `models/total-body` — `16`정점 목 소켓 결합 & 관절 단면 링·거싯 올쿼드 바디
+상태: pending
+- 목표: AC-01, AC-03, AC-05
+- 범위: `TotalHead` 하단 `16`정점 `neck` 소켓 무변형 용접 + 어깨·팔꿈치·손목·골반·무릎·발목·손가락 관절 단면 링·거싯 절차적 띠 + `port-quadloom` 사지·몸통 채움 + UE5 호환 관절 스킨 가중치 및 스트레스 포즈 0교차 검증
+- acceptance: `neck` 16정점 드리프트 `< 0.1 mm`, `quad_fraction = 1.0`, 전 관절 스트레스 포즈 `clash_check.py` 0건
+- 선행: T1 (`packages/total-core` 공용 코어 승격)
+- 사람 확인 필요: 아니오
+- plan: `tasks/T3.md` (착수 시 작성)
 <!-- task:T3:end -->
 
 <!-- task:T4:start -->
-### T4: `models/total-cloth` — 열린 재단선(Hem) & 양면 두께 심 기반 의상·장구류 (`pending`)
-- **목적**: 바디 위에 착용되는 직물 의상(`soft_garment`) 및 강체 갑옷·액세서리(`rigid_armor_acc`) 모듈 구축.
-- **핵심 구현**: 목둘레·소매·치맛단 열린 재단선 절차적 쿼드 띠 + 옷감 두께 외곽 능선 앞·뒤 분리 심(귀 자기교차 방지 로직 동일 적용) + `port-quadloom` 주름 정렬 올쿼드 + 바디 스킨 웨이트 전달 및 보조 물리 본 체인.
+### T4: `models/total-cloth` — 열린 재단선(Hem) & 양면 두께 심 의상·장구류
+상태: pending
+- 목표: AC-01, AC-03, AC-05
+- 범위: 변형 의상(`soft_garment`) 및 강체 장구(`rigid_armor_acc`) 2모드 — 목둘레·소매·치맛단 열린 재단선 띠 + 두께 외곽 능선 양면 분리 심 + `port-quadloom` 주름 정렬 올쿼드 + 바디 스킨 전달 및 2차 물리 본 체인
+- acceptance: 양면 두께 자기교차 0건, 바디 결합 포즈 관통 0건, `quad_fraction = 1.0`
+- 선행: T1, T3 (`models/total-body`)
+- 사람 확인 필요: 아니오
+- plan: `tasks/T4.md` (착수 시 작성)
 <!-- task:T4:end -->
 
-<!-- task:T5:start -->
-### T5: `TotalHead` 원클릭 CLI 통합 및 Unreal 5.7+ 라이브 검증 (`pending`)
-- **목적**:
-  1. 원화 1장 입력 → ComfyUI(`P-H3` 2-Pass → `TRELLIS.2 MV` → `Direct3D-V3 1.1`) → `extract_m6_stage1_packet` → `retopo_m7` 출고까지 단일 CLI로 자동 체이닝하고 다중 홀드아웃 캐릭터로 확대 검증한다.
-  2. Unreal Engine 5.7+ 라이브 에디터 MCP 연결 환경에서 `bindings.json`(`MSM_Unlit`, `FaceSDF_Map`, `Curve Atlas Shadow`) 임포트·렌더링 실측으로 `engine_status="pending"`을 해소한다.
-<!-- task:T5:end -->
-
 <!-- task:T6:start -->
-### T6: `Total` 시리즈 3D 구조선·패치·소켓 예측 신경망 학습 (`pending`)
-- **목적**: `M6+M7` 검증 통과 에셋을 합성 정답 공장(Teacher)으로 삼아, 하이폴리 표면 위에서 개구부·관절 링·양면 심·크리즈 베벨선·소켓 좌표를 직접 회귀(목표 추론 시간 `~0.2s`)하는 3D 가이드 신경망을 학습해 VLM 커브 그라운딩을 대체한다.
+### T6: `Total` 시리즈 3D 구조선·패치·소켓 예측 신경망 학습 (원격 GPU / H100)
+상태: pending
+- 목표: AC-01, AC-03
+- 범위: 게이트 통과 `TotalHead`/`TotalProp`/`TotalBody`/`TotalCloth` 산출물을 Teacher 공장으로 삼아 하이폴리 표면에서 개구부·관절 링·양면 심·크리즈 베벨선·소켓을 직접 회귀(`~0.2s`)하는 3D 가이드 신경망 학습
+- acceptance: VLM 수동 그라운딩 대비 곡선/소켓 오차 동등 이상 + 결정론 솔버 직결 무회귀
+- 선행: T1, T2, T3
+- 사람 확인 필요: 원격 GPU 학습 세션 승인
+- plan: `tasks/T6.md` (착수 시 작성)
 <!-- task:T6:end -->
+
+### 후속 시리즈 완성 후보 마일스톤 (`T7` ~ `T10`, 착수 시 상세 task 구체화)
+- **T7 (`TotalHair` & `TotalEnv` 확장)**: `HairDeck` 기반 아니메 헤어 카드 정규화·`scalp` 소켓 무관통 결합(`TotalHair`) 및 건축 모듈러·Trim/Tileable·식생·PCG·다중 LOD 환경 파이프라인(`TotalEnv`).
+- **T8 (`TotalMotion` 통합 — 리깅·모션·VLM 보정)**:
+  - `SkinTokens`(`use_skeleton=false`, `bone_names="articulated"`/`"ue5"`) + 3D 3/4 Rest 렌더 기반 `video-gen-minimaxh3` I2V + `BiRefNet` + MIT `MoCapAnything V2`(`front="0,0,1"`) E2E 검증.
+  - 인간형 텍스트·경로·키프레임 제어 `NVIDIA Kimodo`(`Kimodo-SOMA-RP-v1.1`) 및 Unreal Sequencer Guided Animation 연동.
+  - 실사 영상 마커리스 모캡 `toyxyz RGBMoCap` 상용 허용 백엔드(`GEM-X` / Apache-2.0 `SOMA-X` vs 비상업 백엔드 분리 게이트, OQ-02 해소) 연동.
+  - VLM 프레임 스트립(`review_sheet.py --strip`)·`animation-12-law` 기반 모션 비평·키프레임 보정 루프 + 헤드리스 Blender `Foot-lock`/Savitzky-Golay 스무딩/루프 Slerp/`clash_check.py` 0건 + UE `Modular Control Rig`(`RigVM`) / `UAF` Additive 보정.
+- **T9 (`total-pixel` & `See-Through` — 픽셀·2D/2.5D 레이어 파이프라인 통합)**:
+  - `MOSS`(`pixel-art-moss`, `ref-to-image-moss-snapref`) / `Krea2`(상용 라이선스 게이트 확인) 초안 생성.
+  - `See-Through` 2D/2.5D 가림 레이어 분해(23+ 파츠 + 뒷면 인페인팅 + z-order `.psd`, OQ-03 라이선스 실사) → 2.5D 리깅 및 `Aseprite` C1 파츠 공급.
+  - `Aseprite`(`aseprite-mcp`) × `Pixel Composer`(`pixel-composer-mcp`) `FrameSet` 교환 + `Node_3D_Camera` C3(`total-3d` 에셋 픽셀화 브리지) + `bake_hd2d_bundle` UE DirectX `-Y` HD-2D 출고 및 `--resample nearest` 자동 검수.
+- **T10 (`skills/total-pipeline/` 2계층 명명 일원화 & Unreal 5.8→UE6 통합 쇼케이스)**:
+  - `game-asset-pipeline` → `total-pipeline`(`total-3d` / `total-pixel` / `total-vfx`) 일괄 명명 전환 및 `TotalHead + TotalBody + TotalCloth + TotalHair + TotalProp + TotalMotion` 전신 결합 Unreal 5.8→UE6 씬 최종 검수.
+
+## 결정 사항
+
+### 3ho-total-series 전체 완성 마일스톤 4대 축 통합 관리
+- **Status**: accepted
+- **Context**: `TotalHead M0–M7` 완료 후 `TotalProp`/`TotalBody`/`TotalCloth` 확장과 함께 UV/재질(`UltraTex`·`BakeForger`·Unreal), 리깅/모션(`SkinTokens`·I2V·`MoCapAnything V2`·`Kimodo`·`RGBMoCap`·VLM 조정), 픽셀/2D(`MOSS`/`Krea2`·`See-Through`·`Aseprite`·`Pixel Composer`)까지 여러 세션·리포에 흩어져 있던 목표를 단일 마일스톤 지도로 관리할 필요가 생겼다.
+- **Decision**: 리포 루트 `docs/dev/total-series-roadmap/`을 `Total` 시리즈 전체 완성의 단일 진입점(`handoff.md` + `functional-spec.md` + `implementation-spec.md`)으로 삼고, `TotalHead`를 최우선 기준선·마감 축으로 유지하면서 4대 기술 축과 `T1`~`T10` 마일스톤·상용 라이선스 게이트(`OQ-01`~`OQ-03`)를 함께 추적한다.
+- **Consequences**: 새 세션에서 3D 지오메트리·재질·모션·픽셀/2D 전체 의존성과 상용 라이선스 경계를 즉시 파악할 수 있다. 대신 외부 리포(`~/.pi/agent`, `toyxyz_RGBMocap`, `D:\MCPS`)의 실제 실행 상태가 바뀔 때 본 로드맵의 상태 배지도 함께 동기화해야 한다.
+
+### T1 + T2 공용 코어(`total-core`) 경계 및 `TotalProp` 파이프라인 계약 (`arena` 비교 채택)
+- **Status**: accepted
+- **Context**: `T1` (`packages/total-core` 승격)과 `T2` (`models/total-prop` 신규 모듈) 경계 확정을 위해 서로 다른 두 계열 모델(`OpenAI gpt-6.2-sol xhigh` via `codex.cmd` 및 `Antigravity` 독립 세션; 참고로 `claude.exe -p --permission-mode plan`은 Windows 비대화형 파이프에서 5분 이상 무응답으로 취소)에 동일한 중립 브리프를 전달해 독립 설계를 비교했다. 두 설계안은 핵심 구조(`vendor/port_quadloom` CLI 격리 승격, `total_core.{sockets,port_quad,geometry,uv_unwrap}` 분리, `total_head` 어댑터 유지, `total_prop` 파츠 격리 베이킹 및 `Lock` 선개방→`Lid` 88° 개방)에서 수렴했고, 다음 사각지대를 공동으로 드러냈다:
+  1. `models/total-head/tests/test_uv_rig_m7.py:242`(`test_zero_external_topology`)가 `uv_auto.py`의 import allowlist와 상대 import 금지를 강제한다.
+  2. 기존 `uv_auto.py`의 `signs.mean(1)` UV 면적 공식은 쿼드(`K=4`)에는 정확하지만 삼각형(`K=3`)에서는 2배 오차를 내며, 닫힌 메시(`rock_07`, `barramundi`)에 심이 비어 있으면 LSCM이 실패한다.
+  3. `jrpg_chest`는 `Body`(73컴포넌트)·`Lid`(28컴포넌트)·`Lock`(10.3mm)·`Handle`(13.5mm)·`EnamelInlay`(8-tri)로 구성되어 고정 `voxel_size=0.0065`나 단일 컴포넌트 강제 시 얇은 부품이 소실된다.
+  4. `UltraTex` 카탈로그의 `premade` 프리셋도 45° Pass 2에서 `FLUX.2 Klein base 9B` 생성을 실행하므로 상용 가드는 명시적 옵트인 전 전 생성 분기를 차단해야 하며, `MeshLib` pip 휠의 비상용 약관에 대비해 프로세스 격리 헤드리스 Blender `VOXEL` 리메시 백엔드 옵션도 함께 열어 두어야 한다.
+- **Decision**:
+  1. `models/total-head/vendor/port_quadloom/`을 `packages/total-core/vendor/port_quadloom/`으로 단일 이전하고 `quadloom.exe` 프로세스 CLI 경계를 유지한다(PyO3 인프로세스 바인딩 기각).
+  2. `packages/total-core/total_core/`에 `sockets.py`, `port_quad.py`, `geometry.py`(MeshLib `WindingRule` + 프로세스 격리 Blender `voxel` 백엔드 선택, 파트 적응형 `voxel_size`, 이면각 크리즈 추출, `build_crease_bevel_strips`, 위상 감사), `uv_unwrap.py`(Shoelace 면적 기반 `K ∈ {3,4}` 공용 LSCM 언랩·닫힌 쉘 자동 심 절개·`K=4` 전용 L-BFGS-B 볼록화·`STRtree` 0-오버랩 패킹)를 구축한다.
+  3. `models/total-head/total_head/retopo_m7/`은 기존 6개 `.py` 파일과 공개 API를 유지하며 절대 import로 `total_core`에 위임하고, `test_uv_rig_m7.py`의 allowlist에 `"total_core"`만 최소 추가한다(동일 무마스터 AST 감사를 `packages/total-core/tests`에도 적용).
+  4. `models/total-prop/`은 `total_head`를 전혀 import하지 않고 `total_core`만 소비하며, `jrpg_chest`(`moving_prop`), `barramundi`(`organic_prop`), `rock_07`(`static_prop`) 3종 CC0 실사 하이폴리를 파츠 분리·격리 Cycles 베이킹·충돌 0건 시퀀스·2단 `.blend`/`.glb` 라운드트립으로 검증한다.
+- **Consequences**: `TotalHead`·`TotalProp`뿐 아니라 향후 `TotalBody`·`TotalCloth`도 단일 `total_core` 소켓·올쿼드·삼각형/쿼드 공용 UV 엔진을 무중복으로 공유하며, 상용 배포 시 `MeshLib` 대체 백엔드(`blender_voxel`) 전환 경로가 확보된다. 대신 `total_core` 변경 시 `packages/total-core/tests`, `models/total-head/tests`(`251`건), `models/total-prop/tests`를 함께 회귀 검증해야 한다.
+
+## As-built
+- **`T1` (`packages/total-core`) & `T2` (`models/total-prop`) 완료 (미커밋)**: `port-quadloom` 단일 승격, 프로세스 격리 `blender_voxel` 기본 외피 정리(`MeshLib`은 `allow_meshlib=True` 상용 옵트인 게이트로 격리), `TotalHead` 무회귀 위임(`251/251`), `TotalProp` CC0 3종(`jrpg_chest`, `barramundi`, `rock_07`) E2E 출고 및 쇼케이스(`models/total-prop/showcase/total_prop_proof_sheet.png`), 통합 `pytest` **`262/262`** 통과 및 `codex.cmd`(`gpt-6.2-sol xhigh`) `interrogate` P0/P1/P2 전 항목 해소 완료.

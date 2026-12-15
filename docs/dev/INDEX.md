@@ -1,1 +1,1 @@
-- [total-series-roadmap](total-series-roadmap/handoff.md) — `TotalHead M0–M7` 무마스터 올쿼드 E2E 검증 완료 · 차기 `total-core` 승격 및 `TotalProp` / `TotalBody` / `TotalCloth` 확장 준비 완료, 상태: ongoing
+- [total-series-roadmap](total-series-roadmap/handoff.md) — Total 시리즈 전체 완성 마일스톤(TotalHead 우선 · High/Mid-Poly · UV/Material/Unreal · Rig/Motion · Pixel/2D) 및 코어/모듈 로드맵 — status: in-progress

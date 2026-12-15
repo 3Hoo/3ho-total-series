@@ -1,0 +1,41 @@
+{
+  "schema": "total.prop.bindings/1",
+  "profile": "organic_prop",
+  "rig_type": "articulated_chain",
+  "root_bone": "root",
+  "bones": [
+    "root",
+    "chain_00",
+    "chain_01",
+    "chain_02",
+    "chain_03",
+    "chain_04"
+  ],
+  "actions": [
+    "Articulated_Wave"
+  ],
+  "sockets": [
+    "SOCKET_Ground"
+  ],
+  "collision_meshes": [],
+  "uv": {
+    "UV0": "non-overlapping packed corner UV"
+  },
+  "textures": {
+    "BaseColor.png": "sRGB",
+    "Normal.png": "Non-Color",
+    "ORM.png": "Non-Color",
+    "AO.png": "Non-Color",
+    "Roughness.png": "Non-Color",
+    "Metallic.png": "Non-Color"
+  },
+  "material_model": "Substrate_PBR_MetalRough",
+  "orm_channels": {
+    "R": "AO",
+    "G": "Roughness",
+    "B": "Metallic"
+  },
+  "normal_space": "OpenGL_+Y_glTF (flip Green for UE DirectX -Y on import)",
+  "unreal_import_notes": "Keep ORM and Normal as Linear/Non-Color (sRGB=False); BaseColor as sRGB.",
+  "engine_status": "pending"
+}

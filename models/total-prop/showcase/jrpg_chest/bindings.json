@@ -1,0 +1,45 @@
+{
+  "schema": "total.prop.bindings/1",
+  "profile": "moving_prop",
+  "rig_type": "rigid_pivot",
+  "root_bone": "root",
+  "bones": [
+    "root",
+    "Body",
+    "Handle_L",
+    "Handle_R",
+    "Lid",
+    "Lock"
+  ],
+  "actions": [
+    "Open_Prop"
+  ],
+  "sockets": [
+    "SOCKET_Ground",
+    "SOCKET_Pivot_Handle_L",
+    "SOCKET_Pivot_Handle_R",
+    "SOCKET_Pivot_Lid",
+    "SOCKET_Pivot_Lock"
+  ],
+  "collision_meshes": [],
+  "uv": {
+    "UV0": "non-overlapping packed corner UV"
+  },
+  "textures": {
+    "BaseColor.png": "sRGB",
+    "Normal.png": "Non-Color",
+    "ORM.png": "Non-Color",
+    "AO.png": "Non-Color",
+    "Roughness.png": "Non-Color",
+    "Metallic.png": "Non-Color"
+  },
+  "material_model": "Substrate_PBR_MetalRough",
+  "orm_channels": {
+    "R": "AO",
+    "G": "Roughness",
+    "B": "Metallic"
+  },
+  "normal_space": "OpenGL_+Y_glTF (flip Green for UE DirectX -Y on import)",
+  "unreal_import_notes": "Keep ORM and Normal as Linear/Non-Color (sRGB=False); BaseColor as sRGB.",
+  "engine_status": "pending"
+}

@@ -4,8 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "total-core"
-version = "0.1.0"
-description = "Shared canonical coordinate, socket handshake, and port-locked quadrangulation contracts for the 3ho-total-series monorepo."
+version = "0.2.0"
+description = "Shared canonical coordinate, socket handshake, port-locked quadrangulation, geometry, and LSCM UV core for the 3ho-total-series monorepo."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["numpy>=1.26", "scipy>=1.11"]
+dependencies = ["numpy>=1.26", "scipy>=1.11", "shapely>=2.0"]
+
+[tool.setuptools.packages.find]
+include = ["total_core*"]

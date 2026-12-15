@@ -1,0 +1,85 @@
+{
+  "schema": "total.prop.asset/1",
+  "case_id": "rock_07",
+  "profile": "static_prop",
+  "license": "CC0",
+  "source_sha256": "a4494912c1906559dece7661af2bcc325dd58c198a549601ea08c1802196bd81",
+  "zero_master_reuse": true,
+  "canonical_frame": {
+    "up": "+Z",
+    "front": "-Y",
+    "left": "+X",
+    "scale_m_per_unit": 1.0,
+    "physical_bbox_min_m": [
+      -0.087492,
+      -0.142206,
+      0.0
+    ],
+    "physical_bbox_max_m": [
+      0.080623,
+      0.178262,
+      0.143655
+    ],
+    "unit_cube_center_m": [
+      -0.003434,
+      0.018028,
+      0.071828
+    ],
+    "unit_cube_half_extent_m": 0.160234,
+    "within_unit_cube": true
+  },
+  "parts": [
+    {
+      "name": "rock_07_LOD0",
+      "faces": 1798,
+      "face_arity": 3,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "p95_over_d": 0.001748,
+      "mean_err_mm": 0.2635,
+      "p95_err_mm": 0.6808,
+      "crease_strip_count": 0
+    }
+  ],
+  "total_faces": 1798,
+  "total_tris": 1798,
+  "quad_fraction": 0.0,
+  "p95_over_d": 0.0017475570219744046,
+  "sockets": {
+    "SOCKET_Ground": {
+      "name": "SOCKET_Ground",
+      "kind": "point",
+      "owner": "World",
+      "mate": "TotalProp.rock_07",
+      "coords_xyz": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "SOCKET_Top": {
+      "name": "SOCKET_Top",
+      "kind": "point",
+      "owner": "TotalProp.rock_07",
+      "mate": "World",
+      "coords_xyz": [
+        0.0,
+        0.0,
+        0.143655
+      ]
+    }
+  },
+  "lods": {
+    "LOD0": {
+      "tris": 1798,
+      "p95_over_d": 0.001748
+    },
+    "LOD1": {
+      "tris": 600,
+      "p95_over_d": 0.003401
+    }
+  },
+  "collision_meshes": [
+    "UCX_rock_07_LOD0"
+  ]
+}

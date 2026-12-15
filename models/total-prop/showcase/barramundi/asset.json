@@ -1,0 +1,63 @@
+{
+  "schema": "total.prop.asset/1",
+  "case_id": "barramundi",
+  "profile": "organic_prop",
+  "license": "CC0",
+  "source_sha256": "ecc3bafb6b00f2c8b810863c388e3768a7b7ea0d0335e8cb8c574c266e571f4a",
+  "zero_master_reuse": true,
+  "canonical_frame": {
+    "up": "+Z",
+    "front": "-Y",
+    "left": "+X",
+    "scale_m_per_unit": 1.0,
+    "physical_bbox_min_m": [
+      -0.068667,
+      -0.31671,
+      0.001768
+    ],
+    "physical_bbox_max_m": [
+      0.073044,
+      0.323584,
+      0.284035
+    ],
+    "unit_cube_center_m": [
+      0.002189,
+      0.003437,
+      0.142902
+    ],
+    "unit_cube_half_extent_m": 0.320147,
+    "within_unit_cube": true
+  },
+  "parts": [
+    {
+      "name": "BarramundiFish",
+      "faces": 1473,
+      "face_arity": 4,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "p95_over_d": 0.002791,
+      "mean_err_mm": 0.7129,
+      "p95_err_mm": 2.0063,
+      "crease_strip_count": 0
+    }
+  ],
+  "total_faces": 1473,
+  "total_tris": 2946,
+  "quad_fraction": 1.0,
+  "p95_over_d": 0.0027911971602486304,
+  "sockets": {
+    "SOCKET_Ground": {
+      "name": "SOCKET_Ground",
+      "kind": "point",
+      "owner": "World",
+      "mate": "TotalProp.barramundi",
+      "coords_xyz": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "lods": {},
+  "collision_meshes": []
+}

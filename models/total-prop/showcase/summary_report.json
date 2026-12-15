@@ -1,0 +1,864 @@
+{
+  "jrpg_chest": {
+    "status": "pass",
+    "case_id": "jrpg_chest",
+    "profile": "moving_prop",
+    "elapsed_s": 123.23,
+    "uv": {
+      "atlas_parts": 6,
+      "atlas_overlaps": 0,
+      "gutter": 0.0025,
+      "occupied_area": 0.37590098123583593,
+      "mean_texel_density": 0.2857397318417747,
+      "per_part": {
+        "Body": {
+          "face_arity": 4,
+          "seam_edges": 330,
+          "chart_count": 8,
+          "occupied_area": 0.2270298196372012
+        },
+        "EnamelInlay": {
+          "face_arity": 4,
+          "seam_edges": 12,
+          "chart_count": 3,
+          "occupied_area": 0.009081191688693507
+        },
+        "Handle_L": {
+          "face_arity": 4,
+          "seam_edges": 91,
+          "chart_count": 46,
+          "occupied_area": 0.009081202923501452
+        },
+        "Handle_R": {
+          "face_arity": 4,
+          "seam_edges": 73,
+          "chart_count": 18,
+          "occupied_area": 0.009081194172683132
+        },
+        "Lid": {
+          "face_arity": 4,
+          "seam_edges": 196,
+          "chart_count": 15,
+          "occupied_area": 0.11254637393333128
+        },
+        "Lock": {
+          "face_arity": 4,
+          "seam_edges": 292,
+          "chart_count": 228,
+          "occupied_area": 0.009081198880425329
+        }
+      }
+    },
+    "bake": {
+      "textures": {
+        "BaseColor.png": "sRGB",
+        "Normal.png": "Non-Color",
+        "ORM.png": "Non-Color",
+        "AO.png": "Non-Color",
+        "Roughness.png": "Non-Color",
+        "Metallic.png": "Non-Color"
+      },
+      "covered_ratio": 0.3758878707885742,
+      "parts_baked": [
+        {
+          "name": "Body",
+          "idx": 0,
+          "covered_px": 238037,
+          "cage_m": 0.048289993970535974
+        },
+        {
+          "name": "EnamelInlay",
+          "idx": 1,
+          "covered_px": 9537,
+          "cage_m": 0.006400003433227539
+        },
+        {
+          "name": "Handle_L",
+          "idx": 2,
+          "covered_px": 9501,
+          "cage_m": 0.0039640215990893604
+        },
+        {
+          "name": "Handle_R",
+          "idx": 3,
+          "covered_px": 9537,
+          "cage_m": 0.003916821809659048
+        },
+        {
+          "name": "Lid",
+          "idx": 4,
+          "covered_px": 118006,
+          "cage_m": 0.042626779891207375
+        },
+        {
+          "name": "Lock",
+          "idx": 5,
+          "covered_px": 9529,
+          "cage_m": 0.003179261669070961
+        }
+      ],
+      "pbr_gate": {
+        "exit_code": 0
+      }
+    },
+    "asset": {
+      "schema": "total.prop.asset/1",
+      "case_id": "jrpg_chest",
+      "profile": "moving_prop",
+      "license": "CC0-1.0",
+      "source_sha256": "fba07e32230115c1b4368df20cdfc9882ef6c79a159472e29b7e0df38ba31ca6",
+      "zero_master_reuse": true,
+      "canonical_frame": {
+        "up": "+Z",
+        "front": "-Y",
+        "left": "+X",
+        "scale_m_per_unit": 1.0,
+        "physical_bbox_min_m": [
+          -0.396513,
+          -0.292673,
+          -0.001268
+        ],
+        "physical_bbox_max_m": [
+          0.396491,
+          0.270507,
+          0.699704
+        ],
+        "unit_cube_center_m": [
+          -1.1e-05,
+          -0.011083,
+          0.349218
+        ],
+        "unit_cube_half_extent_m": 0.396502,
+        "within_unit_cube": true
+      },
+      "parts": [
+        {
+          "name": "Body",
+          "faces": 1642,
+          "face_arity": 4,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "p95_over_d": 0.003063,
+          "mean_err_mm": 0.6527,
+          "p95_err_mm": 3.3025,
+          "crease_strip_count": 4
+        },
+        {
+          "name": "EnamelInlay",
+          "faces": 24,
+          "face_arity": 4,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "p95_over_d": 0.0,
+          "mean_err_mm": 0.0,
+          "p95_err_mm": 0.0,
+          "crease_strip_count": 0
+        },
+        {
+          "name": "Handle_L",
+          "faces": 437,
+          "face_arity": 4,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "p95_over_d": 0.005587,
+          "mean_err_mm": 0.419,
+          "p95_err_mm": 1.096,
+          "crease_strip_count": 4
+        },
+        {
+          "name": "Handle_R",
+          "faces": 431,
+          "face_arity": 4,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "p95_over_d": 0.006337,
+          "mean_err_mm": 0.4402,
+          "p95_err_mm": 1.2429,
+          "crease_strip_count": 4
+        },
+        {
+          "name": "Lid",
+          "faces": 857,
+          "face_arity": 4,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "p95_over_d": 0.00491,
+          "mean_err_mm": 1.0834,
+          "p95_err_mm": 4.6826,
+          "crease_strip_count": 4
+        },
+        {
+          "name": "Lock",
+          "faces": 932,
+          "face_arity": 4,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "p95_over_d": 0.006673,
+          "mean_err_mm": 0.3844,
+          "p95_err_mm": 1.442,
+          "crease_strip_count": 4
+        }
+      ],
+      "total_faces": 4323,
+      "total_tris": 8646,
+      "quad_fraction": 1.0,
+      "p95_over_d": 0.006672914991511418,
+      "sockets": {
+        "SOCKET_Ground": {
+          "name": "SOCKET_Ground",
+          "kind": "point",
+          "owner": "World",
+          "mate": "TotalProp.jrpg_chest",
+          "coords_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "SOCKET_Pivot_Handle_L": {
+          "name": "SOCKET_Pivot_Handle_L",
+          "kind": "point",
+          "owner": "TotalProp.jrpg_chest",
+          "mate": "Handle_L",
+          "coords_xyz": [
+            -0.38861,
+            -0.0,
+            0.335169
+          ]
+        },
+        "SOCKET_Pivot_Handle_R": {
+          "name": "SOCKET_Pivot_Handle_R",
+          "kind": "point",
+          "owner": "TotalProp.jrpg_chest",
+          "mate": "Handle_R",
+          "coords_xyz": [
+            0.38861,
+            -0.0,
+            0.335169
+          ]
+        },
+        "SOCKET_Pivot_Lid": {
+          "name": "SOCKET_Pivot_Lid",
+          "kind": "point",
+          "owner": "TotalProp.jrpg_chest",
+          "mate": "Lid",
+          "coords_xyz": [
+            0.0,
+            0.269963,
+            0.479372
+          ]
+        },
+        "SOCKET_Pivot_Lock": {
+          "name": "SOCKET_Pivot_Lock",
+          "kind": "point",
+          "owner": "TotalProp.jrpg_chest",
+          "mate": "Lock",
+          "coords_xyz": [
+            0.0,
+            -0.270656,
+            0.481451
+          ]
+        }
+      },
+      "lods": {},
+      "collision_meshes": []
+    },
+    "bindings": {
+      "schema": "total.prop.bindings/1",
+      "profile": "moving_prop",
+      "rig_type": "rigid_pivot",
+      "root_bone": "root",
+      "bones": [
+        "root",
+        "Body",
+        "Handle_L",
+        "Handle_R",
+        "Lid",
+        "Lock"
+      ],
+      "actions": [
+        "Open_Prop"
+      ],
+      "sockets": [
+        "SOCKET_Ground",
+        "SOCKET_Pivot_Handle_L",
+        "SOCKET_Pivot_Handle_R",
+        "SOCKET_Pivot_Lid",
+        "SOCKET_Pivot_Lock"
+      ],
+      "collision_meshes": [],
+      "uv": {
+        "UV0": "non-overlapping packed corner UV"
+      },
+      "textures": {
+        "BaseColor.png": "sRGB",
+        "Normal.png": "Non-Color",
+        "ORM.png": "Non-Color",
+        "AO.png": "Non-Color",
+        "Roughness.png": "Non-Color",
+        "Metallic.png": "Non-Color"
+      },
+      "material_model": "Substrate_PBR_MetalRough",
+      "orm_channels": {
+        "R": "AO",
+        "G": "Roughness",
+        "B": "Metallic"
+      },
+      "normal_space": "OpenGL_+Y_glTF (flip Green for UE DirectX -Y on import)",
+      "unreal_import_notes": "Keep ORM and Normal as Linear/Non-Color (sRGB=False); BaseColor as sRGB.",
+      "engine_status": "pending"
+    },
+    "roundtrip": {
+      "mesh_count": 6,
+      "collision_count": 0,
+      "armature_count": 1,
+      "bones": [
+        "root",
+        "Body",
+        "Handle_L",
+        "Handle_R",
+        "Lid",
+        "Lock"
+      ],
+      "root_bones": [
+        "root"
+      ],
+      "actions": [
+        "Open_Prop"
+      ],
+      "scale_unit_ok": true,
+      "sockets": {
+        "SOCKET_Ground": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "SOCKET_Pivot_Handle_L": [
+          -0.38861000537872314,
+          0.0,
+          0.3351689875125885
+        ],
+        "SOCKET_Pivot_Handle_R": [
+          0.38861000537872314,
+          0.0,
+          0.3351689875125885
+        ],
+        "SOCKET_Pivot_Lid": [
+          0.0,
+          0.26996299624443054,
+          0.4793719947338104
+        ],
+        "SOCKET_Pivot_Lock": [
+          0.0,
+          -0.2706559896469116,
+          0.48145100474357605
+        ]
+      },
+      "organic_intra_self_intersections": 0,
+      "organic_novel_inter_clashes": 0,
+      "organic_self_intersections": 0,
+      "collision_names": []
+    },
+    "max_socket_drift_mm": 1.3596547663331613e-05,
+    "clash": {
+      "status": "pass",
+      "novel_clashes": 0,
+      "blend": {
+        "pass": true,
+        "armature": "RIG_TotalProp",
+        "checked_objects": [
+          "Body",
+          "EnamelInlay",
+          "Handle_L",
+          "Handle_R",
+          "Lid",
+          "Lock"
+        ],
+        "bone_owners": {
+          "Body": "Body",
+          "EnamelInlay": "Lock",
+          "Handle_L": "Handle_L",
+          "Handle_R": "Handle_R",
+          "Lid": "Lid",
+          "Lock": "Lock"
+        },
+        "rest_pairs_ignored": [
+          [
+            "Body",
+            "Handle_L"
+          ],
+          [
+            "Body",
+            "Handle_R"
+          ],
+          [
+            "Body",
+            "Lid"
+          ],
+          [
+            "Body",
+            "Lock"
+          ],
+          [
+            "Lid",
+            "Lock"
+          ]
+        ],
+        "actions_checked": [
+          {
+            "name": "Open_Prop",
+            "frame_start": 1,
+            "frame_end": 30,
+            "sampled": 30
+          }
+        ],
+        "clash_count": 0,
+        "clashes": []
+      },
+      "glb_roundtrip": {
+        "pass": true,
+        "armature": "RIG_TotalProp",
+        "checked_objects": [
+          "Body",
+          "EnamelInlay",
+          "Handle_L",
+          "Handle_R",
+          "Lid",
+          "Lock"
+        ],
+        "bone_owners": {
+          "Body": "Body",
+          "EnamelInlay": "Lock",
+          "Handle_L": "Handle_L",
+          "Handle_R": "Handle_R",
+          "Lid": "Lid",
+          "Lock": "Lock"
+        },
+        "rest_pairs_ignored": [
+          [
+            "Body",
+            "Handle_L"
+          ],
+          [
+            "Body",
+            "Handle_R"
+          ],
+          [
+            "Body",
+            "Lid"
+          ],
+          [
+            "Body",
+            "Lock"
+          ],
+          [
+            "Lid",
+            "Lock"
+          ]
+        ],
+        "actions_checked": [
+          {
+            "name": "Open_Prop",
+            "frame_start": 1,
+            "frame_end": 30,
+            "sampled": 30
+          }
+        ],
+        "clash_count": 0,
+        "clashes": []
+      }
+    }
+  },
+  "barramundi": {
+    "status": "pass",
+    "case_id": "barramundi",
+    "profile": "organic_prop",
+    "elapsed_s": 29.58,
+    "uv": {
+      "atlas_parts": 1,
+      "atlas_overlaps": 0,
+      "per_part": {
+        "BarramundiFish": {
+          "face_arity": 4,
+          "uv_flips": 0,
+          "overlaps": 0,
+          "seam_edges": 324,
+          "chart_count": 39,
+          "methods": {
+            "MINIMUM_STRETCH": 6,
+            "intrinsic": 8,
+            "CONFORMAL": 25
+          },
+          "gutter": 0.003,
+          "occupied_area": 0.5574960976134405,
+          "mean_texel_density": 1.5171899385565835
+        }
+      },
+      "mean_texel_density": 1.5171899385565835
+    },
+    "bake": {
+      "textures": {
+        "BaseColor.png": "sRGB",
+        "Normal.png": "Non-Color",
+        "ORM.png": "Non-Color",
+        "AO.png": "Non-Color",
+        "Roughness.png": "Non-Color",
+        "Metallic.png": "Non-Color"
+      },
+      "covered_ratio": 0.5575857162475586,
+      "parts_baked": [
+        {
+          "name": "BarramundiFish",
+          "idx": 0,
+          "covered_px": 584671,
+          "cage_m": 0.03212802224215654
+        }
+      ],
+      "pbr_gate": {
+        "exit_code": 0
+      }
+    },
+    "asset": {
+      "schema": "total.prop.asset/1",
+      "case_id": "barramundi",
+      "profile": "organic_prop",
+      "license": "CC0",
+      "source_sha256": "ecc3bafb6b00f2c8b810863c388e3768a7b7ea0d0335e8cb8c574c266e571f4a",
+      "zero_master_reuse": true,
+      "canonical_frame": {
+        "up": "+Z",
+        "front": "-Y",
+        "left": "+X",
+        "scale_m_per_unit": 1.0,
+        "physical_bbox_min_m": [
+          -0.068667,
+          -0.31671,
+          0.001768
+        ],
+        "physical_bbox_max_m": [
+          0.073044,
+          0.323584,
+          0.284035
+        ],
+        "unit_cube_center_m": [
+          0.002189,
+          0.003437,
+          0.142902
+        ],
+        "unit_cube_half_extent_m": 0.320147,
+        "within_unit_cube": true
+      },
+      "parts": [
+        {
+          "name": "BarramundiFish",
+          "faces": 1473,
+          "face_arity": 4,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "p95_over_d": 0.002791,
+          "mean_err_mm": 0.7129,
+          "p95_err_mm": 2.0063,
+          "crease_strip_count": 0
+        }
+      ],
+      "total_faces": 1473,
+      "total_tris": 2946,
+      "quad_fraction": 1.0,
+      "p95_over_d": 0.0027911971602486304,
+      "sockets": {
+        "SOCKET_Ground": {
+          "name": "SOCKET_Ground",
+          "kind": "point",
+          "owner": "World",
+          "mate": "TotalProp.barramundi",
+          "coords_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "lods": {},
+      "collision_meshes": []
+    },
+    "bindings": {
+      "schema": "total.prop.bindings/1",
+      "profile": "organic_prop",
+      "rig_type": "articulated_chain",
+      "root_bone": "root",
+      "bones": [
+        "root",
+        "chain_00",
+        "chain_01",
+        "chain_02",
+        "chain_03",
+        "chain_04"
+      ],
+      "actions": [
+        "Articulated_Wave"
+      ],
+      "sockets": [
+        "SOCKET_Ground"
+      ],
+      "collision_meshes": [],
+      "uv": {
+        "UV0": "non-overlapping packed corner UV"
+      },
+      "textures": {
+        "BaseColor.png": "sRGB",
+        "Normal.png": "Non-Color",
+        "ORM.png": "Non-Color",
+        "AO.png": "Non-Color",
+        "Roughness.png": "Non-Color",
+        "Metallic.png": "Non-Color"
+      },
+      "material_model": "Substrate_PBR_MetalRough",
+      "orm_channels": {
+        "R": "AO",
+        "G": "Roughness",
+        "B": "Metallic"
+      },
+      "normal_space": "OpenGL_+Y_glTF (flip Green for UE DirectX -Y on import)",
+      "unreal_import_notes": "Keep ORM and Normal as Linear/Non-Color (sRGB=False); BaseColor as sRGB.",
+      "engine_status": "pending"
+    },
+    "roundtrip": {
+      "mesh_count": 1,
+      "collision_count": 0,
+      "armature_count": 1,
+      "bones": [
+        "root",
+        "chain_00",
+        "chain_01",
+        "chain_02",
+        "chain_03",
+        "chain_04"
+      ],
+      "root_bones": [
+        "root"
+      ],
+      "actions": [
+        "Articulated_Wave"
+      ],
+      "scale_unit_ok": true,
+      "sockets": {
+        "SOCKET_Ground": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "organic_intra_self_intersections": 0,
+      "organic_novel_inter_clashes": 0,
+      "organic_self_intersections": 0,
+      "collision_names": []
+    },
+    "max_socket_drift_mm": 0.0,
+    "clash": {
+      "status": "pass",
+      "novel_clashes": 0,
+      "mode": "single_mesh_bvh_self_intersection"
+    }
+  },
+  "rock_07": {
+    "status": "pass",
+    "case_id": "rock_07",
+    "profile": "static_prop",
+    "elapsed_s": 16.54,
+    "uv": {
+      "atlas_parts": 1,
+      "atlas_overlaps": 0,
+      "per_part": {
+        "rock_07_LOD0": {
+          "face_arity": 3,
+          "uv_flips": 0,
+          "overlaps": 0,
+          "seam_edges": 310,
+          "chart_count": 28,
+          "methods": {
+            "MINIMUM_STRETCH": 1,
+            "CONFORMAL": 27
+          },
+          "gutter": 0.003,
+          "occupied_area": 0.6915847287577898,
+          "mean_texel_density": 2.098233755087086
+        }
+      },
+      "mean_texel_density": 2.098233755087086
+    },
+    "bake": {
+      "textures": {
+        "BaseColor.png": "sRGB",
+        "Normal.png": "Non-Color",
+        "ORM.png": "Non-Color",
+        "AO.png": "Non-Color",
+        "Roughness.png": "Non-Color",
+        "Metallic.png": "Non-Color"
+      },
+      "covered_ratio": 0.6916360855102539,
+      "parts_baked": [
+        {
+          "name": "rock_07_LOD0",
+          "idx": 0,
+          "covered_px": 725233,
+          "cage_m": 0.017521093119376305
+        }
+      ],
+      "pbr_gate": {
+        "exit_code": 0
+      }
+    },
+    "asset": {
+      "schema": "total.prop.asset/1",
+      "case_id": "rock_07",
+      "profile": "static_prop",
+      "license": "CC0",
+      "source_sha256": "a4494912c1906559dece7661af2bcc325dd58c198a549601ea08c1802196bd81",
+      "zero_master_reuse": true,
+      "canonical_frame": {
+        "up": "+Z",
+        "front": "-Y",
+        "left": "+X",
+        "scale_m_per_unit": 1.0,
+        "physical_bbox_min_m": [
+          -0.087492,
+          -0.142206,
+          0.0
+        ],
+        "physical_bbox_max_m": [
+          0.080623,
+          0.178262,
+          0.143655
+        ],
+        "unit_cube_center_m": [
+          -0.003434,
+          0.018028,
+          0.071828
+        ],
+        "unit_cube_half_extent_m": 0.160234,
+        "within_unit_cube": true
+      },
+      "parts": [
+        {
+          "name": "rock_07_LOD0",
+          "faces": 1798,
+          "face_arity": 3,
+          "nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "p95_over_d": 0.001748,
+          "mean_err_mm": 0.2635,
+          "p95_err_mm": 0.6808,
+          "crease_strip_count": 0
+        }
+      ],
+      "total_faces": 1798,
+      "total_tris": 1798,
+      "quad_fraction": 0.0,
+      "p95_over_d": 0.0017475570219744046,
+      "sockets": {
+        "SOCKET_Ground": {
+          "name": "SOCKET_Ground",
+          "kind": "point",
+          "owner": "World",
+          "mate": "TotalProp.rock_07",
+          "coords_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "SOCKET_Top": {
+          "name": "SOCKET_Top",
+          "kind": "point",
+          "owner": "TotalProp.rock_07",
+          "mate": "World",
+          "coords_xyz": [
+            0.0,
+            0.0,
+            0.143655
+          ]
+        }
+      },
+      "lods": {
+        "LOD0": {
+          "tris": 1798,
+          "p95_over_d": 0.001748
+        },
+        "LOD1": {
+          "tris": 600,
+          "p95_over_d": 0.003401
+        }
+      },
+      "collision_meshes": [
+        "UCX_rock_07_LOD0"
+      ]
+    },
+    "bindings": {
+      "schema": "total.prop.bindings/1",
+      "profile": "static_prop",
+      "rig_type": "static",
+      "root_bone": null,
+      "bones": [],
+      "actions": [],
+      "sockets": [
+        "SOCKET_Ground",
+        "SOCKET_Top"
+      ],
+      "collision_meshes": [
+        "UCX_rock_07_LOD0"
+      ],
+      "uv": {
+        "UV0": "non-overlapping packed corner UV"
+      },
+      "textures": {
+        "BaseColor.png": "sRGB",
+        "Normal.png": "Non-Color",
+        "ORM.png": "Non-Color",
+        "AO.png": "Non-Color",
+        "Roughness.png": "Non-Color",
+        "Metallic.png": "Non-Color"
+      },
+      "material_model": "Substrate_PBR_MetalRough",
+      "orm_channels": {
+        "R": "AO",
+        "G": "Roughness",
+        "B": "Metallic"
+      },
+      "normal_space": "OpenGL_+Y_glTF (flip Green for UE DirectX -Y on import)",
+      "unreal_import_notes": "Keep ORM and Normal as Linear/Non-Color (sRGB=False); BaseColor as sRGB.",
+      "engine_status": "pending"
+    },
+    "roundtrip": {
+      "mesh_count": 1,
+      "collision_count": 1,
+      "armature_count": 0,
+      "bones": [],
+      "root_bones": [],
+      "actions": [],
+      "scale_unit_ok": true,
+      "sockets": {
+        "SOCKET_Ground": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "SOCKET_Top": [
+          0.0,
+          0.0,
+          0.14365500211715698
+        ]
+      },
+      "organic_intra_self_intersections": 0,
+      "organic_novel_inter_clashes": 0,
+      "organic_self_intersections": 0,
+      "collision_names": [
+        "UCX_rock_07_LOD0"
+      ]
+    },
+    "max_socket_drift_mm": 2.1171569775102483e-06,
+    "clash": {
+      "status": "not_applicable",
+      "novel_clashes": 0
+    }
+  }
+}

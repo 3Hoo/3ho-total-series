@@ -1,61 +1,27 @@
-"""Seam-constrained Blender unwrap and per-island density normalization for SkinProceduralM7."""
+"""Head-specific seam layout and hero-density LSCM UV unwrap delegating to `total_core.uv_unwrap`."""
 
-import os
-import subprocess
-import sys
-import tempfile
+from collections import Counter, defaultdict
 from pathlib import Path
+import sys
 
 import numpy as np
-
-BLENDER = os.environ.get(
-    "BLENDER_BIN", r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import dijkstra
+from total_core.uv_unwrap import (
+    BLENDER,
+    _blender_worker as _blender,
+    convexify_uv_quads as _convexify,
+    corner_crosses as _corners,
+    extract_valid_charts as _charts,
+    face_components as _components,
+    find_uv_overlaps as _overlaps,
+    pack_uv_charts as _pack,
+    polygon_signed_area_2d,
+    run_blender_lscm,
 )
 
 
-def _blender(folder):
-    import bpy
-
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    data = np.load(folder / "input.npz")
-    mesh = bpy.data.meshes.new("Skin")
-    mesh.from_pydata(data["v"].tolist(), [], data["f"].tolist())
-    mesh.update()
-    obj = bpy.data.objects.new("Skin", mesh)
-    bpy.context.collection.objects.link(obj)
-    bpy.context.view_layer.objects.active = obj
-    obj.select_set(True)
-    cuts = set(map(tuple, data["cuts"]))
-    for e in mesh.edges:
-        e.use_seam = tuple(sorted(e.vertices)) in cuts
-    mesh.uv_layers.new(name="UV0")
-    bpy.context.scene.tool_settings.use_uv_select_sync = True
-    results = {}
-    for method in ("CONFORMAL", "MINIMUM_STRETCH"):
-        bpy.ops.object.mode_set(mode="EDIT")
-        bpy.ops.mesh.select_all(action="SELECT")
-        status = bpy.ops.uv.unwrap(
-            method=method,
-            fill_holes=True,
-            iterations=25,
-            no_flip=True,
-            margin=0.003,
-            correct_aspect=False,
-        )
-        bpy.ops.object.mode_set(mode="OBJECT")
-        if "FINISHED" in status:
-            results[method] = np.array(
-                [p.uv[:] for p in mesh.uv_layers.active.data]
-            ).reshape(-1, 4, 2)
-    np.savez(folder / "unwrap.npz", **results)
-
-
 def _layout(g, v, f, inside):
-    from collections import defaultdict
-
-    from scipy.sparse import csr_matrix
-    from scipy.sparse.csgraph import dijkstra
-
     edges = defaultdict(list)
     for i, face in enumerate(f.tolist()):
         for a, b in zip(face, face[1:] + face[:1]):
@@ -121,159 +87,8 @@ def _layout(g, v, f, inside):
     return cuts, neighbors, region, len(path)
 
 
-def _components(neighbors, subset, conflicts=None):
-    from collections import deque
-
-    pending = set(subset)
-    for start in sorted(pending):
-        if start not in pending:
-            continue
-        group = set()
-        queue = deque([start])
-        while queue:
-            i = queue.popleft()
-            if i not in pending or (conflicts and conflicts[i] & group):
-                continue
-            pending.remove(i)
-            group.add(i)
-            queue.extend(neighbors[i] & pending)
-        yield np.array(sorted(group))
-
-
-def _corners(q):
-    e = np.roll(q, -1, axis=1) - q
-    n = np.roll(e, -1, axis=1)
-    return e[:, :, 0] * n[:, :, 1] - e[:, :, 1] * n[:, :, 0]
-
-
-def _overlaps(q):
-    import shapely
-
-    polygons = shapely.polygons(q)
-    i, j = shapely.STRtree(polygons).query(polygons)
-    take = i < j
-    i, j = i[take], j[take]
-    hit = shapely.relate_pattern(polygons[i], polygons[j], "T********")
-    return np.column_stack((i[hit], j[hit]))
-
-
-def _convexify(q):
-    from scipy.optimize import minimize
-
-    if _corners(q).min() > 0:
-        return q
-    uv, ids = np.unique(q.reshape(-1, 2), axis=0, return_inverse=True)
-    ids = ids.reshape(-1, 4)
-    unit = np.median(np.linalg.norm(q - np.roll(q, 1, axis=1), axis=2))
-    if unit <= 0:
-        return q
-    base = uv / unit
-
-    def loss(flat):
-        p = flat.reshape(-1, 2)
-        points = p[ids]
-        err = np.minimum(_corners(points) - 0.005, 0)
-        edge = np.roll(points, -1, axis=1) - points
-        grad = (
-            np.roll(edge, -1, axis=1) * err[:, :, None]
-            - np.roll(edge, 1, axis=1) * np.roll(err, 1, axis=1)[:, :, None]
-        )
-        grad = grad[:, :, ::-1] * [1, -1]
-        delta = p - base
-        g = delta * 0.002
-        np.add.at(g, ids, np.roll(grad, 1, axis=1) - grad)
-        return 0.5 * ((err**2).sum() + 0.002 * (delta**2).sum()), g.ravel()
-
-    fit = minimize(
-        loss, base.ravel(), jac=True, method="L-BFGS-B", options={"maxiter": 60}
-    )
-    return fit.x.reshape(-1, 2)[ids] * unit
-
-
-def _charts(candidates, neighbors, xyz):
-    for ids in _components(neighbors, range(len(xyz))):
-        trials = []
-        for method, raw in candidates.items():
-            q = raw[ids].copy()
-            if not np.isfinite(q).all():
-                continue
-            if np.median(_corners(q)) < 0:
-                q[:, :, 0] *= -1
-            q = _convexify(q)
-            good = (_corners(q) > 1e-15).all(1)
-            valid = np.flatnonzero(good)
-            hits = valid[_overlaps(q[good])] if good.any() else np.empty((0, 2), int)
-            score = int((~good).sum()) + len(hits)
-            trials.append((score, method, q, good, hits))
-        if not trials:
-            raise ValueError("Blender returned no finite UV solution")
-        _, method, q, good, hits = min(trials, key=lambda row: row[0])
-        if len(hits):
-            conflicts = {i: set() for i in ids}
-            for i, j in ids[hits]:
-                conflicts[i].add(j)
-                conflicts[j].add(i)
-        else:
-            conflicts = None
-        for group in _components(neighbors, ids[good], conflicts):
-            yield group, q[np.searchsorted(ids, group)], method
-        for i in ids[~good]:
-            # Unfold a residual concave quad in its intrinsic opposite-edge metric.
-            lengths = np.linalg.norm(xyz[i] - np.roll(xyz[i], 1, axis=0), axis=1)
-            h, w = lengths.reshape(2, 2).mean(0)
-            yield (
-                np.array([i]),
-                np.array([[[0, 0], [w, 0], [w, h], [0, h]]]),
-                "intrinsic",
-            )
-
-
-def _pack(charts, area, hero):
-    rects = []
-    chart = np.empty((len(area), 4, 2))
-    for ids, q, _ in charts:
-        q = q - q.min((0, 1))
-        scale = np.sqrt(area[ids].sum() / (_corners(q).sum() * 0.25))
-        q *= scale * (1.4 if hero[ids[0]] else 1)
-        w, h = q.max((0, 1))
-        if h > w:
-            q = np.stack([q[:, :, 1], w - q[:, :, 0]], axis=-1)
-            w, h = h, w
-        chart[ids] = q
-        rects.append((w, h, ids))
-    rects.sort(key=lambda r: -r[1])
-    gutter = 0.003
-
-    def place(scale):
-        x = y = row = 0.0
-        offsets = np.empty((len(chart), 1, 2))
-        for w, h, ids in rects:
-            w, h = w * scale, h * scale
-            if x + w > 0.959:
-                x, y, row = 0, y + row + gutter, 0
-            if w > 0.959 or y + h > 0.959:
-                return None
-            offsets[ids] = [x, y]
-            row = max(row, h)
-            x += w + gutter
-        return offsets
-
-    lo, hi = 0.0, 1 / max(r[0] for r in rects)
-    for _ in range(30):
-        mid = (lo + hi) * 0.5
-        if place(mid) is not None:
-            lo = mid
-        else:
-            hi = mid
-    if not lo:
-        raise ValueError("Cannot fit chart gutters")
-    return (0.0205 + chart * lo + place(lo)).astype(np.float32), gutter
-
-
 def unwrap_procedural_skin_uv(g, *, blender_bin=BLENDER) -> tuple[np.ndarray, dict]:
     """Return UV0[F,4,2] in face order and audited linear texel densities."""
-    from collections import Counter
-
     v, f, inside = (
         np.asarray(g["v"], float),
         np.asarray(g["f"], int),
@@ -291,34 +106,8 @@ def unwrap_procedural_skin_uv(g, *, blender_bin=BLENDER) -> tuple[np.ndarray, di
         raise ValueError("Degenerate Skin face")
     cuts, neighbors, region, path_length = _layout(g, v, f, inside)
     runs = Path(__file__).resolve().parents[2] / "runs"
-    runs.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="skin_uv_", dir=runs) as td:
-        folder = Path(td)
-        np.savez(folder / "input.npz", v=v, f=f, cuts=np.array(sorted(cuts), int))
-        run = subprocess.run(
-            [
-                str(blender_bin),
-                "-b",
-                "--factory-startup",
-                "--disable-autoexec",
-                "-t",
-                "4",
-                "--python-exit-code",
-                "1",
-                "-P",
-                str(Path(__file__).resolve()),
-                "--",
-                td,
-            ],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            timeout=180,
-            check=False,
-        )
-        if run.returncode:
-            raise RuntimeError(run.stdout.decode(errors="replace")[-3000:])
-        with np.load(folder / "unwrap.npz") as result:
-            charts = list(_charts(dict(result), neighbors, xyz))
+    candidates = run_blender_lscm(v, f, cuts, blender_bin=blender_bin, work_dir=runs)
+    charts = list(_charts(candidates, neighbors, xyz))
     front = region == 1
     back = region == 0
     if not front.any() or not back.any():
@@ -330,7 +119,7 @@ def unwrap_procedural_skin_uv(g, *, blender_bin=BLENDER) -> tuple[np.ndarray, di
     overlaps = len(_overlaps(chart))
     if overlaps:
         raise ValueError(f"{overlaps} overlapping UV face pairs")
-    uv_area = signs.mean(1)
+    uv_area = polygon_signed_area_2d(chart.astype(float))
 
     def density(mask):
         return float(np.sqrt(uv_area[mask].sum() / area[mask].sum()))

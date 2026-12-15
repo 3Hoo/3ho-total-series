@@ -119,7 +119,7 @@
             <rect x="446" y="34" width="234" height="106" rx="10" fill="#3730a3" stroke="#818cf8" stroke-width="1.5"/>
             <text x="563" y="60" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Procedural Skin &amp; Strips</text>
             <text x="563" y="77" text-anchor="middle" fill="#c7d2fe" font-size="11.5">[Container · retopo_m7]</text>
-            <text x="563" y="99" text-anchor="middle" fill="#eef2ff" font-size="12">WindingRule 외피 · φ=0 등위면 절단</text>
+            <text x="563" y="99" text-anchor="middle" fill="#eef2ff" font-size="12">blender_voxel 외피 · φ=0 등위면 절단</text>
             <text x="563" y="117" text-anchor="middle" fill="#eef2ff" font-size="12">동심 개구부 띠 · 16→32 목 칼라</text>
 
             <!-- Rust port-quadloom -->
@@ -156,11 +156,11 @@
           <div class="step-card">
             <h3>Step 2. 내부 이중벽 제거 및 절차적 띠 생성</h3>
             <p>파일: <code>total_head/retopo_m7/procedural_skin.py</code> · 심볼: <code>build_procedural_skin_m7()</code></p>
-            <p>일반화 <code>WindingRule</code> 오프셋으로 하이폴리 내부 잔여 이중벽을 닫은 뒤, <code>φ = 0</code> 등위면 클리핑과 함께 N개 눈(<code>20</code>포트), M개 입(<code>24</code>포트 + 볼록 구강 포켓), <code>16→32</code> 목 칼라, 귓바퀴 첨단 핀 분리 심을 생성합니다.</p>
+            <p>프로세스 격리 <code>blender_voxel</code> 외피 정리(기본값)로 하이폴리 내부 잔여 이중벽을 닫은 뒤, <code>φ = 0</code> 등위면 클리핑과 함께 N개 눈(<code>20</code>포트), M개 입(<code>24</code>포트 + 볼록 구강 포켓), <code>16→32</code> 목 칼라, 귓바퀴 첨단 핀 분리 심을 생성합니다.</p>
           </div>
           <div class="step-card">
             <h3>Step 3. 포트 잠금 Safe Rust 올쿼드 직조</h3>
-            <p>파일: <code>total_head/retopo_m7/port_quad_bridge.py</code> · 매니페스트: <code>vendor/port_quadloom/Cargo.toml</code></p>
+            <p>파일: <code>total_head/retopo_m7/port_quad_bridge.py</code> · 매니페스트: <code>../../packages/total-core/vendor/port_quadloom/Cargo.toml</code></p>
             <p><code>solve_port_locked_quads()</code>가 열린 경계 포트 좌표열(<code>LockedLoop</code>)을 고정 세그먼트 유량 및 <code>Hold::Fixed</code> 정점으로 잠가 접합 오차 <code>&lt; 1e-9</code>의 <code>100%</code> 올쿼드를 합성합니다.</p>
           </div>
           <div class="step-card">
@@ -208,10 +208,10 @@
               <td>바디 스킨 전달(<code>soft_garment</code>) / 강체 소켓(<code>rigid_armor_acc</code>)</td>
             </tr>
             <tr>
-              <td><strong>TotalProp</strong></td>
+              <td><strong>TotalProp</strong> (검증 완료)</td>
               <td>하드서피스 2열 지지 베벨(<code>build_crease_bevel_strips()</code>)</td>
               <td><code>port-quadloom</code> / 배경 <code>Decimate</code></td>
-              <td><code>BakeForger</code> + <code>UltraTex</code> PBR, 연성 체인 본 / 강체 피벗</td>
+              <td>파츠 격리 Cycles PBR(<code>ORM</code> + glTF <code>occlusionTexture</code>), 강체 피벗 / 연성 체인 본</td>
             </tr>
           </tbody>
         </table>
