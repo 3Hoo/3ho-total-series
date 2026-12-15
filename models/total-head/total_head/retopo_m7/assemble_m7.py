@@ -19,7 +19,7 @@ from total_head.texture.albedo import gutter, rasterize, uv_raster
 
 from . import validate_skin_procedural_m7
 from .procedural_skin import HighPolySurface, _unit, build_procedural_skin_m7
-from .rig_and_organs_m7 import CHANNELS, build_organs_and_rig_m7, pose_part_m7
+from .rig_and_organs_m7 import CHANNELS, CHANNELS_18, build_organs_and_rig_m7, pose_part_m7
 from .uv_auto import BLENDER, unwrap_procedural_skin_uv
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -221,8 +221,15 @@ def assemble_m7(
     target_field_quads: int = 1850,
     mirror_x: bool = True,
     blender_bin: str | Path = BLENDER,
+    extended_channels: bool = True,
+    hair_slot: dict | object | None = None,
+    hair_mode: str | None = None,
+    hair_image_path: Path | None = None,
+    hair_file_path: Path | None = None,
+    hair_license: str = "ORIGINAL-COMMERCIAL",
+    hair_seed: int = 0,
 ) -> dict:
-    """Runs full zero-master M7 Stage-2 pipeline into `out_dir` and returns verified report."""
+    """Runs full zero-template M7 Stage-2 pipeline into `out_dir` and returns verified report."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     if meta is None or d is None:
@@ -233,14 +240,39 @@ def assemble_m7(
     g = build_procedural_skin_m7(d, target_field_quads=target_field_quads, mirror_x=mirror_x)
     validate_skin_procedural_m7(g)
     chart, uv_stats = unwrap_procedural_skin_uv(g, blender_bin=blender_bin)
-    rig = build_organs_and_rig_m7(d, g)
+    rig = build_organs_and_rig_m7(d, g, extended=extended_channels)
     bake_stats = bake_skin_maps_m7(out_dir, d, g, chart)
     surf_stats = _surface_error(d, g, meta)
 
     slots = rig["slots"]
     slots["Skin"]["uv"] = chart
 
-    # Save organ RGBA textures (`Eye_L`, `Eye_R`, `Eyebrow_Eyelash`, `Oral`):
+    resolved_hair_mode = hair_mode or ("none" if hair_slot is None else getattr(hair_slot, "mode", "external_glb"))
+    if hair_slot is None and resolved_hair_mode in ("auto_hairdeck", "external_glb"):
+        from total_head.hair.hair_slot import build_hair_slot
+
+        hair_slot = build_hair_slot(
+            resolved_hair_mode,
+            d=d,
+            g=g,
+            core_slots=slots,
+            scale_m_per_canon=float(meta["scale_m_per_canon"]),
+            image_path=hair_image_path,
+            hair_file=hair_file_path,
+            hair_license=hair_license,
+            hair_seed=hair_seed,
+            work_dir=out_dir / "hair_work",
+            blender_bin=Path(blender_bin),
+        )
+
+    from total_head.hair.hair_slot import compute_scalp_socket
+
+    scalp_manifest = (
+        hair_slot.scalp_socket
+        if hair_slot is not None and hasattr(hair_slot, "scalp_socket")
+        else compute_scalp_socket(d, g).to_manifest()
+    )
+
     for name in PARTS[1:]:
         part = slots.get(name)
         if part is not None and part.get("rgba") is not None:
@@ -248,7 +280,7 @@ def assemble_m7(
         else:
             Image.fromarray(np.full((64, 64, 4), 255, dtype=np.uint8)).save(out_dir / f"{name}.png")
 
-    # Serialize assembly bundle for headless Blender `.blend`/`.glb` authoring & 62-pose audit:
+    active_channels = tuple(CHANNELS_18 if extended_channels else CHANNELS)
     eye_l_c = np.asarray(g["eyes"][0]["eyeball_center_3d"], dtype=np.float64)
     eye_r_c = (
         np.asarray(g["eyes"][1]["eyeball_center_3d"], dtype=np.float64)
@@ -263,29 +295,58 @@ def assemble_m7(
         "neck_target": np.asarray(d["neck_socket_ring_3d"], dtype=np.float64),
         "centers": np.vstack([eye_l_c, eye_r_c]),
         "eye_count": np.int32(len(g["eyes"])),
+        "channel_names": np.array(active_channels, dtype="<U32"),
+        "scalp_center": np.asarray(scalp_manifest["center_canonical_xyz"], dtype=np.float64),
+        "has_hair": np.int32(1 if hair_slot is not None else 0),
     }
     for j, name in enumerate(PARTS):
         pt = slots[name]
         v_p = np.asarray(pt["v"], dtype=np.float64)
         f_p = np.asarray(pt["f"], dtype=np.int32)
         u_p = np.asarray(pt["uv"], dtype=np.float32)
-        # Keys: 10 standard channels + 11th `CenterBlink_Fix` (`-center_blink`) for N>=3 central eyes:
         cb = np.asarray(pt.get("center_blink", np.zeros_like(v_p)), dtype=np.float64)
-        k11 = np.concatenate([np.asarray(pt["keys"], dtype=np.float64), (-cb)[None]], axis=0)
+        k_all = np.concatenate([np.asarray(pt["keys"], dtype=np.float64), (-cb)[None]], axis=0)
         bundle[f"v{j}"] = v_p
         bundle[f"f{j}"] = f_p
         bundle[f"u{j}"] = u_p
-        bundle[f"k{j}"] = k11
+        bundle[f"k{j}"] = k_all
         bundle[f"w{j}"] = np.asarray(pt["weights"], dtype=np.float64)
+
+    hair_meta: dict | None = None
+    if hair_slot is not None:
+        Image.fromarray(np.asarray(hair_slot.rgba, dtype=np.uint8)).save(out_dir / "Hair.png")
+    elif (out_dir / "Hair.png").is_file():
+        (out_dir / "Hair.png").unlink()
+    if hair_slot is not None:
+        bundle["v5"] = np.asarray(hair_slot.v, dtype=np.float64)
+        bundle["f5"] = np.asarray(hair_slot.f, dtype=np.int32)
+        bundle["u5"] = np.asarray(hair_slot.uv, dtype=np.float32)
+        bundle["w5"] = np.asarray(hair_slot.weights, dtype=np.float32)
+        bundle["hair_bone_names"] = np.array(hair_slot.bone_names, dtype="<U64")
+        bundle["hair_bone_parents"] = np.array(hair_slot.bone_parents, dtype="<U64")
+        bundle["hair_bone_heads"] = np.asarray(hair_slot.bone_heads, dtype=np.float64).reshape(-1, 3)
+        bundle["hair_bone_tails"] = np.asarray(hair_slot.bone_tails, dtype=np.float64).reshape(-1, 3)
+        bundle["hair_stiffness"] = np.asarray(hair_slot.stiffness, dtype=np.float32)
+        bundle["hair_chain_roots"] = np.array(hair_slot.chain_roots, dtype="<U64")
+        hair_meta = dict(hair_slot.meta)
+        hair_meta["mode"] = hair_slot.mode
+        hair_meta["vertices"] = int(len(hair_slot.v))
+        hair_meta["triangles"] = int(len(hair_slot.f))
+        hair_meta["bone_names"] = list(hair_slot.bone_names)
 
     np.savez(out_dir / "assembly_m7.npz", **bundle)
     c.atomic_write_json(
         out_dir / "stage2_meta_m7.json",
         {
             "schema": "total.head.stage2_m7/1",
-            "master_topology_reused": False,
+            "zero_template_reuse": True,
             "eye_count": len(g["eyes"]),
             "mouth_count": len(g["mouths"]),
+            "channel_count": len(active_channels),
+            "channels": list(active_channels),
+            "hair_mode": resolved_hair_mode if hair_slot is not None else "none",
+            "scalp_socket": scalp_manifest,
+            "hair": hair_meta,
             "solver_report": g["solver_report"],
             "uv": uv_stats,
             "bake": bake_stats,
@@ -301,26 +362,44 @@ def assemble_m7(
     glb_rep = json.loads((out_dir / "glb.json").read_text(encoding="utf-8"))
 
     total_quads = sum(int(len(slots[name]["f"])) for name in PARTS)
+    hair_tris = int(len(hair_slot.f)) if hair_slot is not None else 0
     gates = {
-        "zero_master_reuse": True,
+        "zero_template_reuse": True,
         "all_quads": all(slots[name]["f"].shape[1] == 4 for name in PARTS),
         "surface_p95": surf_stats["p95_over_D"] <= 0.015,
         "ear_helix_fidelity": surf_stats["ear_helix_max_mm"] <= 1.0,
         "uv_valid": uv_stats["new_uv_flips"] == 0 and uv_stats["overlaps"] == 0 and uv_stats["td_front"] > uv_stats["td_back"],
         "sdf_valid": bake_stats["FaceSDF"]["monotonic_violations"] == 0,
         "albedo_delighted": bake_stats["projection"]["max_exterior_luma_deviation"] <= 0.10,
-        "blend_roundtrip": blend_rep["nonmanifold"] == 0 and blend_rep["contacts"] == {} and blend_rep["max_pose_drift_mm"] < 0.05,
-        "glb_roundtrip": glb_rep["nonmanifold"] == 0 and glb_rep["contacts"] == {} and glb_rep["max_neck_mm"] <= 1.0 and glb_rep["max_pose_drift_mm"] < 0.10,
+        "blend_roundtrip": (
+            blend_rep["nonmanifold"] == 0
+            and blend_rep["contacts"] == {}
+            and blend_rep.get("hair_forbidden_contacts", {}) == {}
+            and blend_rep["max_pose_drift_mm"] < 0.05
+        ),
+        "glb_roundtrip": (
+            glb_rep["nonmanifold"] == 0
+            and glb_rep["contacts"] == {}
+            and glb_rep.get("hair_forbidden_contacts", {}) == {}
+            and glb_rep["max_neck_mm"] <= 1.0
+            and glb_rep["max_pose_drift_mm"] < 0.10
+        ),
     }
     report = {
         "schema": "total.head.stage2_m7_report/1",
         "passed": all(gates.values()),
         "engine_status": "pending",
+        "verified_engine": None,
         "eye_count": len(g["eyes"]),
         "mouth_count": len(g["mouths"]),
+        "channels": list(active_channels),
+        "hair_mode": resolved_hair_mode if hair_slot is not None else "none",
         "skin_quads": int(len(slots["Skin"]["f"])),
         "total_quads": total_quads,
+        "hair_triangles": hair_tris,
         "quad_fraction": 1.0,
+        "scalp_socket": scalp_manifest,
+        "hair": hair_meta,
         "gates": gates,
         "surface": surf_stats,
         "uv": uv_stats,

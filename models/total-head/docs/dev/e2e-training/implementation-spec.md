@@ -1,6 +1,6 @@
 # TotalHead 2트랙(AI × 기하 알고리즘) 구현 명세
 
-- **상태:** `ongoing` (`M0–M7` 로컬 파이프라인 검증 완료 — `M6` `Direct3D-V3 1.1` 4뷰 풀 캐스케이드 하이폴리 × `M7` 무마스터 절차적 커브 오프셋 띠 + Safe Rust 포트 잠금 크로스필드 올쿼드 리토폴로지 및 가변 $N$-안구 조립 통과 · 다중 캐릭터 확장 및 Unreal 실에디터 검증 대기)
+- **상태:** `done` (`M0–M7+` 및 **`T17 / Roadmap T5` 18채널 표정 · 3모드 분리 `Hair` · 단일 CLI · Unreal Engine 5.9 라이브 검증 졸업 완료**)
 - **기능 명세:** [functional-spec.md](functional-spec.md)
 
 ## 1. 아키텍처 결정 기록 (ADR)
@@ -61,6 +61,20 @@
   3. **포트 잠금 Safe Rust 크로스필드 솔버 (`port-quadloom`):** `CloudyTabzy/QuadLoom 0.5.0`(`GPL-3.0-or-later`, Safe Rust `QuadWild-BiMDF`)의 `quad/{portlock,segments,quantize,target,mod}.rs`와 `symmetry.rs`를 확장하여 열린 경계 루프별 포트 좌표열(`LockedLoop`)의 정수 분할 수 잠금(`Segment::fixed_count`)·정확한 3D 포트 정점 핀 고정(`Hold::Fixed`)·얇은 귓바퀴 영역 국소 세밀 사이징(`SizingSphere`) 및 귓바퀴 외곽 능선 매끄러운 심 정렬(`seam_edges`, 첨단 정점 핀 분할 포함)을 지원한다.
   4. **무마스터 자동 UV & 루프/측지선 좌표 기반 가변 기관 리그:** 임의 연결성 올쿼드 메시에 대해 후두부 정중선·귀 기저부·내부 커프 심 자동 추출 + Blender LSCM 언랩(`uv_auto.py`)과 절차적 루프 좌표 $(r, \theta)$ 및 측지선 감쇠 기반 페이셜 셰이프키/스킨 가중치(`rig_and_organs_m7.py`)를 결합한다.
 - **근거:** 통짜 마스터 그래프는 구멍 개수(위상 종수)와 부위별 정점 밀도가 고정되어 삼안(눈 3개)·엘프귀·의상·하드서피스·유기체 프롭으로 일반화할 수 없고, 반대로 순수 VLM `bmesh` 수작업(`AidenZhao/QuadLoom`)은 단일 외피에 `~36분`(`157`회 VLM 툴 호출)이 소요되며 얇은 귀에서 자기교차가 발생한다. `quadloom-core`의 법선 반구 보호(`FACING = -0.5`) 및 `Bi-MDF` 고정 세그먼트 유량(`fixed[s]`)에 포트 잠금(`LockedLoop`)과 절차적 커브 오프셋 띠를 결합함으로써 마스터 편향 `0%`·가변 위상·정돈된 크로스필드 격자·로컬 CPU 수 초 결정론 실행을 동시에 달성한다.
+
+### ADR-07: `T5` 18채널 하위 호환 확장 · 분리 3모드 `Hair` 슬롯 · UE 5.9 Interchange 모프 복원 파이프라인 (`arena` 2계열 비교 채택)
+- **Status:** accepted
+- **Context:** `TotalHead` 단독 졸업을 위해 18채널 표정·3모드 분리 `Hair`·단일 CLI·UE 5.9 라이브 검증 설계를 두 독립 계열(`OpenAI gpt-6.2-sol xhigh` via `codex.cmd` 및 `Antigravity gemini-4-carbon high` 격리 세션)에 동일 중립 브리프로 병렬 의뢰했다. 두 아키텍트는 핵심 경계에서 수렴하며 다음 4개 사각지대를 공동으로 드러냈다:
+  1. `tests/test_uv_rig_m7.py`와 M0–M6 테스트가 `EXPORT_CONTROL_CHANNELS` 10개, 5슬롯 튜플, `rig_and_organs_m7.py` AST import allowlist를 강제하므로 전역 상수 직접 변경이나 `retopo_m7/` 내부 외부 라이브러리 import는 회귀를 유발한다.
+  2. `HairDeck/hairdeck/cards/mesh.py:ring_faces(n)`이 모든 중간 링(`1 <= i <= n-2`)에 내부 격막 삼각형을 생성해 비다양체 엣지를 만들며, `head_frame` 기준 원점이 VRoid 전면 `"Face"` 바운딩박스(`head_proxy` 중심보다 `+0.20W` 전방)여서 전체 두개골 바운딩박스에 맞추면 가발이 후방으로 밀리고 엘프귀 돌출 시 과대 스케일된다.
+  3. UE 5.9 `GLTFAsset.cpp:324-375`(`GLTF::FAsset::GenerateNames`)는 다중 glTF `meshes[]`에 동일 모프 이름(`Blink_L` 등)이 중복 등장하면 **모든 모프 이름을 지우고 `{UniqueId}_{idx}_MorphTarget`으로 일괄 재작성**하며, 기본 `UInterchangeGenericAssetsPipeline`은 `recompute_normals=True`, `MorphThresholdPosition=0.015`(cm), `TC_Default` BC1 압축을 적용해 커스텀 노멀·미세 모프·`FaceSDF_Map`을 훼손한다.
+  4. `head` 본 회전 시 `neck` 가중치를 가진 목 칼라 피부는 고정되므로 정지 자세 클리어런스만으로는 긴 옆머리·뒷머리 회전 관통을 막을 수 없다.
+- **Decision:**
+  1. `contracts.EXPORT_CONTROL_CHANNELS`(10)는 보존하고 `EXPORT_CONTROL_CHANNELS_M7_18`과 `build_organs_and_rig_m7(..., extended=False)` 옵트인 인자를 추가해 기존 `251`개 테스트를 무수정 통과시킨다. `Viseme_A/I/U/E/O`·`Angry/Sad/Surprised`는 구강 커프 `(1-t)^2` 핀치/돌출 감쇠 및 안구 반경 외향 클램프 + `_stand_off`로 동기화한다.
+  2. `Hair` 서브시스템은 `total_head/hair/hair_slot.py`(`retopo_m7/` 외부)에 격리하고, `auto_hairdeck`는 로컬 `HairDeck` Head-Frame 카드를 귀·목 제외 맨 두개골 돔에 매핑(`R(x,y,z)=(x,-z,y)`)한 뒤 중간 링 격막 캡만 제거해 정점 인덱스 재정렬 없이 `nonmanifold=0` 2-다양체 튜브와 `Hair.png`·`HairGen_*` 본 체인을 보존하며, 18표정 × 9머리 회전 포즈 엔벨로프 클리어런스를 적용한다.
+  3. `tools/extract_m6_stage1_packet.py`는 `allow_meshlib=False`(프로세스 격리 Blender 정리 + `total_core.sockets.CANONICAL_NECK_SOCKET_16V`)를 기본값으로 전환하고 `tools/build_head.py`에서 단일 CLI로 체이닝한다.
+  4. UE 5.9(`C:\UE\UE_5.9`) 검증 워커는 `head.glb` JSON `targetNames`를 읽어 팩토리 실행 전 `UInterchangePipelineBase.scripted_execute_pipeline`으로 모프 이름을 복원하고 `recompute_normals=False`, `morph_threshold_position=0.0001`, `srgb=False` + `TC_MASKS`(`FaceSDF_Map`/`ILM_Mask_Map`), 전면 한정 깊이-두께 가드(`< 6 cm`, `dot(N, V) > 0.15`) 앞머리 눈썹 투과로 D3D12 실렌더 3종 시트를 검증한다.
+- **Consequences:** 기존 `251`개 테스트·AST 경계를 100% 지키면서 `TotalHead`가 18채널 표정·3모드 분리 헤어·UE 5.9 라이브 검증까지 단독 완결된다. 대신 `Hair` 슬롯은 16색 스트립 아틀라스·`sim.bind` 웨이트 무손실 보존을 위해 닫힌 2-다양체 삼각형 튜브(`[Fh, 3]`)를 유지하며 `asset.json`에 `core_quad_fraction: 1.0`과 `hair_triangles`를 분리 기록한다.
 
 ---
 
@@ -221,3 +235,11 @@
   - **표준 2눈 아니메 (`styleb_2eye`, `passed = true`):** `Skin` `2,316Q` / 전 파츠 합계 `5,580Q` (`100%` 올쿼드, `nonmanifold = 0`, `degenerate = 0`), 외피 표면 거리 `mean = 0.284 mm`, `P95 = 0.782 mm`(`P95 / D = 0.00355`), 귓바퀴 외곽 능선 오차 `mean = 0.142 mm`, `max = 0.359 mm`, `FaceSDF_Map` `monotonic_violations = 0`, `.blend`/`.glb` 각 `62`포즈 충돌 `0`건(`contacts = {}`), `TotalBody` 16정점 목 소켓 오차 `6.27e-5 mm`.
   - **비정형 3눈 + 뾰족한 엘프귀 (`styleb_triclops_elf`, `passed = true`):** 동일 무마스터 파이프라인으로 눈 3개(이마 중앙 제3안 포함) + 0-콧구멍 코 + 뾰족한 엘프귀(`Skin` `2,525Q` / 전 파츠 합계 `6,909Q`, 외피 `P95 = 0.859 mm` [`P95 / D = 0.00391`], 엘프귀 외곽 능선 오차 `mean = 0.073 mm`, `max = 0.252 mm`, `.blend`/`.glb` 각 `62`포즈 충돌 `0`건) 완주 및 시각 증명 시트 발행 완료(`engine_status = "pending"`).
 <!-- task:T16:end -->
+
+<!-- task:T17:start -->
+### T17 (Roadmap T5): `TotalHead` 졸업 마감 — 18채널 표정 · 3모드 분리 `Hair` · 단일 CLI · Unreal Engine 5.9 라이브 검증 (`done`)
+- **완료 결과 및 실측 근거 (`packages/total-core/total_core/sockets.py`, `total_head/retopo_m7/rig_and_organs_m7.py`, `total_head/hair/hair_slot.py`, `total_head/{comfy_stage1,pipeline_m7,ue59_verify}.py`, `tools/{build_head,ue59_verify_worker,eval_m7_procedural_retopo}.py`, `showcase/*`, 통합 `pytest` `274/274` · `cargo test` `391/391` 통과):**
+  - 18채널 절차적 표정(`Viseme_A/I/U/E/O` + `Angry/Sad/Surprised`, `extended=False` 10채널 계약 보존), `scalp` 분리 3모드 `Hair`(`auto_hairdeck` / `external_glb` `--hair-license` 명시 게이트 / `none`), `allow_meshlib=False` 단일 CLI(`tools/build_head.py`), `SOCKET_Neck`/`SOCKET_Scalp` GLB 정합 `0.0000 mm` 달성.
+  - 실 Unreal Engine 5.9 (`5.9.0-61469031`, D3D12 RTX 5070 Ti + 표준 MCP `tools/list`) 4종 케이스(`styleb_2eye`, `styleb_2eye_ext_hair`, `styleb_triclops_elf`, `styleb_holdout2_hairdeck`) 전원 13/13 게이트 통과(`engine_status="verified"`, `verified_engine="UnrealEngine-5.9.0"`).
+  - **상세 기록:** [docs/dev/total-series-roadmap/tasks/T5.md](../../../../../docs/dev/total-series-roadmap/tasks/T5.md)
+<!-- task:T17:end -->

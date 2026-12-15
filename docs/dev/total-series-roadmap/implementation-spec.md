@@ -48,7 +48,7 @@
 
 <!-- task:T1:start -->
 ### T1: `packages/total-core` 공용 기하·소켓 코어 승격
-상태: done (미커밋 · `interrogate` P0/P1/P2 반영 및 재검증 완료)
+상태: done (커밋 `d2229fd` · `interrogate` P0/P1/P2 반영 및 재검증 완료)
 - 목표: AC-01 (무마스터 & 위상 무결성), AC-02 (공용 코어 승격 & 무회귀), AC-03 (소켓 하드 잠금)
 - 범위: `packages/total-core/vendor/port_quadloom/` 승격, `packages/total-core/total_core/{__init__,sockets,port_quad,geometry,uv_unwrap}.py` 구현(`blender_voxel` 기본 승격 + `MeshLib` 상용 옵트인 게이트), `models/total-head/total_head/retopo_m7/` 위임 리팩터링, `packages/total-core/tests/test_total_core.py` 추가
 - acceptance: `cargo test -p quadloom-core --lib` (`391/391` 순수 솔버 수학 단위) + 통합 `pytest` (`total-core` 5 + `total-prop` 6 + `total-head` 251 = `262/262` 전량 통과)
@@ -59,7 +59,7 @@
 
 <!-- task:T2:start -->
 ### T2: `models/total-prop` — 하드서피스·유기체·가동 소품 E2E 파이프라인 구축
-상태: done (미커밋 · CC0 3종 E2E·시각 검수·`interrogate` 재검증 완료)
+상태: done (커밋 `d2229fd` · CC0 3종 E2E·시각 검수·`interrogate` 재검증 완료)
 - 목표: AC-01, AC-03, AC-04 (PBR 베이킹), AC-05 (가동 무충돌 & 라운드트립), AC-08 (상용 라이선스 & 품질 하한)
 - 범위: `models/total-prop/` 패키지(`contracts`, `comfy_bridge`, `retopo`, `baking_pbr`, `rig_and_export`, `pipeline`), CLI/E2E 평가, CC0 3종(`jrpg_chest`, `barramundi`, `rock_07`) 쇼케이스 및 pytest 스위트
 - acceptance: 3종 CC0 E2E 전 게이트 통과(`jrpg_chest` `4323Q` `P95/D=0.00667`, `barramundi` `1473Q` `P95/D=0.00279`, `rock_07` `1798T/LOD1 600T` `P95/D=0.00175/0.00340`; `review_sheet.py --profile pbr-prop` PASS, `.blend`/`.glb` `clash_check.py --step 1` 0건, glTF `occlusionTexture` 포함 라운드트립 PASS) + 통합 `pytest` `262/262` 통과
@@ -69,14 +69,14 @@
 <!-- task:T2:end -->
 
 <!-- task:T5:start -->
-### T5: `TotalHead` 원클릭 CLI 통합 및 Unreal 5.7+ 라이브 검증 *(TotalHead 최우선 마감 트랙)*
-상태: pending
-- 목표: AC-04, AC-05, AC-06 (`TotalHead` 단일 CLI & Unreal 마감)
-- 범위: 원화 1장 → ComfyUI(`P-H3` 2-Pass → `TRELLIS.2 MV` → `Direct3D-V3 1.1`) → `extract_m6_stage1_packet` → `retopo_m7` 단일 CLI 체이닝, 다중 홀드아웃 캐릭터 확대 검증, Unreal Engine 5.7+ 라이브 에디터 MCP 실측(`MSM_Unlit`, `FaceSDF_Map`, `Curve Atlas Shadow`)으로 `engine_status="verified"` 전환
-- acceptance: 다중 홀드아웃 원클릭 E2E 통과 + Unreal 라이브 룩뎁 실측 리포트
-- 선행: `TotalHead M0–M7` 기준선 (완료); `T1` 이후 진행 시 `total-core` 단일 경로 사용
-- 사람 확인 필요: Unreal 에디터 기동 및 룩뎁 확인
-- plan: `tasks/T5.md` (착수 시 작성)
+### T5: `TotalHead` 18채널 표정 · 3모드 분리 `Hair` · 단일 CLI · Unreal Engine 5.9 라이브 마감 *(TotalHead 졸업 트랙)*
+상태: done (4종 케이스 UE 5.9 D3D12+MCP 13/13 게이트 통과 · 통합 `pytest` `274/274` · `codex.cmd` `interrogate` 완료)
+- 목표: AC-04, AC-05, AC-06 (`TotalHead` 18채널·3모드 `Hair`·단일 CLI & UE 5.9 마감)
+- 범위: 18채널 절차적 표정(`Viseme_A/I/U/E/O` + `Angry/Sad/Surprised`, 기존 `251` 테스트 10채널 무회귀), `scalp` 소켓 기반 3모드 분리 `Hair` 슬롯(`auto_hairdeck` 매니폴드 정리+`HairGen_*` 체인 / `external_glb` / `none`, 18표정×9머리회전 무관통), `allow_meshlib=False` 단일 CLI(`tools/build_head.py`), Unreal Engine 5.9 (`C:\UE\UE_5.9`) 실 D3D12/MCP 라이브 검증(`MSM_Unlit` `FaceSDF_Map` 7방위 스윕 · 18채널 모프 시트 · 앞머리 눈썹 투과 + 헤어/고개 회전)으로 `engine_status="verified"` (`verified_engine="UnrealEngine-5.9.0"`) 달성
+- acceptance: 다중 캐릭터·3모드 `Hair` E2E + UE 5.9 실렌더 3종 시트 시각 검수 통과 + 통합 `pytest` 전량 통과 + `interrogate` 통과
+- 선행: `TotalHead M0–M7` 기준선 및 `T1` (`packages/total-core` 커밋 `d2229fd`)
+- 사람 확인 필요: 커밋 승인 전 최종 보고
+- plan: [tasks/T5.md](tasks/T5.md)
 <!-- task:T5:end -->
 
 <!-- task:T3:start -->
@@ -113,7 +113,7 @@
 <!-- task:T6:end -->
 
 ### 후속 시리즈 완성 후보 마일스톤 (`T7` ~ `T10`, 착수 시 상세 task 구체화)
-- **T7 (`TotalHair` & `TotalEnv` 확장)**: `HairDeck` 기반 아니메 헤어 카드 정규화·`scalp` 소켓 무관통 결합(`TotalHair`) 및 건축 모듈러·Trim/Tileable·식생·PCG·다중 LOD 환경 파이프라인(`TotalEnv`).
+- **T7 (`TotalEnv` 및 비인간형/특수 헤어 확장)**: 인간형 아니메 헤어 결합·검증은 `T5` (`TotalHead`)로 흡수 완료 예정. 건축 모듈러·Trim/Tileable·식생·PCG·다중 LOD 환경 파이프라인(`TotalEnv`) 및 동물/털/특수 이형 헤어 확장.
 - **T8 (`TotalMotion` 통합 — 리깅·모션·VLM 보정)**:
   - `SkinTokens`(`use_skeleton=false`, `bone_names="articulated"`/`"ue5"`) + 3D 3/4 Rest 렌더 기반 `video-gen-minimaxh3` I2V + `BiRefNet` + MIT `MoCapAnything V2`(`front="0,0,1"`) E2E 검증.
   - 인간형 텍스트·경로·키프레임 제어 `NVIDIA Kimodo`(`Kimodo-SOMA-RP-v1.1`) 및 Unreal Sequencer Guided Animation 연동.
@@ -149,4 +149,8 @@
 - **Consequences**: `TotalHead`·`TotalProp`뿐 아니라 향후 `TotalBody`·`TotalCloth`도 단일 `total_core` 소켓·올쿼드·삼각형/쿼드 공용 UV 엔진을 무중복으로 공유하며, 상용 배포 시 `MeshLib` 대체 백엔드(`blender_voxel`) 전환 경로가 확보된다. 대신 `total_core` 변경 시 `packages/total-core/tests`, `models/total-head/tests`(`251`건), `models/total-prop/tests`를 함께 회귀 검증해야 한다.
 
 ## As-built
-- **`T1` (`packages/total-core`) & `T2` (`models/total-prop`) 완료 (미커밋)**: `port-quadloom` 단일 승격, 프로세스 격리 `blender_voxel` 기본 외피 정리(`MeshLib`은 `allow_meshlib=True` 상용 옵트인 게이트로 격리), `TotalHead` 무회귀 위임(`251/251`), `TotalProp` CC0 3종(`jrpg_chest`, `barramundi`, `rock_07`) E2E 출고 및 쇼케이스(`models/total-prop/showcase/total_prop_proof_sheet.png`), 통합 `pytest` **`262/262`** 통과 및 `codex.cmd`(`gpt-6.2-sol xhigh`) `interrogate` P0/P1/P2 전 항목 해소 완료.
+- **`T1` (`packages/total-core`) & `T2` (`models/total-prop`) 완료 (커밋 `d2229fd`)**: `port-quadloom` 단일 승격, 프로세스 격리 `blender_voxel` 기본 외피 정리(`MeshLib`은 `allow_meshlib=True` 상용 옵트인 게이트로 격리), `TotalHead` 무회귀 위임(`251/251`), `TotalProp` CC0 3종(`jrpg_chest`, `barramundi`, `rock_07`) E2E 출고 및 쇼케이스(`models/total-prop/showcase/total_prop_proof_sheet.png`), 통합 `pytest` **`262/262`** 통과.
+- **`T5` (`TotalHead` 졸업 마감) 완료**:
+  - 18채널 절차적 표정(`Viseme_A/I/U/E/O` + `Angry/Sad/Surprised`, `extended=False` 10채널 계약 보존), `scalp` 소켓 기반 3모드 분리 `Hair` 슬롯(`auto_hairdeck` 닫힌 2-다양체 튜브 + `HairGen_*` 본 체인 / `external_glb` `--hair-license` 명시 게이트 / `none`), `allow_meshlib=False` 단일 CLI(`tools/build_head.py`), `SOCKET_Neck`/`SOCKET_Scalp` GLB 정합 `0.0000 mm`.
+  - 실 **Unreal Engine 5.9 (`5.9.0-61469031`, D3D12 RTX 5070 Ti + MCP `tools/list`)** 4종 케이스(`styleb_2eye` `auto_hairdeck`, `styleb_2eye_ext_hair` `external_glb` 단일 CLI, `styleb_triclops_elf` `none` 19모프, `styleb_holdout2_hairdeck` 2차 홀드아웃 `auto_hairdeck`) 전원 **13/13 게이트 통과**(`engine_status="verified"`, `verified_engine="UnrealEngine-5.9.0"`).
+  - 검증: `cargo test -p quadloom-core --lib` **`391/391`**, 통합 3패키지 `pytest` **`274/274`**, `codex.cmd`(`gpt-6.2-sol`) 2회 독립 읽기 전용 `interrogate`로 High 결함 0건 및 전 항목 해소 확인.

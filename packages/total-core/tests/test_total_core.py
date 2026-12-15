@@ -22,7 +22,10 @@ from total_core.geometry import (
 )
 from total_core.port_quad import DEFAULT_CLI, solve_port_locked_quads
 from total_core.sockets import (
+    CANONICAL_NECK_SOCKET_16V,
+    CANONICAL_SCALE_M_PER_UNIT,
     NECK_SOCKET_VERTEX_COUNT,
+    ScalpSocketSpec,
     SocketSpec,
     canonical_frame_dict,
     measure_socket_drift_mm,
@@ -83,9 +86,25 @@ def test_canonical_sockets_and_license_gate():
 
     validate_license_gate("CC0-1.0")
     validate_license_gate("MIT")
+    validate_license_gate("SAM-License")
+    validate_license_gate("Meta-DINOv3-License")
     for bad in ("Hunyuan3D", "NoAI", "CC-BY-NC-4.0", "AGPL-3.0"):
         with pytest.raises(ValueError):
             validate_license_gate(bad)
+
+    assert CANONICAL_NECK_SOCKET_16V.shape == (16, 3)
+    assert np.all(np.isfinite(CANONICAL_NECK_SOCKET_16V))
+    assert float(CANONICAL_SCALE_M_PER_UNIT) > 0.05
+    # Verify X-symmetry of the canonical 16-vertex neck collar
+    assert abs(float(CANONICAL_NECK_SOCKET_16V[:, 0].mean())) < 1.0e-3
+    scalp = ScalpSocketSpec(
+        center_xyz=np.array([0.0, 0.0, 0.12]),
+        radii_xyz=np.array([0.52, 0.78, 0.85]),
+        hairline_ring_xyz=np.zeros((24, 3), dtype=np.float64),
+    )
+    sm = scalp.to_manifest()
+    assert sm["owner"] == "TotalHead.Skin" and sm["mate"] == "TotalHead.Hair"
+    assert sm["hairline_ring_count"] == 24
 
 
 def test_step_up_collar_and_crease_bevel_on_stage1_packet():

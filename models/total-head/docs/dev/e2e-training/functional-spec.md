@@ -3,8 +3,9 @@
 ## 1. 제품 비전과 납품 단위
 외부 유료 3D API나 상주 클라우드 서버 없이 **로컬 환경(Windows, RTX 5070 Ti 16GB VRAM, 32GB RAM, Blender 5.2)**에서 상용 게임(젠레스 존 제로, ZZZ급)에 납품 가능한 미드폴리 에셋(아티스트 수준 쿼드 토폴로지 · 코너 UV · 스타일라이즈드/PBR 텍스처 · 가동 리그 및 접합 소켓)을 생성하는 **`Total` 시리즈**의 첫 주력 모듈로 **`TotalHead`**를 완성한다.
 
-- **`TotalHead` 납품 단위:** 헤어·의상 가림이 포함된 컨셉 이미지 1장으로부터 **원작과 닮고, 재임포트 후에도 즉시 표정·시선 조작과 바디/헤어 조립이 가능한 5-슬롯 분리 두상 에셋 한 벌(`asset.json`, `head.blend`, `head.glb`, 텍스처·재질 바인딩, 접합 소켓, 검증 리포트)**을 생성한다.
-  - 필수 외부 파츠 슬롯(고정): `0: Skin`, `1: Eye_L`, `2: Eye_R`, `3: Eyebrow_Eyelash`, `4: Oral` (Blender 오브젝트 명명 별칭 `Eye.L`/`Eye.R`과 1:1 매핑).
+- **`TotalHead` 납품 단위:** 헤어·의상 가림이 포함된 컨셉 이미지 1장으로부터 **원작과 닮고, 재임포트 후에도 즉시 18채널 표정·시선 조작과 바디/헤어 조립이 가능한 5코어 슬롯 + 분리 `Hair` 슬롯(3모드) 두상 에셋 한 벌(`asset.json`, `head.blend`, `head.glb`, 텍스처·재질 바인딩, 접합 소켓, 검증 리포트)**을 생성한다.
+  - 필수 코어 안면 슬롯(고정 100% 올쿼드): `0: Skin`, `1: Eye_L`, `2: Eye_R`, `3: Eyebrow_Eyelash`, `4: Oral` (Blender 오브젝트 명명 별칭 `Eye.L`/`Eye.R`과 1:1 매핑).
+  - 분리 `Hair` 슬롯(3모드, `Skin`과 절대 병합 금지): `auto_hairdeck`(인간형 포트레이트 기본값 — 로컬 `HairDeck` 카드·`HairGen_*` 본 체인 생성 및 매니폴드 정리·`scalp` 정합·무관통 클리어런스), `external_glb`(외부 아티스트 헤어 `.glb`/`.blend` `scalp` 결합), `none`(민머리·투구·비인간형 이형 두상 5코어 단독).
   - 지원 눈 조립 아키타입: `anime_sheet`(독립 다층 카드/곡면·가림 순서·홍채 이동) 또는 `stylized_globe`(안와 포켓과 입체 안구 회전).
   - 추론 입력에는 정답 메시·랜드마크·카메라 각도·아키타입 라벨을 제공하지 않는다(다방향·표정 3D 정답은 오프라인 감독 및 채점 전용).
 - **`Total` 시리즈 조립 경계 (확장 호환 규격):**
@@ -13,7 +14,7 @@
   - 지원 범위를 벗어난 구조나 실척 미확정 입력은 완성품(`verified`)으로 위장하지 않고 `review_required` 또는 정준 미리보기(`preview`, 미터 실척 `null`)로 명시 반환한다.
 
 ## 2. 비목표 (Non-Goals)
-- `TotalHead` 내부에서 머리카락(`HairDeck` 영역)이나 의상·몸통 메시를 함께 생성하거나 피부 메시에 융합하지 않는다.
+- 의상·몸통 메시를 `TotalHead` 내부에서 함께 생성하거나, 분리된 `Hair`·안구·속눈썹·구강 슬롯을 `Skin` 단일 메시로 병합하지 않는다.
 - 기본 도형(구·원통·평면) 변형 대역 메시나 장난감 테스트 씬으로 3D 품질·스모크·회귀 검증을 수행하지 않는다.
 - 상용/학습 권리가 배제된 모델·데이터(`Hunyuan3D` 계열, `NoAI`, 비상용 `NC`, 공식 MMD, 상용 조건 미확인 가중치)를 프로덕션 경로 및 학습 코퍼스에 포함하지 않는다.
 - `PartCrafter` 5-슬롯 대규모 자체 생성 학습은 H100 확보 시점까지 본 로컬 마일스톤 범위에서 제외한다.
@@ -38,7 +39,7 @@
 - **`OQ-02` (`Total` 시리즈 공용 패키지 분리 시점 및 2계층 명명 규약, `resolved`):** 루트 `AGENTS.md` 규칙에 따라 1차는 `models/total-head/` 내부에서 범용 조립 소켓(`neck`, `scalp` 등)·번들 데이터 계약만 먼저 완성하고, 두 번째 모듈(`TotalBody` 또는 `TotalCloth`) 착수 시점에 공용 코어로 분리한다. 전체 파이프라인 명명 체계는 **1계층 매체 라우터 스킬(`total-3d`, `total-pixel`, `total-vfx`)** 과 `total-3d` 내부에서 소켓 단위로 조립되는 **2계층 부위·기능 생성 엔진(`TotalHead`, `TotalBody`, `TotalCloth`, `TotalHair`, `TotalProp`, `TotalEnv`, `TotalMotion`)** 의 2계층으로 통일한다.
 - **`OQ-03` (`TotalHead` 1차 화풍·아키타입 집중 범위, `resolved`):** 1차 마일스톤은 승인 마스터가 확보된 **ZZZ급 인간형 아니메 NPR(`anime_sheet` 중심)** 단일 트랙을 상용 납품 수준까지 E2E 완주하는 데 집중한 뒤 `stylized_globe`·반실사·퍼리로 확장한다.
 - **`OQ-04` (타겟 게임 엔진·폴리곤/텍스처 예산·바인딩 범위, `resolved`):**
-  - 최종 렌더링 타겟은 게임 엔진(Unreal / Godot / Unity)이며, **현재 메인 타겟은 Unreal Engine**으로 확정한다(Unreal 라이브 에디터 검증 전에는 `engine_status="pending"` 유지).
+  - 최종 렌더링 타겟은 게임 엔진(Unreal / Godot / Unity)이며, **현재 메인 타겟은 Unreal Engine 5.9 (`C:\UE\UE_5.9`)**로 확정한다(Unreal 라이브 에디터 검증 전에는 `engine_status="pending"` 유지, 통과 시 `engine_status="verified"`, `verified_engine="UnrealEngine-5.9.0"`).
   - 두상 미드폴리 기본 예산은 승인 마스터 기준(`Skin` `1,700~3,600` quads, 3D 치열·안구 스펙 카드 포함 5슬롯 합산 `4,500~13,500` tris [`2Q+T`], `2048²` 피부/Face SDF + `1024²` 안구/카드)으로 두며, 표준 `.glb`가 담지 못하는 Face SDF 툰 파라미터·`CurveLinearColorAtlas` 램프·UV 시선 드라이버·소켓 규격은 Unreal 메인 타겟(`MSM_Unlit`) 데이터 드리븐 바인딩(`bindings.json`)으로 동봉한다.
 - **`OQ-05` (승인 마스터 원본 지정, `resolved`):** 사용자가 구매·보유하여 응용 상업 사용 조건을 확인한 `D:\coloso강의자료` 아티스트 원본(`minust` `Character_Mint.blend` [`anime_sheet` 다층/Lattice 안구 + 49개 표정 키, 기존 학습/평가셋과 계보 중복 `0%`] 및 `박상우` `StyleC_MOD_V01_TK13_RIG_pack.blend` [`2,768Q` 8등신 ZZZ급 두상 + 100개 페이셜 컨트롤 본 + `datatrans_mesh.fbx` 커스텀 노멀 프록시])과 `양갱` UE 5.7+ 카툰 머티리얼 구조(`MSM_Unlit` + `Curve Atlas Shadow`)를 정식 마스터/바인딩 소스로 승인(`anna` 폴더 내 제3자 게임 추출 예제는 영구 제외).
 - **`OQ-06` (`M4` 동일 얼굴 인상 정합 & 가변·임의 추가 슬롯 및 다중 화풍 해부학 확장, `resolved`):**
@@ -68,5 +69,12 @@
     2. **절차적 커브 오프셋 쿼드 띠 (Procedural Strip/Ring Rules):** 타겟 하이폴리 위의 3D 시맨틱/특징 곡선으로부터 즉석에서 ① 가변 개구부($N \ge 0$ 눈, $M \ge 0$ 입, 아니메 코는 콧구멍 루프 `0`개) 동심원 변형 쿼드 밴드 및 내향 안검/구강 커프, ② 접합 소켓 칼라(`TotalBody` `16`-정점 목 소켓 등), ③ 얇은 양면 구조(인간 귀·엘프 귀·동물 귀) 테두리 능선 분리선 + 국소 세밀 밀도, ④ 하드서피스 날카로운 모서리 양측 2열 베벨 서포트 스트립 규칙을 절차적으로 생성한다.
     3. **포트 잠금 크로스필드 자유 영역 채움 (`Port-Locked QuadWild-BiMDF`):** 절차적 쿼드 띠의 외곽 포트 정점 좌표와 구간별 정수 분할 수를 하드 잠금한 채 나머지 자유 곡면을 타겟 곡률 정렬 크로스필드 + 양방향 네트워크 플로우(`Bi-MDF`)로 `100%` 올쿼드(`quad_fraction = 1.0`, `nonmanifold = 0`, 포트 접합 틈새 `0.0 mm`, 귀 자기교차 `0`쌍)로 채운다.
     4. **무마스터 자동 코너 UV · 가변 $N$-안구 조립 · 측지선/루프 좌표 기반 리그:** 임의 연결성 올쿼드 `Skin`에서 후두부 정중선·귀 부착선·내부 커프 자동 심 절개 및 전면 히어로 차트 스케일링(`new_uv_flips = 0`)을 수행하고, 루프 좌표 $(r, \theta)$와 표면 측지선 거리만으로 표정·시선 가동 리그를 합성해 표준 2눈 아니메 두상과 비정형 다안·특수 귀 두상(예: 3눈+엘프귀) 모두에서 검증을 통과한다.
+- **`OQ-10` (`T5` 18채널 표정 확장 · 3모드 분리 `Hair` 슬롯 내재화 · 단일 CLI · Unreal Engine 5.9 라이브 마감, `resolved`):**
+  - **결정:** 인간형 아니메 `TotalHead`의 단독 완결을 위해 ① 절차적 표정 제어 채널을 10채널에서 **18채널**(`10` 기준선 + 립싱크 비젬 5종 `Viseme_A/I/U/E/O` + 감정 3종 `Angry/Sad/Surprised` + `CenterBlink_Fix` 보정)로 확장하고, ② `scalp` 소켓에 결합되는 **분리 `Hair` 슬롯 3모드(`auto_hairdeck` / `external_glb` / `none`)**를 `TotalHead` 납품 계약에 정식 편입하며(`Skin` 병합 엄금), ③ 단일 CLI(`tools/build_head.py`)와 **Unreal Engine 5.9 (`C:\UE\UE_5.9`)** 실 D3D12 렌더링·MCP 라이브 검증으로 `engine_status="verified"`를 달성한다.
+  - **AC-11 (`TotalHead` 졸업 마감 — 18채널 · 3모드 분리 `Hair` · 단일 CLI · UE 5.9 라이브 검증):**
+    1. **18채널 표정 무충돌 & 하위 호환:** `build_organs_and_rig_m7(d, g)` 기본 호출(`extended=False`)은 기존 `251`개 테스트 계약을 100% 유지하며, `extended=True`는 `Skin`·`Eyebrow_Eyelash`·`Oral`·`Eye_L/R` 전 파츠에 18채널을 동기화한다. 전 18채널 단일 및 복합 포즈(`Blink + Angry/Sad/Surprised`, `Viseme_A..O`, `JawOpen + Smile`)에서 양 대각선 분할 및 `.blend`/`.glb` BVH 충돌 `0`건, 16정점 `neck` 소켓 오차 `< 0.1 mm`를 충족한다.
+    2. **분리 `Hair` 슬롯 3모드 (`auto_hairdeck | external_glb | none`):** `auto_hairdeck`는 로컬 `HairDeck` 카드의 내부 중간 링 격막 캡을 제거해 `nonmanifold == 0` 2-다양체 튜브로 정리하면서 스트립 UV·16색 `Hair.png` 아틀라스·`HairGen_*` 본 체인(`head` 하위)을 무손실 보존하며, `auto_hairdeck`/`external_glb` 모두 18채널 표정 × 9개 머리 회전(`pitch ±20°`, `yaw ±35°`)에서 안면·안구·눈썹·구강·목 칼라 비허용 관통 `0`건을 통과한다.
+    3. **상용 클린 단일 CLI:** `tools/build_head.py`가 `--image` 또는 `--packet-dir`, `--hair-mode`, `--verify-ue59`를 통합 실행하며 기본 경로는 `allow_meshlib=False`(프로세스 격리 Blender/voxel 정리 + `total_core.sockets.CANONICAL_NECK_SOCKET_16V`)로 동작한다.
+    4. **Unreal Engine 5.9 실 D3D12 라이브 검증:** `C:\UE\UE_5.9` 실 D3D12 GPU RHI에서 `head.glb`를 Interchange로 임포트해 `18`개 모프 타깃 이름·`FaceSDF_Map`/`ILM_Mask_Map`(`sRGB=False`, `TC_MASKS`)·커스텀 노멀(`recompute_normals=False`)·`MSM_Unlit` 툰 셰이더·앞머리 너머 눈썹 투과(후두부 `180°` 역투과 `0`)·7방위 광원 스윕(`-135°..+135°`)·18채널 모프 시트·헤어+고개 회전 시트를 직접 렌더 및 시각 검수하고 `engine_status="verified"` (`verified_engine="UnrealEngine-5.9.0"`)로 승격한다.
 
 

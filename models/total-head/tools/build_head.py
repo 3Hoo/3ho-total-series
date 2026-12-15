@@ -92,23 +92,72 @@ def build_head_e2e(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--image", type=Path, required=True, help="Input portrait/concept PNG or JPG")
-    parser.add_argument("--out", type=Path, required=True, help="Output directory for intent, assembly, and exported asset")
+    parser = argparse.ArgumentParser(
+        description="Unified TotalHead Stage 0-3 CLI: 18-channel zero-template head + 3-mode Hair + UE 5.9 verification."
+    )
+    src_group = parser.add_mutually_exclusive_group(required=True)
+    src_group.add_argument("--image", type=Path, help="Input portrait/concept PNG or JPG (runs Stage 0-1 ComfyUI cascade)")
+    src_group.add_argument("--packet-dir", type=Path, help="Pre-extracted Stage-1 packet directory (meta.json + packet.npz)")
+    parser.add_argument("--out", "--out-dir", dest="out", type=Path, required=True, help="Output deliverable directory")
+    parser.add_argument("--case-id", type=str, default=None, help="Deliverable case identifier")
+    parser.add_argument(
+        "--hair-mode",
+        choices=c.HAIR_MODES,
+        default="auto_hairdeck",
+        help="Separated Hair slot mode on scalp socket (default: auto_hairdeck)",
+    )
+    parser.add_argument("--hair-image", type=Path, default=None, help="Portrait image for auto_hairdeck when using --packet-dir")
+    parser.add_argument("--hair-file", "--hair-glb", dest="hair_file", type=Path, default=None, help="External hair .glb/.blend for --hair-mode external_glb")
+    parser.add_argument("--hair-license", type=str, default=None, help="Required SPDX/commercial license identifier when --hair-mode external_glb")
+    parser.add_argument("--hair-seed", type=int, default=0, help="HairDeck generation seed")
+    parser.add_argument("--target-quads", type=int, default=1850, help="Target port-quadloom field quads")
+    parser.add_argument("--verify-ue59", action="store_true", help="Run live Unreal Engine 5.9 D3D12 & MCP verification")
+    parser.add_argument("--ue-root", type=Path, default=Path(r"C:\UE\UE_5.9"), help="Unreal Engine 5.9 installation root")
+    parser.add_argument("--allow-meshlib", action="store_true", help="Opt-in commercial MeshLib Stage-1 cleanup")
+    parser.add_argument("--legacy-m2", action="store_true", help="Run legacy M2 fixed-template baseline instead of M7+")
     parser.add_argument("--master-dir", type=Path, default=DEFAULT_MASTER)
     parser.add_argument("--checkpoint", type=Path, default=DEFAULT_CKPT)
-    parser.add_argument("--stage1-only", action="store_true", help="Stop after constrained assembly (sculpt.npz + cage.npz)")
+    parser.add_argument("--stage1-only", action="store_true", help="Legacy M2 only: stop after constrained assembly")
     args = parser.parse_args()
 
-    summary = build_head_e2e(
-        image_path=args.image,
-        out_dir=args.out,
-        master_dir=args.master_dir,
-        checkpoint_path=args.checkpoint,
-        stage1_only=args.stage1_only,
+    if args.legacy_m2:
+        if args.image is None:
+            raise SystemExit("--legacy-m2 requires --image")
+        summary = build_head_e2e(
+            image_path=args.image,
+            out_dir=args.out,
+            master_dir=args.master_dir,
+            checkpoint_path=args.checkpoint,
+            stage1_only=args.stage1_only,
+        )
+        print(json.dumps(summary, indent=2))
+        return 0
+
+    if args.hair_mode == "external_glb" and not args.hair_license:
+        parser.error("--hair-mode external_glb requires explicit --hair-license")
+
+    from total_head.pipeline_m7 import HeadBuildConfig, build_total_head_m7
+
+    case_id = args.case_id or (args.image.stem if args.image is not None else args.packet_dir.name)
+    summary = build_total_head_m7(
+        HeadBuildConfig(
+            out_dir=args.out,
+            case_id=case_id,
+            image_path=args.image,
+            packet_dir=args.packet_dir,
+            hair_mode=args.hair_mode,
+            hair_image_path=args.hair_image,
+            hair_file_path=args.hair_file,
+            hair_license=args.hair_license or "ORIGINAL-COMMERCIAL",
+            hair_seed=args.hair_seed,
+            target_field_quads=args.target_quads,
+            allow_meshlib=args.allow_meshlib,
+            verify_ue59=args.verify_ue59,
+            ue_root=args.ue_root,
+        )
     )
     print(json.dumps(summary, indent=2))
-    return 0
+    return 0 if summary["passed"] else 1
 
 
 if __name__ == "__main__":

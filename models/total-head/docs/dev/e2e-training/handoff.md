@@ -1,6 +1,6 @@
 # TotalHead & 로컬 Total 시리즈 Handoff
 
-- **상태:** `ongoing` (`M0–M7` 무마스터 절차적 커브 띠 + 포트 잠금 크로스필드 리토폴로지 E2E 검증 완료 · 다중 캐릭터 체이닝 및 Unreal 실에디터 검증 대기)
+- **상태:** `done` (`M0–M7+` 무마스터 기준선 및 **`T5/T17` 18채널 표정 · 3모드 분리 `Hair` · 단일 CLI · Unreal Engine 5.9 라이브 검증 졸업 완료**)
 - **문서:** [기능 명세 (수용 기준 · OQ)](functional-spec.md) · [구현 명세 (ADR · 작업 분해 및 실측 결과)](implementation-spec.md)
 
 ## 아키텍처 기준선
@@ -8,7 +8,7 @@
 
 | 파이프라인 세대 | 파일 인계 스키마 | 핵심 구조 및 출고 범위 | 현재 성숙도 |
 |---|---|---|---|
-| **무마스터 절차적 커브 띠 × 포트 잠금 크로스필드 리토포 (`M7`, 현행 주력)** (`total_head/retopo_m7/*`, `tools/eval_m7_procedural_retopo.py`) | `total.head.skin_procedural_m7/1` | **사전 제작 마스터 메시/위상/UV 재사용 `0%`.** Stage-1 하이폴리 커브에서 즉석 생성한 절차적 쿼드 띠($N$개 눈 · $M$개 입 · 0-콧구멍 코 · 목 소켓 칼라 · 귓바퀴 외곽 능선 분리선 · 하드서피스 베벨 띠) + Safe Rust **`port-quadloom`(`Port-Locked QuadWild-BiMDF`)** 올쿼드 채움 + 자동 심 LSCM 코너 UV + 가변 $N$-안구·측지선 10채널 리그 | **표준 2눈 및 비정형 3눈+엘프귀 E2E 검증 완료 (`T14`–`T16`)** |
+| **무마스터 절차적 커브 띠 × 포트 잠금 크로스필드 리토포 (`M7+`, 현행 주력)** (`total_head/retopo_m7/*`, `total_head/hair/*`, `tools/build_head.py`, `total_head/ue59_verify.py`) | `total.head.skin_procedural_m7/1` | **사전 제작 마스터 메시/위상/UV 재사용 `0%`.** Stage-1 하이폴리 커브에서 즉석 생성한 절차적 쿼드 띠($N$개 눈 · $M$개 입 · 0-콧구멍 코 · 목 소켓 칼라 · 귓바퀴 외곽 능선 분리선) + Safe Rust **`port-quadloom`** 올쿼드 채움 + 자동 심 LSCM 코너 UV + `FaceSDF`/`ILM` + 18채널 표정 + `scalp` 3모드 분리 `Hair` + 단일 CLI + 실 UE 5.9 D3D12/MCP 검증 | **졸업 완료 (`T14`–`T17 / Roadmap T5`, `engine_status="verified"`)** |
 | **2단계 하이폴리 × 무편향 표면 슬라이딩 리토포 (`M6 / M6.1`, 대조 기준선)** (`tools/extract_m6_stage1_packet.py`, `total_head/retopo_m6/*`) | `total.head.stage1_highpoly_m6/1` | `P-H3` 무참조 2-Pass 2×2 시트 → `TRELLIS.2 MV` → `CuMesh DC-Quad` → ComfyUI 코어 내장 **`Direct3D-V3 1.1` 4뷰 풀 캐스케이드(`512→1024→1536`)** 단일 쉘 하이폴리 위에서 VLM 시맨틱 3D 커브 판독 + 무편향(마스터 형상 복원 편향 `0%`) 표면 슬라이딩 올쿼드 `Skin` + 전면 밀착 올쿼드 파라메트릭 파츠(`Eye_L/R` · `C²` 베지어 `Eyebrow_Eyelash` · `Oral`) 조립 및 4뷰 `2048²` NPR 베이킹·10채널 리그 | **Stage-1·2 로컬 E2E 검증 완료 (`T10`–`T13`)** (`M7`이 무마스터 가변 위상·귀 정밀도로 상위 대체) |
 | **직접 구성형 파츠 합성 (`M5`, 단안 SDF 실험선)** (`tools/extract_m5_constructive_packets.py`, `total_head/constructive/*`) | `total.head.constructive_m5/1` | 마스터 부품 변형(Smearing) 및 델로네 분할 극점 전면 폐기. `MoGe-2` 깊이 점구름 기반 **3D 두개골 SDF(`f_cranium = 0`) + 정면 `Valence-3 = 0` 정칙 올쿼드 셸 & 해석적 `grad f` 법선** 위에 **`TotalEye` 3모드(`ellipsoid_uv_decal` / `anime_25d_constructed` / `spherical_globe_3d`)** 와 **`TotalBrow` 정칙 올쿼드 메시**를 부품 재사용 `0%`로 직접 직조·리깅(`.glb` 왕복 완료) | **1차 PoC 완료** (`M6` 멀티뷰 하이폴리 기반이 귀·턱선·콧날 조형 정밀도에서 상위 대체) |
 | **고정 5슬롯 인간형 NPR (`M0–M4`)** (`tools/build_head.py`) | `total.head.intent/1` | 승인 마스터(`mint_v1`) 기반 5-DOF 약원근 카메라 · 6채널 가림 마스크 · `SAM 3` 경계 거리장/6대 인상 비율 최적화 → 비이방성 컨투어 고정 솔버 · 가림 제외 `2048²` 알베도 · Embree `±91` 광원 `FaceSDF_Map` · 10채널 아크 리그 `KHR_materials_unlit` `.glb` | **로컬 E2E 출고 완성** (Unreal 에디터 실측 대기) |
@@ -26,7 +26,11 @@
 | **AI Track** | `total_head/contracts.py`, `total_head/gpu_lease.py`, `tools/build_head.py`, `tools/audit_lineage.py`, `tools/extract_sam3_identity_cache.py`, `tools/eval_m4_compositional_sheet.py`, `tools/extract_m5_constructive_packets.py`, `tools/extract_m6_stage1_packet.py`, `tools/eval_m7_procedural_retopo.py`, `total_head/intent/*`, `total_head/retopo_m7/{__init__,port_quad_bridge,procedural_skin,assemble_m7}.py`, `tests/test_intent_model.py`, `tests/test_compositional_m4.py`, `tests/test_m5_perception_contract.py`, `tests/test_m6_stage1_contract.py`, `tests/test_port_quad_m7.py`, `docs/dev/e2e-training/*` |
 | **Geometry Track** | `tools/eval_stage1.py`, `tools/eval_rig_texture.py`, `tools/eval_m3_holdout.py`, `tools/eval_same_face_identity.py`, `tools/eval_m5_poc.py`, `tools/eval_m6_stage2_retopo.py`, `total_head/assembly/*`, `total_head/constructive/*`, `total_head/retopo/*`, `total_head/retopo_m6/*`, `total_head/retopo_m7/{uv_auto,rig_and_organs_m7}.py`, `total_head/uv/*`, `total_head/texture/*`, `total_head/rig/*`, `total_head/export_blender.py`, `tests/test_handoff.py`, `tests/test_assembly_solve.py`, `tests/test_rig_texture.py`, `tests/test_m3_critic_sockets.py`, `tests/test_dynamic_sockets_identity.py`, `tests/test_constructive_m5.py`, `tests/test_retopo_m6.py`, `tests/test_uv_rig_m7.py` |
 
-## 검증 스냅샷 (`M0–M7` 기준선, `248 / 248` 누적 테스트 통과)
+## 검증 스냅샷 (`M0–M7+` 졸업 마감, 통합 `274 / 274` `pytest` · `391 / 391` `cargo test` 통과)
+- **`T5 / T17` 졸업 마감 — 18채널 표정 · 3모드 분리 `Hair` · 단일 CLI · 라이브 Unreal Engine 5.9 (`5.9.0-61469031`) D3D12 & MCP 검증 (`AC-11`):**
+  - **산출물:** [showcase/README.md](../../../showcase/README.md) (`styleb_2eye` `auto_hairdeck`, `styleb_2eye_ext_hair` `external_glb`, `styleb_triclops_elf` `none`, `m7_zero_master_proof_sheet.png`, `summary_report.json`) 및 2차 홀드아웃 `runs/t5_e2e/styleb_holdout2_hairdeck/`.
+  - **18채널 표정 & 3모드 분리 `Hair` & 소켓 정합:** 기존 10채널(`extended=False`) 100% 보존 + `extended=True` 18채널(`Viseme_A/I/U/E/O`, `Angry/Sad/Surprised`). `scalp` 소켓 기반 분리 `Hair`(`auto_hairdeck` 닫힌 2-다양체 튜브 `nonmanifold=0, boundary=0, degenerate=0` + `HairGen_*` 본 / `external_glb` `--hair-license` 명시 게이트 / `none`) 전 케이스 `.blend`/`.glb` `81`표정+`6`고개회전(대각선+표정·후경부 칼라 포함) 충돌 `0`건, `SOCKET_Neck`/`SOCKET_Scalp` GLB 정합 **`0.0000 mm`**.
+  - **실 UE 5.9 D3D12 + MCP 4종 케이스 전원 `13 / 13` 게이트 통과 (`engine_status="verified"`, `verified_engine="UnrealEngine-5.9.0"`):** `TotalHeadMorphRestorePipeline` 39/41 모프 노드 완전 복원, `SkeletalMeshEditorSubsystem.get_lod_build_settings` `recompute_normals=False`, `FaceSDF_Map`/`ILM_Mask_Map` `sRGB=False` + `TC_MASKS`, `Blink_L`/`Blink_R` 5,546px 분별, `UAnimSequence` `HeadBone_Yaw±30`/`Pitch±18` 실회전(`60k~80k px` 변위, 목 고정), 앞머리-눈썹 전면 깊이 투과(후면 180° 비침 0), 표준 MCP `tools/list` (`4` tools) 라이브 응답 확인.
 - **`M7` 무마스터 절차적 커브 오프셋 띠 × 포트 잠금 크로스필드 리토폴로지 & 가변 $N$-안구 조립 (`AC-10`):**
   - **산출물:** `runs/m7_procedural_eval/{m7_zero_master_proof_sheet.png,summary_report.json,styleb_2eye/*,styleb_triclops_elf/*}`.
   - **마스터 메시/위상/UV 참조 `0%` (`T14`–`T16`):** AST 감사로 사전 제작 마스터(`mint_v1` 등) 무참조 확정. 절차적 개구부 동심 띠·`16→32` 목 소켓 칼라·하드서피스 2열 베벨 규칙과 Safe Rust `port-quadloom`(`LockedLoop` 분할 수·3D 포트 핀 고정 `max_port_drift < 1e-9`)을 1:1 정점 용접해 `100%` 올쿼드 매니폴드(`nonmanifold = 0`, `degenerate = 0`)를 `~22s`(로컬 결정론 실행, 외부 API 미사용) 내에 생성.
@@ -47,7 +51,6 @@
 - **`M0–M3` NPR 외관·소켓 기준선 (`AC-01~05`):**
   - 가림 픽셀 오염 `0`, Embree `±91` 광원 `FaceSDF_Map` 단조성 위반 `0`, `TotalBody` 16정점 목 링 결합 오차 `3.94e-6 mm`, 아티스트 헤어(`76,184` tris) 침범 쌍 `0`.
 
-## 현재 제약 및 다음 단계
-1. **단일 명령 E2E 체이닝 및 다중 캐릭터 검증:** 원화 1장 → `P-H3` 2-Pass → `TRELLIS.2 MV` → `CuMesh` → `Direct3D-V3 1.1 MV` → `retopo_m7` 무마스터 출고까지 단일 CLI로 연결하고 다중 홀드아웃 캐릭터로 확대 검증.
-2. **Unreal Engine 라이브 검증 (`engine_status="pending"` 해소):** Unreal Engine 5.7+ 에디터에서 `bindings.json`(`MSM_Unlit`, `Standard` 뷰 변환, `FaceSDF_Map`, `Curve Atlas Shadow`) 실측.
-3. **`TotalBody` / `TotalCloth` / `TotalProp` 확장 (`port-quadloom` + 절차적 스트립 공용화):** 검증된 무마스터 절차적 링/베벨 스트립(`build_crease_bevel_strips` 등)과 포트 잠금 `port-quadloom` 엔진을 신체 관절 링·의상 재단 경계·하드서피스 베벨·유기체 프롭으로 확장(`OQ-02`에 따라 2번째 모듈 착수 시점에 공용 패키지로 분리).
+## 졸업 상태 및 다음 시리즈 트랙
+- **`TotalHead` 단독 모듈 졸업 완료 (`T5 / T17`):** 18채널 절차적 표정, 3모드 분리 `Hair`, `allow_meshlib=False` 단일 CLI(`tools/build_head.py`), 실 UE 5.9 D3D12 + MCP 13/13 게이트 검증 완료([tasks/T5.md](../../../../../docs/dev/total-series-roadmap/tasks/T5.md)).
+- **다음 트랙:** 리포 루트 로드맵의 **`T3` (`models/total-body` 16정점 목 소켓 결합 올쿼드 바디)** 로 이행한다([total-series-roadmap/handoff.md](../../../../../docs/dev/total-series-roadmap/handoff.md)).

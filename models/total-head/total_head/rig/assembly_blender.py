@@ -118,11 +118,22 @@ def rig(objects, ids, cage, loops, cat):
     return root, weights, np.stack(arcs)
 
 
-def set_drivers(root, objects, enable):
-    for name in c.EXPORT_CONTROL_CHANNELS:
+def set_drivers(root, objects, enable, controls=None):
+    if controls is None:
+        key_names = {
+            key.name
+            for obj in objects
+            if obj.data.shape_keys
+            for key in obj.data.shape_keys.key_blocks[1:]
+        }
+        has_ext = any(ch in key_names for ch in c.EXPORT_CONTROL_CHANNELS_M7_18[len(c.EXPORT_CONTROL_CHANNELS) :])
+        controls = c.EXPORT_CONTROL_CHANNELS_M7_18 if has_ext else c.EXPORT_CONTROL_CHANNELS
+    for name in controls:
         root[name] = 0.0
         root.id_properties_ui(name).update(min=0.0, max=1.0)
     for obj in objects:
+        if not obj.data.shape_keys:
+            continue
         for key in obj.data.shape_keys.key_blocks[1:]:
             if not enable:
                 key.driver_remove("value")
@@ -130,6 +141,8 @@ def set_drivers(root, objects, enable):
                 continue
             arc = key.name in ARC_NAMES
             control = "Blink_" + key.name[-1] if arc else key.name
+            if control not in controls:
+                continue
             driver = key.driver_add("value").driver
             var = driver.variables.new()
             var.name = "w"
@@ -144,6 +157,8 @@ def connect_maps(obj, images, preview):
 
     obj.data.materials.clear()
     mat = bpy.data.materials.new(obj.name + "_NPR")
+    if obj.name == "Hair":
+        mat.use_backface_culling = False
     obj.data.materials.append(mat)
     mat.use_nodes = True
     nodes = mat.node_tree.nodes

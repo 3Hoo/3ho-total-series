@@ -5,20 +5,20 @@
 전체 파이프라인 구조와 런타임 흐름은 [시리즈 학습 청사진](docs/learn/index.html)에서, 핵심 설계 채택 배경과 트레이드오프는 [아키텍처 결정 기록](docs/decisions/INDEX.md)에서 확인합니다. 실제 생성된 `.blend`·`.glb`·텍스처 번들은 [TotalHead 산출물 쇼케이스](models/total-head/showcase/README.md) 및 [TotalProp 산출물 쇼케이스](models/total-prop/showcase/README.md)에 수록되어 있으며, 개발 현황 및 전체 마일스톤은 [개발 Handoff 인덱스](docs/dev/INDEX.md)에서 관리합니다.
 
 ![TotalHead Zero-Master Proof Sheet](models/total-head/showcase/m7_zero_master_proof_sheet.png)
-*무마스터 절차적 커브 띠 + `port-quadloom`으로 생성된 표준 2눈 및 3눈+엘프귀 100% 올쿼드 두상·자동 UV·`FaceSDF`·가동 표정 결과 ([상세 번들 보기](models/total-head/showcase/README.md)).*
+*Unreal Engine 5.9 D3D12 라이브 검증을 통과한 18채널 표정 · 3모드 분리 `Hair` · 100% 올쿼드 두상(`styleb_2eye`, `styleb_2eye_ext_hair`, `styleb_triclops_elf`, 2차 홀드아웃) 증명 시트 ([상세 번들 보기](models/total-head/showcase/README.md)).*
 
 ## 디렉터리 구성
 
 | 경로 | 구분 | 역할 및 현재 상태 |
 |---|---|---|
 | [packages/total-core](packages/total-core/README.md) | 공용 코어 | 정준 좌표(`+Z` 위, `-Y` 정면), `16`정점 목·`SOCKET_*` 계약, Safe Rust `port-quadloom`, `blender_voxel` 외피 정리, `K ∈ {3, 4}` 공용 LSCM UV 패키지 |
-| [models/total-head](models/total-head/README.md) | 프로덕션 모듈 | **검증 완료** — 무마스터 절차적 쿼드 띠 + `port-quadloom` 올쿼드 외피, 가변 N-안구·속눈썹·구강, 자동 코너 UV, `FaceSDF_Map`, 10채널 표정 리그 |
+| [models/total-head](models/total-head/README.md) | 프로덕션 모듈 | **UE 5.9 검증 완료** — 무마스터 절차적 쿼드 띠 + `port-quadloom` 올쿼드 외피, 가변 N-안구·속눈썹·구강, `scalp` 3모드 분리 `Hair`, 18채널 표정 리그, 단일 CLI 및 UE 5.9 D3D12+MCP 검증 |
 | [models/total-prop](models/total-prop/README.md) | 프로덕션 모듈 | **검증 완료** — 하드서피스(`moving_prop`)·유기체(`organic_prop`)·정적 LOD(`static_prop`) 소품 리토폴로지, 파츠 격리 Cycles PBR(`ORM` + glTF `occlusionTexture`), 강체/연성 리그 |
 | `research/` | 읽기 전용 보관 | 선행 탐색 기록 (`character-topo`, `face-head`, `rig-graph-head` — 공개 자산 감사 및 초기 실험 보존) |
 
 ## 사전 요구 사항
 
-- Windows 11, NVIDIA GPU (`≥16 GB VRAM`), **Blender 5.2** (`C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`)
+- Windows 11, NVIDIA GPU (`≥16 GB VRAM`), **Blender 5.2** (`C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`), **Unreal Engine 5.9** (`C:\UE\UE_5.9`, 라이브 엔진 검증 시)
 - Python 3.12 (`numpy`, `scipy`, `shapely`, `trimesh`, `open3d`, `pillow`, `torch`, `pytest`)
 - Rust 1.94+ (`cargo`) — 공용 포트 잠금 올쿼드 솔버(`packages/total-core/vendor/port_quadloom`) 빌드용
 
@@ -31,9 +31,9 @@
    cargo build --release --manifest-path packages/total-core/vendor/port_quadloom/Cargo.toml -p quadloom-cli
    ```
 
-2. **`TotalHead` & `TotalProp` 무마스터 E2E 평가 실행:**
+2. **`TotalHead` 단일 CLI 빌드(선택적 UE 5.9 라이브 검증) 및 `TotalProp` E2E 실행:**
    ```powershell
-   python models/total-head/tools/eval_m7_procedural_retopo.py
+   python models/total-head/tools/build_head.py --packet-dir models/total-head/runs/m6_stage1_packets/styleb_anime_v3 --out models/total-head/runs/single_build --hair-mode auto_hairdeck --hair-image models/total-head/runs/m6_highpoly_mv_bench/inputs/vipe_1509_source_1024.png --verify-ue59
    python models/total-prop/tools/eval_total_prop_e2e.py
    ```
 

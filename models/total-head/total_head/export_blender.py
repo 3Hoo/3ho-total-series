@@ -218,6 +218,8 @@ def export_assembly(objects, root, images, folder: Path) -> None:
             raise ValueError("BakeUV was not exported as TEXCOORD_1")
         if material["name"].startswith("Eyebrow_Eyelash"):
             material.update(alphaMode="MASK", alphaCutoff=0.5)
+        if material["name"].startswith("Hair"):
+            material["doubleSided"] = True
     data = json.dumps(doc, separators=(",", ":")).encode()
     data += b" " * (-len(data) % 4)
     tail = raw[20 + size :]

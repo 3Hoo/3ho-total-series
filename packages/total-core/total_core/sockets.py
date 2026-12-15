@@ -13,6 +13,28 @@ CANONICAL_LEFT_AXIS = "+X"
 CANONICAL_BOUNDS = (-1.0, 1.0)
 
 NECK_SOCKET_VERTEX_COUNT = 16
+CANONICAL_SCALE_M_PER_UNIT = 0.22 / 1.9048
+CANONICAL_NECK_SOCKET_16V = np.array(
+    [
+        [0.0, -0.089326, -0.948492],
+        [0.056946, -0.084463, -0.949137],
+        [0.113430, -0.059446, -0.950730],
+        [0.168387, -0.002651, -0.952380],
+        [0.219924, 0.089279, -0.952098],
+        [0.205949, 0.213248, -0.930079],
+        [0.158210, 0.295734, -0.919609],
+        [0.085640, 0.331604, -0.915295],
+        [0.0, 0.338075, -0.914444],
+        [-0.085640, 0.331604, -0.915295],
+        [-0.158210, 0.295734, -0.919609],
+        [-0.205949, 0.213248, -0.930079],
+        [-0.219924, 0.089279, -0.952098],
+        [-0.168387, -0.002651, -0.952380],
+        [-0.113430, -0.059446, -0.950730],
+        [-0.056946, -0.084463, -0.949137],
+    ],
+    dtype=np.float64,
+)
 ASSET_STATUSES = ("preview", "review_required", "rejected", "verified")
 ENGINE_STATUSES = ("pending", "verified")
 
@@ -27,6 +49,8 @@ ALLOWED_COMMERCIAL_LICENSES = frozenset(
         "ISC",
         "GPL-3.0-CLI-ISOLATED",
         "ORIGINAL-COMMERCIAL",
+        "SAM-License",
+        "Meta-DINOv3-License",
     }
 )
 
@@ -53,6 +77,28 @@ class SocketSpec:
         if self.vertex_indices is not None:
             out["vertex_indices"] = [int(i) for i in np.asarray(self.vertex_indices, dtype=np.int32).ravel()]
         return out
+
+
+@dataclass(frozen=True)
+class ScalpSocketSpec:
+    center_xyz: np.ndarray
+    radii_xyz: np.ndarray
+    hairline_ring_xyz: np.ndarray
+    owner: str = "TotalHead.Skin"
+    mate: str = "TotalHead.Hair"
+
+    def to_manifest(self) -> dict:
+        c = np.asarray(self.center_xyz, dtype=np.float64).reshape(3)
+        r = np.asarray(self.radii_xyz, dtype=np.float64).reshape(3)
+        ring = np.asarray(self.hairline_ring_xyz, dtype=np.float64)
+        return {
+            "owner": self.owner,
+            "mate": self.mate,
+            "center_canonical_xyz": np.round(c, 6).tolist(),
+            "radii_canonical_xyz": np.round(r, 6).tolist(),
+            "hairline_ring_count": int(len(ring)),
+            "hairline_ring_canonical_xyz": np.round(ring, 6).tolist(),
+        }
 
 
 def canonical_frame_dict(scale_m_per_unit: float = 1.0, *, normalized_bounds: bool = True) -> dict:

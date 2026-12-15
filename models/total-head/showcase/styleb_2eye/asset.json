@@ -16,12 +16,36 @@
     "Eye_L",
     "Eye_R",
     "Eyebrow_Eyelash",
-    "Oral"
+    "Oral",
+    "Hair"
+  ],
+  "hair_mode": "auto_hairdeck",
+  "controls": [
+    "Blink_L",
+    "Blink_R",
+    "JawOpen",
+    "Smile_L",
+    "Smile_R",
+    "BrowUp",
+    "LookLeft",
+    "LookRight",
+    "LookUp",
+    "LookDown",
+    "Viseme_A",
+    "Viseme_I",
+    "Viseme_U",
+    "Viseme_E",
+    "Viseme_O",
+    "Angry",
+    "Sad",
+    "Surprised"
   ],
   "eye_count": 2,
   "mouth_count": 1,
-  "skin_quads": 2316,
-  "total_quads": 5580,
+  "skin_quads": 2323,
+  "total_quads": 5587,
+  "core_quad_fraction": 1.0,
+  "hair_triangles": 3568,
   "quad_fraction": 1.0,
   "sockets": {
     "neck_16v": {
@@ -29,13 +53,6 @@
       "mate": "TotalHead.Skin",
       "vertex_count": 16,
       "skin_vertex_indices": [
-        2322,
-        2323,
-        2324,
-        2325,
-        2326,
-        2327,
-        2328,
         2329,
         2330,
         2331,
@@ -44,7 +61,14 @@
         2334,
         2335,
         2336,
-        2337
+        2337,
+        2338,
+        2339,
+        2340,
+        2341,
+        2342,
+        2343,
+        2344
       ],
       "coords_canonical_xyz": [
         [
@@ -128,21 +152,160 @@
           -0.949137
         ]
       ]
+    },
+    "scalp": {
+      "owner": "TotalHead.Skin",
+      "mate": "TotalHead.Hair",
+      "center_canonical_xyz": [
+        0.0,
+        -0.00506,
+        0.104191
+      ],
+      "radii_canonical_xyz": [
+        0.518696,
+        0.778067,
+        0.847624
+      ],
+      "hairline_ring_count": 24,
+      "hairline_ring_canonical_xyz": [
+        [
+          0.0,
+          -0.661219,
+          0.420932
+        ],
+        [
+          0.139892,
+          -0.644073,
+          0.416059
+        ],
+        [
+          0.209857,
+          -0.624868,
+          0.411617
+        ],
+        [
+          0.354524,
+          -0.550891,
+          0.395924
+        ],
+        [
+          0.483138,
+          -0.388262,
+          0.413091
+        ],
+        [
+          0.517799,
+          -0.333435,
+          0.313371
+        ],
+        [
+          0.504737,
+          -0.038981,
+          0.700459
+        ],
+        [
+          0.514693,
+          0.308391,
+          0.659314
+        ],
+        [
+          0.491363,
+          0.540238,
+          0.511659
+        ],
+        [
+          0.42243,
+          0.640761,
+          0.404296
+        ],
+        [
+          0.257449,
+          0.720919,
+          0.410015
+        ],
+        [
+          0.172352,
+          0.743261,
+          0.408366
+        ],
+        [
+          0.0,
+          0.761825,
+          0.405624
+        ],
+        [
+          -0.172352,
+          0.743261,
+          0.408366
+        ],
+        [
+          -0.257449,
+          0.720919,
+          0.410015
+        ],
+        [
+          -0.42243,
+          0.640761,
+          0.404296
+        ],
+        [
+          -0.491363,
+          0.540238,
+          0.511659
+        ],
+        [
+          -0.514693,
+          0.308391,
+          0.659314
+        ],
+        [
+          -0.504737,
+          -0.038981,
+          0.700459
+        ],
+        [
+          -0.517799,
+          -0.333435,
+          0.313371
+        ],
+        [
+          -0.483138,
+          -0.388262,
+          0.413091
+        ],
+        [
+          -0.354524,
+          -0.550891,
+          0.395924
+        ],
+        [
+          -0.209857,
+          -0.624868,
+          0.411617
+        ],
+        [
+          -0.139892,
+          -0.644073,
+          0.416059
+        ]
+      ]
     }
   },
   "roundtrip_passed": true,
-  "engine_status": "pending",
+  "engine_status": "verified",
+  "verified_engine": "UnrealEngine-5.9.0",
   "sha256": {
-    "head.blend": "23b8ae9ec06182e7735b92cb17b5243f4b1878a09abc54269b22741ca5e232a3",
-    "head.glb": "223990bf8b072481bc2666ec33654d9a6be1b9d13d1970583f89806a03e7bb7a",
-    "report.json": "680e32deec4e4242340f0d4f21b6dd0554dc108fbc7c2028cec502f8e4867f88",
-    "Skin.png": "d3ecc39d22bad2a3b6eafc83066f930c992b430ef73d79c146f5970621e362fa",
-    "FaceSDF_Map.png": "0cd1f8e767fb22d6e55cbf04dee82e269764e9b1dacecd6d315b307468987b1a",
-    "ILM_Mask_Map.png": "3214ac140fd9d44716d1278185e882e37687b915b094385b97233d098d5521c0",
+    "head.blend": "997d1e1b16bab972a6dce8c4789ef90199735b183a15e52e9eddda74f91286a4",
+    "head.glb": "f227c8615265abd5590fa294134f15b8acbe010df59cbbf63043a505e9fa81e7",
+    "report.json": "8e7325763e5b0952f50c86b1d5ab1c917227115221d4e28576bc7cf2b892c20a",
+    "Skin.png": "6e54c4018d583c6b8b5d83936cc32508601a2a12cae6d2eb595e3c439c20f828",
+    "FaceSDF_Map.png": "217a7a4d68487dfcf46c7ebb0def9c20afed2ae174050c86db47b44875f404a2",
+    "ILM_Mask_Map.png": "dbf5477ba86993e296d6d2faed1fc0533609c4f4d051284f1f07aefdff8615f8",
     "Eye_L.png": "ce95443dbf1a61d8a7e4359efee44e2ab37bff3a59e3a8171c549f8c6b67b35b",
     "Eye_R.png": "7e8b9e8a66e1fcc5be97cda07b04029e6681dd1dca094e9deb3deac66415a6d9",
     "Eyebrow_Eyelash.png": "24fc37f812a03748bb308ae114d1b7c40194232142f36d8a5aeff974bb363fc0",
     "Oral.png": "2bf705ccbfdb8f81389f05059c7e96ba53ee77b1e8403ae89af8b4f7b50271dc",
-    "bindings.json": "4f5e7fcea341d47f2ce5b486d42bb26a8e06f4d503265d2c58b504bf954f1eca"
+    "Hair.png": "8db50d3baf5fca826b9dd858b38ae6b7e513357a069ee82c31aa9069bac755f8",
+    "bindings.json": "1fdf25a3abdbede4bf88222bd9fe65449cdf7fb3b39f087e516893acd42023d6"
   }
 }

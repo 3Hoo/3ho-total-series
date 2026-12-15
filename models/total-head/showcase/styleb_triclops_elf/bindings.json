@@ -10,11 +10,21 @@
     "LookLeft",
     "LookRight",
     "LookUp",
-    "LookDown"
+    "LookDown",
+    "Viseme_A",
+    "Viseme_I",
+    "Viseme_U",
+    "Viseme_E",
+    "Viseme_O",
+    "Angry",
+    "Sad",
+    "Surprised"
   ],
   "bones": [
-    "Neck",
-    "Head"
+    "neck",
+    "head",
+    "eye.L",
+    "eye.R"
   ],
   "blend": "TotalHead custom properties drive shape keys and trigonometric gaze/center-blink correctives; Blender Standard view transform.",
   "glb": "Apply matching morph names across meshes. For each gaze axis use trigonometric weights; CenterBlink_Fix = min(Blink_L, Blink_R) when present.",
@@ -38,7 +48,7 @@
   "correctives": {
     "LidArc_L": "4*Blink_L*(1-Blink_L)",
     "LidArc_R": "4*Blink_R*(1-Blink_R)",
-    "CenterBlink_Fix": "-min(Blink_L, Blink_R)"
+    "CenterBlink_Fix": "+min(Blink_L, Blink_R)"
   },
   "textures": {
     "Skin.png": "sRGB",
@@ -51,5 +61,17 @@
   },
   "shadow": "FaceSDF_Map R for +X, G for -X; multiply linear albedo by mix(1, [0.62,0.52,0.64], ILM.R*(1-smoothstep(-.025,.025,threshold-abs(azimuth_deg)/180)))",
   "materials": "KHR_materials_unlit",
-  "engine_status": "pending"
+  "unreal_npr": {
+    "shading_model": "MSM_Unlit",
+    "recompute_normals": false,
+    "sdf_srgb": false,
+    "sdf_compression": "TC_Masks",
+    "ilm_srgb": false,
+    "ilm_compression": "TC_Masks",
+    "hair_two_sided": true,
+    "hair_custom_stencil": 2,
+    "brow_through_hair_max_depth_cm": 6.0
+  },
+  "engine_status": "verified",
+  "verified_engine": "UnrealEngine-5.9.0"
 }

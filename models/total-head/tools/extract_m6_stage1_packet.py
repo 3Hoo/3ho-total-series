@@ -69,10 +69,119 @@ def _compute_vertex_normals(v: np.ndarray, f: np.ndarray) -> np.ndarray:
     return (vn / np.maximum(nrm, 1e-12)).astype(np.float32)
 
 
-def _clean_and_decimate_highpoly(glb_path: Path, target_faces: int = 120000) -> tuple[np.ndarray, np.ndarray]:
-    """Keep main shell, seal micro pinholes via MeshLib, and decimate cleanly to ~120k triangles."""
-    from meshlib import mrmeshpy as mm
-    from meshlib import mrmeshnumpy as mn
+def _find_view_image(view_dir: Path, slot_name: str, preferred_prefix: str) -> Path:
+    patterns = (
+        f"{preferred_prefix}_{slot_name}_*.png",
+        f"{preferred_prefix}_{slot_name}.png",
+        f"*_{slot_name}_*.png",
+        f"*_{slot_name}.png",
+        f"{slot_name}_*.png",
+        f"{slot_name}.png",
+        f"*{slot_name}*.png",
+    )
+    hits = {p for pat in patterns for p in view_dir.glob(pat) if p.is_file()}
+    if hits:
+        return max(hits, key=lambda p: p.stat().st_mtime)
+    raise FileNotFoundError(f"Could not find {slot_name!r} view PNG in {view_dir}")
+
+
+def _blender_clean_and_decimate(
+    v_bl: np.ndarray,
+    f_bl: np.ndarray,
+    target_faces: int,
+    blender_bin: Path = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"),
+) -> tuple[np.ndarray, np.ndarray]:
+    import os
+    import subprocess
+    import tempfile
+
+    with tempfile.TemporaryDirectory(prefix="th_stage1_dec_") as tmp:
+        tmp_dir = Path(tmp)
+        in_npz = tmp_dir / "in.npz"
+        out_npz = tmp_dir / "out.npz"
+        script = tmp_dir / "clean_decimate.py"
+        np.savez(in_npz, v=v_bl.astype(np.float32), f=f_bl.astype(np.int32))
+        script.write_text(
+            "\n".join(
+                [
+                    "import sys, bpy, bmesh",
+                    "import numpy as np",
+                    "in_p, out_p, target_s = sys.argv[sys.argv.index('--') + 1:]",
+                    "target_f = int(target_s)",
+                    "with np.load(in_p) as d:",
+                    "    v = d['v']; f = d['f']",
+                    "bpy.ops.wm.read_factory_settings(use_empty=True)",
+                    "me = bpy.data.meshes.new('hp')",
+                    "me.from_pydata(v.tolist(), [], f.tolist())",
+                    "me.update()",
+                    "bm = bmesh.new()",
+                    "bm.from_mesh(me)",
+                    "bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)",
+                    "bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=80)",
+                    "bmesh.ops.triangulate(bm, faces=bm.faces)",
+                    "bm.to_mesh(me)",
+                    "bm.free()",
+                    "obj = bpy.data.objects.new('hp', me)",
+                    "bpy.context.collection.objects.link(obj)",
+                    "cur_f = len(me.polygons)",
+                    "if cur_f > target_f:",
+                    "    mod = obj.modifiers.new('Dec', 'DECIMATE')",
+                    "    mod.decimate_type = 'COLLAPSE'",
+                    "    mod.ratio = max(0.01, float(target_f) / float(cur_f))",
+                    "    mod.use_collapse_triangulate = True",
+                    "    deps = bpy.context.evaluated_depsgraph_get()",
+                    "    ev = obj.evaluated_get(deps)",
+                    "    me_out = ev.to_mesh()",
+                    "else:",
+                    "    me_out = me",
+                    "me_out.calc_loop_triangles()",
+                    "vo = np.empty(len(me_out.vertices) * 3, dtype=np.float32)",
+                    "me_out.vertices.foreach_get('co', vo)",
+                    "vo = vo.reshape(-1, 3)",
+                    "fo = np.array([t.vertices[:] for t in me_out.loop_triangles], dtype=np.int32)",
+                    "np.savez(out_p, v=vo, f=fo)",
+                ]
+            ),
+            encoding="utf-8",
+        )
+        env = dict(
+            os.environ,
+            BLENDER_USER_RESOURCES=str(tmp_dir / "bl_user"),
+            BLENDER_USER_EXTENSIONS=str(tmp_dir / "bl_user/extensions"),
+        )
+        subprocess.run(
+            [
+                str(blender_bin),
+                "-b",
+                "--factory-startup",
+                "--disable-autoexec",
+                "--python-exit-code",
+                "1",
+                "-P",
+                str(script),
+                "--",
+                str(in_npz),
+                str(out_npz),
+                str(int(target_faces)),
+            ],
+            env=env,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        with np.load(out_npz) as out_d:
+            v_out = np.array(out_d["v"], dtype=np.float32)
+            f_out = np.array(out_d["f"], dtype=np.int32)
+    return v_out, f_out
+
+
+def _clean_and_decimate_highpoly(
+    glb_path: Path,
+    target_faces: int = 120000,
+    *,
+    allow_meshlib: bool = False,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Keep main shell, seal micro pinholes, and decimate cleanly via process-isolated Blender (MeshLib opt-in)."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
 
@@ -80,7 +189,6 @@ def _clean_and_decimate_highpoly(glb_path: Path, target_faces: int = 120000) -> 
     v = np.asarray(tm.vertices, dtype=np.float32)
     f = np.asarray(tm.faces, dtype=np.int32)
 
-    # Keep dominant connected shell
     rows = np.concatenate([f[:, 0], f[:, 1], f[:, 2]])
     cols = np.concatenate([f[:, 1], f[:, 2], f[:, 0]])
     adj = coo_matrix((np.ones(len(rows), dtype=np.uint8), (rows, cols)), shape=(len(v), len(v)))
@@ -95,14 +203,20 @@ def _clean_and_decimate_highpoly(glb_path: Path, target_faces: int = 120000) -> 
     v_bl = np.stack([vb[:, 0], -vb[:, 2], vb[:, 1]], axis=1).astype(np.float32)
     f_bl = np.asarray(sub.faces, dtype=np.int32)
 
+    if not allow_meshlib:
+        v_out, f_out = _blender_clean_and_decimate(v_bl, f_bl, target_faces=target_faces)
+        print(f"[M6-Extract] Blender clean+decimate: V={len(v_out):,}, F={len(f_out):,}")
+        return v_out, f_out
+
+    from meshlib import mrmeshpy as mm
+    from meshlib import mrmeshnumpy as mn
+
     mesh = mn.meshFromFacesVerts(f_bl, v_bl)
-    # Seal tiny surface-nets pinholes while leaving any large open neck hole intact
     holes = mesh.topology.findHoleRepresentiveEdges()
     filled = 0
     for e in holes:
         fill_params = mm.FillHoleParams()
         fill_params.metric = mm.getUniversalMetric(mesh)
-        # Only fill small pinholes (< 64 boundary edges), not the bottom neck opening
         loop_len = 0
         cur = e
         while loop_len < 120:
@@ -133,14 +247,19 @@ def _clean_and_decimate_highpoly(glb_path: Path, target_faces: int = 120000) -> 
 def _normalize_to_mint_canonical(
     v_raw: np.ndarray,
     f_raw: np.ndarray,
-    mint_dir: Path,
+    mint_dir: Path | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
-    """Normalize Stage-1 high-poly into TotalHead canonical [-1, 1]^3 and align bottom collar to TotalBody 16-vertex neck ring."""
-    cat = json.loads((mint_dir / "catalog.json").read_text(encoding="utf-8"))
-    master = np.load(mint_dir / "master.npz")
-    V0 = master["V0"]
-    ring_order = np.array(cat["sockets"][0]["ring_order"], dtype=np.int32)
-    neck_ring_target = V0[ring_order].astype(np.float32)  # [16, 3], z_mean ≈ -0.9376, y_mean ≈ +0.1135
+    """Normalize Stage-1 high-poly into TotalHead canonical [-1, 1]^3 aligned to the 16-vertex neck ring."""
+    if mint_dir is not None and (Path(mint_dir) / "catalog.json").is_file() and (Path(mint_dir) / "master.npz").is_file():
+        cat = json.loads((Path(mint_dir) / "catalog.json").read_text(encoding="utf-8"))
+        with np.load(Path(mint_dir) / "master.npz") as master:
+            V0 = np.array(master["V0"])
+        ring_order = np.array(cat["sockets"][0]["ring_order"], dtype=np.int32)
+        neck_ring_target = V0[ring_order].astype(np.float32)
+    else:
+        from total_core.sockets import CANONICAL_NECK_SOCKET_16V
+
+        neck_ring_target = np.asarray(CANONICAL_NECK_SOCKET_16V, dtype=np.float32)
 
     v = v_raw.copy()
     # Center X symmetry on upper head
@@ -323,12 +442,22 @@ def extract_stage1_packet(
     stage1_glb: Path,
     views_v2_dir: Path,
     views_v3_dir: Path,
-    mint_dir: Path,
-    out_dir: Path,
+    mint_dir: Path | None = None,
+    out_dir: Path | None = None,
     sample_id: str = "styleb_anime_v3",
-    pipeline_tag: str = "ph3_2pass->trellis2_mv->cumesh_dc_quad->direct3d_v3_1.1_mv",
+    pipeline_tag: str | None = None,
     vlm_landmarks_path: Path | None = None,
+    *,
+    allow_meshlib: bool = False,
 ) -> Path:
+    if out_dir is None:
+        raise ValueError("out_dir is required")
+    if pipeline_tag is None:
+        pipeline_tag = (
+            "ph3_2pass->trellis2_mv->meshlib_explicit->direct3d_v3_1.1_mv"
+            if allow_meshlib
+            else "ph3_2pass->trellis2_mv->blender_voxel_cleanroom->direct3d_v3_1.1_mv"
+        )
     out_dir.mkdir(parents=True, exist_ok=True)
     if vlm_landmarks_path is None and (out_dir / "vlm_landmarks.json").is_file():
         vlm_landmarks_path = out_dir / "vlm_landmarks.json"
@@ -337,7 +466,7 @@ def extract_stage1_packet(
         if vlm_landmarks_path is not None and vlm_landmarks_path.is_file()
         else None
     )
-    v_dec, f_dec = _clean_and_decimate_highpoly(stage1_glb, target_faces=120000)
+    v_dec, f_dec = _clean_and_decimate_highpoly(stage1_glb, target_faces=120000, allow_meshlib=allow_meshlib)
     hp_v, hp_f, neck_ring_3d, scale_m = _normalize_to_mint_canonical(v_dec, f_dec, mint_dir)
     hp_n = _compute_vertex_normals(hp_v, hp_f)
 
@@ -635,11 +764,12 @@ def extract_stage1_packet(
     jaw_r = jaw_l[:0:-1].copy(); jaw_r[:, 0] *= -1.0
     jawline_3d = np.concatenate([jaw_r, jaw_l], axis=0).astype(np.float32)  # [25, 3]
 
-    # 6. Orthographic 4-view alignment + 1024x1024 Pass-1 2D Anime Lash/Brow/Eye Palette Extraction!
-    v2_front = np.asarray(Image.open(views_v2_dir / "anime_v2_front_00001.png").convert("RGB"))
+    v2_front_path = _find_view_image(views_v2_dir, "front", "anime_v2")
+    v2_front = np.asarray(Image.open(v2_front_path).convert("RGB"))
     h_im, w_im = v2_front.shape[:2]
 
     ortho_rgb_list, ortho_alpha_list, ortho_bounds_list = [], [], []
+    v3_view_paths: dict[str, Path] = {}
     slot_axes = [
         ("front", 0, +1.0, 2),  # u -> +X, v_up -> +Z
         ("left",  1, +1.0, 2),  # camera at +X looking -X: right on image (+u) is +Y (back), up is +Z
@@ -648,7 +778,9 @@ def extract_stage1_packet(
     ]
     front_px_map = None
     for s_name, ax_u, sign_u, ax_v in slot_axes:
-        im3 = Image.open(views_v3_dir / f"anime_v3_{s_name}_00001.png").convert("RGB")
+        v3_path = _find_view_image(views_v3_dir, s_name, "anime_v3")
+        v3_view_paths[s_name] = v3_path
+        im3 = Image.open(v3_path).convert("RGB")
         arr3 = np.asarray(im3, dtype=np.float32)
         fg = arr3.max(axis=-1) > 38.0
         ys_fg, xs_fg = np.where(fg)
@@ -838,7 +970,7 @@ def extract_stage1_packet(
         "schema": STAGE1_HIGHPOLY_M6_SCHEMA_V1,
         "run_id": f"m6_{sample_id}",
         "sample_id": sample_id,
-        "image_sha256": _sha256_file(views_v2_dir / "anime_v2_front_00001.png"),
+        "image_sha256": _sha256_file(v2_front_path),
         "stage1_glb_sha256": _sha256_file(stage1_glb),
         "stage1_glb_path": str(stage1_glb),
         "stage1_pipeline": pipeline_tag,
@@ -847,7 +979,7 @@ def extract_stage1_packet(
         "symmetric_x": True,
         "ortho_view_order": ["front", "left", "back", "right"],
         "ortho_view_files_1024": {
-            s: str(views_v3_dir / f"anime_v3_{s}_00001.png")
+            s: str(v3_view_paths[s])
             for s in ["front", "left", "back", "right"]
         },
     }
@@ -949,9 +1081,10 @@ def main() -> None:
     )
     ap.add_argument("--views-v2", type=Path, default=REPO_ROOT / "runs/m6_highpoly_mv_bench/views_anime_v2")
     ap.add_argument("--views-v3", type=Path, default=REPO_ROOT / "runs/m6_highpoly_mv_bench/views_anime_v3")
-    ap.add_argument("--mint-dir", type=Path, default=REPO_ROOT / "runs/masters_v1/mint_v1")
+    ap.add_argument("--mint-dir", type=Path, default=None)
     ap.add_argument("--out-dir", type=Path, default=REPO_ROOT / "runs/m6_stage1_packets/styleb_anime_v3")
     ap.add_argument("--sample-id", type=str, default="styleb_anime_v3")
+    ap.add_argument("--allow-meshlib", action="store_true")
     args = ap.parse_args()
 
     glb = args.stage1_glb
@@ -959,7 +1092,15 @@ def main() -> None:
         fallback = REPO_ROOT / "runs/m6_highpoly_mv_bench/direct3d_v3_1_1_native/m6_anime_v3_d3v11_1024_clean.glb"
         if fallback.is_file():
             glb = fallback
-    extract_stage1_packet(glb, args.views_v2, args.views_v3, args.mint_dir, args.out_dir, sample_id=args.sample_id)
+    extract_stage1_packet(
+        glb,
+        args.views_v2,
+        args.views_v3,
+        args.mint_dir,
+        args.out_dir,
+        sample_id=args.sample_id,
+        allow_meshlib=args.allow_meshlib,
+    )
 
 
 if __name__ == "__main__":

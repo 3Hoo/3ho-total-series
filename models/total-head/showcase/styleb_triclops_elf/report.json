@@ -1,14 +1,175 @@
 {
   "schema": "total.head.stage2_m7_report/1",
   "passed": true,
-  "engine_status": "pending",
+  "engine_status": "verified",
+  "verified_engine": "UnrealEngine-5.9.0",
   "eye_count": 3,
   "mouth_count": 1,
-  "skin_quads": 2525,
-  "total_quads": 6909,
+  "channels": [
+    "Blink_L",
+    "Blink_R",
+    "JawOpen",
+    "Smile_L",
+    "Smile_R",
+    "BrowUp",
+    "LookLeft",
+    "LookRight",
+    "LookUp",
+    "LookDown",
+    "Viseme_A",
+    "Viseme_I",
+    "Viseme_U",
+    "Viseme_E",
+    "Viseme_O",
+    "Angry",
+    "Sad",
+    "Surprised"
+  ],
+  "hair_mode": "none",
+  "skin_quads": 2460,
+  "total_quads": 6844,
+  "hair_triangles": 0,
   "quad_fraction": 1.0,
+  "scalp_socket": {
+    "owner": "TotalHead.Skin",
+    "mate": "TotalHead.Hair",
+    "center_canonical_xyz": [
+      0.0,
+      -0.006271,
+      0.106515
+    ],
+    "radii_canonical_xyz": [
+      0.518433,
+      0.779614,
+      0.845656
+    ],
+    "hairline_ring_count": 24,
+    "hairline_ring_canonical_xyz": [
+      [
+        0.0,
+        -0.671632,
+        0.350788
+      ],
+      [
+        0.072207,
+        -0.668116,
+        0.338132
+      ],
+      [
+        0.221019,
+        -0.615642,
+        0.438162
+      ],
+      [
+        0.332549,
+        -0.570009,
+        0.362499
+      ],
+      [
+        0.499699,
+        -0.367743,
+        0.353184
+      ],
+      [
+        0.496515,
+        -0.344472,
+        0.456742
+      ],
+      [
+        0.50249,
+        -0.215653,
+        0.626466
+      ],
+      [
+        0.488886,
+        0.297398,
+        0.701267
+      ],
+      [
+        0.511662,
+        0.483772,
+        0.54369
+      ],
+      [
+        0.432368,
+        0.630667,
+        0.420318
+      ],
+      [
+        0.237489,
+        0.718172,
+        0.456959
+      ],
+      [
+        0.119517,
+        0.754388,
+        0.394707
+      ],
+      [
+        0.0,
+        0.762764,
+        0.398183
+      ],
+      [
+        -0.119517,
+        0.754388,
+        0.394707
+      ],
+      [
+        -0.237489,
+        0.718172,
+        0.456959
+      ],
+      [
+        -0.432368,
+        0.630667,
+        0.420318
+      ],
+      [
+        -0.511662,
+        0.483772,
+        0.54369
+      ],
+      [
+        -0.488886,
+        0.297398,
+        0.701267
+      ],
+      [
+        -0.50249,
+        -0.215653,
+        0.626466
+      ],
+      [
+        -0.496515,
+        -0.344472,
+        0.456742
+      ],
+      [
+        -0.499699,
+        -0.367743,
+        0.353184
+      ],
+      [
+        -0.332549,
+        -0.570009,
+        0.362499
+      ],
+      [
+        -0.221019,
+        -0.615642,
+        0.438162
+      ],
+      [
+        -0.072207,
+        -0.668116,
+        0.338132
+      ]
+    ]
+  },
+  "hair": null,
   "gates": {
-    "zero_master_reuse": true,
+    "zero_template_reuse": true,
     "all_quads": true,
     "surface_p95": true,
     "ear_helix_fidelity": true,
@@ -19,36 +180,36 @@
     "glb_roundtrip": true
   },
   "surface": {
-    "mean_mm": 0.3564965622069854,
-    "p95_mm": 0.8594011605863748,
-    "p95_over_D": 0.0039059823177346746,
-    "ear_helix_mean_mm": 0.07329326122999191,
-    "ear_helix_max_mm": 0.252071738243103
+    "mean_mm": 0.36198179710172457,
+    "p95_mm": 0.9318112229287363,
+    "p95_over_D": 0.004235086391718414,
+    "ear_helix_mean_mm": 0.09256906062364578,
+    "ear_helix_max_mm": 0.3408423662185669
   },
   "uv": {
-    "td_front": 0.25767425289114204,
-    "td_back": 0.18405303229839595,
+    "td_front": 0.2641703867118774,
+    "td_back": 0.1886931320849348,
     "hero_scale": 1.4,
     "new_uv_flips": 0,
     "overlaps": 0,
-    "seam_edges": 311,
-    "posterior_edges": 22,
+    "seam_edges": 325,
+    "posterior_edges": 31,
     "chart_count": 7,
     "methods": {
-      "MINIMUM_STRETCH": 1,
-      "CONFORMAL": 6
+      "MINIMUM_STRETCH": 3,
+      "CONFORMAL": 4
     },
     "gutter": 0.003,
-    "occupied_area": 0.3828601305387443
+    "occupied_area": 0.4011509195642501
   },
   "bake": {
     "FaceSDF": {
       "directions_per_side": 91,
-      "sculpt_skin_triangles": 80800,
-      "sample_vertices": 40597,
+      "sculpt_skin_triangles": 78720,
+      "sample_vertices": 39557,
       "raw_off_to_on_transitions": [
-        17825,
-        17828
+        18285,
+        18277
       ],
       "sweep": "Embree horizontal ±X from -Y, integrated visibility / pi",
       "monotonic_violations": 0,
@@ -59,25 +220,25 @@
     },
     "projection": {
       "view_samples": [
-        13897,
-        13403,
-        9632,
-        13419
+        11941,
+        13003,
+        9572,
+        12820
       ],
       "median_rgb": [
-        203.7685051777032,
-        184.98225857246317,
-        176.0
+        204.70798188002965,
+        186.53575326577547,
+        178.16953432843366
       ],
-      "fallback_samples": 8378,
-      "samples": 40597,
-      "max_exterior_luma_deviation": 0.08447294117647042
+      "fallback_samples": 9157,
+      "samples": 39557,
+      "max_exterior_luma_deviation": 0.0870101960784313
     }
   },
   "blend": {
     "parts": {
       "Skin": {
-        "quads": 2525,
+        "quads": 2460,
         "nonmanifold": 0,
         "boundary": 100
       },
@@ -102,18 +263,40 @@
         "boundary": 320
       }
     },
-    "poses": 62,
-    "max_pose_drift_mm": 1.1776598246234522e-05,
+    "channels": [
+      "Blink_L",
+      "Blink_R",
+      "JawOpen",
+      "Smile_L",
+      "Smile_R",
+      "BrowUp",
+      "LookLeft",
+      "LookRight",
+      "LookUp",
+      "LookDown",
+      "Viseme_A",
+      "Viseme_I",
+      "Viseme_U",
+      "Viseme_E",
+      "Viseme_O",
+      "Angry",
+      "Sad",
+      "Surprised"
+    ],
+    "poses": 81,
+    "head_turn_poses": 0,
+    "max_pose_drift_mm": 1.684084235290883e-05,
     "max_neck_mm": 6.594441115383533e-05,
     "degenerate": 0,
     "nonmanifold": 0,
-    "custom_normal_min_dot": 0.9999266543953873,
-    "contacts": {}
+    "custom_normal_min_dot": 0.9999868867056437,
+    "contacts": {},
+    "hair_forbidden_contacts": {}
   },
   "glb": {
     "parts": {
       "Skin": {
-        "quads": 2525,
+        "quads": 2460,
         "nonmanifold": 0,
         "boundary": 100
       },
@@ -138,12 +321,44 @@
         "boundary": 320
       }
     },
-    "poses": 62,
-    "max_pose_drift_mm": 2.5186807116712334e-05,
+    "channels": [
+      "Blink_L",
+      "Blink_R",
+      "JawOpen",
+      "Smile_L",
+      "Smile_R",
+      "BrowUp",
+      "LookLeft",
+      "LookRight",
+      "LookUp",
+      "LookDown",
+      "Viseme_A",
+      "Viseme_I",
+      "Viseme_U",
+      "Viseme_E",
+      "Viseme_O",
+      "Angry",
+      "Sad",
+      "Surprised"
+    ],
+    "poses": 81,
+    "head_turn_poses": 0,
+    "max_pose_drift_mm": 2.6736412123302376e-05,
     "max_neck_mm": 6.266111481713945e-05,
     "degenerate": 0,
     "nonmanifold": 0,
-    "custom_normal_min_dot": 0.9999238583461959,
-    "contacts": {}
+    "custom_normal_min_dot": 0.999986994928361,
+    "contacts": {},
+    "hair_forbidden_contacts": {}
+  },
+  "ue59_verify": {
+    "passed": true,
+    "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+    "imported_morph_count": 19,
+    "sheets": {
+      "azimuth": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-head\\runs\\t5_e2e\\styleb_triclops_elf\\ue59_azimuth_sweep.png",
+      "morphs": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-head\\runs\\t5_e2e\\styleb_triclops_elf\\ue59_morph_18ch_sheet.png",
+      "hair_and_turns": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-head\\runs\\t5_e2e\\styleb_triclops_elf\\ue59_hair_and_headturn_sheet.png"
+    }
   }
 }

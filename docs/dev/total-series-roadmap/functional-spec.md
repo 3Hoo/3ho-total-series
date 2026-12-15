@@ -13,7 +13,7 @@
 ## 원하는 동작
 
 ### 0. 최우선 기준선 (`TotalHead` 우선 완결 원칙)
-`TotalHead` 무마스터 올쿼드 파이프라인(`M0–M7` 로컬 E2E 검증 완료)을 시리즈의 최우선 기준 모듈로 고정한다. 신규 공용 코어(`total-core`) 승격과 `TotalProp` / `TotalBody` / `TotalCloth` 확장을 진행하되, **`TotalHead`의 원화 1장 → Stage 0–3 단일 CLI 체이닝(다중 홀드아웃 검증)과 Unreal Engine 5.7+ 실에디터 룩뎁(`engine_status="verified"`) 마감**을 시리즈 최우선 완성 축으로 유지한다.
+`TotalHead` 무마스터 올쿼드 파이프라인(`M0–M7` 로컬 E2E 검증 완료)을 시리즈의 최우선 기준 모듈로 고정한다. **`TotalHead`의 18채널 절차적 표정(기준 10채널 + `Viseme_A/I/U/E/O` + `Angry/Sad/Surprised`), `scalp` 소켓 기반 3모드 분리 `Hair` 슬롯(`auto_hairdeck` / `external_glb` / `none`, `Skin` 병합 엄금), 원화 1장 → Stage 0–3 상용 클린 단일 CLI 체이닝, 그리고 Unreal Engine 5.9 (`C:\UE\UE_5.9`) 실 D3D12/MCP 라이브 검증(`engine_status="verified"`) 마감**을 시리즈 최우선 완성 축으로 수행한다.
 
 ### 1. High / Mid-Poly 지오메트리 생성 (`total-3d` Geometry Core)
 - **Stage 0–1 (하이폴리 형상 복원)**:
@@ -34,7 +34,7 @@
 
 ### 3. Rig / Animation (`TotalMotion` — `SkinTokens` · Video 생성 · `MoCapAnything V2` · VLM 조정 · `Kimodo` · `RGBMoCap`)
 - **오토리깅 및 기구 바인딩**:
-  - `TotalHead`: 측지선 감쇠 10채널 표정·시선 리그 + `Neck = 1.0` 소켓 잠금.
+  - `TotalHead`: 측지선 감쇠 18채널 표정·시선 리그(`Blink_L/R`, `JawOpen`, `Smile_L/R`, `BrowUp`, `Look*`, `Viseme_A/I/U/E/O`, `Angry/Sad/Surprised` + `CenterBlink_Fix`) + `Neck = 1.0` 소켓 잠금 + 분리 `Hair` 슬롯 `HairGen_*` 체인(`head` 하위).
   - 강체 소품·경첩·메카: 원점 `(0, 0, 0)` 무웨이트 단일 `root` 본 하위 피벗 본에 `100% Rigid` 바인딩(`SOCKET_*` 그립/장착/접지 소켓, 다리 `IK`, 피스톤 양방향 `DAMPED_TRACK`).
   - 유기체·신규 메시 오토리깅: `SkinTokens`(`use_skeleton=false`, `use_transfer=true`, `use_postprocess=true`)로 자동 스켈레톤·스키닝을 생성하되, 2족 인간형만 `bone_names="ue5"`/`"mixamo"`를 쓰고 **비인간형 크리처·연성 소품은 반드시 `bone_names="articulated"`**로 본 트리와 후속 관절명 임베딩을 보존한다.
 - **비인간형·연성 소품 영상 구동 (`I2V → MoCapAnything V2`)**: 리깅된 3D 모델 자체의 `25°~40°` 3/4 Rest 렌더(단색 배경·고정 카메라·`≤301`프레임)를 첫 프레임으로 `video-gen-minimaxh3` I2V 클립을 생성하고, `BiRefNet` 알파 매팅 후 MIT 라이선스 `MoCapAnything V2`(대칭 반전 방지 `front="0,0,1"` 명시)로 회전 키프레임(`.bvh`/`.glb`)을 추출한다. 거대 메카·강체 기믹은 `"Read, not Tracked"` 위상·듀티사이클 독해 키잉을 적용한다.
@@ -55,7 +55,7 @@
 - **AC-03 (소켓 하드 잠금)**: 모듈 간 접합 소켓(`neck` `16`정점 링, `SOCKET_Ground`, `SOCKET_Grip`, `SOCKET_Hinge_*` 등)은 리토폴로지 및 전 가동 포즈에서 드리프트 `< 0.1 mm`(목표 `0.0 mm`)를 보장한다. (검증: `asset.json` 소켓 좌표 vs `.glb` 재임포트 좌표 비교)
 - **AC-04 (PBR/NPR 베이킹 & 품질 게이트)**: PBR 트랙(`TotalProp` 등)은 파츠 격리 베이킹 후 `review_sheet.py --check-pbr-maps --profile pbr-prop`를 통과하고, NPR 트랙(`TotalHead` 등)은 `FaceSDF_Map` 단조성 위반 `0`건과 가림 오염 `0`건을 통과한다. (검증: `review_sheet.py` CLI exit 0 + 자동 감사 리포트)
 - **AC-05 (가동 무충돌 & 2단 라운드트립)**: `.blend` 재열기 및 빈 씬 `.glb` 재임포트 후 필수 가동 포즈/액션 전 프레임에서 `clash_check.py` 기준 신규 타 본 교차 `0`건, 단일 `root` 본, `scale == (1, 1, 1)`을 충족한다. Unreal 실에디터 임포트 전에는 `engine_status="pending"`을 유지한다. (검증: `clash_check.py --step 1` exit 0 + `.glb` 라운드트립 테스트)
-- **AC-06 (`TotalHead` 단일 CLI & Unreal 마감)**: 원화 1장 입력으로 `TotalHead` Stage 0–3이 단일 CLI로 완주되고, Unreal Engine 5.7+ 실에디터에서 `bindings.json` 임포트·렌더 검증으로 `engine_status="verified"`를 달성한다. (검증: 다중 홀드아웃 E2E 실행 + Unreal MCP 룩뎁 실측)
+- **AC-06 (`TotalHead` 18채널·3모드 `Hair`·단일 CLI & UE 5.9 마감)**: `TotalHead`가 18채널 절차적 표정과 3모드 분리 `Hair` 슬롯(`auto_hairdeck` / `external_glb` / `none`)을 단일 CLI(`allow_meshlib=False`)로 출고하고, Unreal Engine 5.9 (`C:\UE\UE_5.9`) 실 D3D12 에디터에서 7방위 `FaceSDF_Map` 스윕·18채널 모프 시트·헤어+앞머리 눈썹 투과+고개 회전 렌더 검증으로 `engine_status="verified"` (`verified_engine="UnrealEngine-5.9.0"`)를 달성한다. (검증: 다중 캐릭터/모드 E2E 실행 + UE 5.9 실렌더 & MCP 실측)
 - **AC-07 (`TotalMotion` 모션 통합 게이트)**: `SkinTokens` + I2V + `MoCapAnything V2`, `Kimodo`, `RGBMoCap`(상용 허용 백엔드) 및 VLM 조정 후처리 루프가 전 프레임 `clash_check.py` `0`건, 접지 미끄러짐 억제, 루프 이음새 연속성을 충족한다. (검증: 모션 스트립 시트 + `clash_check.py` + `loop_check.py`)
 - **AC-08 (`total-pixel` HD-2D & 라이선스/품질 하한)**: `total-pixel` 출고물은 `FrameSet` 계약·`check_hd2d`·`--resample nearest` 검수를 통과하며, 전 시리즈의 3D 검증에 기본 도형 변형 대역 메시를 금지하고 모든 상용 출고 경로는 `MIT / Apache-2.0 / BSD / CC0 / 프로세스 격리 GPL-3.0` 라이선스 게이트를 충족한다. (검증: 라이선스 매니페스트 감사 + `check_hd2d` + 시각 시트 검수)
 
@@ -76,3 +76,4 @@
 
 ## 변경 이력
 - `2026-12-15`: `Total` 시리즈 전체 완성 마일스톤(① `TotalHead` 우선 완결 축, ② High/Mid-Poly, ③ UV/Texture/Material[`UltraTex`·`BakeForger`·Unreal 우선], ④ Rig/Animation[`SkinTokens`·Video I2V·`MoCapAnything V2`·VLM 조정·`Kimodo`·`RGBMoCap`], ⑤ Pixel/2D Art[`MOSS`/`Krea2`·`See-Through`·`Aseprite`·`Pixel Composer`])을 `3ho-docs-spec` 정식 ID 체계(`AC-01~08`, `NG-01~03`, `OQ-01~03`)로 통합 반영.
+- `2026-12-15` (T5 범위 확정): 사용자 승인에 따라 `TotalHead` (`T5`)에 18채널 표정(`Viseme_A/I/U/E/O` + `Angry/Sad/Surprised`), `scalp` 소켓 기반 3모드 분리 `Hair` 슬롯(`auto_hairdeck` / `external_glb` / `none`), 그리고 Unreal Engine 5.9 (`C:\UE\UE_5.9`) 실 D3D12/MCP 라이브 검증을 편입하고, `T7`을 `TotalEnv` 및 비인간형/특수 헤어 확장으로 축소.

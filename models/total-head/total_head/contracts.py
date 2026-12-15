@@ -107,6 +107,28 @@ EXPORT_CONTROL_TO_ID: Dict[str, int] = {name: i for i, name in enumerate(EXPORT_
 EXPR_TO_EXPORT_CHANNEL: Dict[str, str] = dict(zip(EXPR_CHANNELS, EXPORT_CONTROL_CHANNELS))
 EXPORT_TO_EXPR_CHANNEL: Dict[str, str] = dict(zip(EXPORT_CONTROL_CHANNELS, EXPR_CHANNELS))
 BASE_9_EXPORT_CHANNELS: Tuple[str, ...] = tuple(c for c in EXPORT_CONTROL_CHANNELS if c != "BrowUp")
+VISEME_CHANNELS_M7: Tuple[str, ...] = (
+    "Viseme_A",
+    "Viseme_I",
+    "Viseme_U",
+    "Viseme_E",
+    "Viseme_O",
+)
+EMOTION_CHANNELS_M7: Tuple[str, ...] = (
+    "Angry",
+    "Sad",
+    "Surprised",
+)
+EXPORT_CONTROL_CHANNELS_M7_18: Tuple[str, ...] = (
+    *EXPORT_CONTROL_CHANNELS,
+    *VISEME_CHANNELS_M7,
+    *EMOTION_CHANNELS_M7,
+)
+EXPORT_CONTROL_M7_18_TO_ID: Dict[str, int] = {
+    name: i for i, name in enumerate(EXPORT_CONTROL_CHANNELS_M7_18)
+}
+HAIR_MODES: Tuple[str, ...] = ("auto_hairdeck", "external_glb", "none")
+HAIR_SLOT_NAME = "Hair"
 
 TOTAL_SERIES_DOMAINS: Tuple[str, ...] = (
     "TotalHead",
