@@ -6,7 +6,7 @@
 ## 영향받는 사용자와 시스템
 - **사용자**: 3D/테크니컬 아티스트(TA), 게임 개발자, 자동화 에이전트 Hub(`hdrwf` / `pi`).
 - **시스템/모듈**:
-  - **1계층 매체 라우터 및 워크플로 스킬 (본 리포 `skills/` 내장)**: `total-3d`, `total-pixel`, `total-vfx`, `total-comfy`, 공용 검수·환경 탐지(`shared/`).
+  - **1계층 매체 라우터 및 워크플로 스킬 (본 리포 `skills/` 내장)**: `total-board`(매체 공통 Unreal Canvas 보드 및 `canvas/` 내장 템플릿), `total-3d`, `total-pixel`(내장 `pixel-composer/` 포함), `total-vfx`, `total-comfy`, 공용 검수·환경 탐지(`shared/`).
   - **2계층 생성·기하·프리뷰·모션 솔버**: 공용 코어(`total-core`), 경량 Stage 4 프리뷰어(`total-preview`), 도메인 모듈(`TotalHead`, `TotalProp`, `TotalBody`, `TotalCloth`, `TotalHair`, `TotalEnv`, `TotalMotion`).
   - **런타임 위성 플러그인 및 외부 경계**: 위성 리포(`3Hoo/3HoComfyCustomNodes` 핀 설치, `3Hoo/3ho-blender-extensions` 선택 뷰포트 리토포), 로컬 ComfyUI 또는 클라우드 API 커넥터, 독립 실행 **Unreal Canvas (MCP)**, 헤드리스 Blender 5.2, 프로세스 격리 Safe Rust `port-quadloom` CLI, `NVIDIA MotionBricks` / `Kimodo` / `toyxyz RGBMoCap`, `Aseprite` / `Pixel Composer`, Unreal Engine 5.9+ / UE6 에디터.
 

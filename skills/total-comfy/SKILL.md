@@ -7,6 +7,8 @@ description: Use bundled ComfyUI workflows for image generation/editing, pixel a
 
 Use this skill's [workflow catalog](samples.md) to select a tool for the user's task, then read only its `workflows/<name>.md`. Workflow JSON and documentation live together here; do not use `3HO_COMFY_WORKFLOW`.
 
+For asset production, follow [total-board](../total-board/SKILL.md). Reuse the caller's asset and board context; link verified outputs to their workflow and input versions. Skip board work for setup, diagnostics, workflow editing and unrelated one-off runs.
+
 ## Call a workflow
 
 Resolve scripts relative to this SKILL.md, not the caller's working directory. In PowerShell:
@@ -40,7 +42,7 @@ Pick a `3d-gen-*` graph, inspect the coarse GLB against its references, then cho
 
 ## Execution boundaries
 
-Proceed with requested local work without a separate approval ceremony. Ask only about ambiguous required inputs or consequential choices.
+Proceed with requested local work within the calling pipeline's review policy. Do not add a separate approval step. Ask only about ambiguous required inputs or consequential choices.
 Missing documentation alone is not a blocker if the contract is clear from the graph; never guess ambiguous semantics.
 
 Check graph wiring and selected branch dependencies. For IMAGE/MASK pairs from one LoadImage, set the main image to an RGBA PNG, not the mask variable.

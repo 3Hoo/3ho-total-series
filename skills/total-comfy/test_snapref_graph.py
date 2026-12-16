@@ -17,7 +17,7 @@ class SnapRefGraphTests(unittest.TestCase):
     def setUp(self):
         self.graph = json.loads(WORKFLOW.read_text(encoding="utf-8"))
 
-    def test_refboard_discovers_prompt_options_and_all_four_inputs(self):
+    def test_describe_workflow_discovers_prompt_options_and_all_four_inputs(self):
         report = run_workflow.inspect_ui_variables(self.graph, WORKFLOW)
         self.assertFalse(report["orphan_gets"] or report["unused_sets"])
         public = {"prompt", "seed", "width", "height", "savepath", "ref_count", "strength", "fidelity",

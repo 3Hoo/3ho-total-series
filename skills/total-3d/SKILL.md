@@ -6,7 +6,7 @@ description: 유저의 요청(텍스트 아이디어~완성 컨셉)으로부터 
 # 공통 규약 및 진입점
 - 공용 용어, 실행 자율성, 공용 시각 비평 루프(`L1→L4`, Max 3 Pass), UE 5.8→UE6 폴더 구조, 재사용 규칙: **[COMMON.md](../COMMON.md)**
 - 공용 원자 모듈 인덱스: **[modules/INDEX.md](modules/INDEX.md)** | 재사용 베이스·템플릿: **[samples/INDEX.md](samples/INDEX.md)**
-- **Unreal Canvas (독립 실행 + MCP) 감독 UX 및 내장 Script 노드 템플릿**: **[modules/unreal-canvas-stages.md](modules/unreal-canvas-stages.md)** (`canvas/stage_marker_node.py`, `canvas/stage_cli_node.py`, `canvas/review_gate_node.py`)
+- 제작·재개 시 [total-board](../total-board/SKILL.md)를 읽고 파츠별 입력과 검수본을 해당 에셋의 작업 영역에 연결한다. 단계 구성과 검수1~5는 [3D 스테이지 규약](modules/unreal-canvas-stages.md)을 따른다.
 - 산출물 경로: `$env:ASSET_PATH/{asset}/` (기본 `~/.game-assets/{asset}/`) 하위에 `concept/`, `parts/`, `assembly/`, `textures/`, `rig/`, `anim/`, `export/`, `review/`를 두고 결과 파일 자체를 단일 진실로 관리한다(강제 상태 머신 `asset_graph.json` 금지).
 
 ---

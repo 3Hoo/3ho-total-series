@@ -9,19 +9,19 @@
 
 ## 기준 코드 지도
 - 공용 코어 및 무경로 해석기: `packages/total-core/total_core/{__init__,paths,sockets,port_quad,geometry,uv_unwrap}.py` + `packages/total-core/vendor/port_quadloom/` (`426` Rust 테스트).
-- 내장 프로덕션 스킬 허브: `skills/{README.md,COMMON.md,STYLE_TEMPLATE.md}`, `skills/shared/{probe_env,review_sheet,compile_style_sheet,dashboard_ui}.py`, `skills/total-3d/{SKILL.md,tracks/,modules/,canvas/,scripts/clash_check.py}`, `skills/total-pixel/`, `skills/total-vfx/`, `skills/total-comfy/{SKILL.md,samples.md,run_workflow.py,nodes.txt,models.txt,workflows/}`.
+- 내장 프로덕션 스킬 허브: `skills/{README.md,COMMON.md,STYLE_TEMPLATE.md}`, `skills/shared/{probe_env,review_sheet,compile_style_sheet}.py`, `skills/total-board/{SKILL.md,canvas/}`, `skills/total-3d/{SKILL.md,tracks/,modules/,scripts/clash_check.py}`, `skills/total-pixel/{SKILL.md,pixel-composer/}`, `skills/total-vfx/`, `skills/total-comfy/{SKILL.md,samples.md,run_workflow.py,nodes.txt,models.txt,workflows/}`.
 - 에이전트 스킬 링크 스크립트: `scripts/{link_skills.ps1,link_skills.sh}`.
 - 검증 완료 프로덕션 모듈:
   - `models/total-head/` (`T5` 졸업, UE 5.9 4/4 케이스 `verified`, [세부 명세](../../../models/total-head/docs/dev/e2e-training/implementation-spec.md))
   - `models/total-prop/` (`T2` 완료, CC0 3종 PBR+가동 검증)
   - `models/total-body/` (`T3` 완료, 가변 짝수 `N >= 8` 소켓 + 6/7파츠 전신 조립 + UE 5.9 3종 `verified`)
-- 런타임 플러그인 위성 리포(외부 유지): `3Hoo/3HoComfyCustomNodes`(핀 `55bc88b146a568d45273da7aca89632ef77e08e5` in `skills/total-comfy/nodes.txt`), `3Hoo/3ho-blender-extensions`.
+- 런타임 플러그인 위성 리포(외부 유지): `3Hoo/3HoComfyCustomNodes`(`skills/total-comfy/nodes.txt` 등록 최신 자동 설치), `3Hoo/3ho-blender-extensions`.
 
 ## 건드릴 곳 (현재 활성 단위: `T10`)
 | 파일/모듈 | 무엇을 | 왜 |
 |---|---|---|
 | `.gitignore`, `packages/total-core/total_core/paths.py`, `packages/total-core/total_core/__init__.py` | `.local/` 무시 규칙 및 환경변수+리포 상대 공용 경로 해석기 추가 | AC-09 (전 리포 무개인경로 이식성) |
-| `skills/{total-3d,total-pixel,total-vfx,total-comfy,shared}`, `skills/total-3d/canvas/`, `scripts/link_skills.{ps1,sh}` | 스킬 허브 통합, `total-comfy` 개명, 새 E2E `3d-pipeline`·Unreal Canvas 내장 Script 템플릿 3종 추가, `3HoComfyCustomNodes` 커밋 핀 | AC-09 (단일 허브 통합 및 감독 UX) |
+| `skills/{total-board,total-3d,total-pixel,total-vfx,total-comfy,shared}`, `skills/total-board/canvas/`, `scripts/link_skills.{ps1,sh}` | 스킬 허브 통합, `total-board` 및 공용 Unreal Canvas 내장 Script 템플릿 3종, `total-comfy` 개명, `pixel-composer` 내장, `3HoComfyCustomNodes` 자동 설치 | AC-09 (단일 허브 통합 및 감독 UX) |
 | `packages/`, `models/{total-head,total-prop,total-body}/`, `models/*/showcase/*.json`, `research/rig-graph-head/` | 모든 개인 절대/상대 경로를 `total_core.paths`/리포 상대 경로로 치환 및 `total-head` `asset.json` SHA-256 재동기화 | AC-09 (코드·JSON·문서 개인 경로 0건) |
 | `AGENTS.md`, `README.md`, `models/*/README.md`, `docs/decisions/`, `docs/dev/total-series-roadmap/`, `docs/learn/index.html` | 3단 생태계, `T10`~`T13` 마일스톤, 전역 ADR 및 C4 학습 청사진 동기화 | `3ho-docs-spec` + `3ho-docs-wrapup` |
 

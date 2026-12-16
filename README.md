@@ -11,7 +11,7 @@
 
 | 경로 | 구분 | 역할 및 현재 상태 |
 |---|---|---|
-| [skills/](skills/README.md) | 프로덕션 스킬 | `total-3d`, `total-pixel`, `total-vfx`, `total-comfy`, 공용 검수(`shared/`), Unreal Canvas 내장 Script 템플릿(`total-3d/canvas/`) |
+| [skills/](skills/README.md) | 프로덕션 스킬 | [total-board](skills/total-board/SKILL.md)(매체 공통 제작·검수·게임 적용 관리 및 Unreal Canvas 내장 Script 템플릿 `total-board/canvas/`), `total-3d`, `total-pixel`(내장 `pixel-composer/`), `total-vfx`, `total-comfy`, 공용 검수(`shared/`) |
 | [packages/total-core](packages/total-core/README.md) | 공용 코어 | 정준 좌표·가역 `[-1, 1]³` 정규화, 가변 짝수 목(`N >= 8`, 기본 `16v`)·`SOCKET_*` 계약, `total_core.paths`, Safe Rust `port-quadloom`, `blender_voxel`, `K ∈ {3, 4}` LSCM UV |
 | [models/total-head](models/total-head/README.md) | 프로덕션 모듈 | **UE 5.9 검증 완료** — 무마스터 올쿼드 외피, 가변 N-안구·구강·`scalp` 3모드 `Hair`, 18채널 표정 리그, 단일 CLI |
 | [models/total-prop](models/total-prop/README.md) | 프로덕션 모듈 | **검증 완료** — 하드서피스·유기체·정적 LOD 소품 리토포, 파츠 격리 Cycles PBR(`BakeForge`), 강체/연성 리그 |
@@ -49,7 +49,7 @@
    ```
 
 3. **위성 런타임 플러그인 설치:**
-   - ComfyUI 커스텀 노드(`3Hoo/3HoComfyCustomNodes`, 커밋 핀): `pwsh skills/total-comfy/install_nodes.ps1 -ComfyUI "<COMFYUI_DIR>"`
+   - ComfyUI 커스텀 노드(`3Hoo/3HoComfyCustomNodes`, `nodes.txt` 자동 설치): `pwsh skills/total-comfy/install_nodes.ps1 -ComfyUI "<COMFYUI_DIR>"`
    - Blender 대화형 뷰포트 리토포(선택): `3Hoo/3ho-blender-extensions`
 
 ## 운영 불변식

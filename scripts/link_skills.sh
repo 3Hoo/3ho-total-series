@@ -40,6 +40,7 @@ link_one() {
   echo "LINKED ${dst} -> ${src}"
 }
 
+link_one "total-board" "${SOURCE_SKILLS}/total-board"
 link_one "total-3d" "${SOURCE_SKILLS}/total-3d"
 link_one "total-pixel" "${SOURCE_SKILLS}/total-pixel"
 link_one "total-vfx" "${SOURCE_SKILLS}/total-vfx"

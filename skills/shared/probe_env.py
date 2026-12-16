@@ -79,7 +79,7 @@ ENV_VARS_SPEC = [
     },
     {
         "name": "GODOT_EXE",
-        "required_for": "Godot 4 console executable for vfx-pipeline validation/capture (or 'godot' on PATH)",
+        "required_for": "Godot 4 console executable for total-vfx validation/capture (or 'godot' on PATH)",
         "is_path": True,
         "fallback_cli": "godot",
     },
@@ -97,7 +97,7 @@ ENV_VARS_SPEC = [
     },
 ]
 
-# Bundled comfyui-workflows workflows mapped to tasks
+# Bundled total-comfy workflows mapped to tasks
 COMFY_WORKFLOW_TASKS = {
     **{f"text-to-image-{model}.json": ["image_gen"] for model in ("moss", "krea2")},
     "ref-to-image-moss-snapref.json": ["image_gen"],
@@ -194,7 +194,7 @@ KNOWN = [
         "invoke": "unreal-mcp",
         "policy": "allow",
     },
-    # --- 2B. Godot (vfx-pipeline validation runtime when Unreal is unavailable) ---
+    # --- 2B. Godot (total-vfx validation runtime when Unreal is unavailable) ---
     {
         "id": "godot",
         "category": "game_engine",
@@ -380,7 +380,7 @@ def _mcp_http_ok(url: str, timeout: float = 2.0) -> bool:
 
 
 def _auth_request(url: str) -> urllib.request.Request:
-    # Same auth env as comfyui-workflows/run_workflow.py (Kubeflow-proxied ComfyUI needs the session cookie).
+    # Same auth env as total-comfy/run_workflow.py (Kubeflow-proxied ComfyUI needs the session cookie).
     headers = {}
     if os.environ.get("COMFY_TOKEN"):
         headers["Authorization"] = f"Bearer {os.environ['COMFY_TOKEN']}"

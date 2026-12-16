@@ -6,6 +6,8 @@ description: 유저의 요청으로부터 게임용 UnrealEngine VFX를 제작�
 # 공통
 [COMMON.md](../COMMON.md)
 
+제작·재개 시 [total-board](../total-board/SKILL.md)를 읽고 소스, 엔진 에셋, 실제 게임 연동 장면의 검수 영상을 해당 에셋의 작업 영역에 연결한다. 중간 시안 공유가 승인 대기를 뜻하지는 않는다.
+
 # 툴
 공통 용어/설정, 기본 툴 역할(`comfyui`, `api`, `blender`, `unreal`), 폴더 구조, 재사용 규칙, 개선 루프는 **[COMMON.md](../COMMON.md)**를 따르며, 언리얼 구현 세부 레시피는 **[references/INDEX.md](references/INDEX.md)**를 참고한다.
 
@@ -73,7 +75,7 @@ input으로 유저는 만들고자 하는 VFX의 사용처, 주요 효과 및 �
 # 변주
 - 회색/검정색의 짙은 연기나 매연 등은 색을 유지하지만 불꽃의 색은 바꿀 수 있도록 
 # 레퍼런스
-[Image1], [Image2], [ReferenceBoard], ...
+[Image1], [Image2], [ConceptSheet], ...
 ```
 
 **2. 초기 조립과 디렉팅**

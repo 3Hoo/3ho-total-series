@@ -12,6 +12,6 @@
 | **[shading-npr-anime.md](shading-npr-anime.md)** | `character-anime` | `blender-stylized-npr` 연계, `Standard` 뷰, **Custom Normal Transfer + Face SDF**, `ILM` + `1D Ramp` + `NPR_OutlineNormal` 부위별 아웃라인 |
 | **[rigging-and-uaf.md](rigging-and-uaf.md)** | `prop-item`(가동), `mecha-vehicle`, `character-*` | 단일 `root` 본·`SOCKET_*`·`PHYS_` 계약, 원본 `.blend` 인씬 ROM, `Modular Control Rig` (`RigVM`), I2V `"Read, not Tracked"`, Sequencer `AnimSequence` 베이크, TODO(`SkinTokens` + I2V + `MoCapAnything V2`) |
 | **[unreal-lookdev-and-export.md](unreal-lookdev-and-export.md)** | 전 트랙 | UE `Substrate Slab/Toon` 채널 연결, `Curvature`/`AO`/`World-Up` 절차적 3D 웨더링 HLSL, `VAT`/`MeshDataInterface` |
-| **[unreal-canvas-stages.md](unreal-canvas-stages.md)** | 전 트랙 | 독립 실행 **Unreal Canvas (MCP)** 기반 무상태 스테이지 노드 시각화, 내장 Script 노드(`stage_marker_node`, `stage_cli_node`, `review_gate_node`) 템플릿 및 `Auto+Human` 동시 ON 검수 게이트 |
+| **[unreal-canvas-stages.md](unreal-canvas-stages.md)** | 전 트랙 | 독립 실행 **Unreal Canvas (MCP)** 기반 3D 파츠별 스테이지 배치 및 검수1~5 ([total-board/canvas/](../../total-board/canvas/) 공용 템플릿 연동) |
 | **[verification-gate.md](verification-gate.md)** | 전 트랙 | 도메인 프로파일별 Pre-VLM Sanity(`--profile`), 3D Critique Card(`L1→L4`, Pass 1→2 배치 수정), 이종 파츠 룩뎁 캘리브레이션, 충돌체·LOD/Nanite·2단 라운드트립 |
 | **[viewport-timelapse.md](viewport-timelapse.md)** | Optional | 유저가 실시간 블렌더 모델링 타임랩스 녹화를 명시 요청했을 때만 참고 |

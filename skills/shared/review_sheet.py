@@ -1,4 +1,4 @@
-"""Shared diagnostic review sheet builder and Pre-VLM sanity checker for game-asset-pipeline.
+"""Shared diagnostic review sheet builder and Pre-VLM sanity checker for Total Series production skills.
 
 Modes:
   1. Compare sheet (3D / VFX reference vs output):

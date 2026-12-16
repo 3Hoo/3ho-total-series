@@ -6,7 +6,7 @@
 
 ## 리포지토리 구조 및 탐색 등급 (Tier 1 / Tier 3)
 - **Tier 1 — 현행 프로덕션 스킬 · 공용 코어 · 솔버 모듈 (적극 개발·검증 대상)**:
-  - `skills/`: 1계층 매체 라우터 및 워크플로 스킬(`total-3d`, `total-pixel`, `total-vfx`, `total-comfy`), Unreal Canvas 무상태 내장 Script 노드 템플릿(`skills/total-3d/canvas/`), 공용 검수·환경 탐지 스크립트(`skills/shared/`). 개인 에이전트 연결은 `scripts/link_skills.ps1` / `scripts/link_skills.sh`로 수행한다.
+  - `skills/`: 매체 공통 제작 이력·검수·게임 적용 관리(`total-board`, 공용 Unreal Canvas 무상태 내장 Script 노드 템플릿 `skills/total-board/canvas/`), 1계층 매체 라우터 및 워크플로 스킬(`total-3d`, `total-pixel`[내장 `pixel-composer/` 포함], `total-vfx`, `total-comfy`), 공용 검수·환경 탐지 스크립트(`skills/shared/`). 개인 에이전트 연결은 `scripts/link_skills.ps1` / `scripts/link_skills.sh`로 수행한다.
   - `packages/total-core/`: 모듈 간 공용 정준 좌표계, 가변 짝수 `owner/mate` 접합 소켓(`neck` `N >= 8` 기본 `16v`, `scalp`, `SOCKET_*`), 무개인경로 해석기(`total_core/paths.py`), Safe Rust `port-quadloom`, 범용 리토포·UV 브리지 공용 패키지.
   - `models/total-<module>/`: 부위·도메인별 생성 모듈(`total-head`, `total-prop`, `total-body`, 후속 `total-cloth`, `total-motion`). 작업 전 해당 모듈의 `AGENTS.md`(존재 시)와 루트 `docs/dev/INDEX.md`를 먼저 확인한다.
 - **Tier 3 — 읽기 전용 선행 연구 보관소 및 런타임 산출물 (임의 탐색·수정 금지)**:
@@ -32,6 +32,6 @@
 ## 연동 리포지토리 생태계 (3단 구조)
 - **메인 E2E 허브 (본 리포)**: `3Hoo/3ho-total-series` (`skills/total-*` + `packages/` + `models/` + `docs/`)
 - **런타임 플러그인 위성 리포 2종 (자동 설치·선택 컴패니언)**:
-  - ComfyUI 커스텀 노드 (`P-H3` 시트 분할, `UltraTexFit`, `MoCapAnything3Ho`): `3Hoo/3HoComfyCustomNodes` (`skills/total-comfy/nodes.txt` 커밋 핀으로 설치)
+  - ComfyUI 커스텀 노드 (`P-H3` 시트 분할, `UltraTexFit`, `MoCapAnything3Ho`): `3Hoo/3HoComfyCustomNodes` (`skills/total-comfy/nodes.txt`로 최신 자동 설치)
   - Blender 뷰포트 대화형 리토포 애드온 (`modular_retopo`, `stroke_retopo`): `3Hoo/3ho-blender-extensions` (수동 뷰포트 작업 시 선택 설치)
 - **개인 에이전트 설정**: `3Hoo/3ho-pi-settings` (`scripts/link_skills.ps1`로 본 리포의 `skills/total-*` 연결)

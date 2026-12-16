@@ -23,6 +23,7 @@ if (-not (Test-Path $TargetSkillsDir)) {
 $ResolvedTarget = (Resolve-Path $TargetSkillsDir).Path
 
 $LinkMap = [ordered]@{
+    "total-board" = Join-Path $SourceSkills "total-board"
     "total-3d"    = Join-Path $SourceSkills "total-3d"
     "total-pixel" = Join-Path $SourceSkills "total-pixel"
     "total-vfx"   = Join-Path $SourceSkills "total-vfx"

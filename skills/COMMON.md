@@ -33,7 +33,8 @@
 |---|---|
 |comfyui|- [total-comfy](total-comfy/SKILL.md) (본 리포 내장 ComfyUI 워크플로 카탈로그 및 `run_workflow.py`)|
 |blender|- [blender-mcp](https://www.blender.org/lab/mcp-server/)<br>- [blender-skills](https://github.com/EL4CTEO/blender-skills) (`$env:AGENT_SKILLS_DIR/blender-skills/<skill>/SKILL.md` — Windows 심볼릭 링크이므로 `-Recurse` 검색 금지, 직접 경로 읽기)|
-|unreal|- [unreal-mcp](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor)<br>- [unreal-skills](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) (`$env:AGENT_SKILLS_DIR/unreal-skills/unreal-mcp/SKILL.md`)<br>- **Unreal Canvas (Standalone + MCP)**: UE Editor 없이 독립 실행해 무상태 스테이지 노드 시각화·감독·이중 토글 검수 게이트(`total-3d/modules/unreal-canvas-stages.md`) 운용|
+|unreal-canvas|- **Unreal Canvas (단독 `.exe` + MCP)**: UE 에디터 없이 단독 실행하는 전 매체 메인 워크플로 보드. [total-board](total-board/SKILL.md)와 공용 내장 Script 템플릿([total-board/canvas/](total-board/canvas/))으로 자료·제작 계보·이중 토글 검수·게임 적용을 관리하고, 3D 파츠별 단계는 [3D 스테이지 규약](total-3d/modules/unreal-canvas-stages.md)을 따른다.|
+|unreal|- [unreal-mcp](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor)<br>- [unreal-skills](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) (`$env:AGENT_SKILLS_DIR/unreal-skills/unreal-mcp/SKILL.md`)|
 
 # 공용 규칙
 ## 0. 실행 자율성(완주 vs HITL) 및 자체 시각 비평 루프

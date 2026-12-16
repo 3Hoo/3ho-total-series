@@ -1,4 +1,4 @@
-"""Tests for 3d-pipeline scripts (side_by_side, clash_check)."""
+"""Tests for total-3d scripts (side_by_side, clash_check)."""
 
 import json
 import os

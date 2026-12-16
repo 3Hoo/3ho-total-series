@@ -40,9 +40,9 @@
 실시간 런타임 상태에 의존하지 않는 고정 모션(공격 몽타주, 기본 보행 루프, 상자 개폐, 컷신)은 독립된 `AnimSequence` (`AS_<Asset>_<Motion>`) 에셋으로 베이크한다.
 
 1. **비인간형·특수 모션용 영상 레퍼런스 독해 ("Read, not Tracked")**:
-   - **적용 대상**: 모캡 데이터가 없거나 리타겟팅이 깨지기 쉬운 **거대 메카, 다족·비인간형 크리처, 비행체, 특수 기믹**에 한해 사용한다. (표준 인간형 Biped는 실사 레퍼런스·표준 모캡 또는 `comfyui-workflows` `3DAnimating`을 우선 사용.)
+   - **적용 대상**: 모캡 데이터가 없거나 리타겟팅이 깨지기 쉬운 **거대 메카, 다족·비인간형 크리처, 비행체, 특수 기믹**에 한해 사용한다. (표준 인간형 Biped는 실사 레퍼런스·표준 모캡 또는 `total-comfy` `3d-animate-mocapanything`을 우선 사용.)
    - **절차**:
-     1. 완성 모델(또는 블록아웃 조립본)을 중립 각도로 렌더해 `comfyui-workflows` `video-gen-minimaxh3` (MiniMax H3 ref2va)에 넣고 목표 움직임(예: `"기린이나 왜가리처럼 느리고 묵직한 보행"`)으로 짧은 클립을 생성한다.
+     1. 완성 모델(또는 블록아웃 조립본)을 중립 각도로 렌더해 `total-comfy` `video-gen-minimaxh3` (MiniMax H3 ref2va)에 넣고 목표 움직임(예: `"기린이나 왜가리처럼 느리고 묵직한 보행"`)으로 짧은 클립을 생성한다.
      2. `ffmpeg`로 프레임 스트립을 추출해 **자동 트래킹하지 않고 타이밍과 리듬만 판독**한다: 발 들림·착지 순서(Gait Phase), 접지/체공 비율(Duty Cycle), 무게중심 하강·반동 프레임, 2차 지연.
      3. **환각 필터링 가드레일**: I2V 영상은 강체를 고무처럼 휘거나 발을 미끄러뜨리는 환각이 흔하므로, 관절 각도나 실루엣을 그대로 베끼지 말고 **리듬·타이밍·체중 이동 위상만 추출**해 아래 키 포즈 설계에 반영한다.
 2. **베이킹 절차**:
@@ -52,7 +52,7 @@
    - **월드 트랜스폼 API 사용 필수**: UE 5.x Python에서 Control Rig 컨트롤의 로컬 트랜스폼을 직접 조작하면 `"Control Rig Wrong Type"` 에러가 발생할 수 있으므로 **월드 공간(World Transform) API**를 사용한다.
    - **프레임 단위 일관성 및 정합성 확인**: 키 삽입 시 내부 틱 해상도(Tick Resolution)와 디스플레이 프레임 속도를 혼용하지 않는다. 배치 키 삽입 직후 시퀀스를 강제 평가(Force Evaluate)하고, 베이크된 `AnimSequence`의 본 월드 트랜스폼이 라이브 Control Rig 평가 포즈와 일치하는지 검증한다.
 4. **TODO (검증 대기) — `SkinTokens` + 3D 렌더 기반 I2V + `MoCapAnything V2` Custom Rig 자동 추출 루트**:
-   - **목적**: 모캡 데이터가 없는 **비인간형 크리처·다족/날개/꼬리 체형·연성 가동 프롭** 및 특수 연출 초안에 대해, 기존 `"Read, not Tracked"` 수동 키잉 외에 `comfyui-workflows`의 `[3d-rig-skintokens.json] → [3D Rest 렌더 기반 I2V] → [3d-animate-mocapanything.json]` 직접 회전 추출(`video2pose2rot` → `.bvh` / `.glb`) 경로를 E2E 실측·검증한다.
+   - **목적**: 모캡 데이터가 없는 **비인간형 크리처·다족/날개/꼬리 체형·연성 가동 프롭** 및 특수 연출 초안에 대해, 기존 `"Read, not Tracked"` 수동 키잉 외에 `total-comfy`의 `[3d-rig-skintokens.json] → [3D Rest 렌더 기반 I2V] → [3d-animate-mocapanything.json]` 직접 회전 추출(`video2pose2rot` → `.bvh` / `.glb`) 경로를 E2E 실측·검증한다.
    - **제외 범위**: 강체 메카·경첩 프롭은 기존 `100% Rigid` 피벗 키잉을 유지하고, 표준 2족 인간형(`Biped`) 기본 로코모션은 표준 모캡을 우선 사용한다.
    - **검증 시 준수할 기술 계약**:
      - **`SkinTokens` (`3d-rig-skintokens.json`)**: 비리깅(Unrigged) 신규 메시 오토리깅 시 `use_skeleton=false`, `use_transfer=true`, `use_postprocess=true`로 실행한다. 2족 인간형(`Biped`)에만 `bone_names="ue5"`/`"mixamo"`를 쓰고, **비인간형 크리처·프롭은 반드시 `bone_names="articulated"`**를 사용한다(`"ue5"` 리네이머는 2족 보행 트리를 가정해 날개·꼬리·다족 본 이름을 오분류하며, 후속 `MoCapAnything V2`의 `T5-base` 관절명 임베딩까지 왜곡함).

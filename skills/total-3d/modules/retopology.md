@@ -15,7 +15,7 @@ API/ComfyUI로 생성한 하이폴리(삼각형 수십만~수백만)를 게임�
 
 | 대상 | 방식 | 근거 |
 | :--- | :--- | :--- |
-| 단순하고 깨끗한 단일 파츠(소품, 하드서피스 블록, 단순 유기체) | **SQuadGen** — `comfyui-workflows`의 [3d-retopo-squadgen](../../total-comfy/workflows/3d-retopo-squadgen.md) | 자동. 레이아웃이 단순한 형상에서만 안정적이다 |
+| 단순하고 깨끗한 단일 파츠(소품, 하드서피스 블록, 단순 유기체) | **SQuadGen** — `total-comfy`의 [3d-retopo-squadgen](../../total-comfy/workflows/3d-retopo-squadgen.md) | 자동. 레이아웃이 단순한 형상에서만 안정적이다 |
 | 엣지 플로우를 지정해야 하는 메시(변형되는 캐릭터의 관절·얼굴, SQuadGen이 실패한 형상) | **`stroke_retopo` 확장** (아래 2장) | 에이전트가 스트로크로 루프를 지정하고 사람이 후보정한다 |
 | 배경 소품, LOD, 실루엣만 중요한 메시 | `blender-retopology-uv`의 `quadriflow` / `decimate` / `planar` | 엣지 플로우가 중요하지 않다 |
 | 편집 가능한 쿼드 초안이 필요한 닫힌 단일 파츠 | **AutoRemesher 1.2.0 (선택·로컬)** — [검증 러너·실행법](https://github.com/3Hoo/3ho-blender-extensions/blob/main/experiments/auto-retopo/prod_routes/README.md#3-선택-루트--닫힌-파츠의-빠른-쿼드-초안-run_autoremesherpy) | Rock 07: 목표 1,500 → 1,128 올쿼드. 고정 경계·변형 루프에는 쓰지 않는다 |

@@ -41,7 +41,7 @@
    - **레스트 포즈 접촉 쌍 제외(Baseline Subtraction)**: 비매니폴드 방지를 위해 레스트 포즈에서 의도적으로 맞닿거나 미세 Overlap된 결합 파츠 쌍은 기준선(`rest_pairs_ignored`)으로 기록해 제외하고, **가동·애니메이션 중 새로 발생하는 타 본 파츠 간 교차 = 0**을 강제한다.
    - **적용 범위 & 실용 가드레일**: **강체↔강체** 및 **강체 장갑/무기↔유기체 바디 프록시** 쌍에 적용한다(스무스 스키닝 단일 피부의 자체 접힘은 제외). 단순 힌지·걸쇠 소품에서 미세 1~2mm 스침을 없애려고 궤적 탐색 스크립트 루프에 빠지지 말고, 피벗 오프셋과 개방 순서(걸쇠 선개방 → 뚜껑 개방)로 시각적 관통을 깔끔히 해결한 뒤 검증한다. 전 액션 프레임 자동 검증은 `scripts/clash_check.py`를 사용한다:
      ```powershell
-     blender -b asset.blend -P "{3d-pipeline}/scripts/clash_check.py" -- --armature RIG --step 2
+     blender -b asset.blend -P "skills/total-3d/scripts/clash_check.py" -- --armature RIG --step 2
      ```
 
 ---
