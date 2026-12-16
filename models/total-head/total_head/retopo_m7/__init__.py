@@ -51,8 +51,8 @@ def validate_skin_procedural_m7(g: dict) -> None:
         raise ValueError("Face vertex index out of bounds")
     if inside.shape != (len(f),):
         raise ValueError("`inside` mask shape mismatch")
-    if neck.shape != (16,) or len(np.unique(neck)) != 16:
-        raise ValueError("`neck` must contain 16 unique socket vertex indices")
+    if neck.ndim != 1 or len(neck) < 8 or (len(neck) % 2) != 0 or len(np.unique(neck)) != len(neck):
+        raise ValueError("`neck` must contain an even count >= 8 of unique socket vertex indices")
     for eye in g.get("eyes", ()):
         u = np.asarray(eye["upper_lid"], dtype=np.int32)
         l = np.asarray(eye["lower_lid"], dtype=np.int32)

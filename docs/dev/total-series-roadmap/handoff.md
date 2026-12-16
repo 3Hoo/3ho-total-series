@@ -1,6 +1,6 @@
 # 3ho-total-series — Total 시리즈 전체 마일스톤 & Handoff
 
-> 상태: in-progress | 최종 갱신: 2026-12-15
+> 상태: in-progress | 최종 갱신: 2026-12-16
 > 기획: [functional-spec.md](functional-spec.md) · 구현: [implementation-spec.md](implementation-spec.md) · 전역 ADR: [docs/decisions/INDEX.md](../../decisions/INDEX.md) · 시각 청사진: [docs/learn/index.html](../../learn/index.html)
 > 최우선 모듈 Handoff: [TotalHead 상세 Handoff (`M0–M7+`, `T5` 졸업 · `UE 5.9.0` 라이브 검증 완료 · 통합 `274/274` 테스트)](../../../models/total-head/docs/dev/e2e-training/handoff.md)
 
@@ -17,7 +17,7 @@
 ### 2. High / Mid-Poly 지오메트리 & UV / Texture / Material (`total-3d` · Unreal 우선 기준)
 - ✅ **T1 `packages/total-core` 공용 기하·소켓 코어 승격** (커밋 `d2229fd` · [tasks/T1.md](tasks/T1.md), 통합 `pytest` `262/262` 무회귀 통과) — `port-quadloom`, 프로세스 격리 `blender_voxel` 기본 외피 정리(`MeshLib` 상용 옵트인 게이트), 크리즈 베벨, 소켓 칼라, 쿼드/삼각형 공용 LSCM UV 승격 완료
 - ✅ **T2 `models/total-prop` 하드서피스·유기체·가동 소품 E2E** (커밋 `d2229fd` · [tasks/T2.md](tasks/T2.md), [showcase](../../../models/total-prop/showcase/README.md)) — CC0 3종(`jrpg_chest` `4323Q` `P95/D=0.00667`, `barramundi` `1473Q` `P95/D=0.00279`, `rock_07` `1798T/LOD1 600T` `P95/D=0.00175`) 파츠 격리 Cycles PBR + glTF `occlusionTexture` + `.blend`/`.glb` `clash_check.py` 0건 검증 완료
-- ⏳ **T3 `models/total-body` 16정점 목 소켓 결합 올쿼드 바디** ← 다음 트랙 ([implementation-spec.md](implementation-spec.md)) — `TotalHead` `neck` 16정점 무변형 결합 + 관절 단면 링·거싯 + UE5 스킨 가중치
+- ✅ **T3 `models/total-body` 가변 짝수 소켓(`N >= 8`, 기본 `16v`) · 관절 거싯 올쿼드 바디 & `TotalHead` 전신 조립** ([tasks/T3.md](tasks/T3.md), [showcase](../../../models/total-body/showcase/README.md)) — `total-core`/`total-head` 가변 짝수 소켓 일반화 + 5종 쇼케이스(`female_stylized_npr16` `5,572Q` `UE5.9=verified`, `male_stylized_npr20` `5,470Q`, `assembled_male_20v` `6`파츠 `20v` `0.0 mm`, `female_realistic_pbr24` `5,986Q` `UE5.9=verified`, `assembled_styleb_female` `7`파츠 `62`본 `18`모프 `0.0 mm` `clash_check --check-same-bone` `0`건 `UE5.9=verified`) 전원 PASS, `cargo test` **`426/426`**, 통합 4패키지 `pytest` **`284/284`** 통과 및 독립 감사 PASS 완료
 - ⏳ **T4 `models/total-cloth` 의상·장구류 (`soft_garment` / `rigid_armor_acc`)** — 열린 재단선(Hem) 띠 + 양면 두께 분리 심 + 바디 스킨 전달
 - ⏳ **T6 3D 구조선·패치·소켓 예측 신경망 학습** — `M6+M7` 검증 통과 Teacher 데이터 증류(`~0.2s` 추론으로 VLM 커브 판독 대체)
 - 💭 **T7 `TotalEnv` & 비인간형/특수 헤어 확장** — 배경 모듈러·Trim/Tileable·식생·PCG·LOD 및 특수/비인간형 헤어(인간형 아니메 헤어는 `T5` `TotalHead`에 내재화)
@@ -32,14 +32,14 @@
 ### 4대 핵심 기술 축 요약 (상세 계약은 [functional-spec.md](functional-spec.md) 참조)
 | 기술 축 | 핵심 도구 / 모델 | 현재 기준선 및 다음 게이트 |
 |---|---|---|
-| **High / Mid-Poly** | `SAM 3 + P-H3` · `TRELLIS.2/Pixal3D MV` · `blender_voxel` · `Direct3D-V3 1.1` · 절차적 쿼드 띠 · Safe Rust `port-quadloom` · `Planar+Collapse Decimate` | `T1 total-core` + `T2 TotalProp` + **`T5 TotalHead` 졸업 완료** → `T3 TotalBody` |
-| **UV / Texture / Material** | Blender 5.2 LSCM + `STRtree` 패킹 · 파츠 격리 Cycles PBR + glTF `occlusionTexture` · `LODTailor-Bake-Forger` · `UltraTex` · NPR `FaceSDF`/`ILM` · **Unreal 5.9 D3D12** | **`TotalHead` UE 5.9 실임포트·`FaceSDF`·앞머리 투과 검증 완료** + `TotalProp` PBR 완료 → `T3 TotalBody` |
-| **Rig / Animation** | `SkinTokens` · `video-gen-minimaxh3` I2V · `MoCapAnything V2` · `NVIDIA Kimodo` · `toyxyz RGBMoCap` · VLM 스트립 비평/조정 · UE `RigVM`/`UAF` | **`TotalHead` 18채널 + `HairGen_*` 체인 + UE 5.9 `UAnimSequence` 검증 완료** + `TotalProp` 완료 → `T3`/`T8` |
+| **High / Mid-Poly** | `SAM 3 + P-H3` · `TRELLIS.2/Pixal3D MV` · `blender_voxel` · `Direct3D-V3 1.1` · 절차적 쿼드 띠 · Safe Rust `port-quadloom` · `Planar+Collapse Decimate` | `T1 total-core` + `T2 TotalProp` + `T5 TotalHead` + **`T3 TotalBody` 완료** → `3d-pipeline` 정렬 및 `T4 TotalCloth` |
+| **UV / Texture / Material** | Blender 5.2 LSCM + `STRtree` 패킹 · 파츠 격리 Cycles PBR + glTF `occlusionTexture` · `LODTailor-Bake-Forger` · `UltraTex` · NPR `FaceSDF`/`ILM` · **Unreal 5.9 D3D12** | **`TotalHead`·`TotalProp`·`TotalBody`(NPR/PBR + 7파츠 전신) UE 5.9 D3D12+MCP 검증 완료** → `T4 TotalCloth` |
+| **Rig / Animation** | `SkinTokens` · `video-gen-minimaxh3` I2V · `MoCapAnything V2` · `NVIDIA Kimodo` · `toyxyz RGBMoCap` · VLM 스트립 비평/조정 · UE `RigVM`/`UAF` | **`TotalHead` 18채널 + `TotalBody` 54/62본 65·72프레임 무충돌 + MIT `SkinTokens` 어댑터 + UE 5.9 `UAnimSequence` 검증 완료** → `T8 TotalMotion` |
 | **Pixel / 2D Art** | `MOSS` (`pxl8x`·`SnapRef`) · `Krea2` · `See-Through` · `Aseprite` (`aseprite-mcp`) · `Pixel Composer` (`pixel-composer-mcp`) · `FrameSet` HD-2D | `pixel-art-pipeline` 3도구 계약 구축 완료 → `T9` `See-Through`·`total-3d` C3 연계 및 라이선스 실사 |
 
 ## 다음 행동
-1. 다음 마일스톤인 **`T3` (`models/total-body` 16정점 목 소켓 결합 올쿼드 바디 & `SkinTokens` 관절 기반)** 에 착수한다.
+1. 사용자가 새로 정리한 전체 **`3d-pipeline`**(언리얼 캔버스 노드 그래프 UX 포함) 구조에 맞춰 `Total` 시리즈(`T4`~`T10`)와 상위 에이전트 스킬 로드맵을 함께 재정렬·재계획한다.
+2. 재정렬된 로드맵에 따라 후속 트랙(`T4 TotalCloth` / `T8 TotalMotion` 등)에 착수한다.
 
 ## 사용자 결정 대기
-- `T3` (`models/total-body`) 착수 여부 확인.
 - 후속 상용화 단계 체크포인트(`OQ-01`~`OQ-03` 상세는 [functional-spec.md](functional-spec.md)): ① `UltraTex` `FLUX.2 Klein base 9B` 상용 허가 vs Cycles/`BakeForger`+Bake-only 기본값, ② `RGBMoCap` 상용 백엔드(`GEM-X`/`SOMA-X` vs `Kimodo`), ③ `See-Through` 가중치 라이선스 실사 결과.

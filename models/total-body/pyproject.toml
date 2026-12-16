@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "total-body"
+version = "0.1.0"
+description = "Zero-master all-quad humanoid body engine with variable even-N sockets, joint gussets, dual NPR/PBR baking, 54-bone UE5 skinning, and TotalHead+TotalBody assembly."
+requires-python = ">=3.11"
+dependencies = [
+    "total-core",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "Pillow>=10.0",
+    "shapely>=2.0",
+    "open3d>=0.18",
+    "zstandard>=0.22",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["total_body*"]

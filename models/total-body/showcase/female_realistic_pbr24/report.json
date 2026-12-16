@@ -1,0 +1,325 @@
+{
+  "schema": "total.body.report/1",
+  "case_id": "female_realistic_pbr24",
+  "passed": true,
+  "engine_status": "verified",
+  "verified_engine": "UnrealEngine-5.9.0",
+  "gates": {
+    "zero_master_reuse": true,
+    "all_quad": true,
+    "manifold": true,
+    "single_neck_boundary": true,
+    "surface_p95": true,
+    "digit_unwebbed": true,
+    "uv_valid": true,
+    "bake_review_sheet": true,
+    "gltf_occlusion": true,
+    "blend_roundtrip": true,
+    "glb_roundtrip": true
+  },
+  "topology": {
+    "vertex_count": 5999,
+    "face_count": 5986,
+    "quad_fraction": 1.0,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 24,
+    "expected_neck_boundary_edges": 24,
+    "winding_conflicts": 0,
+    "degenerate_faces": 0,
+    "components": 1,
+    "neck_pre_pin_drift_mm": 0.0,
+    "neck_socket_drift_mm": 0.0,
+    "ring_counts": {
+      "neck": 24,
+      "shoulder": 24,
+      "elbow": 20,
+      "wrist": 16,
+      "finger": 8,
+      "hip": 24,
+      "knee": 20,
+      "ankle": 16,
+      "toe": 8
+    }
+  },
+  "surface": {
+    "mean_mm": 1.1741756465591564,
+    "p95_mm": 4.362989469062502,
+    "max_mm": 33.54186434018492,
+    "p95_over_D": 0.0026013295946141616
+  },
+  "digits": {
+    "hand_l": {
+      "digit_count": 5,
+      "pairs_measured": 10,
+      "min_inter_digit_gap_mm": 15.492,
+      "inter_digit_edges": 0,
+      "inter_digit_tri_intersections": 0,
+      "mapping_violations": 0,
+      "webbing_violations": 0
+    },
+    "hand_r": {
+      "digit_count": 5,
+      "pairs_measured": 10,
+      "min_inter_digit_gap_mm": 15.492,
+      "inter_digit_edges": 0,
+      "inter_digit_tri_intersections": 0,
+      "mapping_violations": 0,
+      "webbing_violations": 0
+    },
+    "foot_l": {
+      "digit_count": 5,
+      "pairs_measured": 10,
+      "min_inter_digit_gap_mm": 1.439,
+      "inter_digit_edges": 0,
+      "inter_digit_tri_intersections": 0,
+      "mapping_violations": 0,
+      "webbing_violations": 0
+    },
+    "foot_r": {
+      "digit_count": 5,
+      "pairs_measured": 10,
+      "min_inter_digit_gap_mm": 1.439,
+      "inter_digit_edges": 0,
+      "inter_digit_tri_intersections": 0,
+      "mapping_violations": 0,
+      "webbing_violations": 0
+    }
+  },
+  "uv": {
+    "face_arity": 4,
+    "uv_flips": 0,
+    "overlaps": 0,
+    "seam_edges": 1562,
+    "chart_count": 141,
+    "methods": {
+      "MINIMUM_STRETCH": 56,
+      "intrinsic": 21,
+      "CONFORMAL": 64
+    },
+    "gutter": 0.008,
+    "occupied_area": 0.25525035018792364,
+    "mean_texel_density": 0.425881131478763,
+    "seam_edge_count": 582
+  },
+  "bake": {
+    "material_track": "pbr_realistic",
+    "profile": "char-realistic",
+    "tex_res": 2048,
+    "textures": {
+      "BaseColor.png": "sRGB",
+      "Normal.png": "Non-Color",
+      "AO.png": "Non-Color",
+      "Roughness.png": "Non-Color",
+      "Metallic.png": "Non-Color",
+      "ORM.png": "Non-Color"
+    },
+    "review_sheet_pass": true,
+    "review_sheet": {
+      "pass": true,
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "profile": "char-realistic",
+        "normal_rg_std": 0.05126,
+        "metallic_mean": 0.0,
+        "ao_min": 0.0,
+        "ao_std": 0.42065,
+        "roughness_std": 0.23106,
+        "basecolor_std": 0.40338
+      }
+    }
+  },
+  "rig": {
+    "skinning": {
+      "backend": "anatomical_loop",
+      "digit_bleed_protected": true,
+      "neck_01_pinned": true
+    },
+    "bone_count": 54,
+    "sockets_world": {
+      "SOCKET_Ground": {
+        "bone": "root",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "SOCKET_Neck": {
+        "bone": "neck_01",
+        "pos": [
+          0.0,
+          -0.028581399833254074,
+          1.4084023939446484
+        ]
+      },
+      "SOCKET_Pelvis": {
+        "bone": "pelvis",
+        "pos": [
+          0.0,
+          -0.03678020089864731,
+          0.8046816863416354
+        ]
+      },
+      "SOCKET_Hand_L": {
+        "bone": "hand_l",
+        "pos": [
+          0.3425598932261952,
+          -0.025504166957763624,
+          0.8628603804889153
+        ]
+      },
+      "SOCKET_Hand_R": {
+        "bone": "hand_r",
+        "pos": [
+          -0.3425598932261952,
+          -0.025504166957763624,
+          0.8628603804889153
+        ]
+      },
+      "SOCKET_Foot_L": {
+        "bone": "foot_l",
+        "pos": [
+          0.12259160437955098,
+          0.04001097281843387,
+          0.12283484359962207
+        ]
+      },
+      "SOCKET_Foot_R": {
+        "bone": "foot_r",
+        "pos": [
+          -0.12259160437955098,
+          0.04001097281843387,
+          0.12283484359962207
+        ]
+      }
+    },
+    "gltf_has_occlusion_texture": true,
+    "blend": {
+      "mode": "blend",
+      "bone_count": 54,
+      "scale_is_one": true,
+      "root_at_origin": true,
+      "root_weighted_verts": 0,
+      "min_nonzero_weight": 0.001063,
+      "nonmanifold": 0,
+      "rest_neck_drift_mm": 5e-05,
+      "max_posed_neck_drift_mm": 0.00012,
+      "max_posed_vertex_displacement_mm": 311.69,
+      "socket_drifts_mm": {
+        "SOCKET_Ground": 0.0,
+        "SOCKET_Neck": 5e-05,
+        "SOCKET_Pelvis": 3e-05,
+        "SOCKET_Hand_L": 6e-05,
+        "SOCKET_Hand_R": 6e-05,
+        "SOCKET_Foot_L": 4e-05,
+        "SOCKET_Foot_R": 4e-05
+      },
+      "max_socket_drift_mm": 6e-05,
+      "self_clash_frames": {},
+      "total_self_clash_frames": 0,
+      "frames_checked": 65
+    },
+    "glb": {
+      "mode": "glb",
+      "bone_count": 54,
+      "scale_is_one": true,
+      "root_at_origin": true,
+      "root_weighted_verts": 0,
+      "min_nonzero_weight": 0.001063,
+      "nonmanifold": 0,
+      "rest_neck_drift_mm": 0.00029,
+      "max_posed_neck_drift_mm": 0.00036,
+      "max_posed_vertex_displacement_mm": 311.69,
+      "socket_drifts_mm": {
+        "SOCKET_Ground": 0.0,
+        "SOCKET_Neck": 0.0002,
+        "SOCKET_Pelvis": 9e-05,
+        "SOCKET_Hand_L": 0.00026,
+        "SOCKET_Hand_R": 0.00024,
+        "SOCKET_Foot_L": 0.00237,
+        "SOCKET_Foot_R": 0.00227
+      },
+      "max_socket_drift_mm": 0.00237,
+      "self_clash_frames": {},
+      "total_self_clash_frames": 0,
+      "frames_checked": 65
+    }
+  },
+  "source": {
+    "source_path": "D:\\3ho-blender-extensions-refs\\blender-studio-human\\x\\human-base-meshes-bundle-v1.4.1\\human_base_meshes_bundle.blend",
+    "object_name": "GEO-body_female_realistic",
+    "source_vertices": 10582,
+    "source_polygons": 10590,
+    "cleanroom_vertices": 169362,
+    "cleanroom_triangles": 338720,
+    "has_source_materials": false,
+    "zero_source_topology_reuse": true
+  },
+  "ue59_verify": {
+    "schema": "total.body.ue59_verify/1",
+    "case_id": "female_realistic_pbr24",
+    "glb_name": "body.glb",
+    "glb_sha256": "61e49aafa0acbadd502f75a648435ad656df677f563e82ad5f4af1b4943dd370",
+    "is_character": false,
+    "material_track": "pbr_realistic",
+    "passed": true,
+    "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+    "verified_engine": "UnrealEngine-5.9.0",
+    "rhi_name": "D3D12",
+    "gpu_adapter": "NVIDIA GeForce RTX 5070 Ti",
+    "rhi_d3d12_verified": true,
+    "rhi_init_log_lines": [
+      "[2026.12.15-17.15.49:724][  0]LogD3D12RHI: Display: Creating D3D12 RHI with Max Feature Level SM5",
+      "[2026.12.15-17.15.49:966][  0]LogCsvProfiler: Display: Metadata set : verbatimrhiname=\"D3D12\"",
+      "[2026.12.15-17.15.49:966][  0]LogCsvProfiler: Display: Metadata set : rhiname=\"D3D12\""
+    ],
+    "rhi_evidence_file": "ue59_rhi_evidence.txt",
+    "glb_material_audit": {
+      "valid": true
+    },
+    "mcp_port": 57224,
+    "elapsed_s": 23.89,
+    "bone_count": 54,
+    "morph_count": 0,
+    "lod0_recompute_normals": false,
+    "anim_asset_name": "body_Anim",
+    "anim_length_s": 2.6667,
+    "min_render_std": 0.21934,
+    "pose_diff_pixels_gt12": {
+      "Pose_ElbowCurl": 9466,
+      "Pose_Crouch": 42042,
+      "Pose_TorsoTwist": 21609
+    },
+    "morph_diff_pixels_gt12": null,
+    "mcp_live": {
+      "reachable": true,
+      "url": "http://127.0.0.1:57224/mcp",
+      "server_info": {
+        "name": "unreal-mcp",
+        "title": "",
+        "version": "5.9.0-61469031"
+      },
+      "tool_count": 4,
+      "list_tools_ok": true
+    },
+    "mcp_in_process": {
+      "reachable": false,
+      "url": "http://127.0.0.1:57224/mcp",
+      "error": "timed out"
+    },
+    "sheet_png": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-body\\showcase\\female_realistic_pbr24\\ue59_body_and_character_sheet.png",
+    "gates": {
+      "ue59_engine_version_and_d3d12": true,
+      "ue59_skeletal_mesh_valid": true,
+      "ue59_lod0_recompute_normals_false": true,
+      "ue59_glb_materials_valid": true,
+      "ue59_delivered_glb_anim_imported": true,
+      "ue59_morph_targets_valid": true,
+      "ue59_d3d12_renders_nonblank": true,
+      "ue59_poses_visibly_distinct": true,
+      "ue59_morph_renders_distinct": true,
+      "ue59_mcp_server_verified": true
+    }
+  }
+}

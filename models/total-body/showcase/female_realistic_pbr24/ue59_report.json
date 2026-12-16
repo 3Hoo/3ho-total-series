@@ -1,0 +1,66 @@
+{
+  "schema": "total.body.ue59_verify/1",
+  "case_id": "female_realistic_pbr24",
+  "glb_name": "body.glb",
+  "glb_sha256": "61e49aafa0acbadd502f75a648435ad656df677f563e82ad5f4af1b4943dd370",
+  "is_character": false,
+  "material_track": "pbr_realistic",
+  "passed": true,
+  "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+  "verified_engine": "UnrealEngine-5.9.0",
+  "rhi_name": "D3D12",
+  "gpu_adapter": "NVIDIA GeForce RTX 5070 Ti",
+  "rhi_d3d12_verified": true,
+  "rhi_init_log_lines": [
+    "[2026.12.15-17.15.49:724][  0]LogD3D12RHI: Display: Creating D3D12 RHI with Max Feature Level SM5",
+    "[2026.12.15-17.15.49:966][  0]LogCsvProfiler: Display: Metadata set : verbatimrhiname=\"D3D12\"",
+    "[2026.12.15-17.15.49:966][  0]LogCsvProfiler: Display: Metadata set : rhiname=\"D3D12\""
+  ],
+  "rhi_evidence_file": "ue59_rhi_evidence.txt",
+  "glb_material_audit": {
+    "valid": true
+  },
+  "mcp_port": 57224,
+  "elapsed_s": 23.89,
+  "bone_count": 54,
+  "morph_count": 0,
+  "lod0_recompute_normals": false,
+  "anim_asset_name": "body_Anim",
+  "anim_length_s": 2.6667,
+  "min_render_std": 0.21934,
+  "pose_diff_pixels_gt12": {
+    "Pose_ElbowCurl": 9466,
+    "Pose_Crouch": 42042,
+    "Pose_TorsoTwist": 21609
+  },
+  "morph_diff_pixels_gt12": null,
+  "mcp_live": {
+    "reachable": true,
+    "url": "http://127.0.0.1:57224/mcp",
+    "server_info": {
+      "name": "unreal-mcp",
+      "title": "",
+      "version": "5.9.0-61469031"
+    },
+    "tool_count": 4,
+    "list_tools_ok": true
+  },
+  "mcp_in_process": {
+    "reachable": false,
+    "url": "http://127.0.0.1:57224/mcp",
+    "error": "timed out"
+  },
+  "sheet_png": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-body\\showcase\\female_realistic_pbr24\\ue59_body_and_character_sheet.png",
+  "gates": {
+    "ue59_engine_version_and_d3d12": true,
+    "ue59_skeletal_mesh_valid": true,
+    "ue59_lod0_recompute_normals_false": true,
+    "ue59_glb_materials_valid": true,
+    "ue59_delivered_glb_anim_imported": true,
+    "ue59_morph_targets_valid": true,
+    "ue59_d3d12_renders_nonblank": true,
+    "ue59_poses_visibly_distinct": true,
+    "ue59_morph_renders_distinct": true,
+    "ue59_mcp_server_verified": true
+  }
+}

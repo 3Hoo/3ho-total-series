@@ -1,0 +1,271 @@
+{
+  "schema": "total.character.report/1",
+  "case_id": "assembled_male_20v",
+  "passed": true,
+  "engine_status": "pending",
+  "verified_engine": null,
+  "gates": {
+    "parts_separated": true,
+    "scale_is_one": true,
+    "pre_snap_neck_bijection_lt_1mm": true,
+    "neck_seam_crack_lt_0_1mm": true,
+    "nonseam_body_skin_zero": true,
+    "glb_materials_valid": true,
+    "clash_check_zero": true,
+    "glb_roundtrip": true
+  },
+  "assembly": {
+    "parts": [
+      "Body",
+      "Eye_L",
+      "Eye_R",
+      "Eyebrow_Eyelash",
+      "Oral",
+      "Skin"
+    ],
+    "part_count": 6,
+    "bone_count": 56,
+    "facial_morph_controls": [
+      "Blink_L",
+      "Blink_R",
+      "JawOpen",
+      "Smile_L",
+      "Smile_R",
+      "BrowUp",
+      "LookLeft",
+      "LookRight",
+      "LookUp",
+      "LookDown",
+      "Viseme_A",
+      "Viseme_I",
+      "Viseme_U",
+      "Viseme_E",
+      "Viseme_O",
+      "Angry",
+      "Sad",
+      "Surprised"
+    ],
+    "neck_vertex_count": 20,
+    "neck_pair_cids": [
+      [
+        1621,
+        2275
+      ],
+      [
+        1622,
+        2276
+      ],
+      [
+        1623,
+        2277
+      ],
+      [
+        1624,
+        2278
+      ],
+      [
+        1625,
+        2279
+      ],
+      [
+        1626,
+        2280
+      ],
+      [
+        1627,
+        2281
+      ],
+      [
+        1628,
+        2282
+      ],
+      [
+        1629,
+        2283
+      ],
+      [
+        1630,
+        2284
+      ],
+      [
+        1631,
+        2285
+      ],
+      [
+        1632,
+        2286
+      ],
+      [
+        1633,
+        2287
+      ],
+      [
+        1634,
+        2288
+      ],
+      [
+        1635,
+        2289
+      ],
+      [
+        1636,
+        2290
+      ],
+      [
+        1637,
+        2291
+      ],
+      [
+        1638,
+        2292
+      ],
+      [
+        1639,
+        2293
+      ],
+      [
+        1640,
+        2294
+      ]
+    ],
+    "pre_snap_neck_residual_mm": 0.00029,
+    "max_posed_neck_crack_mm": 0.0,
+    "nonseam_body_skin_clashes": {},
+    "hair_rest_skin_attachment_pairs": 0,
+    "new_hair_skin_clashes": {},
+    "frames_checked": 72,
+    "morphs_checked": 18,
+    "scale_is_one": true,
+    "aabb_min_m": [
+      -0.437647,
+      -0.192323,
+      0.00213
+    ],
+    "aabb_max_m": [
+      0.437647,
+      0.112714,
+      1.708891
+    ]
+  },
+  "glb_material_audit": {
+    "valid": true,
+    "skin_primitives_checked": 1,
+    "material_name": "MAT_Head_Skin",
+    "base_color_image_name": "Skin",
+    "base_color_image_sha256": "12cd55c3a1233e4bb6a6d9f30698ad994bc22d1033a56184a99f61e35ce048c9",
+    "matches_skin_png_sha256": true,
+    "not_face_sdf": true,
+    "has_emissive_override": false
+  },
+  "glb_audit": {
+    "part_count": 6,
+    "expected_part_count": 6,
+    "parts": [
+      "Body",
+      "Eye_L",
+      "Eye_R",
+      "Eyebrow_Eyelash",
+      "Oral",
+      "Skin"
+    ],
+    "raw_mesh_names": [
+      "Body",
+      "Eye_L.001",
+      "Eye_R.001",
+      "Eyebrow_Eyelash.001",
+      "Oral.001",
+      "Skin.001"
+    ],
+    "bone_count": 56,
+    "scale_is_one": true,
+    "morph_count": 18,
+    "morph_names": [
+      "Angry",
+      "Blink_L",
+      "Blink_R",
+      "BrowUp",
+      "JawOpen",
+      "LookDown",
+      "LookLeft",
+      "LookRight",
+      "LookUp",
+      "Sad",
+      "Smile_L",
+      "Smile_R",
+      "Surprised",
+      "Viseme_A",
+      "Viseme_E",
+      "Viseme_I",
+      "Viseme_O",
+      "Viseme_U"
+    ],
+    "exact_controls_match": true,
+    "per_morph_displacement_mm": {
+      "Blink_L": 13.308,
+      "Blink_R": 13.308,
+      "JawOpen": 13.576,
+      "Smile_L": 3.324,
+      "Smile_R": 3.324,
+      "BrowUp": 6.626,
+      "LookLeft": 7.872,
+      "LookRight": 7.872,
+      "LookUp": 5.26,
+      "LookDown": 5.26,
+      "Viseme_A": 11.192,
+      "Viseme_I": 2.997,
+      "Viseme_U": 3.294,
+      "Viseme_E": 6.232,
+      "Viseme_O": 8.336,
+      "Angry": 4.214,
+      "Sad": 4.782,
+      "Surprised": 7.312
+    },
+    "min_morph_displacement_mm": 2.997,
+    "max_morph_displacement_mm": 13.576,
+    "max_posed_displacement_mm": 351.746,
+    "max_posed_neck_crack_mm": 0.0,
+    "max_morph_neck_crack_mm": 0.0,
+    "neck_topological_ids": 20,
+    "neck_body_exported_records": 24,
+    "neck_skin_exported_records": 23,
+    "neck_record_pairs_checked": 28,
+    "neck_all_records_pinned_neck_01": true,
+    "nonseam_body_skin_clashes": {},
+    "new_hair_skin_clashes": {},
+    "frames_checked": 72,
+    "morphs_exercised": 18
+  },
+  "clash_check": {
+    "pass": true,
+    "check_same_bone": true,
+    "schema_valid": true,
+    "checked_objects": [
+      "Body",
+      "Eye_L",
+      "Eye_R",
+      "Eyebrow_Eyelash",
+      "Oral",
+      "Skin"
+    ],
+    "actions_checked": [
+      {
+        "name": "Character_ROM_And_Expressions",
+        "frame_start": 0,
+        "frame_end": 71,
+        "sampled": 72
+      }
+    ],
+    "rest_pairs_ignored": [
+      [
+        "Body",
+        "Skin"
+      ]
+    ],
+    "supplemental_covers_all_ignored": true,
+    "clash_count": 0,
+    "clashes": [],
+    "total_new_clashes": 0,
+    "total_raw": 0,
+    "clash_script_returncode": 0
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "total.character.asset/1",
+  "case_id": "assembled_styleb_female",
+  "zero_master_reuse": true,
+  "body_license": "CC0-1.0",
+  "head_license": "ORIGINAL-COMMERCIAL",
+  "head_source_licenses": [
+    "ORIGINAL-COMMERCIAL"
+  ],
+  "hair_licenses": [
+    "Apache-2.0",
+    "MIT",
+    "SAM-License",
+    "Meta-DINOv3-License"
+  ],
+  "head_licenses": [
+    "ORIGINAL-COMMERCIAL",
+    "Apache-2.0",
+    "MIT",
+    "SAM-License",
+    "Meta-DINOv3-License"
+  ],
+  "hair_mode": "auto_hairdeck",
+  "body_source": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-body\\showcase\\female_stylized_npr16",
+  "head_source": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-head\\showcase\\styleb_2eye",
+  "parts": [
+    "Body",
+    "Eye_L",
+    "Eye_R",
+    "Eyebrow_Eyelash",
+    "Hair",
+    "Oral",
+    "Skin"
+  ],
+  "neck_vertex_count": 16,
+  "canonical_frame": {
+    "up": "+Z",
+    "front": "-Y",
+    "left": "+X",
+    "scale_m_per_unit": 1.0,
+    "delivery_space": "world_meters",
+    "unit_cube_bounds": [
+      -1.0,
+      1.0
+    ],
+    "normalization": {
+      "center_m": [
+        0.0,
+        -0.044643,
+        0.797332
+      ],
+      "half_extent_m": 0.797176,
+      "aabb_min_m": [
+        -0.359209,
+        -0.178671,
+        0.000156
+      ],
+      "aabb_max_m": [
+        0.359209,
+        0.089385,
+        1.594509
+      ]
+    }
+  },
+  "engine_status": "verified",
+  "verified_engine": "UnrealEngine-5.9.0",
+  "blend_sha256": "4bec9c9b4a090f602ccb4212cea71107affdccea3f864a2534491d2ac908f440",
+  "glb_sha256": "8fddcaef94addfd975fce257cab207a0a0a8560bcaf976c9f8ab681a8cfa9538"
+}

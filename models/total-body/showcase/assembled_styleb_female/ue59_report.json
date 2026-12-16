@@ -1,0 +1,72 @@
+{
+  "schema": "total.body.ue59_verify/1",
+  "case_id": "assembled_styleb_female",
+  "glb_name": "character.glb",
+  "glb_sha256": "8fddcaef94addfd975fce257cab207a0a0a8560bcaf976c9f8ab681a8cfa9538",
+  "is_character": true,
+  "material_track": "npr_anime",
+  "passed": true,
+  "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
+  "verified_engine": "UnrealEngine-5.9.0",
+  "rhi_name": "D3D12",
+  "gpu_adapter": "NVIDIA GeForce RTX 5070 Ti",
+  "rhi_d3d12_verified": true,
+  "rhi_init_log_lines": [
+    "[2026.12.15-17.38.45:083][  0]LogD3D12RHI: Display: Creating D3D12 RHI with Max Feature Level SM5",
+    "[2026.12.15-17.38.45:408][  0]LogCsvProfiler: Display: Metadata set : verbatimrhiname=\"D3D12\"",
+    "[2026.12.15-17.38.45:408][  0]LogCsvProfiler: Display: Metadata set : rhiname=\"D3D12\""
+  ],
+  "rhi_evidence_file": "ue59_rhi_evidence.txt",
+  "glb_material_audit": {
+    "valid": true,
+    "skin_primitives_checked": 1,
+    "material_name": "MAT_Head_Skin",
+    "base_color_image_name": "Skin",
+    "base_color_image_sha256": "6e54c4018d583c6b8b5d83936cc32508601a2a12cae6d2eb595e3c439c20f828",
+    "matches_skin_png_sha256": true,
+    "not_face_sdf": true,
+    "has_emissive_override": false
+  },
+  "mcp_port": 54196,
+  "elapsed_s": 48.44,
+  "bone_count": 62,
+  "morph_count": 18,
+  "lod0_recompute_normals": false,
+  "anim_asset_name": "character_Anim",
+  "anim_length_s": 2.9583,
+  "min_render_std": 0.28202,
+  "pose_diff_pixels_gt12": {
+    "Pose_ElbowCurl": 4347,
+    "Pose_Crouch": 18592
+  },
+  "morph_diff_pixels_gt12": 4206,
+  "mcp_live": {
+    "reachable": true,
+    "url": "http://127.0.0.1:54196/mcp",
+    "server_info": {
+      "name": "unreal-mcp",
+      "title": "",
+      "version": "5.9.0-61469031"
+    },
+    "tool_count": 4,
+    "list_tools_ok": true
+  },
+  "mcp_in_process": {
+    "reachable": false,
+    "url": "http://127.0.0.1:54196/mcp",
+    "error": "timed out"
+  },
+  "sheet_png": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-body\\showcase\\assembled_styleb_female\\ue59_body_and_character_sheet.png",
+  "gates": {
+    "ue59_engine_version_and_d3d12": true,
+    "ue59_skeletal_mesh_valid": true,
+    "ue59_lod0_recompute_normals_false": true,
+    "ue59_glb_materials_valid": true,
+    "ue59_delivered_glb_anim_imported": true,
+    "ue59_morph_targets_valid": true,
+    "ue59_d3d12_renders_nonblank": true,
+    "ue59_poses_visibly_distinct": true,
+    "ue59_morph_renders_distinct": true,
+    "ue59_mcp_server_verified": true
+  }
+}

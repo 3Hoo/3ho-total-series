@@ -1,0 +1,6 @@
+[2026.12.15-17.07.18:708][  0]LogD3D12RHI: Display: Creating D3D12 RHI with Max Feature Level SM5
+[2026.12.15-17.07.18:713][  0]LogRHI: Display: Timeout Detection and Recovery (TDR) summary:
+[2026.12.15-17.07.18:942][  0]LogD3D12RHI: Display: Not using pipeline state disk cache per r.D3D12.PSO.DiskCache=0
+[2026.12.15-17.07.18:942][  0]LogD3D12RHI: Display: Not using driver-optimized pipeline state disk cache per r.D3D12.PSO.DriverOptimizedDiskCache=0
+[2026.12.15-17.07.18:962][  0]LogCsvProfiler: Display: Metadata set : verbatimrhiname="D3D12"
+[2026.12.15-17.07.18:962][  0]LogCsvProfiler: Display: Metadata set : rhiname="D3D12"

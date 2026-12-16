@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from total_head import contracts as c
 from total_head.retopo_m7 import SCHEMA_SKIN_PROCEDURAL_M7, validate_skin_procedural_m7
@@ -111,3 +112,55 @@ def test_port_locked_procedural_skin_m7_on_stage1_packet():
     ear_pts = np.asarray(d["ear_helix_3d"][0], dtype=np.float32)
     ear_d = np.linalg.norm(sc.compute_closest_points(ear_pts)["points"].numpy() - ear_pts, axis=1) * scale_mm
     assert float(ear_d.max()) < 0.50
+
+
+def test_port_locked_procedural_skin_m7_variable_20v_neck_socket():
+    d = c.load_npz_strict(PACKET_DIR / "packet.npz")
+    g20 = build_procedural_skin_m7(d, target_field_quads=1850, mirror_x=True, neck_socket_vertices=20)
+    validate_skin_procedural_m7(g20)
+    assert len(g20["neck"]) == 20
+    assert g20["f"].ndim == 2 and g20["f"].shape[1] == 4
+    assert g20["solver_report"]["max_port_drift"] < 1.0e-9
+    edge_uses: dict[tuple[int, int], int] = {}
+    dir_edges: set[tuple[int, int]] = set()
+    for q in g20["f"]:
+        assert len(set(int(x) for x in q)) == 4
+        for k in range(4):
+            a, b = int(q[k]), int(q[(k + 1) % 4])
+            assert (a, b) not in dir_edges
+            dir_edges.add((a, b))
+            key = (a, b) if a < b else (b, a)
+            edge_uses[key] = edge_uses.get(key, 0) + 1
+    assert sum(1 for cnt in edge_uses.values() if cnt > 2) == 0
+    # 20 neck + 2*20 eye inner cuff + 24 oral inner cuff = 84 boundary edges
+    assert sum(1 for cnt in edge_uses.values() if cnt == 1) == 84
+
+    # Explicit neck_socket_vertices=16 is bitwise identical to default None on 16v packet,
+    # and resamples a 20v-ring packet back down to 16v.
+    g16_none = build_procedural_skin_m7(d, target_field_quads=1850, mirror_x=True, neck_socket_vertices=None)
+    g16_explicit = build_procedural_skin_m7(d, target_field_quads=1850, mirror_x=True, neck_socket_vertices=16)
+    assert np.array_equal(g16_none["v"], g16_explicit["v"])
+    assert np.array_equal(g16_none["f"], g16_explicit["f"])
+    assert np.array_equal(g16_none["neck"], g16_explicit["neck"])
+
+    d20 = dict(d)
+    d20["neck_socket_ring_3d"] = g20["v"][g20["neck"]].copy()
+    g_down16 = build_procedural_skin_m7(d20, target_field_quads=1850, mirror_x=True, neck_socket_vertices=16)
+    assert len(g_down16["neck"]) == 16
+
+    from total_head.pipeline_m7 import HeadBuildConfig
+    from total_head.retopo_m7.assemble_m7 import assemble_m7
+
+    cfg_pos = HeadBuildConfig(
+        Path("out"), "cid", None, None, "none", None, None, "ORIGINAL-COMMERCIAL", 0, 1850, False
+    )
+    assert cfg_pos.mirror_x is False and cfg_pos.neck_socket_vertices == 16
+
+    # Strict integer validation throughout the TotalHead entry path (no int() truncation of floats/bools).
+    for bad_n in (16.75, 20.0, True, "16", 15, 6):
+        with pytest.raises(ValueError):
+            HeadBuildConfig(Path("out"), neck_socket_vertices=bad_n)  # type: ignore[arg-type]
+        with pytest.raises(ValueError):
+            assemble_m7(Path("out"), neck_socket_vertices=bad_n)  # type: ignore[arg-type]
+        with pytest.raises(ValueError):
+            build_procedural_skin_m7(d, target_field_quads=1850, mirror_x=True, neck_socket_vertices=bad_n)  # type: ignore[arg-type]

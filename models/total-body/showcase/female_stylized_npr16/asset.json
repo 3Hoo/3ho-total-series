@@ -1,0 +1,241 @@
+{
+  "schema": "total.body.asset/1",
+  "case_id": "female_stylized_npr16",
+  "zero_master_reuse": true,
+  "source_license": "CC0-1.0",
+  "source_object": "GEO-body_female_stylized",
+  "material_track": "npr_anime",
+  "skinning_backend": "anatomical_loop",
+  "ring_counts": {
+    "neck": 16,
+    "shoulder": 20,
+    "elbow": 16,
+    "wrist": 16,
+    "finger": 8,
+    "hip": 20,
+    "knee": 16,
+    "ankle": 16,
+    "toe": 8
+  },
+  "body_height_m": 1.3338,
+  "canonical_frame": {
+    "up": "+Z",
+    "front": "-Y",
+    "left": "+X",
+    "scale_m_per_unit": 1.0,
+    "delivery_space": "world_meters",
+    "unit_cube_bounds": [
+      -1.0,
+      1.0
+    ],
+    "normalization": {
+      "center_m": [
+        0.0,
+        -0.052067,
+        0.666895
+      ],
+      "half_extent_m": 0.666739,
+      "aabb_min_m": [
+        -0.359209,
+        -0.178671,
+        0.000156
+      ],
+      "aabb_max_m": [
+        0.359209,
+        0.074537,
+        1.333635
+      ]
+    }
+  },
+  "parts": [
+    "Body"
+  ],
+  "sockets": {
+    "neck_16v": {
+      "owner": "TotalBody",
+      "mate": "TotalHead.Skin",
+      "kind": "ring",
+      "vertex_count": 16,
+      "vertex_indices": [
+        1677,
+        1678,
+        1679,
+        1680,
+        1681,
+        1682,
+        1683,
+        1684,
+        1685,
+        1686,
+        1687,
+        1688,
+        1689,
+        1690,
+        1691,
+        1692
+      ],
+      "coords_world_xyz": [
+        [
+          0.0,
+          -0.039147,
+          1.329702
+        ],
+        [
+          0.006577,
+          -0.038585,
+          1.329628
+        ],
+        [
+          0.013101,
+          -0.035695,
+          1.329444
+        ],
+        [
+          0.019448,
+          -0.029136,
+          1.329253
+        ],
+        [
+          0.025401,
+          -0.018518,
+          1.329286
+        ],
+        [
+          0.023787,
+          -0.0042,
+          1.331829
+        ],
+        [
+          0.018273,
+          0.005327,
+          1.333038
+        ],
+        [
+          0.009891,
+          0.00947,
+          1.333536
+        ],
+        [
+          0.0,
+          0.010217,
+          1.333635
+        ],
+        [
+          -0.009891,
+          0.00947,
+          1.333536
+        ],
+        [
+          -0.018273,
+          0.005327,
+          1.333038
+        ],
+        [
+          -0.023787,
+          -0.0042,
+          1.331829
+        ],
+        [
+          -0.025401,
+          -0.018518,
+          1.329286
+        ],
+        [
+          -0.019448,
+          -0.029136,
+          1.329253
+        ],
+        [
+          -0.013101,
+          -0.035695,
+          1.329444
+        ],
+        [
+          -0.006577,
+          -0.038585,
+          1.329628
+        ]
+      ]
+    },
+    "SOCKET_Ground": {
+      "kind": "point",
+      "owner": "TotalBody",
+      "parent_bone": "root",
+      "coords_world_xyz": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "SOCKET_Neck": {
+      "kind": "point",
+      "owner": "TotalBody",
+      "parent_bone": "neck_01",
+      "coords_world_xyz": [
+        -0.0,
+        -0.015725,
+        1.33096
+      ]
+    },
+    "SOCKET_Pelvis": {
+      "kind": "point",
+      "owner": "TotalBody",
+      "parent_bone": "pelvis",
+      "coords_world_xyz": [
+        0.0,
+        0.022512,
+        0.838039
+      ]
+    },
+    "SOCKET_Hand_L": {
+      "kind": "point",
+      "owner": "TotalBody",
+      "parent_bone": "hand_l",
+      "coords_world_xyz": [
+        0.325298,
+        -0.015128,
+        0.893355
+      ]
+    },
+    "SOCKET_Hand_R": {
+      "kind": "point",
+      "owner": "TotalBody",
+      "parent_bone": "hand_r",
+      "coords_world_xyz": [
+        -0.325298,
+        -0.015128,
+        0.893355
+      ]
+    },
+    "SOCKET_Foot_L": {
+      "kind": "point",
+      "owner": "TotalBody",
+      "parent_bone": "foot_l",
+      "coords_world_xyz": [
+        0.070834,
+        0.000859,
+        0.115428
+      ]
+    },
+    "SOCKET_Foot_R": {
+      "kind": "point",
+      "owner": "TotalBody",
+      "parent_bone": "foot_r",
+      "coords_world_xyz": [
+        -0.070834,
+        0.000859,
+        0.115428
+      ]
+    }
+  },
+  "textures": {
+    "BaseColor.png": "sRGB",
+    "Normal.png": "Non-Color",
+    "AO.png": "Non-Color",
+    "ILM_Mask_Map.png": "Non-Color"
+  },
+  "engine_status": "verified",
+  "verified_engine": "UnrealEngine-5.9.0",
+  "blend_sha256": "1ed50a9aac03c86c704f8b60bba47edb4a9011eca39d67e9c47e4ea8334f1e54",
+  "glb_sha256": "148d0ee6d9149d3a7cb9da862ae0e7da02ae6868a420fcbcc05ca632e6436ce2"
+}

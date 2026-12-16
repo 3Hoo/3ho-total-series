@@ -80,14 +80,14 @@
 <!-- task:T5:end -->
 
 <!-- task:T3:start -->
-### T3: `models/total-body` — `16`정점 목 소켓 결합 & 관절 단면 링·거싯 올쿼드 바디
-상태: pending
-- 목표: AC-01, AC-03, AC-05
-- 범위: `TotalHead` 하단 `16`정점 `neck` 소켓 무변형 용접 + 어깨·팔꿈치·손목·골반·무릎·발목·손가락 관절 단면 링·거싯 절차적 띠 + `port-quadloom` 사지·몸통 채움 + UE5 호환 관절 스킨 가중치 및 스트레스 포즈 0교차 검증
-- acceptance: `neck` 16정점 드리프트 `< 0.1 mm`, `quad_fraction = 1.0`, 전 관절 스트레스 포즈 `clash_check.py` 0건
-- 선행: T1 (`packages/total-core` 공용 코어 승격)
-- 사람 확인 필요: 아니오
-- plan: `tasks/T3.md` (착수 시 작성)
+### T3: `models/total-body` — 가변 짝수 소켓(`N >= 8`, 기본 `16v`) · 관절 단면 링·거싯 올쿼드 바디 & 전신 조립
+상태: done (5종 쇼케이스 전원 PASS · UE 5.9 D3D12+MCP 3종 `verified` · 통합 4패키지 `pytest` `283/283` · `cargo test` `426/426`)
+- 목표: AC-01, AC-03, AC-04, AC-05, AC-08
+- 범위: `total-core`/`total-head` 가변 짝수 소켓(`N >= 8`, 기본 `16v`) 일반화 + `models/total-body` 클린룸 스컬프트 추출·지오데식 분할 관절 거싯/비웹핑 손발가락 올쿼드 리토포·9-영역 숨김 심 UV·NPR/PBR 이중 베이킹·54-본 UE5 스키닝(`anatomical_loop` + 선택적 MIT `skintokens_hybrid`)·65프레임 스트레스 ROM·`TotalHead + TotalBody` 7파츠 전신 조립 & UE 5.9 라이브 검증
+- acceptance: `neck` 가변 짝수 `N`(`16v`/`20v`/`24v`) 드리프트 `< 0.1 mm`, `quad_fraction = 1.0`, `P95/D <= 0.015`, 65프레임 자체 교차 `0`건, 전신 조립 `clash_check.py --step 1` `0`건 및 목 심 틈 `0.0000 mm`, UE 5.9 `engine_status="verified"`
+- 선행: T1 (`packages/total-core`), T5 (`TotalHead` 졸업)
+- 사람 확인 필요: 커밋 승인 전 최종 보고
+- plan: [tasks/T3.md](tasks/T3.md)
 <!-- task:T3:end -->
 
 <!-- task:T4:start -->
@@ -148,9 +148,25 @@
   4. `models/total-prop/`은 `total_head`를 전혀 import하지 않고 `total_core`만 소비하며, `jrpg_chest`(`moving_prop`), `barramundi`(`organic_prop`), `rock_07`(`static_prop`) 3종 CC0 실사 하이폴리를 파츠 분리·격리 Cycles 베이킹·충돌 0건 시퀀스·2단 `.blend`/`.glb` 라운드트립으로 검증한다.
 - **Consequences**: `TotalHead`·`TotalProp`뿐 아니라 향후 `TotalBody`·`TotalCloth`도 단일 `total_core` 소켓·올쿼드·삼각형/쿼드 공용 UV 엔진을 무중복으로 공유하며, 상용 배포 시 `MeshLib` 대체 백엔드(`blender_voxel`) 전환 경로가 확보된다. 대신 `total_core` 변경 시 `packages/total-core/tests`, `models/total-head/tests`(`251`건), `models/total-prop/tests`를 함께 회귀 검증해야 한다.
 
+### T3 가변 짝수 소켓(`N >= 8`, 기본 `16v`) · 지오데식 분할 올쿼드 바디 · `TotalHead` 전신 조립 계약 (`arena` 비교 채택)
+- **Status**: accepted
+- **Context**: `T3` (`models/total-body`) 아키텍처와 가변 짝수 소켓 일반화를 위해 서로 다른 두 공급자(`OpenAI gpt-6.2-sol high` via `codex.cmd` 및 `Antigravity` `research` 서브에이전트)에 독립 설계를 의뢰하고 CC0 Blender Studio Human Base Meshes v1.4.1 실측치와 대조했다. 두 설계는 다음 핵심 사각지대를 공동으로 드러냈다:
+  1. `total_core/geometry.py:764`의 `build_step_up_socket_collar`는 `n_base % 4 == 2`(`N = 10, 14, 18, 22`)일 때 `n_units`가 홀수가 되어 중앙 유닛 `u_mid = n_units // 2`의 `mirror_x` 대칭화를 누락한다.
+  2. `human_base_meshes_bundle.blend`의 3종 바디(`GEO-body_female_stylized`, `GEO-body_male_stylized`, `GEO-body_female_realistic`)는 `matrix_world`에 갤러리 X 오프셋(`+0.636m`, `-0.270m`, `-1.340m`)이 있고 `materials=[]`이며, 손/발가락 간격이 `3.48 mm`/`1.21 mm`로 `6.5 mm` 전역 복셀 시 벙어리장갑/오리발로 융합된다. 또한 `~68°` A-포즈에서 손이 골반 옆에 근접해 무한 평면 절단 시 골반이 오염된다.
+  3. `TotalHead styleb_2eye`(목 반경 `25.4 mm`)와 `GEO-body_female_stylized`(목 반경 `40.8 mm`)를 `scale == (1, 1, 1)`로 강체 접합하려면 상단 `55 mm` 경부에 $C^2$ 반경 테이퍼가 필요하고, 단일 목 개구부만 있는 바디는 `auto_seam_edges`가 이분할을 건너뛰어 LSCM이 붕괴하므로 9-영역 숨김 심 그래프가 필수다.
+  4. `SkinTokens`(`MIT`)의 `voxel_skin(196)`(`8.7 mm`)은 손가락 간 웨이트 번짐과 목 링 이탈을 유발하므로 결정론 지오데식·에르미트 스키닝(`anatomical_loop`, `neck_01 = 1.0` 고정)을 기본 출고 백엔드로 두고 `skintokens_hybrid`를 선택 어댑터로 제공한다.
+- **Decision**:
+  1. `total_core.sockets`와 `models/total-head`에서 기본 `16`정점 프리셋과 기존 쇼케이스 번들은 무회귀 유지하면서 임의 짝수 `N >= 8` 소켓 검증·리샘플링·매니페스트 해석과 `build_step_up_socket_collar` 중앙 셀 대칭·`direction` 지원, `build_joint_gusset_quad_band`, `build_all_quad_disk_cap`을 공용 코어에 추가한다.
+  2. `models/total-body`는 `total_head`/`total_prop`을 직접 import하지 않고 `total_core`만 소비하며, 오브젝트 로컬 클린룸 삼각화 스컬프트 추출 → 지오데식 사지/손발가락 격리 → 목 `N -> 2N` 칼라 + 6쌍 관절 거싯 + 비웹핑 8-포트 손발가락 + `port-quadloom` 몸통/사지 채움 → 9-영역 숨김 심 LSCM UV → NPR/PBR Cycles 베이킹 → 54-본 UE5 스키닝 & 65프레임 스트레스 ROM → 7파츠 `TotalHead + TotalBody` 전신 조립(`Head.Skin` `"neck"` → `"neck_01"` 리매핑) & UE 5.9 라이브 검증을 수행한다.
+- **Consequences**: `16v`/`20v`/`24v` 등 다양한 해상도의 `TotalHead`·`TotalBody`·`TotalCloth`가 단일 `total-core` 소켓 규약으로 오차 `0.0 mm` 강체 결합되며, `T4 TotalCloth`가 54-본 UE5 스켈레톤·지오데식 분할 바디 위에서 즉시 착수할 수 있다.
+
 ## As-built
 - **`T1` (`packages/total-core`) & `T2` (`models/total-prop`) 완료 (커밋 `d2229fd`)**: `port-quadloom` 단일 승격, 프로세스 격리 `blender_voxel` 기본 외피 정리(`MeshLib`은 `allow_meshlib=True` 상용 옵트인 게이트로 격리), `TotalHead` 무회귀 위임(`251/251`), `TotalProp` CC0 3종(`jrpg_chest`, `barramundi`, `rock_07`) E2E 출고 및 쇼케이스(`models/total-prop/showcase/total_prop_proof_sheet.png`), 통합 `pytest` **`262/262`** 통과.
 - **`T5` (`TotalHead` 졸업 마감) 완료**:
   - 18채널 절차적 표정(`Viseme_A/I/U/E/O` + `Angry/Sad/Surprised`, `extended=False` 10채널 계약 보존), `scalp` 소켓 기반 3모드 분리 `Hair` 슬롯(`auto_hairdeck` 닫힌 2-다양체 튜브 + `HairGen_*` 본 체인 / `external_glb` `--hair-license` 명시 게이트 / `none`), `allow_meshlib=False` 단일 CLI(`tools/build_head.py`), `SOCKET_Neck`/`SOCKET_Scalp` GLB 정합 `0.0000 mm`.
   - 실 **Unreal Engine 5.9 (`5.9.0-61469031`, D3D12 RTX 5070 Ti + MCP `tools/list`)** 4종 케이스(`styleb_2eye` `auto_hairdeck`, `styleb_2eye_ext_hair` `external_glb` 단일 CLI, `styleb_triclops_elf` `none` 19모프, `styleb_holdout2_hairdeck` 2차 홀드아웃 `auto_hairdeck`) 전원 **13/13 게이트 통과**(`engine_status="verified"`, `verified_engine="UnrealEngine-5.9.0"`).
   - 검증: `cargo test -p quadloom-core --lib` **`391/391`**, 통합 3패키지 `pytest` **`274/274`**, `codex.cmd`(`gpt-6.2-sol`) 2회 독립 읽기 전용 `interrogate`로 High 결함 0건 및 전 항목 해소 확인.
+- **`T3` (`models/total-body` & 가변 짝수 소켓 일반화) 완료**:
+  - `packages/total-core` 및 `models/total-head`에 기본 `16v` 무회귀 + 임의 짝수 `N >= 8` 소켓 검증·리샘플링·매니페스트 엄격 해석, 범위별 상용 라이선스 게이트(`production_core` / `asset_source` / `any`), 가역 `[-1, 1]³` 정규화 메타데이터, 관절 다이아몬드 거싯·올쿼드 디스크 캡 추가.
+  - `models/total-body/` 신규 구축: 클린룸 삼각화 스컬프트(`Multires L2` 보존), 정확한 물리 지오데식 볼 5손가락/5발가락 검출, 6쌍 양측 다이아몬드 거싯, 벡터화 차원 정규화 Möller-Trumbore 언폴드, `_TB_VID` 위상 정점 ID 보존, 54-본 UE5 스키닝(`anatomical_loop` + MIT `ComfyUI-SkinTokens` `voxel_skin` 경로 검증 어댑터), `MAT_Head_Skin` ↔ `Skin.png` 표준 glTF 2.0 바인딩, `clash_check.py --check-same-bone` + 전삼각형 비인접 보조 검증, UE 5.9 D3D12(`RTX 5070 Ti` RHI 로그 보존)+MCP 라이브 검증.
+  - 5종 쇼케이스(`female_stylized_npr16` `5,572Q` `UE5.9=verified`, `male_stylized_npr20` `5,470Q`, `assembled_male_20v` `6`파츠 `20v` `0.0 mm`, `female_realistic_pbr24` `5,986Q` `UE5.9=verified`, `assembled_styleb_female` `7`파츠 `62`본 `18`모프 `0.0 mm` `UE5.9=verified` `4,206 px`) 전원 PASS, `cargo test` **`426/426`**, 통합 4패키지 `pytest` **`283/283`** 통과.

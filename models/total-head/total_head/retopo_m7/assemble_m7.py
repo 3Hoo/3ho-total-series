@@ -12,6 +12,8 @@ from PIL import Image, ImageDraw
 from scipy import sparse
 from scipy.ndimage import binary_erosion
 
+from total_core.sockets import MIN_RING_SOCKET_VERTICES, _require_strict_int
+
 from total_head import contracts as c
 from total_head.assembly.solve import subdivision
 from total_head.texture import face_sdf as sdf
@@ -228,8 +230,16 @@ def assemble_m7(
     hair_file_path: Path | None = None,
     hair_license: str = "ORIGINAL-COMMERCIAL",
     hair_seed: int = 0,
+    neck_socket_vertices: int | None = None,
 ) -> dict:
     """Runs full zero-template M7 Stage-2 pipeline into `out_dir` and returns verified report."""
+    n_neck: int | None = None
+    if neck_socket_vertices is not None:
+        n_neck = _require_strict_int(neck_socket_vertices, "neck_socket_vertices")
+        if n_neck < MIN_RING_SOCKET_VERTICES or (n_neck % 2) != 0:
+            raise ValueError(
+                f"neck_socket_vertices must be an even integer >= {MIN_RING_SOCKET_VERTICES}, got {neck_socket_vertices!r}"
+            )
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     if meta is None or d is None:
@@ -237,7 +247,12 @@ def assemble_m7(
         meta = json.loads((pdir / "meta.json").read_text(encoding="utf-8"))
         d = c.load_npz_strict(pdir / "packet.npz")
 
-    g = build_procedural_skin_m7(d, target_field_quads=target_field_quads, mirror_x=mirror_x)
+    g = build_procedural_skin_m7(
+        d,
+        target_field_quads=target_field_quads,
+        mirror_x=mirror_x,
+        neck_socket_vertices=n_neck,
+    )
     validate_skin_procedural_m7(g)
     chart, uv_stats = unwrap_procedural_skin_uv(g, blender_bin=blender_bin)
     rig = build_organs_and_rig_m7(d, g, extended=extended_channels)
@@ -292,7 +307,7 @@ def assemble_m7(
         "neck": np.asarray(g["neck"], dtype=np.int32),
         "inside": np.asarray(g["inside"], dtype=bool),
         "cuff": np.asarray(g["cuff"], dtype=np.int32),
-        "neck_target": np.asarray(d["neck_socket_ring_3d"], dtype=np.float64),
+        "neck_target": np.asarray(g.get("neck_target_3d", d["neck_socket_ring_3d"]), dtype=np.float64),
         "centers": np.vstack([eye_l_c, eye_r_c]),
         "eye_count": np.int32(len(g["eyes"])),
         "channel_names": np.array(active_channels, dtype="<U32"),

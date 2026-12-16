@@ -1,0 +1,49 @@
+{
+  "schema": "total.character.bindings/1",
+  "armature": "RIG_TotalCharacter",
+  "bone_count": 62,
+  "controls": [
+    "Blink_L",
+    "Blink_R",
+    "JawOpen",
+    "Smile_L",
+    "Smile_R",
+    "BrowUp",
+    "LookLeft",
+    "LookRight",
+    "LookUp",
+    "LookDown",
+    "Viseme_A",
+    "Viseme_I",
+    "Viseme_U",
+    "Viseme_E",
+    "Viseme_O",
+    "Angry",
+    "Sad",
+    "Surprised"
+  ],
+  "body_track": "npr_anime",
+  "textures": {
+    "BaseColor.png": "sRGB",
+    "Normal.png": "Non-Color",
+    "AO.png": "Non-Color",
+    "Body_ILM_Mask_Map.png": "Non-Color",
+    "Skin.png": "sRGB",
+    "FaceSDF_Map.png": "Non-Color",
+    "ILM_Mask_Map.png": "Non-Color",
+    "Eye_L.png": "sRGB",
+    "Eye_R.png": "sRGB",
+    "Eyebrow_Eyelash.png": "sRGB",
+    "Oral.png": "sRGB",
+    "Hair.png": "sRGB"
+  },
+  "head_auxiliary_maps": {
+    "FaceSDF_Map": "FaceSDF_Map.png",
+    "ILM_Mask_Map": "ILM_Mask_Map.png"
+  },
+  "neck_seam_bone": "neck_01",
+  "action": "Character_ROM_And_Expressions",
+  "frames": 72,
+  "engine_status": "verified",
+  "verified_engine": "UnrealEngine-5.9.0"
+}

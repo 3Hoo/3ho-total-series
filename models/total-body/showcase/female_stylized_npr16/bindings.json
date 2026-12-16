@@ -1,0 +1,22 @@
+{
+  "schema": "total.body.bindings/1",
+  "armature": "RIG_TotalBody",
+  "bone_count": 54,
+  "neck_socket_bone": "neck_01",
+  "material_track": "npr_anime",
+  "skinning": {
+    "backend": "anatomical_loop",
+    "digit_bleed_protected": true,
+    "neck_01_pinned": true
+  },
+  "action": "ROM_StressTest",
+  "frames": 65,
+  "textures": {
+    "BaseColor.png": "sRGB",
+    "Normal.png": "Non-Color",
+    "AO.png": "Non-Color",
+    "ILM_Mask_Map.png": "Non-Color"
+  },
+  "engine_status": "verified",
+  "verified_engine": "UnrealEngine-5.9.0"
+}

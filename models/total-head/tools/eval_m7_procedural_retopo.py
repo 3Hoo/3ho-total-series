@@ -936,8 +936,9 @@ def write_deliverable_manifests(
         hashes[fname] = hashlib.sha256((dst_c / fname).read_bytes()).hexdigest()
 
     parts_list = [*PARTS, "Hair"] if has_hair else list(PARTS)
+    neck_key = "neck_16v" if int(len(neck_vids)) == 16 else f"neck_{int(len(neck_vids))}v"
     sockets_dict: dict = {
-        "neck_16v": {
+        neck_key: {
             "owner": "TotalBody",
             "mate": "TotalHead.Skin",
             "vertex_count": int(len(neck_vids)),
@@ -969,6 +970,8 @@ def write_deliverable_manifests(
         "verified_engine": verified_engine,
         "sha256": hashes,
     }
+    if int(len(neck_vids)) != 16:
+        asset_manifest["scale_m_per_canon"] = round(float(asm["scale"]), 8)
     c.atomic_write_json(dst_c / "asset.json", asset_manifest)
     return asset_manifest, bindings
 

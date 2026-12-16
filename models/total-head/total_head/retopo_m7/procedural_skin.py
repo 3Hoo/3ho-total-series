@@ -22,6 +22,13 @@ from total_core.geometry import (
     unit_vectors as _unit,
 )
 
+from total_core.sockets import (
+    MIN_RING_SOCKET_VERTICES,
+    _require_strict_int,
+    resample_canonical_socket_ring,
+    validate_even_socket_ring,
+)
+
 from . import validate_skin_procedural_m7
 from .port_quad_bridge import DEFAULT_CLI, solve_port_locked_quads
 
@@ -176,14 +183,12 @@ def _reflect_orifice_band_x(band: dict) -> dict:
 
 def _build_neck_collar_band(
     surf: HighPolySurface,
-    neck_ring_16: np.ndarray,
+    neck_ring: np.ndarray,
     *,
     dz: float = 0.058,
     mirror_x: bool = True,
 ) -> dict:
-    r0 = np.asarray(neck_ring_16, dtype=np.float64)
-    if r0.shape != (16, 3):
-        raise ValueError(f"Expected (16, 3) neck_socket_ring_3d, got {r0.shape}")
+    r0 = validate_even_socket_ring(np.asarray(neck_ring, dtype=np.float64))
     return build_step_up_socket_collar(surf, r0, dz=dz, mirror_x=mirror_x)
 
 
@@ -317,6 +322,7 @@ def build_procedural_skin_m7(
     target_field_quads: int = 1950,
     mirror_x: bool = True,
     ear_detail_scale: float = 0.46,
+    neck_socket_vertices: int | None = None,
     cli_path=DEFAULT_CLI,
 ) -> dict:
     """Builds a 100% all-quad manifold SkinProceduralM7 mesh with zero pre-authored topology reuse."""
@@ -388,9 +394,21 @@ def build_procedural_skin_m7(
         )
         mouth_bands.append(band)
 
+    n_neck: int | None = None
+    if neck_socket_vertices is not None:
+        n_neck = _require_strict_int(neck_socket_vertices, "neck_socket_vertices")
+        if n_neck < MIN_RING_SOCKET_VERTICES or (n_neck % 2) != 0:
+            raise ValueError(
+                f"neck_socket_vertices must be an even integer >= {MIN_RING_SOCKET_VERTICES}, got {neck_socket_vertices!r}"
+            )
+    neck_ring_3d = validate_even_socket_ring(np.asarray(d["neck_socket_ring_3d"], dtype=np.float64))
+    if n_neck is not None and n_neck != len(neck_ring_3d):
+        neck_ring_3d = resample_canonical_socket_ring(
+            neck_ring_3d, n_neck, mirror_x=mirror_x
+        )
     neck_band = _build_neck_collar_band(
         surf,
-        d["neck_socket_ring_3d"],
+        neck_ring_3d,
         dz=0.068,
         mirror_x=mirror_x,
     )
@@ -561,6 +579,7 @@ def build_procedural_skin_m7(
         "inside": inside_all,
         "cuff": np.unique(np.concatenate(cuff_vids)).astype(np.int32) if cuff_vids else np.zeros(0, dtype=np.int32),
         "neck": neck_socket_ids.astype(np.int32),
+        "neck_target_3d": neck_ring_3d.copy(),
         "eyes": eyes_out,
         "mouths": mouths_out,
         "seam_hint_edges": np.unique(np.asarray(seam_hints, dtype=np.int32), axis=0)

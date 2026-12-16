@@ -111,6 +111,7 @@ def main() -> int:
     parser.add_argument("--hair-license", type=str, default=None, help="Required SPDX/commercial license identifier when --hair-mode external_glb")
     parser.add_argument("--hair-seed", type=int, default=0, help="HairDeck generation seed")
     parser.add_argument("--target-quads", type=int, default=1850, help="Target port-quadloom field quads")
+    parser.add_argument("--neck-vertices", type=int, default=16, help="Even neck socket vertex count >= 8 (default: 16)")
     parser.add_argument("--verify-ue59", action="store_true", help="Run live Unreal Engine 5.9 D3D12 & MCP verification")
     parser.add_argument("--ue-root", type=Path, default=Path(r"C:\UE\UE_5.9"), help="Unreal Engine 5.9 installation root")
     parser.add_argument("--allow-meshlib", action="store_true", help="Opt-in commercial MeshLib Stage-1 cleanup")
@@ -151,6 +152,7 @@ def main() -> int:
             hair_license=args.hair_license or "ORIGINAL-COMMERCIAL",
             hair_seed=args.hair_seed,
             target_field_quads=args.target_quads,
+            neck_socket_vertices=args.neck_vertices,
             allow_meshlib=args.allow_meshlib,
             verify_ue59=args.verify_ue59,
             ue_root=args.ue_root,

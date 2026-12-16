@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+from typing import Literal
 
 import numpy as np
 from scipy import sparse
@@ -714,21 +715,29 @@ def build_step_up_socket_collar(
     *,
     dz: float = 0.058,
     mirror_x: bool = True,
+    direction: Literal["+Z", "-Z"] = "+Z",
 ) -> dict:
     """Builds an all-quad N -> 2N step-up collar (even N >= 4) from a locked open socket ring."""
     r0 = np.asarray(socket_ring_3d, dtype=np.float64).copy()
     n_base = len(r0)
     if r0.ndim != 2 or r0.shape[1] != 3 or n_base < 4 or (n_base % 2) != 0:
         raise ValueError(f"Socket ring must have even vertex count >= 4, got {r0.shape}")
+    if direction not in ("+Z", "-Z"):
+        raise ValueError(f"direction must be '+Z' or '-Z', got {direction!r}")
     if mirror_x:
         r0 = symmetrize_closed_loop_x(r0, 0, n_base // 2)
 
+    sign_z = 1.0 if direction == "+Z" else -1.0
+    step_z = sign_z * abs(float(dz))
     n_top = 2 * n_base
     r0_top = resample_curve(r0, n_top, closed=True)
     center_xy = r0[:, :2].mean(axis=0)
     rad_top = unit_vectors(np.c_[r0_top[:, 0] - center_xy[0], r0_top[:, 1] - center_xy[1], np.zeros(n_top)])
-    t_top, _ = surf.project(r0_top + np.array([0.0, 0.0, dz]), hint_normals=rad_top)
-    t_top[:, 2] = np.maximum(t_top[:, 2], r0_top[:, 2] + 0.68 * dz)
+    t_top, _ = surf.project(r0_top + np.array([0.0, 0.0, step_z]), hint_normals=rad_top)
+    if sign_z > 0.0:
+        t_top[:, 2] = np.maximum(t_top[:, 2], r0_top[:, 2] + 0.68 * step_z)
+    else:
+        t_top[:, 2] = np.minimum(t_top[:, 2], r0_top[:, 2] + 0.68 * step_z)
     if mirror_x:
         t_top = symmetrize_closed_loop_x(t_top, 0, n_top // 2)
 
@@ -769,16 +778,203 @@ def build_step_up_socket_collar(
             c_arr[2 * um + 1] = avg0 * REFLECT_X
             c_arr[2 * u + 1] = avg1
             c_arr[2 * um] = avg1 * REFLECT_X
+        if (n_units % 2) == 1:
+            u_mid = n_units // 2
+            avg_mid = 0.5 * (c_arr[2 * u_mid] + c_arr[2 * u_mid + 1] * REFLECT_X)
+            c_arr[2 * u_mid] = avg_mid
+            c_arr[2 * u_mid + 1] = avg_mid * REFLECT_X
 
     all_v = np.vstack([r0, t_top, c_arr])
+    q_arr = np.asarray(quads, dtype=np.int32)
+    if sign_z < 0.0:
+        q_arr = q_arr[:, [0, 3, 2, 1]].copy()
     return {
         "v": all_v,
-        "f": np.asarray(quads, dtype=np.int32),
-        "inside": np.zeros(len(quads), dtype=bool),
+        "f": q_arr,
+        "inside": np.zeros(len(q_arr), dtype=bool),
         "socket_ids": np.arange(n_base, dtype=np.int32),
         "outer_ports_3d": t_top.copy(),
         "outer_port_ids": np.arange(n_base, n_base + n_top, dtype=np.int32),
         "center_xy": center_xy,
+    }
+
+
+def build_joint_gusset_quad_band(
+    surf: HighPolySurface,
+    mid_ring_3d: np.ndarray,
+    *,
+    axis_prox_to_dist: np.ndarray,
+    bend_inward_dir: np.ndarray,
+    half_span: float,
+    flexion_taper: float = 0.48,
+    enable_diamond_gusset: bool = True,
+) -> dict:
+    """Builds a 3-ring N-port all-quad joint band with optional 12-quad extensor diamond gusset."""
+    r_mid = np.asarray(mid_ring_3d, dtype=np.float64).copy()
+    n = len(r_mid)
+    if r_mid.ndim != 2 or r_mid.shape[1] != 3 or n < 8 or (n % 2) != 0:
+        raise ValueError(f"Joint ring must have even vertex count >= 8, got {r_mid.shape}")
+
+    axis = unit_vectors(np.asarray(axis_prox_to_dist, dtype=np.float64).reshape(3))
+    bend = np.asarray(bend_inward_dir, dtype=np.float64).reshape(3)
+    bend = bend - float(np.dot(bend, axis)) * axis
+    if float(np.linalg.norm(bend)) < 1.0e-9:
+        fallback = np.array([0.0, -1.0, 0.0], dtype=np.float64)
+        if abs(float(np.dot(fallback, axis))) > 0.9:
+            fallback = np.array([1.0, 0.0, 0.0], dtype=np.float64)
+        bend = fallback - float(np.dot(fallback, axis)) * axis
+    bend = unit_vectors(bend)
+
+    center = r_mid.mean(axis=0)
+    e_u = bend
+    e_v = unit_vectors(np.cross(axis, e_u))
+    if not orient_ccw_in_frame(r_mid, center, e_u, e_v):
+        r_mid = r_mid[::-1].copy()
+
+    radial = r_mid - center
+    radial = radial - (radial @ axis)[:, None] * axis[None, :]
+    radial_u = unit_vectors(radial)
+    cos_flex = radial_u @ bend
+    taper = float(np.clip(flexion_taper, 0.0, 0.72))
+    local_span = float(half_span) * (1.0 - taper * cos_flex)
+
+    r_mid_p, _ = surf.project(r_mid, hint_normals=radial_u)
+    r_prox, _ = surf.project(r_mid_p - local_span[:, None] * axis[None, :], hint_normals=radial_u)
+    r_dist, _ = surf.project(r_mid_p + local_span[:, None] * axis[None, :], hint_normals=radial_u)
+    min_sep = 0.25 * local_span
+    prox_sep = (r_mid_p - r_prox) @ axis
+    dist_sep = (r_dist - r_mid_p) @ axis
+    fix_p = prox_sep < min_sep
+    if np.any(fix_p):
+        r_prox[fix_p] = r_prox[fix_p] - (min_sep[fix_p] - prox_sep[fix_p])[:, None] * axis[None, :]
+    fix_d = dist_sep < min_sep
+    if np.any(fix_d):
+        r_dist[fix_d] = r_dist[fix_d] + (min_sep[fix_d] - dist_sep[fix_d])[:, None] * axis[None, :]
+
+    verts: list[np.ndarray] = [r_prox, r_mid_p, r_dist]
+    quads: list[list[int]] = []
+
+    k_ext = int(np.argmin(cos_flex)) if enable_diamond_gusset else -1
+    skip_cols = {(k_ext - 1) % n, k_ext} if enable_diamond_gusset else set()
+
+    for i in range(n):
+        j = (i + 1) % n
+        if i in skip_cols:
+            continue
+        quads.append([i, j, n + j, n + i])
+        quads.append([n + i, n + j, 2 * n + j, 2 * n + i])
+
+    gusset_vid_start = 3 * n
+    if enable_diamond_gusset:
+        k_prev = (k_ext - 1) % n
+        k_next = (k_ext + 1) % n
+        p0, p1, p2 = k_prev, k_ext, k_next
+        m0, c_id, m2 = n + k_prev, n + k_ext, n + k_next
+        d0, d1, d2 = 2 * n + k_prev, 2 * n + k_ext, 2 * n + k_next
+
+        base_v = np.vstack(verts)
+        ep_pos = 0.5 * (base_v[c_id] + base_v[p1])
+        er_pos = 0.5 * (base_v[c_id] + base_v[m2])
+        ed_pos = 0.5 * (base_v[c_id] + base_v[d1])
+        el_pos = 0.5 * (base_v[c_id] + base_v[m0])
+        q_pm0_pos = 0.25 * (base_v[p0] + base_v[p1] + base_v[c_id] + base_v[m0])
+        q_pm2_pos = 0.25 * (base_v[p1] + base_v[p2] + base_v[m2] + base_v[c_id])
+        q_dm2_pos = 0.25 * (base_v[c_id] + base_v[m2] + base_v[d2] + base_v[d1])
+        q_dm0_pos = 0.25 * (base_v[m0] + base_v[c_id] + base_v[d1] + base_v[d0])
+
+        extra_raw = np.vstack(
+            [ep_pos, er_pos, ed_pos, el_pos, q_pm0_pos, q_pm2_pos, q_dm2_pos, q_dm0_pos]
+        )
+        hint = np.repeat(radial_u[k_ext : k_ext + 1], len(extra_raw), axis=0)
+        extra_proj, _ = surf.project(extra_raw, hint_normals=hint)
+        verts.append(extra_proj)
+
+        ep, er, ed, el, q_pm0, q_pm2, q_dm2, q_dm0 = range(gusset_vid_start, gusset_vid_start + 8)
+        quads.extend(
+            [
+                [p0, p1, ep, q_pm0],
+                [p1, p2, q_pm2, ep],
+                [p2, m2, er, q_pm2],
+                [m2, d2, q_dm2, er],
+                [d2, d1, ed, q_dm2],
+                [d1, d0, q_dm0, ed],
+                [d0, m0, el, q_dm0],
+                [m0, p0, q_pm0, el],
+                [q_pm0, ep, c_id, el],
+                [ep, q_pm2, er, c_id],
+                [c_id, er, q_dm2, ed],
+                [el, c_id, ed, q_dm0],
+            ]
+        )
+
+    v_all = np.vstack(verts)
+    f_all = np.asarray(quads, dtype=np.int32)
+    return {
+        "v": v_all,
+        "f": f_all,
+        "prox_port_ids": np.arange(0, n, dtype=np.int32),
+        "mid_port_ids": np.arange(n, 2 * n, dtype=np.int32),
+        "dist_port_ids": np.arange(2 * n, 3 * n, dtype=np.int32),
+        "prox_ports_3d": r_prox.copy(),
+        "mid_ports_3d": r_mid_p.copy(),
+        "dist_ports_3d": r_dist.copy(),
+        "extensor_col": int(k_ext),
+        "has_diamond_gusset": bool(enable_diamond_gusset),
+    }
+
+
+def build_all_quad_disk_cap(
+    ring_3d: np.ndarray,
+    apex_offset_3d: np.ndarray,
+    *,
+    surf: HighPolySurface | None = None,
+) -> dict:
+    """Caps any closed even-N >= 8 ring with 100% quads and outward CCW winding."""
+    ring = np.asarray(ring_3d, dtype=np.float64).copy()
+    n = len(ring)
+    if ring.ndim != 2 or ring.shape[1] != 3 or n < 8 or (n % 2) != 0:
+        raise ValueError(f"Disk cap requires even vertex count >= 8, got {ring.shape}")
+
+    apex_off = np.asarray(apex_offset_3d, dtype=np.float64).reshape(3)
+    out_dir = unit_vectors(apex_off)
+    k = n // 2
+    m = k - 3
+
+    center = ring.mean(axis=0)
+    if m == 1:
+        spine = np.array([center + apex_off], dtype=np.float64)
+    else:
+        p_start = 0.65 * ring[0] + 0.35 * center
+        p_end = 0.65 * ring[k] + 0.35 * center
+        ts = np.linspace(0.22, 0.78, m)
+        dome = np.sin(np.pi * ts)[:, None] * apex_off[None, :]
+        spine = (1.0 - ts)[:, None] * p_start[None, :] + ts[:, None] * p_end[None, :] + dome
+
+    if surf is not None:
+        spine, _ = surf.project(spine, hint_normals=np.repeat(out_dir[None, :], m, axis=0))
+
+    c_ids = [n + j for j in range(m)]
+    quads: list[list[int]] = [
+        [0, 1, 2, c_ids[0]],
+        [n - 2, n - 1, 0, c_ids[0]],
+    ]
+    for j in range(m - 1):
+        quads.append([2 + j, 3 + j, c_ids[j + 1], c_ids[j]])
+    quads.append([k - 2, k - 1, k, c_ids[m - 1]])
+    quads.append([k, k + 1, k + 2, c_ids[m - 1]])
+    for j in range(m - 1):
+        quads.append([k + 2 + j, k + 3 + j, c_ids[m - 2 - j], c_ids[m - 1 - j]])
+
+    v_all = np.vstack([ring, spine])
+    f_all = np.asarray(quads, dtype=np.int32)
+    fn = np.cross(v_all[f_all[:, 1]] - v_all[f_all[:, 0]], v_all[f_all[:, 2]] - v_all[f_all[:, 0]])
+    if float(np.mean(fn @ out_dir)) < 0.0:
+        f_all = f_all[:, [0, 3, 2, 1]].copy()
+    return {
+        "v": v_all,
+        "f": f_all,
+        "port_ids": np.arange(n, dtype=np.int32),
+        "ports_3d": ring.copy(),
     }
 
 

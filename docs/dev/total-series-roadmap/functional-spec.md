@@ -20,7 +20,7 @@
   - 가림 분리·디라이팅: `SAM 3 + P-H3` 2-Pass로 선화·그림자·돌출 가림을 제거한 직교 4~6뷰 플랫 알베도 시트를 생성한다.
   - 3D 형상 생성 및 단일 외피 정제: `TRELLIS.2 MV` 또는 `Pixal3D MV`(`VecShape` 단안 보조)로 초벌 메시를 생성하고, 프로세스 격리 헤드리스 Blender 5.2 `VOXEL` 리메시(`blender_voxel`, 상용 클린 기본값; 선택적 `MeshLib` `WindingRule` 백엔드는 `allow_meshlib=True` 상용 허가 게이트 뒤에만 활성화)로 내부 잔여 이중벽·미세 터널을 제거한 뒤, ComfyUI 코어 내장 **`Direct3D-V3 1.1` 4뷰 풀 캐스케이드(`512→1024→1536`, `Hi3D` 단안 보조)**로 단일 쉘 하이폴리를 정제한다. 헤어 카드 초안은 `HairDeck`(`TotalHair`)과 연동한다.
 - **Stage 2 (무마스터 미드폴리 리토폴로지)**:
-  - *히어로·가동 모듈 (`TotalHead` · `TotalBody` · `TotalCloth` · 히어로/변형 `TotalProp`)*: 사전 제작 마스터 메시/위상/UV 재사용 `0%` 원칙으로, 의미론적 3D 구조선에서 절차적 쿼드 띠(가변 N-눈/M-입 동심 개구부 띠, `16`정점 목·관절 단면 링·거싯, 귓바퀴·의상 밑단 양면 두께 분리 심, 하드서피스 이면각 2열 크리즈 베벨 띠)를 직접 생성하고, 자유 영역은 Safe Rust `port-quadloom` 포트 잠금 크로스필드로 `100%` 올쿼드 용접(`max_port_drift < 1e-9`)한다.
+  - *히어로·가동 모듈 (`TotalHead` · `TotalBody` · `TotalCloth` · 히어로/변형 `TotalProp`)*: 사전 제작 마스터 메시/위상/UV 재사용 `0%` 원칙으로, 의미론적 3D 구조선에서 절차적 쿼드 띠(가변 N-눈/M-입 동심 개구부 띠, 가변 짝수 `N >= 8` [기본 `16`정점] 목·관절 단면 링·거싯, 귓바퀴·의상 밑단 양면 두께 분리 심, 하드서피스 이면각 2열 크리즈 베벨 띠)를 직접 생성하고, 자유 영역은 Safe Rust `port-quadloom` 포트 잠금 크로스필드로 `100%` 올쿼드 용접(`max_port_drift < 1e-9`)한다.
   - *정적 배경 소품·LOD 트랙 (`static_prop` · `TotalEnv`)*: 헤드리스 Blender 단계별 `Planar + Collapse Decimate`로 스무스/Weighted Normal을 보존하며 다중 LOD(`LOD0`/`LOD1`)를 생성한다.
   - *3D 구조선 예측 신경망 (Teacher 증류)*: 게이트를 통과한 Stage 1+2 검증 산출물을 상용 클린 Teacher 데이터로 삼아, 하이폴리 표면에서 개구부·관절 링·양면 심·크리즈·소켓을 직접 회귀하는 경량 3D 예측기(`~0.2s`)를 학습한다.
 
@@ -52,7 +52,7 @@
 ## 수용 기준 (Acceptance Criteria)
 - **AC-01 (무마스터 & 위상 무결성)**: 히어로·가동 모듈은 사전 제작 마스터 연결망 재사용 `0%`로 `quad_fraction = 1.0`, `nonmanifold = 0`, `degenerate = 0`, 얇은 양면 구조 자기교차 `0`건을 충족한다(정적 배경 소품·LOD 트랙만 명시적 삼각형 `Decimate` 허용). (검증: AST 마스터 토큰 감사 + 위상 감사 pytest + `.blend`/`.glb` 실측)
 - **AC-02 (공용 코어 승격 & 무회귀)**: `port-quadloom`, 단일 외피 정리(`blender_voxel` 기본값 + `MeshLib` 상용 옵트인 게이트), 절차적 크리즈 베벨/소켓 칼라, 자동 LSCM UV가 `packages/total-core`로 승격되고 `models/total-head`가 이를 소비하면서도 기존 `TotalHead` 전체 회귀 테스트(`251`건)와 `quadloom-core` Rust 솔버 알고리즘 단위 테스트가 무회귀 통과한다(단, 3D 조형·위상 품질 증거는 전량 실사 감사 에셋 E2E에서만 인용). (검증: `cargo test` + 통합 `pytest`)
-- **AC-03 (소켓 하드 잠금)**: 모듈 간 접합 소켓(`neck` `16`정점 링, `SOCKET_Ground`, `SOCKET_Grip`, `SOCKET_Hinge_*` 등)은 리토폴로지 및 전 가동 포즈에서 드리프트 `< 0.1 mm`(목표 `0.0 mm`)를 보장한다. (검증: `asset.json` 소켓 좌표 vs `.glb` 재임포트 좌표 비교)
+- **AC-03 (소켓 하드 잠금)**: 모듈 간 접합 소켓(`neck` 가변 짝수 `N >= 8` 링 [인간형 기본 프리셋 `16`정점, `N -> 2N` 스텝업 칼라], `SOCKET_Ground`, `SOCKET_Grip`, `SOCKET_Hinge_*` 등)은 리토폴로지 및 전 가동 포즈에서 드리프트 `< 0.1 mm`(목표 `0.0 mm`)를 보장한다. (검증: `asset.json` 소켓 좌표 vs `.glb` 재임포트 좌표 비교)
 - **AC-04 (PBR/NPR 베이킹 & 품질 게이트)**: PBR 트랙(`TotalProp` 등)은 파츠 격리 베이킹 후 `review_sheet.py --check-pbr-maps --profile pbr-prop`를 통과하고, NPR 트랙(`TotalHead` 등)은 `FaceSDF_Map` 단조성 위반 `0`건과 가림 오염 `0`건을 통과한다. (검증: `review_sheet.py` CLI exit 0 + 자동 감사 리포트)
 - **AC-05 (가동 무충돌 & 2단 라운드트립)**: `.blend` 재열기 및 빈 씬 `.glb` 재임포트 후 필수 가동 포즈/액션 전 프레임에서 `clash_check.py` 기준 신규 타 본 교차 `0`건, 단일 `root` 본, `scale == (1, 1, 1)`을 충족한다. Unreal 실에디터 임포트 전에는 `engine_status="pending"`을 유지한다. (검증: `clash_check.py --step 1` exit 0 + `.glb` 라운드트립 테스트)
 - **AC-06 (`TotalHead` 18채널·3모드 `Hair`·단일 CLI & UE 5.9 마감)**: `TotalHead`가 18채널 절차적 표정과 3모드 분리 `Hair` 슬롯(`auto_hairdeck` / `external_glb` / `none`)을 단일 CLI(`allow_meshlib=False`)로 출고하고, Unreal Engine 5.9 (`C:\UE\UE_5.9`) 실 D3D12 에디터에서 7방위 `FaceSDF_Map` 스윕·18채널 모프 시트·헤어+앞머리 눈썹 투과+고개 회전 렌더 검증으로 `engine_status="verified"` (`verified_engine="UnrealEngine-5.9.0"`)를 달성한다. (검증: 다중 캐릭터/모드 E2E 실행 + UE 5.9 실렌더 & MCP 실측)
@@ -77,3 +77,4 @@
 ## 변경 이력
 - `2026-12-15`: `Total` 시리즈 전체 완성 마일스톤(① `TotalHead` 우선 완결 축, ② High/Mid-Poly, ③ UV/Texture/Material[`UltraTex`·`BakeForger`·Unreal 우선], ④ Rig/Animation[`SkinTokens`·Video I2V·`MoCapAnything V2`·VLM 조정·`Kimodo`·`RGBMoCap`], ⑤ Pixel/2D Art[`MOSS`/`Krea2`·`See-Through`·`Aseprite`·`Pixel Composer`])을 `3ho-docs-spec` 정식 ID 체계(`AC-01~08`, `NG-01~03`, `OQ-01~03`)로 통합 반영.
 - `2026-12-15` (T5 범위 확정): 사용자 승인에 따라 `TotalHead` (`T5`)에 18채널 표정(`Viseme_A/I/U/E/O` + `Angry/Sad/Surprised`), `scalp` 소켓 기반 3모드 분리 `Hair` 슬롯(`auto_hairdeck` / `external_glb` / `none`), 그리고 Unreal Engine 5.9 (`C:\UE\UE_5.9`) 실 D3D12/MCP 라이브 검증을 편입하고, `T7`을 `TotalEnv` 및 비인간형/특수 헤어 확장으로 축소.
+- `2026-12-15` (T3 소켓 일반화): 사용자 확인에 따라 `TotalHead`/`TotalBody` 목 소켓의 기본 인간형 프리셋은 `16`정점으로 호환 유지하되 `total-core`·`total-head`·`total-body` 전역 소켓 계약을 임의 짝수 `N >= 8`(`16v`, `20v`, `24v` 등)으로 일반화.

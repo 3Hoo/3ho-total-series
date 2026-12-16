@@ -13,7 +13,9 @@ import total_core
 from total_core.geometry import (
     HighPolySurface,
     audit_manifold_topology,
+    build_all_quad_disk_cap,
     build_crease_bevel_strips,
+    build_joint_gusset_quad_band,
     build_step_up_socket_collar,
     clean_quad_topology,
     extract_dihedral_crease_chains,
@@ -24,11 +26,17 @@ from total_core.port_quad import DEFAULT_CLI, solve_port_locked_quads
 from total_core.sockets import (
     CANONICAL_NECK_SOCKET_16V,
     CANONICAL_SCALE_M_PER_UNIT,
+    MIN_RING_SOCKET_VERTICES,
     NECK_SOCKET_VERTEX_COUNT,
     ScalpSocketSpec,
     SocketSpec,
     canonical_frame_dict,
+    canonical_neck_socket_ring,
+    compute_canonical_normalization,
     measure_socket_drift_mm,
+    resample_canonical_socket_ring,
+    resolve_neck_socket_from_manifest,
+    validate_even_socket_ring,
     validate_license_gate,
 )
 from total_core.uv_unwrap import pack_uv_charts, polygon_signed_area_2d, unwrap_mesh_lscm_uv
@@ -88,9 +96,28 @@ def test_canonical_sockets_and_license_gate():
     validate_license_gate("MIT")
     validate_license_gate("SAM-License")
     validate_license_gate("Meta-DINOv3-License")
+    validate_license_gate("CC0-1.0", scope="asset_source")
+    validate_license_gate("ORIGINAL-COMMERCIAL", scope="asset_source")
+    for prod_ok in ("MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "GPL-3.0-CLI-ISOLATED"):
+        validate_license_gate(prod_ok, scope="production_core")
+    with pytest.raises(ValueError):
+        validate_license_gate("SAM-License", scope="asset_source")
+    for non_prod in ("CC0-1.0", "ISC", "ORIGINAL-COMMERCIAL", "SAM-License", "Meta-DINOv3-License"):
+        with pytest.raises(ValueError):
+            validate_license_gate(non_prod, scope="production_core")
     for bad in ("Hunyuan3D", "NoAI", "CC-BY-NC-4.0", "AGPL-3.0"):
         with pytest.raises(ValueError):
             validate_license_gate(bad)
+
+    pts_m = np.array([[-0.3, -0.1, 0.0], [0.3, 0.1, 1.5]], dtype=np.float64)
+    norm_meta = compute_canonical_normalization(pts_m)
+    frame_m = canonical_frame_dict(scale_m_per_unit=1.0, normalized_bounds=False, normalization=norm_meta)
+    assert frame_m["unit_cube_bounds"] == [-1.0, 1.0]
+    c_m = np.asarray(frame_m["normalization"]["center_m"], dtype=np.float64)
+    h_m = float(frame_m["normalization"]["half_extent_m"])
+    pts_canon = (pts_m - c_m[None, :]) / h_m
+    assert float(np.max(np.abs(pts_canon))) <= 1.0 + 1.0e-5
+    assert np.allclose(pts_canon * h_m + c_m[None, :], pts_m, atol=1.0e-5)
 
     assert CANONICAL_NECK_SOCKET_16V.shape == (16, 3)
     assert np.all(np.isfinite(CANONICAL_NECK_SOCKET_16V))
@@ -193,3 +220,112 @@ def test_meshlib_license_guard_and_mixed_arity_uv_rejection():
     )
     with pytest.raises(ValueError, match="Homogeneous face arity"):
         pack_uv_charts([tri_chart, quad_chart], np.array([0.5, 1.0], dtype=np.float64))
+
+
+def test_variable_even_socket_rings_and_joint_cap_primitives_on_stage1_packet():
+    assert MIN_RING_SOCKET_VERTICES == 8
+    for bad_n in (6, 7, 15, 17):
+        with pytest.raises(ValueError):
+            validate_even_socket_ring(np.zeros((bad_n, 3), dtype=np.float64))
+        with pytest.raises(ValueError):
+            canonical_neck_socket_ring(bad_n)
+
+    assert np.array_equal(canonical_neck_socket_ring(16), CANONICAL_NECK_SOCKET_16V)
+    for n in (8, 10, 14, 16, 20, 24):
+        ring_n = canonical_neck_socket_ring(n)
+        assert ring_n.shape == (n, 3)
+        assert abs(float(ring_n[0, 0])) < 1.0e-12
+        assert abs(float(ring_n[n // 2, 0])) < 1.0e-12
+        for i in range(1, n // 2):
+            assert np.allclose(ring_n[i], ring_n[n - i] * np.array([-1.0, 1.0, 1.0]), atol=1.0e-10)
+
+    # Odd-cardinality raw cut polyline (17 vertices) resamples cleanly to even 16v and 20v rings.
+    theta17 = np.linspace(0.0, 2.0 * np.pi, 17, endpoint=False)
+    odd_poly = np.column_stack([0.06 * np.sin(theta17), -0.06 * np.cos(theta17), np.full(17, 1.35)])
+    for tgt_n in (16, 20):
+        res = resample_canonical_socket_ring(odd_poly, tgt_n, mirror_x=True)
+        assert res.shape == (tgt_n, 3)
+        assert abs(float(res[0, 0])) < 1.0e-12
+
+    manifest_20 = {
+        "scale_m_per_canon": 0.12,
+        "sockets": {
+            "neck_20v": {
+                "owner": "TotalBody",
+                "mate": "TotalHead.Skin",
+                "vertex_count": 20,
+                "vertex_indices": list(range(20)),
+                "coords_canonical_xyz": canonical_neck_socket_ring(20).tolist(),
+            }
+        },
+    }
+    key, sock, world_ring, scale = resolve_neck_socket_from_manifest(manifest_20)
+    assert key == "neck_20v" and sock["vertex_count"] == 20 and world_ring.shape == (20, 3) and abs(scale - 0.12) < 1e-12
+
+    # Manifest inconsistencies must fail closed (reversed roles, floats, ambiguous keys, conflicting coords).
+    r16 = canonical_neck_socket_ring(16).tolist()
+    r20 = canonical_neck_socket_ring(20).tolist()
+    bad_manifests = [
+        {"scale_m_per_canon": 0.12, "sockets": {"neck_20v": {"vertex_count": 16, "coords_canonical_xyz": r16}}},
+        {"scale_m_per_canon": 0.12, "sockets": {"neck_20v": {"vertex_count": 20, "coords_canonical_xyz": r16}}},
+        {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"vertex_count": 16.75, "coords_canonical_xyz": r16}}},
+        {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"vertex_count": 16, "vertex_indices": [0.5] + list(range(1, 16)), "coords_canonical_xyz": r16}}},
+        {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"vertex_count": 16, "vertex_indices": [0] * 16, "coords_canonical_xyz": r16}}},
+        {"scale_m_per_canon": -0.1, "sockets": {"neck_16v": {"vertex_count": 16, "coords_canonical_xyz": r16}}},
+        {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"owner": "", "mate": "TotalHead.Skin", "vertex_count": 16, "coords_canonical_xyz": r16}}},
+        {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"mate": "TotalHead.Skin", "vertex_count": 16, "coords_canonical_xyz": r16}}},
+        {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"owner": "TotalBody", "vertex_count": 16, "coords_canonical_xyz": r16}}},
+        {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"owner": "TotalHead.Skin", "mate": "TotalBody", "vertex_count": 16, "coords_canonical_xyz": r16}}},
+        {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"vertex_count": 16, "coords_world_xyz": r16, "coords_canonical_xyz": r16}}},
+        {"ring_counts": {"neck": 20}, "sockets": {"neck_16v": {"vertex_count": 16, "coords_world_xyz": r16}}},
+        {"sockets": {"neck_16v": {"vertex_count": 16, "coords_world_xyz": r16}, "neck_20v": {"vertex_count": 20, "coords_world_xyz": r20}}},
+    ]
+    for bm in bad_manifests:
+        with pytest.raises(ValueError):
+            resolve_neck_socket_from_manifest(bm)
+
+    assert STYLEB_PACKET.is_file()
+    with np.load(STYLEB_PACKET, allow_pickle=False) as d:
+        surf = HighPolySurface(d["hp_vertices"], d["hp_triangles"], d["hp_normals"], d["hp_is_eyeball_dome"])
+        base_neck = np.asarray(d["neck_socket_ring_3d"], dtype=np.float64)
+
+    for n in (10, 14, 16, 20, 24):
+        ring_n = resample_canonical_socket_ring(base_neck, n, mirror_x=True)
+        for direction in ("+Z", "-Z"):
+            collar = build_step_up_socket_collar(surf, ring_n, dz=0.055, mirror_x=True, direction=direction)
+            rep = audit_manifold_topology(collar["v"], collar["f"])
+            assert rep.quad_fraction == 1.0
+            assert rep.nonmanifold_edges == 0
+            assert rep.winding_conflicts == 0
+            assert rep.degenerate_faces == 0
+            assert len(collar["outer_port_ids"]) == 2 * n
+            c_verts = collar["v"][3 * n :]
+            n_units = n // 2
+            if (n_units % 2) == 1:
+                u_mid = n_units // 2
+                assert np.allclose(c_verts[2 * u_mid], c_verts[2 * u_mid + 1] * np.array([-1.0, 1.0, 1.0]), atol=1.0e-10)
+
+        cap = build_all_quad_disk_cap(ring_n, np.array([0.0, 0.0, -0.04], dtype=np.float64))
+        rep_cap = audit_manifold_topology(cap["v"], cap["f"])
+        assert rep_cap.quad_fraction == 1.0
+        assert rep_cap.nonmanifold_edges == 0
+        assert rep_cap.winding_conflicts == 0
+        assert rep_cap.degenerate_faces == 0
+        assert len(cap["port_ids"]) == n
+
+    neck_mid, _ = surf.project(base_neck + np.array([0.0, 0.0, 0.075], dtype=np.float64))
+    band = build_joint_gusset_quad_band(
+        surf,
+        neck_mid,
+        axis_prox_to_dist=np.array([0.0, 0.0, 1.0]),
+        bend_inward_dir=np.array([0.0, -1.0, 0.0]),
+        half_span=0.045,
+        enable_diamond_gusset=True,
+    )
+    rep_g = audit_manifold_topology(band["v"], band["f"])
+    assert rep_g.quad_fraction == 1.0
+    assert rep_g.nonmanifold_edges == 0
+    assert rep_g.winding_conflicts == 0
+    assert rep_g.degenerate_faces == 0
+    assert len(band["prox_port_ids"]) == 16 and len(band["dist_port_ids"]) == 16
+    assert len(band["f"]) == 2 * 16 - 4 + 12

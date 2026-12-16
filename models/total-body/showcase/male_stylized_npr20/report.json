@@ -1,0 +1,256 @@
+{
+  "schema": "total.body.report/1",
+  "case_id": "male_stylized_npr20",
+  "passed": true,
+  "engine_status": "pending",
+  "verified_engine": null,
+  "gates": {
+    "zero_master_reuse": true,
+    "all_quad": true,
+    "manifold": true,
+    "single_neck_boundary": true,
+    "surface_p95": true,
+    "digit_unwebbed": true,
+    "uv_valid": true,
+    "bake_review_sheet": true,
+    "gltf_occlusion": true,
+    "blend_roundtrip": true,
+    "glb_roundtrip": true
+  },
+  "topology": {
+    "vertex_count": 5481,
+    "face_count": 5470,
+    "quad_fraction": 1.0,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 20,
+    "expected_neck_boundary_edges": 20,
+    "winding_conflicts": 0,
+    "degenerate_faces": 0,
+    "components": 1,
+    "neck_pre_pin_drift_mm": 0.0,
+    "neck_socket_drift_mm": 0.0,
+    "ring_counts": {
+      "neck": 20,
+      "shoulder": 20,
+      "elbow": 16,
+      "wrist": 16,
+      "finger": 8,
+      "hip": 20,
+      "knee": 16,
+      "ankle": 16,
+      "toe": 8
+    }
+  },
+  "surface": {
+    "mean_mm": 0.978425818341146,
+    "p95_mm": 3.016086166717964,
+    "max_mm": 13.50469818011182,
+    "p95_over_D": 0.0017152285297142628
+  },
+  "digits": {
+    "hand_l": {
+      "digit_count": 5,
+      "pairs_measured": 10,
+      "min_inter_digit_gap_mm": 8.482,
+      "inter_digit_edges": 0,
+      "inter_digit_tri_intersections": 0,
+      "mapping_violations": 0,
+      "webbing_violations": 0
+    },
+    "hand_r": {
+      "digit_count": 5,
+      "pairs_measured": 10,
+      "min_inter_digit_gap_mm": 8.482,
+      "inter_digit_edges": 0,
+      "inter_digit_tri_intersections": 0,
+      "mapping_violations": 0,
+      "webbing_violations": 0
+    },
+    "foot_l": {
+      "digit_count": 5,
+      "pairs_measured": 10,
+      "min_inter_digit_gap_mm": 4.365,
+      "inter_digit_edges": 0,
+      "inter_digit_tri_intersections": 0,
+      "mapping_violations": 0,
+      "webbing_violations": 0
+    },
+    "foot_r": {
+      "digit_count": 5,
+      "pairs_measured": 10,
+      "min_inter_digit_gap_mm": 4.365,
+      "inter_digit_edges": 0,
+      "inter_digit_tri_intersections": 0,
+      "mapping_violations": 0,
+      "webbing_violations": 0
+    }
+  },
+  "uv": {
+    "face_arity": 4,
+    "uv_flips": 0,
+    "overlaps": 0,
+    "seam_edges": 1646,
+    "chart_count": 208,
+    "methods": {
+      "MINIMUM_STRETCH": 60,
+      "CONFORMAL": 136,
+      "intrinsic": 12
+    },
+    "gutter": 0.008,
+    "occupied_area": 0.35169736630607107,
+    "mean_texel_density": 0.4681552469835978,
+    "seam_edge_count": 677
+  },
+  "bake": {
+    "material_track": "npr_anime",
+    "profile": "char-anime",
+    "tex_res": 2048,
+    "textures": {
+      "BaseColor.png": "sRGB",
+      "Normal.png": "Non-Color",
+      "AO.png": "Non-Color",
+      "ILM_Mask_Map.png": "Non-Color"
+    },
+    "review_sheet_pass": true,
+    "review_sheet": {
+      "pass": true,
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "profile": "char-anime",
+        "normal_rg_std": 0.05937,
+        "ao_min": 0.0,
+        "ao_std": 0.44426,
+        "basecolor_std": 0.43001,
+        "ilm_std": 0.42791
+      }
+    }
+  },
+  "rig": {
+    "skinning": {
+      "backend": "anatomical_loop",
+      "digit_bleed_protected": true,
+      "neck_01_pinned": true
+    },
+    "bone_count": 54,
+    "sockets_world": {
+      "SOCKET_Ground": {
+        "bone": "root",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "SOCKET_Neck": {
+        "bone": "neck_01",
+        "pos": [
+          0.0,
+          -0.0004539343492071787,
+          1.4908125433063395
+        ]
+      },
+      "SOCKET_Pelvis": {
+        "bone": "pelvis",
+        "pos": [
+          0.0,
+          0.007369458209723234,
+          0.85923813698447
+        ]
+      },
+      "SOCKET_Hand_L": {
+        "bone": "hand_l",
+        "pos": [
+          0.3992628593084424,
+          -0.002197834809864384,
+          0.9292929635069138
+        ]
+      },
+      "SOCKET_Hand_R": {
+        "bone": "hand_r",
+        "pos": [
+          -0.3992628593084424,
+          -0.002197834809864384,
+          0.9292929635069138
+        ]
+      },
+      "SOCKET_Foot_L": {
+        "bone": "foot_l",
+        "pos": [
+          0.09772815325671864,
+          0.010559241819012726,
+          0.134590245297025
+        ]
+      },
+      "SOCKET_Foot_R": {
+        "bone": "foot_r",
+        "pos": [
+          -0.09772815325671864,
+          0.010559241819012726,
+          0.134590245297025
+        ]
+      }
+    },
+    "gltf_has_occlusion_texture": false,
+    "blend": {
+      "mode": "blend",
+      "bone_count": 54,
+      "scale_is_one": true,
+      "root_at_origin": true,
+      "root_weighted_verts": 0,
+      "min_nonzero_weight": 0.001054,
+      "nonmanifold": 0,
+      "rest_neck_drift_mm": 6e-05,
+      "max_posed_neck_drift_mm": 0.00012,
+      "max_posed_vertex_displacement_mm": 351.746,
+      "socket_drifts_mm": {
+        "SOCKET_Ground": 0.0,
+        "SOCKET_Neck": 0.00012,
+        "SOCKET_Pelvis": 1e-05,
+        "SOCKET_Hand_L": 2e-05,
+        "SOCKET_Hand_R": 2e-05,
+        "SOCKET_Foot_L": 3e-05,
+        "SOCKET_Foot_R": 3e-05
+      },
+      "max_socket_drift_mm": 0.00012,
+      "self_clash_frames": {},
+      "total_self_clash_frames": 0,
+      "frames_checked": 65
+    },
+    "glb": {
+      "mode": "glb",
+      "bone_count": 54,
+      "scale_is_one": true,
+      "root_at_origin": true,
+      "root_weighted_verts": 0,
+      "min_nonzero_weight": 0.001054,
+      "nonmanifold": 0,
+      "rest_neck_drift_mm": 6e-05,
+      "max_posed_neck_drift_mm": 0.00024,
+      "max_posed_vertex_displacement_mm": 351.746,
+      "socket_drifts_mm": {
+        "SOCKET_Ground": 0.0,
+        "SOCKET_Neck": 0.00038,
+        "SOCKET_Pelvis": 0.00011,
+        "SOCKET_Hand_L": 0.00019,
+        "SOCKET_Hand_R": 0.00019,
+        "SOCKET_Foot_L": 0.00161,
+        "SOCKET_Foot_R": 0.00166
+      },
+      "max_socket_drift_mm": 0.00166,
+      "self_clash_frames": {},
+      "total_self_clash_frames": 0,
+      "frames_checked": 65
+    }
+  },
+  "source": {
+    "source_path": "D:\\3ho-blender-extensions-refs\\blender-studio-human\\x\\human-base-meshes-bundle-v1.4.1\\human_base_meshes_bundle.blend",
+    "object_name": "GEO-body_male_stylized",
+    "source_vertices": 12502,
+    "source_polygons": 12500,
+    "cleanroom_vertices": 200002,
+    "cleanroom_triangles": 400000,
+    "has_source_materials": false,
+    "zero_source_topology_reuse": true
+  }
+}

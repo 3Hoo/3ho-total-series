@@ -7,9 +7,22 @@ import json
 from pathlib import Path
 from typing import Any, Literal
 
+from total_core.sockets import MIN_RING_SOCKET_VERTICES, _require_strict_int
+
 from total_head import contracts as c
 from total_head.retopo_m7.assemble_m7 import DEFAULT_PACKET, assemble_m7
 from total_head.retopo_m7.uv_auto import BLENDER
+
+
+def _validate_neck_socket_vertices(value: int | None) -> int | None:
+    if value is None:
+        return None
+    n = _require_strict_int(value, "neck_socket_vertices")
+    if n < MIN_RING_SOCKET_VERTICES or (n % 2) != 0:
+        raise ValueError(
+            f"neck_socket_vertices must be an even integer >= {MIN_RING_SOCKET_VERTICES}, got {value!r}"
+        )
+    return n
 
 
 @dataclass(frozen=True)
@@ -31,10 +44,19 @@ class HeadBuildConfig:
     ue_root: Path = Path(r"C:\UE\UE_5.9")
     blender_bin: Path = Path(BLENDER)
     comfy_url: str = "http://127.0.0.1:8188"
+    neck_socket_vertices: int = 16
+
+    def __post_init__(self) -> None:
+        if self.neck_socket_vertices is None:
+            raise ValueError("neck_socket_vertices must be an even integer >= 8, got None")
+        _validate_neck_socket_vertices(self.neck_socket_vertices)
+        _require_strict_int(self.target_field_quads, "target_field_quads")
+        _require_strict_int(self.hair_seed, "hair_seed")
 
 
 def build_total_head_m7(cfg: HeadBuildConfig) -> dict[str, Any]:
     """Executes single-CLI TotalHead build from either `--image` or `--packet-dir`."""
+    _validate_neck_socket_vertices(cfg.neck_socket_vertices)
     if cfg.hair_mode not in c.HAIR_MODES:
         raise ValueError(f"Unsupported hair_mode {cfg.hair_mode!r}; expected one of {c.HAIR_MODES}")
     if cfg.image_path is not None and cfg.packet_dir is not None:
@@ -70,6 +92,7 @@ def build_total_head_m7(cfg: HeadBuildConfig) -> dict[str, Any]:
         hair_file_path=Path(cfg.hair_file_path) if cfg.hair_file_path is not None else None,
         hair_license=cfg.hair_license,
         hair_seed=cfg.hair_seed,
+        neck_socket_vertices=cfg.neck_socket_vertices,
     )
 
     from tools.eval_m7_procedural_retopo import write_deliverable_manifests

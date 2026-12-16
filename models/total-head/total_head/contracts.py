@@ -744,7 +744,11 @@ def validate_stage1_highpoly_m6_packet(
     _require_array(arrays, "jawline_3d", 2, (np.float32,), (25, 3))
     _require_array(arrays, "ear_attach_loop_3d", 3, (np.float32,), (2, 24, 3))
     _require_array(arrays, "ear_helix_3d", 3, (np.float32,), (2, 24, 3))
-    _require_array(arrays, "neck_socket_ring_3d", 2, (np.float32,), (16, 3))
+    neck_ring = _require_array(arrays, "neck_socket_ring_3d", 2, (np.float32,), (None, 3))
+    if neck_ring.shape[0] < 8 or (neck_ring.shape[0] % 2) != 0:
+        raise ValueError(
+            f"neck_socket_ring_3d must have even vertex count >= 8, got {neck_ring.shape}"
+        )
 
     # Separated parametric organ specs in canonical space (Anime 3D Eyeballs + Smooth Cubic-Bezier Eyelashes & Eyebrows)
     _require_array(arrays, "eyeball_center_3d", 2, (np.float32,), (2, 3))

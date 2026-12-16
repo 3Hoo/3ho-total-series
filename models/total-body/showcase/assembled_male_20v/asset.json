@@ -1,0 +1,59 @@
+{
+  "schema": "total.character.asset/1",
+  "case_id": "assembled_male_20v",
+  "zero_master_reuse": true,
+  "body_license": "CC0-1.0",
+  "head_license": "ORIGINAL-COMMERCIAL",
+  "head_source_licenses": [
+    "ORIGINAL-COMMERCIAL"
+  ],
+  "hair_licenses": [],
+  "head_licenses": [
+    "ORIGINAL-COMMERCIAL"
+  ],
+  "hair_mode": "none",
+  "body_source": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-body\\showcase\\male_stylized_npr20",
+  "head_source": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-body\\runs\\head_styleb_20v",
+  "parts": [
+    "Body",
+    "Eye_L",
+    "Eye_R",
+    "Eyebrow_Eyelash",
+    "Oral",
+    "Skin"
+  ],
+  "neck_vertex_count": 20,
+  "canonical_frame": {
+    "up": "+Z",
+    "front": "-Y",
+    "left": "+X",
+    "scale_m_per_unit": 1.0,
+    "delivery_space": "world_meters",
+    "unit_cube_bounds": [
+      -1.0,
+      1.0
+    ],
+    "normalization": {
+      "center_m": [
+        0.0,
+        -0.039804,
+        0.85551
+      ],
+      "half_extent_m": 0.85338,
+      "aabb_min_m": [
+        -0.437647,
+        -0.192323,
+        0.00213
+      ],
+      "aabb_max_m": [
+        0.437647,
+        0.112714,
+        1.708891
+      ]
+    }
+  },
+  "engine_status": "pending",
+  "verified_engine": null,
+  "blend_sha256": "d0e19fab23817f6b846eedb99eea2db0d9e09295a6b8e00cafb290d0059a3274",
+  "glb_sha256": "2dded804fa6e7a83636da6d4feeb248071f49b37b9d50b3e9b5fdeb6176aa3f6"
+}
