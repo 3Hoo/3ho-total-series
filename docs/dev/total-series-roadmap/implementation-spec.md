@@ -1,6 +1,6 @@
 # 3ho-total-series — 전체 마일스톤 구현 계획
 
-> 상태: in-progress | 최종 갱신: 2026-12-16 | 기획: [functional-spec.md](functional-spec.md)
+> 상태: in-progress | 최종 갱신: 2026-12-16 | 기획: [functional-spec.md](functional-spec.md) · E2E 흐름도: [3d-pipeline-flow.md](3d-pipeline-flow.md)
 
 ## 접근
 `TotalHead` 졸업(`T5`), `packages/total-core`(`T1`), `models/total-prop`(`T2`), `models/total-body` 전신 조립(`T3`)까지 완료된 기반 위에, 본 모노레포를 **"어떤 게임 에셋이든 E2E로 생산 가능한 단일 허브"** 로 통합(`T10`)한다. 프로덕션 스킬(`skills/{total-3d, total-pixel, total-vfx, total-comfy, shared}`)과 Unreal Canvas 무상태 내장 Script 노드 템플릿(`skills/total-3d/canvas/`)을 리포 내부로 일원화하고, `3Hoo/3HoComfyCustomNodes`(커밋 핀)와 `3Hoo/3ho-blender-extensions`는 런타임 플러그인 위성 리포로 유지한다. 동시에 `packages/total-core/total_core/paths.py`와 gitignored `.local/` 해석기로 전 리포 코드·테스트·쇼케이스 JSON·문서에서 개인 절대/상대 경로를 0건으로 제거한다.
@@ -89,12 +89,12 @@
 
 <!-- task:T10:start -->
 ### T10: `skills/total-*` 단일 허브 통합 · Unreal Canvas 스테이지 템플릿 · 전 리포 개인 경로 제로화
-상태: done (워킹트리 검증 완료, 커밋 대기)
+상태: done (커밋 `d662696` · `69b781b` 푸시 완료)
 - 목표: AC-09 (단일 허브 통합 & 개인 경로 0건 이식성)
-- 범위: `skills/{total-3d,total-pixel,total-vfx,total-comfy,shared}` 이관·개명(`comfyui-workflows` → `total-comfy`), `3Hoo/3HoComfyCustomNodes` 커밋 핀, Unreal Canvas 내장 Script 노드 템플릿 3종(`stage_marker_node.py`, `stage_cli_node.py`, `review_gate_node.py`), `packages/total-core/total_core/paths.py` 신설 및 전 리포 코드·테스트·쇼케이스 JSON·문서 개인 경로 0건 치환, 마스터 로드맵·ADR·C4 청사진 갱신
-- acceptance: 개인 경로 정규식 감사 `0`건 + `cargo test` + 4패키지 통합 `pytest` + 이관 `skills/` `pytest` + `check_links.py` `OK` + `docs/learn/index.html` 스크린샷 검수
+- 범위: `skills/{total-board,total-3d,total-pixel,total-vfx,total-comfy,shared}` 이관·개명(`comfyui-workflows` → `total-comfy`, `pixel-composer`를 `total-pixel/pixel-composer/`로 내장), `3Hoo/3HoComfyCustomNodes` 최신 자동 설치(`nodes.txt`), Unreal Canvas 공용 Script 노드 템플릿 3종(`skills/total-board/canvas/`), `packages/total-core/total_core/paths.py` 신설 및 전 리포 개인 경로 0건 치환, 마스터 로드맵·ADR·C4 청사진 갱신
+- acceptance: 개인 경로 정규식 감사 `0`건 + `cargo test` + 4패키지 통합 `pytest` + `skills/` `pytest`(`44+6`) + `check_links.py` `OK` + `docs/learn/index.html` 스크린샷 검수
 - 선행: T3
-- 사람 확인 필요: 커밋 전 최종 보고
+- 사람 확인 필요: 완료
 - plan: [tasks/T10.md](tasks/T10.md)
 <!-- task:T10:end -->
 
@@ -119,6 +119,20 @@
 - 사람 확인 필요: 착수 방향 확인
 - plan: `tasks/T12.md` (착수 시 작성)
 <!-- task:T12:end -->
+
+<!-- task:T14:start -->
+### T14: `packages/total-texture` — Stage 3 멀티뷰 이미지 전사 역투영 & Stylized 그래디언트·데칼 `BakeForge` 브리지 *(Wave 1 병렬)*
+상태: pending
+- 목표: AC-04, AC-12 (Stage 3 Stylized/NPR 텍스처 코드 자동화 — `FLUX.2 Klein` 생성 모델 비의존)
+- 범위:
+  1. **가이드 렌더기**: UV 완료 Mid/Low GLB 대상 6뷰+45°4뷰 Clay / Normal / Depth / Color-ID 렌더 시트 출력
+  2. **멀티뷰 역투영 베이커**: `Nano Banana 3` / `P-H3` / `Krea2` / `MOSS` 멀티뷰 이미지(및 2D 데칼+Depth/Normal)를 `Z-buffer` 가시성 × `cos⁴` 정면도 가중치로 UV 맵에 역투영하고 OpenCV/UV 심 인페인트 + 2~4px 엣지 블리드 적용
+  3. **Stylized 그래디언트·절차적 `BakeForge` 브리지**: `BakeForge` Cycles `AO`/`Curvature`/`Position(Z)` 맵 → Color Ramp 그래디언트 텍스처 + 데칼 합성 CLI (`TotalHead`/`TotalProp` 검증)
+- acceptance: `TotalHead`(NPR)·`TotalProp`(하드/유기체) 대상 멀티뷰 전사 + 그래디언트·데칼 베이크 시트 생성 및 심/가림 아티팩트 0건 회귀 테스트 PASS
+- 선행: T10
+- 사람 확인 필요: `Nano Banana 3` API vs 로컬 `P-H3` 선택은 런타임 커넥터 위임
+- plan: `tasks/T14.md` (착수 시 작성)
+<!-- task:T14:end -->
 
 <!-- task:T4:start -->
 ### T4: `models/total-cloth` — 열린 재단선(Hem) & 양면 두께 심 의상·장구류

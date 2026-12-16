@@ -13,18 +13,19 @@
 ## 원하는 동작
 
 ### 0. 최우선 기준선 (`TotalHead` 졸업 완료) 및 E2E 파이프라인 · Unreal Canvas 감독 UX
+- **정식 E2E 흐름도 · 실행 카드**: [3d-pipeline-flow.md](3d-pipeline-flow.md)
 - **`TotalHead` 기준선**: 18채널 절차적 표정(`Viseme_A/I/U/E/O` + `Angry/Sad/Surprised`), `scalp` 소켓 기반 3모드 분리 `Hair` 슬롯(`auto_hairdeck`/`external_glb`/`none`), `allow_meshlib=False` 단일 CLI, Unreal Engine 5.9 (`$env:UE_ROOT`) 실 D3D12/MCP 라이브 검증(`engine_status="verified"`)을 시리즈 기준선으로 유지한다.
-- **전체 E2E `3d-pipeline` 단계 흐름**:
-  1. **컨셉 확정**(`Concept Yes/No` → 없음 시 논의 + `MOSS`/`Krea2`/`SnapRef`/`nanobanana3` 레퍼런스 생성, 로컬 ComfyUI vs API 선택) → **파츠 분할 + 조립/절차적 계획**(히어로 파츠 구분 vs 건축/환경용 절차적 조립 계획; `head`, `body/arm/leg`, `cloth`, `accessory/prop` [`hard`/`organic`/`hybrid`]).
-  2. **파츠별 4단 스테이지(각 스테이지를 독립 노드로 분리, 복합 노드 금지)**:
-     - **Stage 1 (`Highpoly / Splat / Code`)**: `TRELLIS.2 MV` 우선, `Pixal3D MV`, `Direct3D-V3 1.1` 정제, 또는 Blender 직접/절차적 코드 모델링(`VecShape`는 `MIT` 라이선스이나 단안 정준 각도 틀어짐 정합 해결 전까지 기본 라우팅 보류).
-     - **Stage 2 (`Retopology / Optimization`)**: `port-quadloom` 무마스터 올쿼드(`TotalHead`/`TotalBody`/`TotalCloth`/히어로 `TotalProp`), `AutoRemesher`/`SQuadGen`(단순 닫힌 파츠), 단계별 `Decimate`(정적·LOD).
-     - **Stage 3 (`Texture & BakeForge`)**: `BakeForge` 공정(High→Mid/Low 파츠 격리 Cycles / `LODTailor-Bake-Forger` 맵 베이킹), `UltraTex`(`FLUX.2 Klein` 생성 분기는 상용 옵트인 게이트), NPR `FaceSDF`+`ILM`, 멀티뷰 전사(`nanobanana3`/`Krea2`/`MOSS` 로컬·API 선택).
+- **전체 E2E `3d-pipeline` 단계 흐름 (단일 Stage 1~4 파이프라인 + 파츠 프로파일)**:
+  1. **컨셉 확정**(`Concept Yes/No` → 없음 시 논의 + `MOSS`/`Krea2`/`SnapRef`/`Nano Banana 3` 레퍼런스 생성, 로컬 ComfyUI vs API 선택) → **Step 0 Look-Ahead 파츠·부품 분할**(Stage 1~4 + Rig 역산 결정 + 조립/GN·PCG 계획; `LP_export`/`HP_bake_only`/`GN_PCG_instance`; `head`/`body`/`cloth`/`prop(hard/organic/hybrid)`/`env` 프로파일 부여) → **파츠별 단독 Detailed Single/Multiview 이미지 생성**(생성 입력 겸 `검수 1` 비교 정답지).
+  2. **파츠별 단일 4단 스테이지(스테이지별 독립 노드, `TotalHead`/`TotalBody` 등 별개 파이프라인 대신 파츠 프로파일로 분기)**:
+     - **Stage 1 (`Highpoly / Code`, Splat 제외)**: `TRELLIS.2 MV` 우선, `Pixal3D MV`, `Direct3D-V3 1.1` 정제, 또는 `by blender` 코드·절차적 모델링(`VecShape`는 `MIT` 라이선스이나 단안 정준 각도 틀어짐 정합 해결 전까지 기본 라우팅 보류).
+     - **Stage 2 (`Retopology / Optimization`)**: `by blender` 게임용 쿼드+UV 직출 스킵, `port-quadloom` + 프로파일(`head`/`body`/`cloth`/`hero_hard`), `AutoRemesher`/`SQuadGen`(단순 닫힌 파츠), 단계별 `Decimate`(원경 소품·LOD·Nanite).
+     - **Stage 3 (`Texture & BakeForge`)**: 공통 기하 맵 `BakeForge`(High→Mid/Low `Normal`·`AO`·`Curvature`·`Position`) 위에 ① **Realistic/PBR**: `UltraTex`(`sheet` 우선, `FLUX.2 Klein` 상용 허가 게이트) 또는 멀티뷰 전사, ② **Stylized/NPR**: **그래디언트 텍스처(AO·Curvature·Z Color Ramp) + 절차적 재질 + 2D 데칼(+ Depth/Normal) 투영 베이크 + `Nano Banana 3`/`P-H3`/`Krea2`/`MOSS` 멀티뷰 전사(Z-buffer × `cos⁴` 역투영 + UV 심 인페인트)** *(얼굴은 `FaceSDF`+`ILM`+Custom Normal 추가)*, ③ **반복 부품**: `Trim / Tileable`.
      - **Stage 4 (`Lightweight UE Material & Render Test`)**: Marmoset 대신 **오픈소스 경량 UE 동등 프리뷰어(`packages/total-preview`)**로 PBR(GGX+DirectX `-Y`+`ORM`+ACES Filmic)과 NPR(`MSM_Unlit`+`FaceSDF`+`ILM`+Outline) 룩뎁을 `< 1s`에 검증하고 `bindings.json`/`M_`/`MI_` 레시피를 생성한다.
-  3. **검수 1** → 모든 파츠 완료까지 반복 → **조립(`Assemble`) 또는 절차적 구성(`Blender Geometry Nodes` / `Unreal PCG`)** → **검수 2** → **단일 `UEImport`**(UE 5.9+ 임포트 및 `M_`/`MI_`·충돌체 확정) → **검수 3**.
+  3. **검수 1 (`Auto` = 기준 이미지 대비 전체/확대/회전 비교 & 수정, `Human` = 최종 미감 승인)** → 모든 파츠 완료까지 반복 → **조립(`Assemble`) 또는 절차적 구성(`Blender Geometry Nodes` / `Unreal PCG`)** → **검수 2** → **단일 `UEImport`**(UE 5.9+ 임포트 및 `M_`/`MI_`·충돌체 확정) → **검수 3**.
   4. **애니메이션 분기**:
-     - **리깅**(`Total*` 절차적 / `SkinTokens` / **UE5 표준 54본 + `SOMA-X`/`GEM-X` 양방향 `IKRig`/`IKRetargeter` 기본 내장** / 직접 리깅) → **검수 4**.
-     - **모션 라우팅**: 절차적(`ControlRig`/`MotionMatching`) vs 크리처·과격/판타지 동작(모델 Unlit/3-4 렌더 → `MinimaxH3` 로컬/`Higgsfield` API `F2F`/`R2V` → `MoCapAnything V2`) vs 실사 모캡 영상 보유(`RGBMoCap`) vs 일반 Locomotion·키프레임/인비트위닝(**`NVIDIA MotionBricks`** 최우선 도입 + `Kimodo`) → **검수 5** → **최종 정리(`UAF`, `M_`/`MI_`, `DA_`/Prefab)**.
+     - **리깅**(`Pre-ready Bone`: **UE5 표준 54본 + `SOMA-X`/`GEM-X` 양방향 `IKRig`/`IKRetargeter` 기본 내장** / `SkinTokens` / 직접 리깅) → **검수 4**.
+     - **모션 라우팅**: 절차적(`ControlRig`/`MotionMatching`) vs 크리처·과격/판타지 동작(모델 Unlit/3-4 렌더 → `MinimaxH3` 로컬/`Higgsfield` API `F2F`/`R2V` → `BiRefNet` → `MoCapAnything V2`) vs 실사 모캡 영상 보유(`RGBMoCap`) vs 일반 Locomotion·키프레임/인비트위닝(**`NVIDIA MotionBricks`** 최우선 도입 + `Kimodo`) + 공통 VLM 12원칙 스트립 보정 → **검수 5** → **최종 정리(`UAF`, `M_`/`MI_`, `DA_`/Prefab, `total-board`)**.
 - **Unreal Canvas (독립 실행 + MCP) 감독 UX**:
   - 강제 상태 머신(`asset_graph.json`) 없이 파일 산출물과 Unreal Canvas 내장 **Script / Python 노드(Subscript)**(`# @input`/`# @output`/`# @view`/`# @ask`, `unrealcanvas.log`/`show`/`ask` `waiting` 상태)로 시각화·감독·검수한다.
   - **검수 1~5 이중 토글**: 모든 검수 게이트 노드는 `auto_review`와 `human_review`를 독립 불리언 토글로 제공하며, **둘 다 ON**(자동 검수 통과 후 사람 최종 승인)을 기본 지원한다.
@@ -65,6 +66,7 @@
 - **AC-09 (단일 허브 스킬 통합 · Unreal Canvas 템플릿 · 개인 경로 `0`건)**: `skills/{total-3d, total-pixel, total-vfx, total-comfy, shared}`가 본 리포에 통합되고 Unreal Canvas 내장 Script 노드 템플릿 3종과 `scripts/link_skills.ps1`/`.sh`가 동작하며, 전체 추적 코드·테스트·쇼케이스 JSON·문서에서 개인 절대/상대 경로가 `0`건이다. (검증: 정규식 전수 감사 `0`건 + `check_links.py` `OK` + 전 모듈/스킬 `pytest` PASS)
 - **AC-10 (Stage 4 오픈소스 경량 UE 프리뷰 `packages/total-preview`)**: UE Editor 기동 없이 오픈소스 경량 렌더러로 PBR(GGX+ACES Filmic)과 NPR(`FaceSDF`+`ILM`) 멀티라이트 시트를 `< 2s` 내 생성하고 `bindings.json`/`M_`/`MI_` 레시피를 출력하며 Unreal Canvas Stage 4 카드와 연동된다. (검증: `TotalProp`/`TotalHead`/`TotalBody` 쇼케이스 번들 실측 렌더 + 단위 테스트)
 - **AC-11 (`NVIDIA MotionBricks` & UE5 54본 ↔ `SOMA-X`/`GEM-X` 양방향 IK Rig 기본 내장)**: 상용 클린 `MotionBricks` 키프레임·인비트위닝 CLI가 `SOMA-X` 모션을 생성하고 기본 내장 양방향 `IKRig`/`IKRetargeter` 프로파일로 `TotalBody` UE5 54본 스켈레톤에 무충돌 적용된다. (검증: `MotionBricks` 라이선스 게이트 + 리타겟 라운드트립 + `clash_check.py` `0`건)
+- **AC-12 (`packages/total-texture` — Stage 3 멀티뷰 전사 역투영 · Stylized 그래디언트·데칼 `BakeForge` 브리지)**: `Nano Banana 3`·`P-H3`·`Krea2`·`MOSS` 멀티뷰 이미지와 2D 데칼(+ Depth/Normal)을 `Z-buffer × cos⁴` 정면도 가중 역투영 + UV 심 인페인트로 UV 텍스처로 전사하고, `BakeForge` `AO`/`Curvature`/`Position` Color Ramp 그래디언트 베이크와 결합한다(`FLUX.2 Klein` 생성 모델 비의존). (검증: `TotalHead`/`TotalProp` 실측 전사 시트 + UV 엣지 블리드/심 seam 회귀 테스트)
 
 ## 범위 밖 (Non-goals)
 - **NG-01 (외부 유료 SaaS 필수 의존)**: 유료 클라우드 API를 프로덕션 필수 경로로 강제하지 않는다(선택 API 커넥터는 사용자 정책에 따른 옵트인).
