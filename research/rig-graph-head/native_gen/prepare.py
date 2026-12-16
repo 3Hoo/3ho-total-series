@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from codec import read_case, sha
 
 DINO = "36e4deffbaef061a2576705b0c36f93621e2ae20bf6274694821b0b492551b51"
-ROOT = Path("D:/3ho-blender-extensions-refs/auto-retopo-engines/lato2-models/dinov2")
+ROOT = Path(__import__("os").environ.get("TOTAL_REFS_DIR", "data/raw/refs")) / "auto-retopo-engines/lato2-models/dinov2"
 
 
 def load_encoder(src, weights, device):

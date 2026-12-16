@@ -39,12 +39,24 @@ from total_core.sockets import (
     validate_even_socket_ring,
     validate_license_gate,
 )
+from total_core.paths import (
+    REPO_ROOT,
+    SKILLS_DIR,
+    resolve_blender_bin,
+    resolve_clash_check_py,
+    resolve_comfy_dir,
+    resolve_refs_dir,
+    resolve_review_sheet_py,
+    resolve_system_font,
+    resolve_total_comfy_dir,
+    resolve_ue_root,
+    to_repo_relative_posix,
+)
 from total_core.uv_unwrap import pack_uv_charts, polygon_signed_area_2d, unwrap_mesh_lscm_uv
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
 CORE_PKG = Path(__file__).resolve().parents[1] / "total_core"
 STYLEB_PACKET = REPO_ROOT / "models/total-head/runs/m6_stage1_packets/styleb_anime_v3/packet.npz"
-BARRAMUNDI_GLB = Path(r"D:\3ho-blender-extensions-refs\auto-retopo-bench\barramundi\fish.glb")
+BARRAMUNDI_GLB = resolve_refs_dir() / "auto-retopo-bench/barramundi/fish.glb"
 
 
 def _load_glb_mesh(path: Path) -> tuple[np.ndarray, np.ndarray]:
@@ -329,3 +341,26 @@ def test_variable_even_socket_rings_and_joint_cap_primitives_on_stage1_packet():
     assert rep_g.degenerate_faces == 0
     assert len(band["prox_port_ids"]) == 16 and len(band["dist_port_ids"]) == 16
     assert len(band["f"]) == 2 * 16 - 4 + 12
+
+
+def test_portable_path_resolvers_respect_env_and_stay_repo_rooted(monkeypatch, tmp_path):
+    assert (REPO_ROOT / "AGENTS.md").is_file()
+    assert SKILLS_DIR == REPO_ROOT / "skills"
+    assert resolve_total_comfy_dir() == SKILLS_DIR / "total-comfy"
+    assert resolve_review_sheet_py() == SKILLS_DIR / "shared" / "review_sheet.py"
+    assert resolve_clash_check_py() == SKILLS_DIR / "total-3d" / "scripts" / "clash_check.py"
+
+    custom_blender = tmp_path / "blender_custom"
+    custom_ue = tmp_path / "ue_custom"
+    custom_refs = tmp_path / "refs_custom"
+    custom_comfy = tmp_path / "comfy_custom"
+    monkeypatch.setenv("BLENDER_BIN", str(custom_blender))
+    monkeypatch.setenv("UE_ROOT", str(custom_ue))
+    monkeypatch.setenv("TOTAL_REFS_DIR", str(custom_refs))
+    monkeypatch.setenv("COMFYUI_DIR", str(custom_comfy))
+    assert resolve_blender_bin() == custom_blender
+    assert resolve_ue_root() == custom_ue
+    assert resolve_refs_dir() == custom_refs
+    assert resolve_comfy_dir() == custom_comfy
+    assert resolve_system_font().name in ("segoeui.ttf", "DejaVuSans.ttf")
+    assert to_repo_relative_posix(REPO_ROOT / "models" / "total-head" / "README.md") == "models/total-head/README.md"

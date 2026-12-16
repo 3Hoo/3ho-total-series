@@ -1,4 +1,7 @@
 .auto/
+.cache/
+.local/
+skills/total-vfx/samples/local/
 **/data/raw/
 **/data/paired*/
 **/data/**/*.npz

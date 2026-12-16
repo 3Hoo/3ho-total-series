@@ -16,10 +16,10 @@ from scipy.interpolate import CubicSpline
 from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import cKDTree
 
+from total_core.paths import resolve_blender_bin
+
 REFLECT_X = np.array([-1.0, 1.0, 1.0], dtype=np.float64)
-BLENDER_BIN = os.environ.get(
-    "BLENDER_BIN", r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
-)
+BLENDER_BIN = str(resolve_blender_bin())
 
 
 @dataclass(frozen=True)

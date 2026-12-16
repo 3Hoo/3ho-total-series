@@ -89,7 +89,7 @@ def _blender_clean_and_decimate(
     v_bl: np.ndarray,
     f_bl: np.ndarray,
     target_faces: int,
-    blender_bin: Path = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"),
+    blender_bin: Path = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin()),
 ) -> tuple[np.ndarray, np.ndarray]:
     import os
     import subprocess

@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
 
 
 def export_and_render(pred_npz: Path, out_dir: Path, stem: str = "TotalHead_out", ref_image: Path | None = None) -> Path:

@@ -99,7 +99,7 @@ def main(work):
     draw = ImageDraw.Draw(sheet)
 
     def label(x, y, txt, size=18, color=INK):
-        font = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", size)
+        font = ImageFont.truetype(str(__import__("total_core.paths", fromlist=["resolve_system_font"]).resolve_system_font("segoeui.ttf")), size)
         draw.text((x, y), txt, font=font, fill=color)
 
     label(24, 12, "TOTALHEAD   /   M0     +     MINT", 32)

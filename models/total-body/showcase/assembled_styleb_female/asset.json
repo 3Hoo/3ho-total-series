@@ -21,8 +21,8 @@
     "Meta-DINOv3-License"
   ],
   "hair_mode": "auto_hairdeck",
-  "body_source": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-body\\showcase\\female_stylized_npr16",
-  "head_source": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-head\\showcase\\styleb_2eye",
+  "body_source": "models/total-body/showcase/female_stylized_npr16",
+  "head_source": "models/total-head/showcase/styleb_2eye",
   "parts": [
     "Body",
     "Eye_L",

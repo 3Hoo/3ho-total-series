@@ -21,10 +21,11 @@ from total_head.contracts import PART_LABELS, PART_TO_ID, fit_canonical_box
 from total_head.geometry import compute_vertex_normals, faces_to_padded_quads, load_obj_mesh
 from total_head.retopo.loop_thinning import export_quadwild_sharp, thin_feature_loops
 from total_head.retopo.part_seg_gnn import build_face_graph, predict_head_parts
+from total_core.paths import resolve_blender_bin, resolve_refs_dir
 from total_head.uv.edge_gnn import UVSeamEdgeGNN, build_edge_graph
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
-QUADWILD_DIR = Path("D:/3ho-blender-extensions-refs/auto-retopo-engines/quadwild-bimdf-v0.0.2/x")
+BLENDER_EXE = resolve_blender_bin()
+QUADWILD_DIR = resolve_refs_dir() / "auto-retopo-engines/quadwild-bimdf-v0.0.2/x"
 
 
 def _save_obj(path: Path, verts: np.ndarray, faces: np.ndarray) -> None:

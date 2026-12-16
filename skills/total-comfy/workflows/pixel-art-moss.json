@@ -1,0 +1,4882 @@
+{
+  "id": "95ccaafe-97cc-4071-966c-045db1d5c9ac",
+  "revision": 0,
+  "last_node_id": 93,
+  "last_link_id": 85,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "PrimitiveString",
+      "pos": [
+        -2000,
+        0
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "STRING",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.38.2",
+        "Node name for S&R": "PrimitiveString"
+      },
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "value": ""
+      }
+    },
+    {
+      "id": 2,
+      "type": "SetNode",
+      "pos": [
+        -1690,
+        0
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 42,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Set_savepath",
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "savepath"
+      },
+      "widgets_values": [
+        "savepath"
+      ],
+      "widgets_values_named": {
+        "Constant": "savepath"
+      }
+    },
+    {
+      "id": 3,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        -2000,
+        110
+      ],
+      "size": [
+        420,
+        320
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "STRING",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+        "pxl8x a 3/4 top-down RPG potion shop interior, wooden shelves packed with glowing glass vials, a sleepy alchemist cat on the counter, warm lantern light"
+      ],
+      "widgets_values_named": {
+        "value": "pxl8x a 3/4 top-down RPG potion shop interior, wooden shelves packed with glowing glass vials, a sleepy alchemist cat on the counter, warm lantern light"
+      }
+    },
+    {
+      "id": 4,
+      "type": "SetNode",
+      "pos": [
+        -1540,
+        110
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 43,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Set_prompt",
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "prompt"
+      },
+      "widgets_values": [
+        "prompt"
+      ],
+      "widgets_values_named": {
+        "Constant": "prompt"
+      }
+    },
+    {
+      "id": 5,
+      "type": "PrimitiveInt",
+      "pos": [
+        -1990,
+        480
+      ],
+      "size": [
+        240,
+        90
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "INT",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "INT",
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "PrimitiveInt"
+      },
+      "widgets_values": [
+        600087587185727,
+        "randomize"
+      ],
+      "widgets_values_named": {
+        "value": 600087587185727,
+        "control_after_generate": "randomize"
+      },
+      "color": "#2a363b",
+      "bgcolor": "#3f5159"
+    },
+    {
+      "id": 6,
+      "type": "SetNode",
+      "pos": [
+        -1700,
+        480
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 44,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "title": "Set_seed",
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "seed"
+      },
+      "widgets_values": [
+        "seed"
+      ],
+      "widgets_values_named": {
+        "Constant": "seed"
+      }
+    },
+    {
+      "id": 7,
+      "type": "PrimitiveInt",
+      "pos": [
+        -1990,
+        620
+      ],
+      "size": [
+        240,
+        90
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "INT",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "INT",
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "PrimitiveInt"
+      },
+      "widgets_values": [
+        1024,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "value": 1024,
+        "control_after_generate": "fixed"
+      }
+    },
+    {
+      "id": 8,
+      "type": "SetNode",
+      "pos": [
+        -1700,
+        620
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 45,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "title": "Set_width",
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "width"
+      },
+      "widgets_values": [
+        "width"
+      ],
+      "widgets_values_named": {
+        "Constant": "width"
+      }
+    },
+    {
+      "id": 9,
+      "type": "PrimitiveInt",
+      "pos": [
+        -1990,
+        760
+      ],
+      "size": [
+        240,
+        90
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "INT",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "INT",
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "PrimitiveInt"
+      },
+      "widgets_values": [
+        1024,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "value": 1024,
+        "control_after_generate": "fixed"
+      }
+    },
+    {
+      "id": 10,
+      "type": "SetNode",
+      "pos": [
+        -1700,
+        760
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 46,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "title": "Set_height",
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "height"
+      },
+      "widgets_values": [
+        "height"
+      ],
+      "widgets_values_named": {
+        "Constant": "height"
+      }
+    },
+    {
+      "id": 11,
+      "type": "CustomCombo",
+      "pos": [
+        -2600,
+        500
+      ],
+      "size": [
+        210,
+        180
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "choice",
+          "name": "choice",
+          "type": "COMBO",
+          "widget": {
+            "name": "choice"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            6
+          ]
+        },
+        {
+          "localized_name": "INDEX",
+          "name": "INDEX",
+          "type": "INT",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "CustomCombo"
+      },
+      "widgets_values": [
+        "spritefusion",
+        -1,
+        "spritefusion",
+        "unfaker",
+        ""
+      ],
+      "widgets_values_named": {
+        "choice": "spritefusion",
+        "index": -1,
+        "option1": "spritefusion",
+        "option2": "unfaker",
+        "option3": ""
+      }
+    },
+    {
+      "id": 12,
+      "type": "SetNode",
+      "pos": [
+        -2330,
+        500
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 47,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Set_postprocess",
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "postprocess"
+      },
+      "widgets_values": [
+        "postprocess"
+      ],
+      "widgets_values_named": {
+        "Constant": "postprocess"
+      }
+    },
+    {
+      "id": 13,
+      "type": "PrimitiveInt",
+      "pos": [
+        -1990,
+        910
+      ],
+      "size": [
+        240,
+        90
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "INT",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "INT",
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "PrimitiveInt"
+      },
+      "widgets_values": [
+        64,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "value": 64,
+        "control_after_generate": "fixed"
+      }
+    },
+    {
+      "id": 14,
+      "type": "SetNode",
+      "pos": [
+        -1700,
+        910
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 49,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "title": "Set_colors",
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "colors"
+      },
+      "widgets_values": [
+        "colors"
+      ],
+      "widgets_values_named": {
+        "Constant": "colors"
+      }
+    },
+    {
+      "id": 15,
+      "type": "PrimitiveBoolean",
+      "pos": [
+        -1990,
+        1200
+      ],
+      "size": [
+        240,
+        90
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "BOOLEAN",
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "PrimitiveBoolean"
+      },
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "value": false
+      }
+    },
+    {
+      "id": 16,
+      "type": "SetNode",
+      "pos": [
+        -1700,
+        1200
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 50,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": null
+        }
+      ],
+      "title": "Set_turbo",
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "turbo"
+      },
+      "widgets_values": [
+        "turbo"
+      ],
+      "widgets_values_named": {
+        "Constant": "turbo"
+      }
+    },
+    {
+      "id": 17,
+      "type": "PrimitiveBoolean",
+      "pos": [
+        -1990,
+        1350
+      ],
+      "size": [
+        240,
+        90
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "BOOLEAN",
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "PrimitiveBoolean"
+      },
+      "widgets_values": [
+        true
+      ],
+      "widgets_values_named": {
+        "value": true
+      }
+    },
+    {
+      "id": 18,
+      "type": "SetNode",
+      "pos": [
+        -1700,
+        1350
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 51,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": null
+        }
+      ],
+      "title": "Set_autosave",
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "autosave"
+      },
+      "widgets_values": [
+        "autosave"
+      ],
+      "widgets_values_named": {
+        "Constant": "autosave"
+      }
+    },
+    {
+      "id": 19,
+      "type": "SetNode",
+      "pos": [
+        -2330,
+        640
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 48,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "title": "Set_postprocess_idx",
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "postprocess_idx"
+      },
+      "widgets_values": [
+        "postprocess_idx"
+      ],
+      "widgets_values_named": {
+        "Constant": "postprocess_idx"
+      },
+      "color": "#1b4669",
+      "bgcolor": "#29699c"
+    },
+    {
+      "id": 20,
+      "type": "MarkdownNote",
+      "pos": [
+        -2600,
+        0
+      ],
+      "size": [
+        540,
+        350
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Note: Usage",
+      "properties": {},
+      "widgets_values": [
+        "## PixelArtGeneration\n\nMOSS-Image SFT + [moss-pixelart v0.3](https://civitai.com/models/3024672) LoRA로 그린 뒤, 8px 격자를 1px로 줄여 실제 해상도 픽셀아트를 만든다.\n\n- `prompt`: 반드시 `pxl8x`로 시작.\n- `width`/`height`: 64의 배수 권장(학습 512², 1024² → 128² 스프라이트). 결과 크기 ≈ width/8 × height/8.\n- `postprocess`: `spritefusion`(기본) | `unfaker`. 선택한 쪽만 실행된다.\n- `colors`: 팔레트 색 수(두 후처리 공통). 기본 64.\n- `turbo`: 8-step DMD LoRA 사용(8 step, CFG 1). 끄면 50 step, CFG 3.\n\n## Model Links\n- [moss-pixelart-v.0.3.safetensors](https://huggingface.co/ProbablyHumanAB/moss-pixelart-v.0.3) → `loras/moss/moss-pixelart-v0.3.safetensors`\n- [MOSS-Image-SFT-8-steps-dmd lora.safetensors](https://huggingface.co/lodestones/MOSS-Image-SFT-8-steps-dmd) → `loras/moss/moss_sft_8step_dmd_lora.safetensors`\n- base/text encoder/VAE: `models.txt`의 `[pixel-art]` (`moss_image_sft_bf16.safetensors` · `qwen3.5_9b_w4a8_gptq.safetensors` · full `flux2-vae.safetensors`).\n"
+      ],
+      "widgets_values_named": {
+        "text": "## PixelArtGeneration\n\nMOSS-Image SFT + [moss-pixelart v0.3](https://civitai.com/models/3024672) LoRA로 그린 뒤, 8px 격자를 1px로 줄여 실제 해상도 픽셀아트를 만든다.\n\n- `prompt`: 반드시 `pxl8x`로 시작.\n- `width`/`height`: 64의 배수 권장(학습 512², 1024² → 128² 스프라이트). 결과 크기 ≈ width/8 × height/8.\n- `postprocess`: `spritefusion`(기본) | `unfaker`. 선택한 쪽만 실행된다.\n- `colors`: 팔레트 색 수(두 후처리 공통). 기본 64.\n- `turbo`: 8-step DMD LoRA 사용(8 step, CFG 1). 끄면 50 step, CFG 3.\n\n## Model Links\n- [moss-pixelart-v.0.3.safetensors](https://huggingface.co/ProbablyHumanAB/moss-pixelart-v.0.3) → `loras/moss/moss-pixelart-v0.3.safetensors`\n- [MOSS-Image-SFT-8-steps-dmd lora.safetensors](https://huggingface.co/lodestones/MOSS-Image-SFT-8-steps-dmd) → `loras/moss/moss_sft_8step_dmd_lora.safetensors`\n- base/text encoder/VAE: `models.txt`의 `[pixel-art]` (`moss_image_sft_bf16.safetensors` · `qwen3.5_9b_w4a8_gptq.safetensors` · full `flux2-vae.safetensors`).\n"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 21,
+      "type": "UNETLoader",
+      "pos": [
+        -1000,
+        0
+      ],
+      "size": [
+        350,
+        90
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "unet_name",
+          "name": "unet_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "unet_name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "weight_dtype",
+          "name": "weight_dtype",
+          "type": "COMBO",
+          "widget": {
+            "name": "weight_dtype"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MODEL",
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "moss\\moss_image_sft_bf16.safetensors",
+        "default"
+      ],
+      "widgets_values_named": {
+        "unet_name": "moss\\moss_image_sft_bf16.safetensors",
+        "weight_dtype": "default"
+      },
+      "color": "#223",
+      "bgcolor": "#335",
+      "ndSuperSelectorEnabled": false,
+      "ndPowerEnabled": false,
+      "extensions": {
+        "ndSuperSelectorEnabled": false,
+        "ndPowerEnabled": false
+      }
+    },
+    {
+      "id": 22,
+      "type": "LoraLoaderModelOnly",
+      "pos": [
+        -1000,
+        160
+      ],
+      "size": [
+        350,
+        90
+      ],
+      "flags": {},
+      "order": 52,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 11
+        },
+        {
+          "localized_name": "lora_name",
+          "name": "lora_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "lora_name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "strength_model",
+          "name": "strength_model",
+          "type": "FLOAT",
+          "widget": {
+            "name": "strength_model"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MODEL",
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            12,
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "LoraLoaderModelOnly"
+      },
+      "widgets_values": [
+        "moss\\moss-pixelart-v0.3.safetensors",
+        1
+      ],
+      "widgets_values_named": {
+        "lora_name": "moss\\moss-pixelart-v0.3.safetensors",
+        "strength_model": 1
+      },
+      "ndSuperSelectorEnabled": false,
+      "ndPowerEnabled": false,
+      "extensions": {
+        "ndSuperSelectorEnabled": false,
+        "ndPowerEnabled": false
+      }
+    },
+    {
+      "id": 23,
+      "type": "LoraLoaderModelOnly",
+      "pos": [
+        -1000,
+        330
+      ],
+      "size": [
+        350,
+        90
+      ],
+      "flags": {},
+      "order": 67,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 12
+        },
+        {
+          "localized_name": "lora_name",
+          "name": "lora_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "lora_name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "strength_model",
+          "name": "strength_model",
+          "type": "FLOAT",
+          "widget": {
+            "name": "strength_model"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MODEL",
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            14
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "LoraLoaderModelOnly"
+      },
+      "widgets_values": [
+        "moss\\moss_sft_8step_dmd_lora.safetensors",
+        1
+      ],
+      "widgets_values_named": {
+        "lora_name": "moss\\moss_sft_8step_dmd_lora.safetensors",
+        "strength_model": 1
+      },
+      "ndSuperSelectorEnabled": false,
+      "ndPowerEnabled": false,
+      "extensions": {
+        "ndSuperSelectorEnabled": false,
+        "ndPowerEnabled": false
+      }
+    },
+    {
+      "id": 24,
+      "type": "CLIPLoader",
+      "pos": [
+        -1000,
+        500
+      ],
+      "size": [
+        350,
+        140
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "showAdvanced": true,
+      "inputs": [
+        {
+          "localized_name": "clip_name",
+          "name": "clip_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "clip_name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "type",
+          "name": "type",
+          "type": "COMBO",
+          "widget": {
+            "name": "type"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "device",
+          "name": "device",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "device"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "CLIP",
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            23,
+            24
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen\\qwen3.5_9b_w4a8_gptq.safetensors",
+        "moss_image",
+        "default"
+      ],
+      "widgets_values_named": {
+        "clip_name": "qwen\\qwen3.5_9b_w4a8_gptq.safetensors",
+        "type": "moss_image",
+        "device": "default"
+      },
+      "color": "#432",
+      "bgcolor": "#653",
+      "ndSuperSelectorEnabled": false,
+      "ndPowerEnabled": false,
+      "extensions": {
+        "ndSuperSelectorEnabled": false,
+        "ndPowerEnabled": false
+      }
+    },
+    {
+      "id": 25,
+      "type": "VAELoader",
+      "pos": [
+        520,
+        30
+      ],
+      "size": [
+        260,
+        90
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "vae_name",
+          "name": "vae_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "vae_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "VAE",
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            36
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "flux2-vae.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "flux2-vae.safetensors"
+      },
+      "color": "#323",
+      "bgcolor": "#535",
+      "ndSuperSelectorEnabled": false,
+      "ndPowerEnabled": false,
+      "extensions": {
+        "ndSuperSelectorEnabled": false,
+        "ndPowerEnabled": false
+      }
+    },
+    {
+      "id": 26,
+      "type": "GetNode",
+      "pos": [
+        -600,
+        310
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "title": "Get_turbo",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "turbo"
+      ],
+      "widgets_values_named": {
+        "Constant": "turbo"
+      }
+    },
+    {
+      "id": 27,
+      "type": "GetNode",
+      "pos": [
+        120,
+        880
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            19
+          ]
+        }
+      ],
+      "title": "Get_turbo",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "turbo"
+      ],
+      "widgets_values_named": {
+        "Constant": "turbo"
+      }
+    },
+    {
+      "id": 28,
+      "type": "GetNode",
+      "pos": [
+        120,
+        1210
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            22
+          ]
+        }
+      ],
+      "title": "Get_turbo",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "turbo"
+      ],
+      "widgets_values_named": {
+        "Constant": "turbo"
+      }
+    },
+    {
+      "id": 29,
+      "type": "ComfySwitchNode",
+      "pos": [
+        -600,
+        160
+      ],
+      "size": [
+        270,
+        110
+      ],
+      "flags": {},
+      "order": 74,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "on_false",
+          "name": "on_false",
+          "shape": 7,
+          "type": "MODEL",
+          "link": 13
+        },
+        {
+          "localized_name": "on_true",
+          "name": "on_true",
+          "shape": 7,
+          "type": "MODEL",
+          "link": 14
+        },
+        {
+          "localized_name": "switch",
+          "name": "switch",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "switch"
+          },
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "output",
+          "name": "output",
+          "type": "MODEL",
+          "links": [
+            16
+          ]
+        }
+      ],
+      "title": "turbo: model",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "switch": false
+      }
+    },
+    {
+      "id": 30,
+      "type": "SkipLayerGuidanceDiTSimple",
+      "pos": [
+        -300,
+        160
+      ],
+      "size": [
+        350,
+        210
+      ],
+      "flags": {},
+      "order": 77,
+      "mode": 0,
+      "showAdvanced": true,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 16
+        },
+        {
+          "localized_name": "double_layers",
+          "name": "double_layers",
+          "type": "STRING",
+          "widget": {
+            "name": "double_layers"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "single_layers",
+          "name": "single_layers",
+          "type": "STRING",
+          "widget": {
+            "name": "single_layers"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "start_percent",
+          "name": "start_percent",
+          "type": "FLOAT",
+          "widget": {
+            "name": "start_percent"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "end_percent",
+          "name": "end_percent",
+          "type": "FLOAT",
+          "widget": {
+            "name": "end_percent"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MODEL",
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            28
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "SkipLayerGuidanceDiTSimple"
+      },
+      "widgets_values": [
+        "",
+        "22",
+        0.01,
+        1
+      ],
+      "widgets_values_named": {
+        "double_layers": "",
+        "single_layers": "22",
+        "start_percent": 0.01,
+        "end_percent": 1
+      }
+    },
+    {
+      "id": 31,
+      "type": "PrimitiveInt",
+      "pos": [
+        -200,
+        730
+      ],
+      "size": [
+        270,
+        90
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "INT",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "INT",
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "title": "Int (steps)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "PrimitiveInt"
+      },
+      "widgets_values": [
+        50,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "value": 50,
+        "control_after_generate": "fixed"
+      }
+    },
+    {
+      "id": 32,
+      "type": "PrimitiveInt",
+      "pos": [
+        -200,
+        870
+      ],
+      "size": [
+        270,
+        90
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "INT",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "INT",
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            18
+          ]
+        }
+      ],
+      "title": "Int (turbo steps)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "PrimitiveInt"
+      },
+      "widgets_values": [
+        8,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "value": 8,
+        "control_after_generate": "fixed"
+      }
+    },
+    {
+      "id": 33,
+      "type": "ComfySwitchNode",
+      "pos": [
+        120,
+        730
+      ],
+      "size": [
+        270,
+        110
+      ],
+      "flags": {},
+      "order": 54,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "on_false",
+          "name": "on_false",
+          "shape": 7,
+          "type": "INT",
+          "link": 17
+        },
+        {
+          "localized_name": "on_true",
+          "name": "on_true",
+          "shape": 7,
+          "type": "INT",
+          "link": 18
+        },
+        {
+          "localized_name": "switch",
+          "name": "switch",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "switch"
+          },
+          "link": 19
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "output",
+          "name": "output",
+          "type": "INT",
+          "links": [
+            33
+          ]
+        }
+      ],
+      "title": "turbo: steps",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "switch": false
+      }
+    },
+    {
+      "id": 34,
+      "type": "PrimitiveFloat",
+      "pos": [
+        -200,
+        1070
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "FLOAT",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "FLOAT",
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": [
+            20
+          ]
+        }
+      ],
+      "title": "Float (cfg)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "PrimitiveFloat"
+      },
+      "widgets_values": [
+        3
+      ],
+      "widgets_values_named": {
+        "value": 3
+      }
+    },
+    {
+      "id": 35,
+      "type": "PrimitiveFloat",
+      "pos": [
+        -200,
+        1180
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "FLOAT",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "FLOAT",
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": [
+            21
+          ]
+        }
+      ],
+      "title": "Float (turbo cfg)",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "PrimitiveFloat"
+      },
+      "widgets_values": [
+        1
+      ],
+      "widgets_values_named": {
+        "value": 1
+      }
+    },
+    {
+      "id": 36,
+      "type": "ComfySwitchNode",
+      "pos": [
+        120,
+        1070
+      ],
+      "size": [
+        270,
+        80
+      ],
+      "flags": {},
+      "order": 55,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "on_false",
+          "name": "on_false",
+          "shape": 7,
+          "type": "FLOAT",
+          "link": 20
+        },
+        {
+          "localized_name": "on_true",
+          "name": "on_true",
+          "shape": 7,
+          "type": "FLOAT",
+          "link": 21
+        },
+        {
+          "localized_name": "switch",
+          "name": "switch",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "switch"
+          },
+          "link": 22
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "output",
+          "name": "output",
+          "type": "FLOAT",
+          "links": [
+            34
+          ]
+        }
+      ],
+      "title": "turbo: cfg",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "switch": false
+      }
+    },
+    {
+      "id": 37,
+      "type": "GetNode",
+      "pos": [
+        -600,
+        510
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 20,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            25
+          ]
+        }
+      ],
+      "title": "Get_prompt",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "prompt"
+      ],
+      "widgets_values_named": {
+        "Constant": "prompt"
+      }
+    },
+    {
+      "id": 38,
+      "type": "CLIPTextEncode",
+      "pos": [
+        -600,
+        550
+      ],
+      "size": [
+        410,
+        130
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 56,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "clip",
+          "name": "clip",
+          "type": "CLIP",
+          "link": 23
+        },
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": 25
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "CONDITIONING",
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            29
+          ]
+        }
+      ],
+      "title": "Positive Prompt",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "text": ""
+      },
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 39,
+      "type": "CLIPTextEncode",
+      "pos": [
+        -600,
+        600
+      ],
+      "size": [
+        410,
+        150
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 53,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "clip",
+          "name": "clip",
+          "type": "CLIP",
+          "link": 24
+        },
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "CONDITIONING",
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            30
+          ]
+        }
+      ],
+      "title": "Negative Prompt",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "text": ""
+      },
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 40,
+      "type": "GetNode",
+      "pos": [
+        -140,
+        460
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            26
+          ]
+        }
+      ],
+      "title": "Get_width",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "width"
+      ],
+      "widgets_values_named": {
+        "Constant": "width"
+      }
+    },
+    {
+      "id": 41,
+      "type": "GetNode",
+      "pos": [
+        -140,
+        570
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            27
+          ]
+        }
+      ],
+      "title": "Get_height",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "height"
+      ],
+      "widgets_values_named": {
+        "Constant": "height"
+      }
+    },
+    {
+      "id": 42,
+      "type": "EmptyFlux2LatentImage",
+      "pos": [
+        120,
+        500
+      ],
+      "size": [
+        300,
+        120
+      ],
+      "flags": {},
+      "order": 57,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 26
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 27
+        },
+        {
+          "localized_name": "batch_size",
+          "name": "batch_size",
+          "type": "INT",
+          "widget": {
+            "name": "batch_size"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "LATENT",
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            31
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "EmptyFlux2LatentImage"
+      },
+      "widgets_values": [
+        1024,
+        1024,
+        1
+      ],
+      "widgets_values_named": {
+        "width": 1024,
+        "height": 1024,
+        "batch_size": 1
+      },
+      "color": "#323",
+      "bgcolor": "#535"
+    },
+    {
+      "id": 43,
+      "type": "GetNode",
+      "pos": [
+        140,
+        40
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            32
+          ]
+        }
+      ],
+      "title": "Get_seed",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "seed"
+      ],
+      "widgets_values_named": {
+        "Constant": "seed"
+      }
+    },
+    {
+      "id": 44,
+      "type": "KSampler",
+      "pos": [
+        130,
+        160
+      ],
+      "size": [
+        290,
+        290
+      ],
+      "flags": {},
+      "order": 78,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 28
+        },
+        {
+          "localized_name": "positive",
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 29
+        },
+        {
+          "localized_name": "negative",
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 30
+        },
+        {
+          "localized_name": "latent_image",
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 31
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": 32
+        },
+        {
+          "localized_name": "steps",
+          "name": "steps",
+          "type": "INT",
+          "widget": {
+            "name": "steps"
+          },
+          "link": 33
+        },
+        {
+          "localized_name": "cfg",
+          "name": "cfg",
+          "type": "FLOAT",
+          "widget": {
+            "name": "cfg"
+          },
+          "link": 34
+        },
+        {
+          "localized_name": "sampler_name",
+          "name": "sampler_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "sampler_name"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "scheduler",
+          "name": "scheduler",
+          "type": "COMBO",
+          "widget": {
+            "name": "scheduler"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "denoise",
+          "name": "denoise",
+          "type": "FLOAT",
+          "widget": {
+            "name": "denoise"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "LATENT",
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            35
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        0,
+        "fixed",
+        50,
+        3,
+        "euler",
+        "simple",
+        1
+      ],
+      "widgets_values_named": {
+        "seed": 0,
+        "control_after_generate": "fixed",
+        "steps": 50,
+        "cfg": 3,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1
+      }
+    },
+    {
+      "id": 45,
+      "type": "VAEDecode",
+      "pos": [
+        520,
+        160
+      ],
+      "size": [
+        230,
+        70
+      ],
+      "flags": {},
+      "order": 79,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "samples",
+          "name": "samples",
+          "type": "LATENT",
+          "link": 35
+        },
+        {
+          "localized_name": "vae",
+          "name": "vae",
+          "type": "VAE",
+          "link": 36
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            57
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "VAEDecode"
+      }
+    },
+    {
+      "id": 46,
+      "type": "SetNode",
+      "pos": [
+        520,
+        720
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 81,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "link": 60
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "title": "Set_raw",
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "raw"
+      },
+      "widgets_values": [
+        "raw"
+      ],
+      "widgets_values_named": {
+        "Constant": "raw"
+      },
+      "color": "#2a363b",
+      "bgcolor": "#3f5159"
+    },
+    {
+      "id": 47,
+      "type": "MarkdownNote",
+      "pos": [
+        -1000,
+        780
+      ],
+      "size": [
+        750,
+        420
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Note: Sampling",
+      "properties": {},
+      "widgets_values": [
+        "## Sampling (LoRA 제작자 기본값)\nEuler · simple · 50 steps · CFG 3 · LoRA 1.0. Flow shift는 MOSS 기본 5.0.\nSLG: 22번 layer를 uncond 쪽에서 0.01~1.0 구간 skip (LoRA가 layers.22를 제외하고 학습됨).\n`turbo=true`면 DMD LoRA를 덧붙이고 8 step · CFG 1 (DMD는 CFG 없이 증류됨; CFG 1에서는 SLG가 사실상 꺼짐).\n"
+      ],
+      "widgets_values_named": {
+        "text": "## Sampling (LoRA 제작자 기본값)\nEuler · simple · 50 steps · CFG 3 · LoRA 1.0. Flow shift는 MOSS 기본 5.0.\nSLG: 22번 layer를 uncond 쪽에서 0.01~1.0 구간 skip (LoRA가 layers.22를 제외하고 학습됨).\n`turbo=true`면 DMD LoRA를 덧붙이고 8 step · CFG 1 (DMD는 CFG 없이 증류됨; CFG 1에서는 SLG가 사실상 꺼짐).\n"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 48,
+      "type": "GetNode",
+      "pos": [
+        1030,
+        0
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            38
+          ]
+        }
+      ],
+      "title": "Get_raw",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "raw"
+      ],
+      "widgets_values_named": {
+        "Constant": "raw"
+      },
+      "color": "#2a363b",
+      "bgcolor": "#3f5159"
+    },
+    {
+      "id": 49,
+      "type": "GetNode",
+      "pos": [
+        1040,
+        640
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            41
+          ]
+        }
+      ],
+      "title": "Get_raw",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "raw"
+      ],
+      "widgets_values_named": {
+        "Constant": "raw"
+      },
+      "color": "#2a363b",
+      "bgcolor": "#3f5159"
+    },
+    {
+      "id": 50,
+      "type": "GetNode",
+      "pos": [
+        1030,
+        130
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 27,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            39
+          ]
+        }
+      ],
+      "title": "Get_colors",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "colors"
+      ],
+      "widgets_values_named": {
+        "Constant": "colors"
+      }
+    },
+    {
+      "id": 51,
+      "type": "GetNode",
+      "pos": [
+        1040,
+        770
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 28,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            42
+          ]
+        }
+      ],
+      "title": "Get_colors",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "colors"
+      ],
+      "widgets_values_named": {
+        "Constant": "colors"
+      }
+    },
+    {
+      "id": 52,
+      "type": "SpriteFusionPixelSnapper",
+      "pos": [
+        1300,
+        0
+      ],
+      "size": [
+        430,
+        520
+      ],
+      "flags": {},
+      "order": 58,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "link": 38
+        },
+        {
+          "localized_name": "colors",
+          "name": "colors",
+          "type": "INT",
+          "widget": {
+            "name": "colors"
+          },
+          "link": 39
+        },
+        {
+          "localized_name": "pixel_size",
+          "name": "pixel_size",
+          "type": "FLOAT",
+          "widget": {
+            "name": "pixel_size"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "output_mode",
+          "name": "output_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "output_mode"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "output_scale",
+          "name": "output_scale",
+          "type": "INT",
+          "widget": {
+            "name": "output_scale"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "exact_width",
+          "name": "exact_width",
+          "type": "INT",
+          "widget": {
+            "name": "exact_width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "exact_height",
+          "name": "exact_height",
+          "type": "INT",
+          "widget": {
+            "name": "exact_height"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "transparency",
+          "name": "transparency",
+          "type": "COMBO",
+          "widget": {
+            "name": "transparency"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "key_color",
+          "name": "key_color",
+          "type": "STRING",
+          "widget": {
+            "name": "key_color"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "key_tolerance",
+          "name": "key_tolerance",
+          "type": "INT",
+          "widget": {
+            "name": "key_tolerance"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "cell_method",
+          "name": "cell_method",
+          "type": "COMBO",
+          "widget": {
+            "name": "cell_method"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "custom_palette",
+          "name": "custom_palette",
+          "type": "STRING",
+          "widget": {
+            "name": "custom_palette"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "grid_mode",
+          "name": "grid_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "grid_mode"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            40
+          ]
+        },
+        {
+          "localized_name": "grid_width",
+          "name": "grid_width",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "grid_height",
+          "name": "grid_height",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "localized_name": "mask",
+          "name": "mask",
+          "type": "MASK",
+          "links": []
+        },
+        {
+          "localized_name": "key_color_used",
+          "name": "key_color_used",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "title": "SpriteFusion Pixel Snapper (8px)",
+      "properties": {
+        "cnr_id": "spritefusion-pixel-snapper-rust",
+        "ver": "0.2.0",
+        "Node name for S&R": "SpriteFusionPixelSnapper",
+        "aux_id": "mediapixelkr/ComfyUI-SpriteFusion-PixelSnapper"
+      },
+      "widgets_values": [
+        64,
+        8,
+        "detected",
+        1,
+        128,
+        128,
+        "none",
+        "auto",
+        32,
+        "majority",
+        "",
+        "uniform"
+      ],
+      "widgets_values_named": {
+        "colors": 64,
+        "pixel_size": 8,
+        "output_mode": "detected",
+        "output_scale": 1,
+        "exact_width": 128,
+        "exact_height": 128,
+        "transparency": "none",
+        "key_color": "auto",
+        "key_tolerance": 32,
+        "cell_method": "majority",
+        "custom_palette": "",
+        "grid_mode": "uniform"
+      },
+      "color": "#41402b",
+      "bgcolor": "#20252b"
+    },
+    {
+      "id": 53,
+      "type": "UnfakePixelArtNode",
+      "pos": [
+        1300,
+        640
+      ],
+      "size": [
+        400,
+        640
+      ],
+      "flags": {},
+      "order": 59,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "link": 41
+        },
+        {
+          "localized_name": "target_width",
+          "name": "target_width",
+          "type": "INT",
+          "widget": {
+            "name": "target_width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "target_height",
+          "name": "target_height",
+          "type": "INT",
+          "widget": {
+            "name": "target_height"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "manual_scale_factor",
+          "name": "manual_scale_factor",
+          "type": "INT",
+          "widget": {
+            "name": "manual_scale_factor"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "remove_background",
+          "name": "remove_background",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "remove_background"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "background_tolerance",
+          "name": "background_tolerance",
+          "type": "INT",
+          "widget": {
+            "name": "background_tolerance"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "max_colors",
+          "name": "max_colors",
+          "type": "INT",
+          "widget": {
+            "name": "max_colors"
+          },
+          "link": 42
+        },
+        {
+          "localized_name": "cleanup_jaggies",
+          "name": "cleanup_jaggies",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "cleanup_jaggies"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "downscale_method",
+          "name": "downscale_method",
+          "type": "COMBO",
+          "widget": {
+            "name": "downscale_method"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "scale_detection_method",
+          "name": "scale_detection_method",
+          "type": "COMBO",
+          "widget": {
+            "name": "scale_detection_method"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ea_tile_grid_size",
+          "name": "ea_tile_grid_size",
+          "type": "INT",
+          "widget": {
+            "name": "ea_tile_grid_size"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ea_min_peak_distance",
+          "name": "ea_min_peak_distance",
+          "type": "INT",
+          "widget": {
+            "name": "ea_min_peak_distance"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ea_peak_prominence_factor",
+          "name": "ea_peak_prominence_factor",
+          "type": "FLOAT",
+          "widget": {
+            "name": "ea_peak_prominence_factor"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "upscale_preview_factor",
+          "name": "upscale_preview_factor",
+          "type": "INT",
+          "widget": {
+            "name": "upscale_preview_factor"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "fit_mode",
+          "name": "fit_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "fit_mode"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "merge_similar_colors",
+          "name": "merge_similar_colors",
+          "type": "INT",
+          "widget": {
+            "name": "merge_similar_colors"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "pixel_art_image",
+          "name": "pixel_art_image",
+          "type": "IMAGE",
+          "links": [
+            43
+          ]
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "mask",
+          "name": "mask",
+          "type": "MASK",
+          "links": []
+        },
+        {
+          "localized_name": "upscaled_image",
+          "name": "upscaled_image",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "title": "Pixel Art Unfaker (8px)",
+      "properties": {
+        "aux_id": "CalaKuad1/ComfyUI-PixelArt-Unfaker",
+        "ver": "4fa56639503c7d3e2569cace50e887d75beb4192",
+        "Node name for S&R": "UnfakePixelArtNode",
+        "cnr_id": "comfyui-pixelart-unfaker"
+      },
+      "widgets_values": [
+        0,
+        0,
+        8,
+        false,
+        24,
+        64,
+        false,
+        "nearest",
+        "edge_aware",
+        3,
+        5,
+        0.1,
+        8,
+        "crop",
+        24
+      ],
+      "widgets_values_named": {
+        "target_width": 0,
+        "target_height": 0,
+        "manual_scale_factor": 8,
+        "remove_background": false,
+        "background_tolerance": 24,
+        "max_colors": 64,
+        "cleanup_jaggies": false,
+        "downscale_method": "nearest",
+        "scale_detection_method": "edge_aware",
+        "ea_tile_grid_size": 3,
+        "ea_min_peak_distance": 5,
+        "ea_peak_prominence_factor": 0.1,
+        "upscale_preview_factor": 8,
+        "fit_mode": "crop",
+        "merge_similar_colors": 24
+      }
+    },
+    {
+      "id": 54,
+      "type": "SetNode",
+      "pos": [
+        1760,
+        0
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 68,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "link": 40
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "Set_output_spritefusion",
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "output_spritefusion"
+      },
+      "widgets_values": [
+        "output_spritefusion"
+      ],
+      "widgets_values_named": {
+        "Constant": "output_spritefusion"
+      }
+    },
+    {
+      "id": 55,
+      "type": "SetNode",
+      "pos": [
+        1760,
+        640
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 69,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "link": 43
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "Set_output_unfaker",
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "output_unfaker"
+      },
+      "widgets_values": [
+        "output_unfaker"
+      ],
+      "widgets_values_named": {
+        "Constant": "output_unfaker"
+      }
+    },
+    {
+      "id": 56,
+      "type": "GetNode",
+      "pos": [
+        2040,
+        0
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 29,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            44
+          ]
+        }
+      ],
+      "title": "Get_output_spritefusion",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "output_spritefusion"
+      ],
+      "widgets_values_named": {
+        "Constant": "output_spritefusion"
+      }
+    },
+    {
+      "id": 57,
+      "type": "GetNode",
+      "pos": [
+        2040,
+        130
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 30,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            45
+          ]
+        }
+      ],
+      "title": "Get_output_unfaker",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "output_unfaker"
+      ],
+      "widgets_values_named": {
+        "Constant": "output_unfaker"
+      }
+    },
+    {
+      "id": 58,
+      "type": "GetNode",
+      "pos": [
+        2040,
+        260
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 31,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            46
+          ]
+        }
+      ],
+      "title": "Get_postprocess_idx",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "postprocess_idx"
+      ],
+      "widgets_values_named": {
+        "Constant": "postprocess_idx"
+      }
+    },
+    {
+      "id": 59,
+      "type": "easy anythingIndexSwitch",
+      "pos": [
+        2320,
+        50
+      ],
+      "size": [
+        270,
+        120
+      ],
+      "flags": {},
+      "order": 60,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value0",
+          "name": "value0",
+          "shape": 7,
+          "type": "*",
+          "link": 44
+        },
+        {
+          "localized_name": "value1",
+          "name": "value1",
+          "shape": 7,
+          "type": "*",
+          "link": 45
+        },
+        {
+          "localized_name": "index",
+          "name": "index",
+          "type": "INT",
+          "widget": {
+            "name": "index"
+          },
+          "link": 46
+        },
+        {
+          "name": "value2",
+          "type": "*",
+          "link": null
+        },
+        {
+          "name": "value3",
+          "type": "*",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "*",
+          "links": [
+            47
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-easy-use",
+        "ver": "54d080bf6a4f52da287e984f305243c10db097f5",
+        "Node name for S&R": "easy anythingIndexSwitch"
+      },
+      "widgets_values": [
+        0
+      ],
+      "widgets_values_named": {
+        "index": 0
+      }
+    },
+    {
+      "id": 60,
+      "type": "SetNode",
+      "pos": [
+        2620,
+        50
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 70,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "*",
+          "type": "*",
+          "link": 47
+        }
+      ],
+      "outputs": [
+        {
+          "name": "*",
+          "type": "*",
+          "links": null
+        }
+      ],
+      "title": "Set_output",
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "output"
+      },
+      "widgets_values": [
+        "output"
+      ],
+      "widgets_values_named": {
+        "Constant": "output"
+      }
+    },
+    {
+      "id": 61,
+      "type": "MarkdownNote",
+      "pos": [
+        2040,
+        430
+      ],
+      "size": [
+        820,
+        560
+      ],
+      "flags": {},
+      "order": 32,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Note: postprocess",
+      "properties": {},
+      "widgets_values": [
+        "## Postprocess (pixel cleanup)\n`postprocess` CustomCombo의 INDEX로 `easy anythingIndexSwitch`가 한 쪽만 평가한다(lazy).\n\n- **spritefusion** — [ComfyUI-SpriteFusion-PixelSnapper](https://github.com/mediapixelkr/ComfyUI-SpriteFusion-PixelSnapper) (Rust 엔진). 8px uniform 격자, majority, 결과 해상도 그대로(`detected`). 가장자리 부분 셀 때문에 width/8과 1~2px 다를 수 있다. 투명 배경: `transparency=connected_chroma_key`.\n- **unfaker** — [ComfyUI-PixelArt-Unfaker](https://github.com/CalaKuad1/ComfyUI-PixelArt-Unfaker). `manual_scale_factor=8`, 목표 크기 0/0. 격자 오프셋에 따라 width/8 또는 1px 작게 나온다. `downscale_method=dominant`는 노이즈가 많을 때. 투명 배경: `remove_background=true`.\n\n두 노드 모두 배경 제거는 기본 꺼짐(불투명 RGB).\n"
+      ],
+      "widgets_values_named": {
+        "text": "## Postprocess (pixel cleanup)\n`postprocess` CustomCombo의 INDEX로 `easy anythingIndexSwitch`가 한 쪽만 평가한다(lazy).\n\n- **spritefusion** — [ComfyUI-SpriteFusion-PixelSnapper](https://github.com/mediapixelkr/ComfyUI-SpriteFusion-PixelSnapper) (Rust 엔진). 8px uniform 격자, majority, 결과 해상도 그대로(`detected`). 가장자리 부분 셀 때문에 width/8과 1~2px 다를 수 있다. 투명 배경: `transparency=connected_chroma_key`.\n- **unfaker** — [ComfyUI-PixelArt-Unfaker](https://github.com/CalaKuad1/ComfyUI-PixelArt-Unfaker). `manual_scale_factor=8`, 목표 크기 0/0. 격자 오프셋에 따라 width/8 또는 1px 작게 나온다. `downscale_method=dominant`는 노이즈가 많을 때. 투명 배경: `remove_background=true`.\n\n두 노드 모두 배경 제거는 기본 꺼짐(불투명 RGB).\n"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 62,
+      "type": "GetNode",
+      "pos": [
+        2990,
+        130
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 33,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "*",
+          "type": "*",
+          "links": [
+            70,
+            71
+          ]
+        }
+      ],
+      "title": "Get_output",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "output"
+      ],
+      "widgets_values_named": {
+        "Constant": "output"
+      }
+    },
+    {
+      "id": 64,
+      "type": "PreviewImage",
+      "pos": [
+        3580,
+        720
+      ],
+      "size": [
+        700,
+        700
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 61,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 70
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            80
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "PreviewImage"
+      }
+    },
+    {
+      "id": 65,
+      "type": "SaveImage",
+      "pos": [
+        4170,
+        730
+      ],
+      "size": [
+        420,
+        350
+      ],
+      "flags": {},
+      "order": 75,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 82
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": 51
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "ComfyUI"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "ComfyUI"
+      }
+    },
+    {
+      "id": 66,
+      "type": "GetNode",
+      "pos": [
+        3870,
+        860
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 34,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            51
+          ]
+        }
+      ],
+      "title": "Get_savepath",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "savepath"
+      ],
+      "widgets_values_named": {
+        "Constant": "savepath"
+      }
+    },
+    {
+      "id": 67,
+      "type": "GetNode",
+      "pos": [
+        3010,
+        850
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 35,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            81,
+            84
+          ]
+        }
+      ],
+      "title": "Get_autosave",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "autosave"
+      ],
+      "widgets_values_named": {
+        "Constant": "autosave"
+      }
+    },
+    {
+      "id": 69,
+      "type": "PrimitiveBoolean",
+      "pos": [
+        -1990,
+        1050
+      ],
+      "size": [
+        240,
+        90
+      ],
+      "flags": {},
+      "order": 36,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "BOOLEAN",
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            55
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.5",
+        "Node name for S&R": "PrimitiveBoolean"
+      },
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "value": false
+      }
+    },
+    {
+      "id": 70,
+      "type": "SetNode",
+      "pos": [
+        -1700,
+        1050
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 62,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "link": 55
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": []
+        }
+      ],
+      "title": "Set_only_postprocess",
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "only_postprocess"
+      },
+      "widgets_values": [
+        "only_postprocess"
+      ],
+      "widgets_values_named": {
+        "Constant": "only_postprocess"
+      }
+    },
+    {
+      "id": 71,
+      "type": "ComfySwitchNode",
+      "pos": [
+        520,
+        430
+      ],
+      "size": [
+        270,
+        80
+      ],
+      "flags": {},
+      "order": 80,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "on_false",
+          "name": "on_false",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 57
+        },
+        {
+          "localized_name": "on_true",
+          "name": "on_true",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 58
+        },
+        {
+          "localized_name": "switch",
+          "name": "switch",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "switch"
+          },
+          "link": 59
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "output",
+          "name": "output",
+          "type": "IMAGE",
+          "links": [
+            60
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.44.1",
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "switch": false
+      }
+    },
+    {
+      "id": 72,
+      "type": "GetNode",
+      "pos": [
+        520,
+        290
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 37,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            58
+          ]
+        }
+      ],
+      "title": "Get_raw_input",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "raw_input"
+      ],
+      "widgets_values_named": {
+        "Constant": "raw_input"
+      },
+      "color": "#2a363b",
+      "bgcolor": "#3f5159"
+    },
+    {
+      "id": 73,
+      "type": "LoadImage",
+      "pos": [
+        -2600,
+        870
+      ],
+      "size": [
+        290,
+        110
+      ],
+      "flags": {},
+      "order": 38,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            64
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.44.1",
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "example.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 74,
+      "type": "SetNode",
+      "pos": [
+        -2300,
+        1030
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 72,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "link": 65
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "Set_raw_input",
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "raw_input"
+      },
+      "widgets_values": [
+        "raw_input"
+      ],
+      "widgets_values_named": {
+        "Constant": "raw_input"
+      },
+      "color": "#2a363b",
+      "bgcolor": "#3f5159"
+    },
+    {
+      "id": 75,
+      "type": "GetNode",
+      "pos": [
+        520,
+        580
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 39,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            59
+          ]
+        }
+      ],
+      "title": "Get_only_postprocess",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "only_postprocess"
+      ],
+      "widgets_values_named": {
+        "Constant": "only_postprocess"
+      }
+    },
+    {
+      "id": 81,
+      "type": "ImageScaleBy",
+      "pos": [
+        -2300,
+        870
+      ],
+      "size": [
+        270,
+        90
+      ],
+      "flags": {},
+      "order": 63,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "link": 64
+        },
+        {
+          "localized_name": "upscale_method",
+          "name": "upscale_method",
+          "type": "COMBO",
+          "widget": {
+            "name": "upscale_method"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "scale_by",
+          "name": "scale_by",
+          "type": "FLOAT",
+          "widget": {
+            "name": "scale_by"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            65
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.44.1",
+        "Node name for S&R": "ImageScaleBy"
+      },
+      "widgets_values": [
+        "nearest-exact",
+        8
+      ],
+      "widgets_values_named": {
+        "upscale_method": "nearest-exact",
+        "scale_by": 8
+      }
+    },
+    {
+      "id": 83,
+      "type": "SaveImage",
+      "pos": [
+        4130,
+        1290
+      ],
+      "size": [
+        420,
+        300
+      ],
+      "flags": {},
+      "order": 76,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 85
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": 67
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.44.1",
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "ComfyUI"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "ComfyUI"
+      }
+    },
+    {
+      "id": 84,
+      "type": "GetNode",
+      "pos": [
+        3760,
+        1560
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 40,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            68
+          ]
+        }
+      ],
+      "title": "Get_savepath",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "savepath"
+      ],
+      "widgets_values_named": {
+        "Constant": "savepath"
+      }
+    },
+    {
+      "id": 85,
+      "type": "StringConcatenate",
+      "pos": [
+        3760,
+        1690
+      ],
+      "size": [
+        400,
+        200
+      ],
+      "flags": {},
+      "order": 64,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "string_a",
+          "name": "string_a",
+          "type": "STRING",
+          "widget": {
+            "name": "string_a"
+          },
+          "link": 68
+        },
+        {
+          "localized_name": "string_b",
+          "name": "string_b",
+          "type": "STRING",
+          "widget": {
+            "name": "string_b"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "delimiter",
+          "name": "delimiter",
+          "type": "STRING",
+          "widget": {
+            "name": "delimiter"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            67
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.44.1",
+        "Node name for S&R": "StringConcatenate"
+      },
+      "widgets_values": [
+        "",
+        "_raw",
+        ""
+      ],
+      "widgets_values_named": {
+        "string_a": "",
+        "string_b": "_raw",
+        "delimiter": ""
+      }
+    },
+    {
+      "id": 86,
+      "type": "ImageCompare",
+      "pos": [
+        3580,
+        0
+      ],
+      "size": [
+        690,
+        680
+      ],
+      "flags": {},
+      "order": 66,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image_a",
+          "name": "image_a",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 77
+        },
+        {
+          "localized_name": "image_b",
+          "name": "image_b",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 71
+        },
+        {
+          "localized_name": "compare_view",
+          "name": "compare_view",
+          "type": "IMAGECOMPARE",
+          "widget": {
+            "name": "compare_view"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.44.1",
+        "Node name for S&R": "ImageCompare"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 90,
+      "type": "PreviewImage",
+      "pos": [
+        3290,
+        1210
+      ],
+      "size": [
+        420,
+        370
+      ],
+      "flags": {},
+      "order": 65,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 75
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            83
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.44.1",
+        "Node name for S&R": "PreviewImage"
+      }
+    },
+    {
+      "id": 91,
+      "type": "GetNode",
+      "pos": [
+        3000,
+        1200
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "flags": {},
+      "order": 41,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            75,
+            77
+          ]
+        }
+      ],
+      "title": "Get_raw",
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "raw"
+      ],
+      "widgets_values_named": {
+        "Constant": "raw"
+      },
+      "color": "#2a363b",
+      "bgcolor": "#3f5159"
+    },
+    {
+      "id": 92,
+      "type": "easy blocker",
+      "pos": [
+        3830,
+        730
+      ],
+      "size": [
+        270,
+        80
+      ],
+      "flags": {},
+      "order": 71,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "in",
+          "name": "in",
+          "type": "*",
+          "link": 80
+        },
+        {
+          "localized_name": "continue",
+          "name": "continue",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "continue"
+          },
+          "link": 81
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "out",
+          "name": "out",
+          "type": "*",
+          "links": [
+            82
+          ]
+        }
+      ],
+      "title": "AutoSave gate",
+      "properties": {
+        "cnr_id": "comfyui-easy-use",
+        "ver": "54d080bf6a4f52da287e984f305243c10db097f5",
+        "Node name for S&R": "easy blocker"
+      },
+      "widgets_values": [
+        true
+      ],
+      "widgets_values_named": {
+        "continue": true
+      }
+    },
+    {
+      "id": 93,
+      "type": "easy blocker",
+      "pos": [
+        3750,
+        1210
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 73,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "in",
+          "name": "in",
+          "type": "*",
+          "link": 83
+        },
+        {
+          "localized_name": "continue",
+          "name": "continue",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "continue"
+          },
+          "link": 84
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "out",
+          "name": "out",
+          "type": "*",
+          "links": [
+            85
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-easy-use",
+        "ver": "54d080bf6a4f52da287e984f305243c10db097f5",
+        "Node name for S&R": "easy blocker"
+      },
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "continue": false
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      3,
+      0,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      3,
+      5,
+      0,
+      6,
+      0,
+      "INT"
+    ],
+    [
+      4,
+      7,
+      0,
+      8,
+      0,
+      "INT"
+    ],
+    [
+      5,
+      9,
+      0,
+      10,
+      0,
+      "INT"
+    ],
+    [
+      6,
+      11,
+      0,
+      12,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      13,
+      0,
+      14,
+      0,
+      "INT"
+    ],
+    [
+      8,
+      15,
+      0,
+      16,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      9,
+      17,
+      0,
+      18,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      10,
+      11,
+      1,
+      19,
+      0,
+      "INT"
+    ],
+    [
+      11,
+      21,
+      0,
+      22,
+      0,
+      "MODEL"
+    ],
+    [
+      12,
+      22,
+      0,
+      23,
+      0,
+      "MODEL"
+    ],
+    [
+      13,
+      22,
+      0,
+      29,
+      0,
+      "MODEL"
+    ],
+    [
+      14,
+      23,
+      0,
+      29,
+      1,
+      "MODEL"
+    ],
+    [
+      15,
+      26,
+      0,
+      29,
+      2,
+      "BOOLEAN"
+    ],
+    [
+      16,
+      29,
+      0,
+      30,
+      0,
+      "MODEL"
+    ],
+    [
+      17,
+      31,
+      0,
+      33,
+      0,
+      "INT"
+    ],
+    [
+      18,
+      32,
+      0,
+      33,
+      1,
+      "INT"
+    ],
+    [
+      19,
+      27,
+      0,
+      33,
+      2,
+      "BOOLEAN"
+    ],
+    [
+      20,
+      34,
+      0,
+      36,
+      0,
+      "FLOAT"
+    ],
+    [
+      21,
+      35,
+      0,
+      36,
+      1,
+      "FLOAT"
+    ],
+    [
+      22,
+      28,
+      0,
+      36,
+      2,
+      "BOOLEAN"
+    ],
+    [
+      23,
+      24,
+      0,
+      38,
+      0,
+      "CLIP"
+    ],
+    [
+      24,
+      24,
+      0,
+      39,
+      0,
+      "CLIP"
+    ],
+    [
+      25,
+      37,
+      0,
+      38,
+      1,
+      "STRING"
+    ],
+    [
+      26,
+      40,
+      0,
+      42,
+      0,
+      "INT"
+    ],
+    [
+      27,
+      41,
+      0,
+      42,
+      1,
+      "INT"
+    ],
+    [
+      28,
+      30,
+      0,
+      44,
+      0,
+      "MODEL"
+    ],
+    [
+      29,
+      38,
+      0,
+      44,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      30,
+      39,
+      0,
+      44,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      31,
+      42,
+      0,
+      44,
+      3,
+      "LATENT"
+    ],
+    [
+      32,
+      43,
+      0,
+      44,
+      4,
+      "INT"
+    ],
+    [
+      33,
+      33,
+      0,
+      44,
+      5,
+      "INT"
+    ],
+    [
+      34,
+      36,
+      0,
+      44,
+      6,
+      "*"
+    ],
+    [
+      35,
+      44,
+      0,
+      45,
+      0,
+      "LATENT"
+    ],
+    [
+      36,
+      25,
+      0,
+      45,
+      1,
+      "VAE"
+    ],
+    [
+      38,
+      48,
+      0,
+      52,
+      0,
+      "IMAGE"
+    ],
+    [
+      39,
+      50,
+      0,
+      52,
+      1,
+      "INT"
+    ],
+    [
+      40,
+      52,
+      0,
+      54,
+      0,
+      "IMAGE"
+    ],
+    [
+      41,
+      49,
+      0,
+      53,
+      0,
+      "IMAGE"
+    ],
+    [
+      42,
+      51,
+      0,
+      53,
+      6,
+      "INT"
+    ],
+    [
+      43,
+      53,
+      0,
+      55,
+      0,
+      "IMAGE"
+    ],
+    [
+      44,
+      56,
+      0,
+      59,
+      0,
+      "IMAGE"
+    ],
+    [
+      45,
+      57,
+      0,
+      59,
+      1,
+      "IMAGE"
+    ],
+    [
+      46,
+      58,
+      0,
+      59,
+      2,
+      "INT"
+    ],
+    [
+      47,
+      59,
+      0,
+      60,
+      0,
+      "*"
+    ],
+    [
+      51,
+      66,
+      0,
+      65,
+      1,
+      "STRING"
+    ],
+    [
+      55,
+      69,
+      0,
+      70,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      57,
+      45,
+      0,
+      71,
+      0,
+      "IMAGE"
+    ],
+    [
+      58,
+      72,
+      0,
+      71,
+      1,
+      "IMAGE"
+    ],
+    [
+      59,
+      75,
+      0,
+      71,
+      2,
+      "BOOLEAN"
+    ],
+    [
+      60,
+      71,
+      0,
+      46,
+      0,
+      "IMAGE"
+    ],
+    [
+      64,
+      73,
+      0,
+      81,
+      0,
+      "IMAGE"
+    ],
+    [
+      65,
+      81,
+      0,
+      74,
+      0,
+      "IMAGE"
+    ],
+    [
+      67,
+      85,
+      0,
+      83,
+      1,
+      "STRING"
+    ],
+    [
+      68,
+      84,
+      0,
+      85,
+      0,
+      "STRING"
+    ],
+    [
+      70,
+      62,
+      0,
+      64,
+      0,
+      "IMAGE"
+    ],
+    [
+      71,
+      62,
+      0,
+      86,
+      1,
+      "IMAGE"
+    ],
+    [
+      75,
+      91,
+      0,
+      90,
+      0,
+      "IMAGE"
+    ],
+    [
+      77,
+      91,
+      0,
+      86,
+      0,
+      "IMAGE"
+    ],
+    [
+      80,
+      64,
+      0,
+      92,
+      0,
+      "IMAGE"
+    ],
+    [
+      81,
+      67,
+      0,
+      92,
+      1,
+      "BOOLEAN"
+    ],
+    [
+      82,
+      92,
+      0,
+      65,
+      0,
+      "IMAGE"
+    ],
+    [
+      83,
+      90,
+      0,
+      93,
+      0,
+      "IMAGE"
+    ],
+    [
+      84,
+      67,
+      0,
+      93,
+      1,
+      "BOOLEAN"
+    ],
+    [
+      85,
+      93,
+      0,
+      83,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Input",
+      "bounding": [
+        -2640,
+        -80,
+        1350,
+        1560
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "MOSS pixel-art LoRA",
+      "bounding": [
+        -1040,
+        -80,
+        1910,
+        1670
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Postprocess",
+      "bounding": [
+        1000,
+        -80,
+        1900,
+        1520
+      ],
+      "color": "#755f36",
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "lazy output",
+      "bounding": [
+        2940,
+        -80,
+        1730,
+        2060
+      ],
+      "color": "#8AA",
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "raw",
+      "bounding": [
+        2990,
+        1130,
+        1610,
+        810
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.8909084661295326,
+      "offset": [
+        2869.4604730684187,
+        -430.4679325522668
+      ]
+    }
+  },
+  "version": 0.4
+}

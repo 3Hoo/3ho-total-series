@@ -356,9 +356,9 @@
     "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
     "imported_morph_count": 19,
     "sheets": {
-      "azimuth": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-head\\runs\\t5_e2e\\styleb_triclops_elf\\ue59_azimuth_sweep.png",
-      "morphs": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-head\\runs\\t5_e2e\\styleb_triclops_elf\\ue59_morph_18ch_sheet.png",
-      "hair_and_turns": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-head\\runs\\t5_e2e\\styleb_triclops_elf\\ue59_hair_and_headturn_sheet.png"
+      "azimuth": "models/total-head/runs/t5_e2e/styleb_triclops_elf/ue59_azimuth_sweep.png",
+      "morphs": "models/total-head/runs/t5_e2e/styleb_triclops_elf/ue59_morph_18ch_sheet.png",
+      "hair_and_turns": "models/total-head/runs/t5_e2e/styleb_triclops_elf/ue59_hair_and_headturn_sheet.png"
     }
   }
 }

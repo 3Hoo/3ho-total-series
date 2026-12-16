@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 EVAL_ROOT = ROOT / "runs/c_raw_eval"
 OUT_ROOT = EVAL_ROOT / "outputs"
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
 
 
 def _load_metrics(case_dir: Path) -> Dict[str, Any]:

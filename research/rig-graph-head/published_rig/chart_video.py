@@ -17,7 +17,7 @@ def blink(frame, a, b, c, d):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("run", type=Path)
-    p.add_argument("--font", default="C:/Windows/Fonts/malgun.ttf")
+    p.add_argument("--font", default=str(Path(__import__("os").environ.get("SYSTEMROOT", "")) / "Fonts/malgun.ttf"))
     a = p.parse_args()
     r = Path(__file__).resolve().parents[1]
     names = ["rain-v4", "gabby-profile"]

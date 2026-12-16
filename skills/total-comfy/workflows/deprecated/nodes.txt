@@ -1,0 +1,7 @@
+Mstafa-awad/LODTailor-Bake-Forger@f13589c22558e3ca49dfa87dce709233eb3cc86b
+Mstafa-awad/LODTailor-The-Mesh-Trimmer-ComfyuiNode@3d25b7d4aa382fa5dac210eb5d8d0eadc4a4f183
+Mstafa-awad/WTiVo-FastMergeByDistance@5392949165ceed1e74448b1949d6e0dc9b34dd92
+Mstafa-awad/WTiVo-WatertightVoxel-ComfyuiNode@fb9e9ea6a7deec965d3a4bf43ba7a4a9ff3856f3   # Windows-only binaries
+Mstafa-awad/ComfyUI-Mesh-Quad-Reconstruct@74048b3415537e26cc72b46b082a010cd0e357ce  ! install.py --build-if-needed
+# CuMesh source for the Linux build above (Windows uses the Trellis2 add-on's wheel)
+visualbruno/CuMesh@d10e54c30ddd03d11472c1431693f985501c7966  linux  -> ComfyUI-Mesh-Quad-Reconstruct/_build/visualbruno-CuMesh

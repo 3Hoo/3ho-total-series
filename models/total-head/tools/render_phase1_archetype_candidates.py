@@ -29,7 +29,7 @@ if str(ROOT) not in sys.path:
 
 from total_head.contracts import fit_canonical_box  # noqa: E402
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
 
 BLENDER_CMP_WORKER = r'''
 import bpy, bmesh, json, math, sys

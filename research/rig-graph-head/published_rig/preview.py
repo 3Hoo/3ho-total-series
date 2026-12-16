@@ -88,7 +88,7 @@ def main():
     sel = ["rain-v4", "amarillo-blender-chan"]
     im = Image.new("RGB", (r * 5, 57 + 2 * (r + 30)), "#162029")
     dr = ImageDraw.Draw(im)
-    font = ImageFont.truetype("C:/Windows/Fonts/malgun.ttf", 17)
+    font = ImageFont.truetype(str(Path(__import__("os").environ.get("SYSTEMROOT", "")) / "Fonts/malgun.ttf"), 17)
     cols = [
         "입력 RGB",
         "작가 원본 형상",

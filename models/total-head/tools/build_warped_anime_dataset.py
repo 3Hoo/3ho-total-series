@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT))
 from total_head.contracts import CANONICAL_YAWS_DEG, NUM_LANDMARK_PTS, fit_canonical_box  # noqa: E402
 from total_head.geometry import encode_dinov2_images, load_dinov2  # noqa: E402
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
 ARCH_PATH = ROOT / "data/archetypes/anime_akane.npz"
 OUT_DIR = ROOT / "data/warped_anime"
 

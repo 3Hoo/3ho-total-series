@@ -664,7 +664,7 @@ def sheet(work, cases):
     _, a, _ = masters.load_approved(MASTER)
     canvas = Image.new("RGB", (2100, 106 + 656 * len(cases)), (17, 22, 30))
     draw = ImageDraw.Draw(canvas)
-    font = Path("C:/Windows/Fonts/segoeui.ttf")
+    font = __import__("total_core.paths", fromlist=["resolve_system_font"]).resolve_system_font("segoeui.ttf")
 
     def label(x, y, title, size=18, fill="#dde5ed"):
         draw.text((x, y), title, font=ImageFont.truetype(str(font), size), fill=fill)

@@ -1,4 +1,4 @@
-"""Live Unreal Engine 5.9 (C:\\UE\\UE_5.9) D3D12 & MCP verification harness for TotalBody and TotalCharacter."""
+"""Live Unreal Engine 5.9 D3D12 & MCP verification harness for TotalBody and TotalCharacter."""
 
 from __future__ import annotations
 
@@ -26,7 +26,9 @@ from total_body.contracts import (
     evaluate_validated_glb_scene,
 )
 
-DEFAULT_UE59_ROOT = Path(r"C:\UE\UE_5.9")
+from total_core.paths import resolve_ue_root, to_repo_relative_posix
+
+DEFAULT_UE59_ROOT = resolve_ue_root()
 MODEL_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_UE59_PROJECT_DIR = MODEL_ROOT / "runs" / "ue59_verify_proj"
 WORKER_SCRIPT = MODEL_ROOT / "tools" / "ue59_verify_body_worker.py"
@@ -787,7 +789,7 @@ def _run_ue59_verification_impl(
         "morph_diff_pixels_gt12": morph_diff_px,
         "mcp_live": live_mcp,
         "mcp_in_process": mcp_in_proc,
-        "sheet_png": str(sheet_path),
+        "sheet_png": to_repo_relative_posix(sheet_path),
         "gates": gates,
     }
     atomic_write_json(asset_dir / "ue59_report.json", ue_report)

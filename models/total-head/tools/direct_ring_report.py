@@ -103,7 +103,7 @@ def pack(name, summary):
         src = "../vincent/" + name + ".png"
     else:
         src = (
-            "../../../../rig-graph-head/data/paired-native-v1/"
+            "../../../research/rig-graph-head/data/paired-native-v1/"
             + name.split("_")[0]
             + "-v1/view-front.png"
         )

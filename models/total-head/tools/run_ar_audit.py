@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 from total_head.ar.infer_ar import run_ar_inference  # noqa: E402
 from total_head.ar.stage1_bridge import sample_canonical_point_cloud  # noqa: E402
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
 
 
 def compute_bidirectional_chamfer(pred_v: np.ndarray, pred_f: np.ndarray, gt_pts: np.ndarray) -> float:

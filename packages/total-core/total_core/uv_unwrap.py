@@ -11,9 +11,13 @@ import tempfile
 
 import numpy as np
 
-BLENDER = os.environ.get(
-    "BLENDER_BIN", r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
-)
+_PKG_ROOT = str(Path(__file__).resolve().parents[1])
+if _PKG_ROOT not in sys.path:
+    sys.path.insert(0, _PKG_ROOT)
+
+from total_core.paths import resolve_blender_bin
+
+BLENDER = str(resolve_blender_bin())
 
 
 def _blender_worker(folder: Path) -> None:

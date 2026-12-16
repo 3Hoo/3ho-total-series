@@ -1,7 +1,7 @@
 {
   "schema": "total.body.e2e_summary/1",
   "all_passed": true,
-  "proof_sheet": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-body\\showcase\\total_body_proof_sheet.png",
+  "proof_sheet": "models/total-body/showcase/total_body_proof_sheet.png",
   "cases": {
     "female_stylized_npr16": {
       "schema": "total.body.report/1",
@@ -249,7 +249,7 @@
         }
       },
       "source": {
-        "source_path": "D:\\3ho-blender-extensions-refs\\blender-studio-human\\x\\human-base-meshes-bundle-v1.4.1\\human_base_meshes_bundle.blend",
+        "source_path": "<TOTAL_REFS_DIR>/blender-studio-human/x/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend",
         "object_name": "GEO-body_female_stylized",
         "source_vertices": 12502,
         "source_polygons": 12500,
@@ -310,7 +310,7 @@
           "url": "http://127.0.0.1:62388/mcp",
           "error": "timed out"
         },
-        "sheet_png": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-body\\showcase\\female_stylized_npr16\\ue59_body_and_character_sheet.png",
+        "sheet_png": "models/total-body/showcase/female_stylized_npr16/ue59_body_and_character_sheet.png",
         "gates": {
           "ue59_engine_version_and_d3d12": true,
           "ue59_skeletal_mesh_valid": true,
@@ -571,7 +571,7 @@
         }
       },
       "source": {
-        "source_path": "D:\\3ho-blender-extensions-refs\\blender-studio-human\\x\\human-base-meshes-bundle-v1.4.1\\human_base_meshes_bundle.blend",
+        "source_path": "<TOTAL_REFS_DIR>/blender-studio-human/x/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend",
         "object_name": "GEO-body_male_stylized",
         "source_vertices": 12502,
         "source_polygons": 12500,
@@ -1101,7 +1101,7 @@
         }
       },
       "source": {
-        "source_path": "D:\\3ho-blender-extensions-refs\\blender-studio-human\\x\\human-base-meshes-bundle-v1.4.1\\human_base_meshes_bundle.blend",
+        "source_path": "<TOTAL_REFS_DIR>/blender-studio-human/x/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend",
         "object_name": "GEO-body_female_realistic",
         "source_vertices": 10582,
         "source_polygons": 10590,
@@ -1162,7 +1162,7 @@
           "url": "http://127.0.0.1:57224/mcp",
           "error": "timed out"
         },
-        "sheet_png": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-body\\showcase\\female_realistic_pbr24\\ue59_body_and_character_sheet.png",
+        "sheet_png": "models/total-body/showcase/female_realistic_pbr24/ue59_body_and_character_sheet.png",
         "gates": {
           "ue59_engine_version_and_d3d12": true,
           "ue59_skeletal_mesh_valid": true,
@@ -1497,7 +1497,7 @@
           "url": "http://127.0.0.1:54196/mcp",
           "error": "timed out"
         },
-        "sheet_png": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-body\\showcase\\assembled_styleb_female\\ue59_body_and_character_sheet.png",
+        "sheet_png": "models/total-body/showcase/assembled_styleb_female/ue59_body_and_character_sheet.png",
         "gates": {
           "ue59_engine_version_and_d3d12": true,
           "ue59_skeletal_mesh_valid": true,

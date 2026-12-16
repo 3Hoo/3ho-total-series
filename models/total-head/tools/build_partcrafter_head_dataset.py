@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
 OUT_ROOT = ROOT / "runs/partcrafter_dataset_v1"
 SPLIT_SNAPSHOT = ROOT / "runs/evaluator_alignment_v1/split_snapshot.json"
 

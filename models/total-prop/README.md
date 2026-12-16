@@ -7,7 +7,7 @@
 
 ## 사전 요구 사항
 
-- Windows 11, **Blender 5.2** (`C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`)
+- Windows 11, **Blender 5.2** (`$env:BLENDER_BIN` 또는 PATH)
 - Python 3.12 (`total-core`, `numpy`, `scipy`, `shapely`, `trimesh`, `open3d`, `pillow`; 기본 외피 정리 백엔드는 프로세스 격리 `blender_voxel`이며 `meshlib`은 `--allow-meshlib` 옵트인 시에만 필요)
 - 컴파일된 `packages/total-core/vendor/port_quadloom/target/release/quadloom.exe`
 
@@ -22,7 +22,7 @@ python -m pip install -e models/total-prop --no-deps
    ```powershell
    python models/total-prop/tools/build_prop.py `
      --case-id jrpg_chest --profile moving_prop --license CC0-1.0 `
-     --source D:\3ho-blender-extensions-refs\smart-mesh-highpoly\models\jrpg_chest\jrpg_chest.blend `
+     --source "$env:TOTAL_REFS_DIR/smart-mesh-highpoly/models/jrpg_chest/jrpg_chest.blend" `
      --out models/total-prop/runs/jrpg_chest
    ```
 

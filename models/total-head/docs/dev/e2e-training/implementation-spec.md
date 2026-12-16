@@ -73,7 +73,7 @@
   1. `contracts.EXPORT_CONTROL_CHANNELS`(10)는 보존하고 `EXPORT_CONTROL_CHANNELS_M7_18`과 `build_organs_and_rig_m7(..., extended=False)` 옵트인 인자를 추가해 기존 `251`개 테스트를 무수정 통과시킨다. `Viseme_A/I/U/E/O`·`Angry/Sad/Surprised`는 구강 커프 `(1-t)^2` 핀치/돌출 감쇠 및 안구 반경 외향 클램프 + `_stand_off`로 동기화한다.
   2. `Hair` 서브시스템은 `total_head/hair/hair_slot.py`(`retopo_m7/` 외부)에 격리하고, `auto_hairdeck`는 로컬 `HairDeck` Head-Frame 카드를 귀·목 제외 맨 두개골 돔에 매핑(`R(x,y,z)=(x,-z,y)`)한 뒤 중간 링 격막 캡만 제거해 정점 인덱스 재정렬 없이 `nonmanifold=0` 2-다양체 튜브와 `Hair.png`·`HairGen_*` 본 체인을 보존하며, 18표정 × 9머리 회전 포즈 엔벨로프 클리어런스를 적용한다.
   3. `tools/extract_m6_stage1_packet.py`는 `allow_meshlib=False`(프로세스 격리 Blender 정리 + `total_core.sockets.CANONICAL_NECK_SOCKET_16V`)를 기본값으로 전환하고 `tools/build_head.py`에서 단일 CLI로 체이닝한다.
-  4. UE 5.9(`C:\UE\UE_5.9`) 검증 워커는 `head.glb` JSON `targetNames`를 읽어 팩토리 실행 전 `UInterchangePipelineBase.scripted_execute_pipeline`으로 모프 이름을 복원하고 `recompute_normals=False`, `morph_threshold_position=0.0001`, `srgb=False` + `TC_MASKS`(`FaceSDF_Map`/`ILM_Mask_Map`), 전면 한정 깊이-두께 가드(`< 6 cm`, `dot(N, V) > 0.15`) 앞머리 눈썹 투과로 D3D12 실렌더 3종 시트를 검증한다.
+  4. UE 5.9(`$env:UE_ROOT`) 검증 워커는 `head.glb` JSON `targetNames`를 읽어 팩토리 실행 전 `UInterchangePipelineBase.scripted_execute_pipeline`으로 모프 이름을 복원하고 `recompute_normals=False`, `morph_threshold_position=0.0001`, `srgb=False` + `TC_MASKS`(`FaceSDF_Map`/`ILM_Mask_Map`), 전면 한정 깊이-두께 가드(`< 6 cm`, `dot(N, V) > 0.15`) 앞머리 눈썹 투과로 D3D12 실렌더 3종 시트를 검증한다.
 - **Consequences:** 기존 `251`개 테스트·AST 경계를 100% 지키면서 `TotalHead`가 18채널 표정·3모드 분리 헤어·UE 5.9 라이브 검증까지 단독 완결된다. 대신 `Hair` 슬롯은 16색 스트립 아틀라스·`sim.bind` 웨이트 무손실 보존을 위해 닫힌 2-다양체 삼각형 튜브(`[Fh, 3]`)를 유지하며 `asset.json`에 `core_quad_fraction: 1.0`과 `hair_triangles`를 분리 기록한다.
 
 ---

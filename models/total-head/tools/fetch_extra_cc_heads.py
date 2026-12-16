@@ -25,8 +25,8 @@ from total_head.ar.symmetry import extract_half_head, mirror_half_to_full  # noq
 from total_head.ar.tokenizer import QuadStripTokenizer  # noqa: E402
 from total_head.contracts import fit_canonical_box  # noqa: E402
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
-SPRITE_BLEND = Path("D:/AIProjects/3ho-my-ai-models/research/character-topo/data/raw/sprite-v1.blend")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
+SPRITE_BLEND = (Path(__file__).resolve().parents[3] / "research/character-topo/data/raw/sprite-v1.blend")
 ICT_NPZ = ROOT / "data/ict/ict_basis.npz"
 OUT_ROOT = ROOT / "data/raw/extra_cc"
 CURATED_DIR = OUT_ROOT / "curated"

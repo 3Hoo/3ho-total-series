@@ -12,8 +12,8 @@
     "ORIGINAL-COMMERCIAL"
   ],
   "hair_mode": "none",
-  "body_source": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-body\\showcase\\male_stylized_npr20",
-  "head_source": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-body\\runs\\head_styleb_20v",
+  "body_source": "models/total-body/showcase/male_stylized_npr20",
+  "head_source": "models/total-body/runs/head_styleb_20v",
   "parts": [
     "Body",
     "Eye_L",

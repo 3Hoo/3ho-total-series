@@ -22,10 +22,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-SAM3_SRC = Path(r"D:\AIProjects\ComfyUI-3D\ComfyUI-Easy-Install\ComfyUI\models\hairdeck\third_party\sam3_src")
-SAM3_CKPT = Path(r"D:\AIProjects\ComfyUI-3D\ComfyUI-Easy-Install\ComfyUI\models\hairdeck\third_party\weights\sam3\sam3.pt")
-MOGE_ROOT = Path(r"D:\AIProjects\ComfyUI-3D\ComfyUI-Easy-Install\ComfyUI\custom_nodes\ComfyUI-Trellis2")
-MOGE_CKPT = Path(r"D:\AIProjects\ComfyUI-3D\ComfyUI-Easy-Install\ComfyUI\models\Ruicheng\moge-2-vitl\model.pt")
+SAM3_SRC = (__import__("total_core.paths", fromlist=["resolve_comfy_dir"]).resolve_comfy_dir() / "models/hairdeck/third_party/sam3_src")
+SAM3_CKPT = (__import__("total_core.paths", fromlist=["resolve_comfy_dir"]).resolve_comfy_dir() / "models/hairdeck/third_party/weights/sam3/sam3.pt")
+MOGE_ROOT = (__import__("total_core.paths", fromlist=["resolve_comfy_dir"]).resolve_comfy_dir() / "custom_nodes/ComfyUI-Trellis2")
+MOGE_CKPT = (__import__("total_core.paths", fromlist=["resolve_comfy_dir"]).resolve_comfy_dir() / "models/Ruicheng/moge-2-vitl/model.pt")
 
 for ext_p in (SAM3_SRC, MOGE_ROOT):
     if str(ext_p) not in sys.path:

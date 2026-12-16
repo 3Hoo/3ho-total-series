@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3ho-total-series 모노레포 학습 청사진</title>
+  <title>3ho-total-series E2E 허브 학습 청사진</title>
   <link rel="stylesheet" href="style.css">
   <script src="learn.js" defer></script>
 </head>
@@ -11,11 +11,11 @@
   <div class="layout">
     <aside class="sidebar">
       <h1>3ho-total-series</h1>
-      <p>모듈러 3D 에셋 엔진 &amp; AI 학습 모노레포</p>
+      <p>E2E 게임 에셋 허브 · 스킬 · 3D 솔버 모노레포</p>
       <nav>
-        <a href="#ecosystem">1. C4 생태계 &amp; 리포 경계</a>
-        <a href="#monorepo">2. 모노레포 3구역 지도</a>
-        <a href="#pipeline">3. Stage 0–3 공통 파이프라인</a>
+        <a href="#ecosystem">1. C4 생태계 &amp; 3단 경계</a>
+        <a href="#monorepo">2. 모노레포 디렉터리 지도</a>
+        <a href="#pipeline">3. E2E 파이프라인 &amp; 감독 UX</a>
         <a href="#roadmap">4. 다음 세션 착수 지도</a>
       </nav>
     </aside>
@@ -23,113 +23,125 @@
     <main>
       <header class="hero">
         <h2>3ho-total-series 아키텍처 청사진</h2>
-        <p>상위 오케스트레이션 스킬(<code>total-3d</code>)과 결합되어 상용 게임(ZZZ급) 납품 기준의 분리 파츠 미드폴리·코너 UV·NPR/PBR 재질·가동 리그를 소켓 단위로 조립하는 헤드리스 생성 엔진 및 전용 AI 모델 모노레포입니다.</p>
+        <p>프로덕션 에이전트 스킬(<code>skills/total-3d</code>, <code>total-pixel</code>, <code>total-vfx</code>, <code>total-comfy</code>)과 헤드리스 3D 기하·베이킹·프리뷰·리깅 솔버를 단일 허브로 통합해 상용 게임(ZZZ급) 납품 기준의 에셋을 엔드투엔드로 생산합니다.</p>
       </header>
 
       <section id="ecosystem">
-        <h2>1. C4 Ecosystem Context — 4대 리포지토리 책임 경계</h2>
+        <h2>1. C4 Ecosystem Context — 단일 허브 · Unreal Canvas · 위성 플러그인 경계</h2>
         <div class="svg-wrap">
-          <svg viewBox="0 0 960 280" width="100%" role="img" aria-label="3ho-total-series Ecosystem Context">
+          <svg viewBox="0 0 960 300" width="100%" role="img" aria-label="3ho-total-series Ecosystem Context">
             <defs>
               <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
               </marker>
             </defs>
             <rect x="16" y="14" width="928" height="34" rx="6" fill="#162033" stroke="#334155"/>
-            <circle cx="38" cy="31" r="7" fill="#2563eb"/><text x="52" y="35" fill="#e2e8f0" font-size="12" font-weight="600">User / TA</text>
-            <circle cx="150" cy="31" r="7" fill="#475569"/><text x="164" y="35" fill="#e2e8f0" font-size="12" font-weight="600">Sibling Repos</text>
-            <circle cx="290" cy="31" r="7" fill="#059669"/><text x="304" y="35" fill="#e2e8f0" font-size="12" font-weight="600">This Monorepo (3ho-total-series)</text>
-            <circle cx="550" cy="31" r="7" fill="#7c3aed"/><text x="564" y="35" fill="#e2e8f0" font-size="12" font-weight="600">Engine Target</text>
+            <circle cx="38" cy="31" r="7" fill="#2563eb"/><text x="52" y="35" fill="#e2e8f0" font-size="12" font-weight="600">User / Unreal Canvas</text>
+            <circle cx="210" cy="31" r="7" fill="#059669"/><text x="224" y="35" fill="#e2e8f0" font-size="12" font-weight="600">Main Hub (3ho-total-series)</text>
+            <circle cx="430" cy="31" r="7" fill="#475569"/><text x="444" y="35" fill="#e2e8f0" font-size="12" font-weight="600">Satellite Plugins</text>
+            <circle cx="595" cy="31" r="7" fill="#7c3aed"/><text x="609" y="35" fill="#e2e8f0" font-size="12" font-weight="600">Engine Target</text>
 
-            <rect x="24" y="96" width="164" height="106" rx="10" fill="#1d4ed8" stroke="#60a5fa" stroke-width="1.5"/>
-            <text x="106" y="124" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Artist / Agent Hub</text>
-            <text x="106" y="142" text-anchor="middle" fill="#bfdbfe" font-size="11.5">[Person / Hub]</text>
-            <text x="106" y="165" text-anchor="middle" fill="#eff6ff" font-size="12">컨셉 지정 · Step 0 분해</text>
-            <text x="106" y="183" text-anchor="middle" fill="#eff6ff" font-size="12">HITL 시각 비평 승인</text>
+            <rect x="20" y="76" width="192" height="190" rx="10" fill="#1d4ed8" stroke="#60a5fa" stroke-width="1.5"/>
+            <text x="116" y="106" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Artist + Unreal Canvas</text>
+            <text x="116" y="124" text-anchor="middle" fill="#bfdbfe" font-size="11.5">[Standalone + MCP]</text>
+            <text x="116" y="152" text-anchor="middle" fill="#eff6ff" font-size="12">내장 Script 스테이지 노드</text>
+            <text x="116" y="172" text-anchor="middle" fill="#eff6ff" font-size="12">Auto + Human 이중 토글</text>
+            <text x="116" y="192" text-anchor="middle" fill="#eff6ff" font-size="12">검수1~5 시각 감독</text>
+            <text x="116" y="218" text-anchor="middle" fill="#dbeafe" font-size="11.5">Local Comfy vs API 선택</text>
 
-            <rect x="226" y="64" width="210" height="78" rx="10" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
-            <text x="331" y="89" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">3ho-pi-settings</text>
-            <text x="331" y="106" text-anchor="middle" fill="#cbd5e1" font-size="11.5">[External · total-3d / comfyui]</text>
-            <text x="331" y="126" text-anchor="middle" fill="#f1f5f9" font-size="12">매체 라우팅 &amp; 워크플로 호출</text>
+            <rect x="252" y="68" width="276" height="206" rx="10" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+            <text x="390" y="96" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3ho-total-series (Hub)</text>
+            <text x="390" y="114" text-anchor="middle" fill="#a7f3d0" font-size="11.5">[Skills + Python + Safe Rust]</text>
+            <text x="390" y="140" text-anchor="middle" fill="#ecfdf5" font-size="12">skills/total-{3d,pixel,vfx,comfy}</text>
+            <text x="390" y="160" text-anchor="middle" fill="#ecfdf5" font-size="12">packages/total-core (소켓·솔버·paths)</text>
+            <text x="390" y="180" text-anchor="middle" fill="#ecfdf5" font-size="12">TotalHead · TotalProp · TotalBody</text>
+            <text x="390" y="200" text-anchor="middle" fill="#d1fae5" font-size="12">T11 total-preview · T12 MotionBricks</text>
+            <text x="390" y="220" text-anchor="middle" fill="#d1fae5" font-size="12">T4 TotalCloth · T8 Motion · T7 Env</text>
+            <text x="390" y="246" text-anchor="middle" fill="#a7f3d0" font-size="11.5">scripts/link_skills.ps1 (무개인경로)</text>
 
-            <rect x="226" y="166" width="210" height="86" rx="10" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
-            <text x="331" y="191" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">3HoComfyCustomNodes</text>
-            <text x="331" y="208" text-anchor="middle" fill="#cbd5e1" font-size="11.5">[External · ComfyUI Runtime]</text>
-            <text x="331" y="229" text-anchor="middle" fill="#f1f5f9" font-size="12">P-H3 · Direct3D 1.1 · UltraTex · MoCap</text>
+            <rect x="568" y="68" width="178" height="90" rx="10" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="657" y="94" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">3HoComfyCustomNodes</text>
+            <text x="657" y="112" text-anchor="middle" fill="#cbd5e1" font-size="11.5">[Satellite · Commit Pinned]</text>
+            <text x="657" y="134" text-anchor="middle" fill="#f1f5f9" font-size="12">P-H3 · UltraTexFit · MoCap</text>
 
-            <rect x="478" y="80" width="246" height="146" rx="10" fill="#065f46" stroke="#34d399" stroke-width="2"/>
-            <text x="601" y="108" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3ho-total-series</text>
-            <text x="601" y="126" text-anchor="middle" fill="#a7f3d0" font-size="11.5">[Core Monorepo · Python + Safe Rust]</text>
-            <text x="601" y="150" text-anchor="middle" fill="#ecfdf5" font-size="12">packages/total-core (소켓 · 솔버 · UV)</text>
-            <text x="601" y="170" text-anchor="middle" fill="#ecfdf5" font-size="12">TotalHead · TotalProp · TotalBody (검증 완료)</text>
-            <text x="601" y="190" text-anchor="middle" fill="#ecfdf5" font-size="12">TotalCloth · TotalEnv · TotalMotion</text>
+            <rect x="568" y="184" width="178" height="90" rx="10" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="657" y="210" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">3ho-blender-extensions</text>
+            <text x="657" y="228" text-anchor="middle" fill="#cbd5e1" font-size="11.5">[Satellite · Optional UI]</text>
+            <text x="657" y="250" text-anchor="middle" fill="#f1f5f9" font-size="12">stroke / modular retopo</text>
 
-            <rect x="762" y="100" width="176" height="106" rx="10" fill="#5b21b6" stroke="#c4b5fd" stroke-width="1.5"/>
-            <text x="850" y="128" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Unreal Engine 5.9</text>
-            <text x="850" y="145" text-anchor="middle" fill="#ddd6fe" font-size="11.5">[Verified D3D12 + MCP]</text>
-            <text x="850" y="168" text-anchor="middle" fill="#f5f3ff" font-size="12">.glb + bindings.json</text>
-            <text x="850" y="186" text-anchor="middle" fill="#f5f3ff" font-size="12">MSM_Unlit / Morph / Anim</text>
+            <rect x="780" y="106" width="164" height="126" rx="10" fill="#5b21b6" stroke="#c4b5fd" stroke-width="1.5"/>
+            <text x="862" y="136" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Unreal Engine 5.9+</text>
+            <text x="862" y="154" text-anchor="middle" fill="#ddd6fe" font-size="11.5">[Verified D3D12 + MCP]</text>
+            <text x="862" y="178" text-anchor="middle" fill="#f5f3ff" font-size="12">단일 UEImport (검수2 후)</text>
+            <text x="862" y="198" text-anchor="middle" fill="#f5f3ff" font-size="12">M_/MI_ · 54본 IK · UAF</text>
 
-            <line x1="188" y1="130" x2="222" y2="108" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arr)"/>
-            <line x1="436" y1="106" x2="474" y2="128" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arr)"/>
-            <line x1="436" y1="202" x2="474" y2="176" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arr)"/>
-            <line x1="724" y1="153" x2="758" y2="153" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arr)"/>
+            <line x1="212" y1="171" x2="248" y2="171" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arr)"/>
+            <line x1="528" y1="126" x2="564" y2="114" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arr)"/>
+            <line x1="528" y1="216" x2="564" y2="226" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arr)"/>
+            <line x1="746" y1="130" x2="776" y2="152" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arr)"/>
+            <line x1="528" y1="171" x2="776" y2="171" stroke="#c4b5fd" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr)"/>
           </svg>
         </div>
       </section>
 
       <section id="monorepo">
-        <h2>2. 모노레포 3구역 디렉터리 지도</h2>
+        <h2>2. 모노레포 디렉터리 지도</h2>
         <table class="matrix">
           <thead>
             <tr>
               <th>구역</th>
               <th>경로</th>
-              <th>등급 및 쓰기 규칙</th>
+              <th>등급 및 역할</th>
               <th>핵심 내용</th>
             </tr>
           </thead>
           <tbody>
             <tr>
+              <td><strong>프로덕션 스킬</strong></td>
+              <td><code>skills/</code></td>
+              <td>Tier 1 (단일 허브)</td>
+              <td><a href="../../skills/README.md">skills/README.md</a> — <code>total-3d</code>, <code>total-pixel</code>, <code>total-vfx</code>, <code>total-comfy</code>, 공용 <code>shared/</code>, Unreal Canvas 템플릿(<code>total-3d/canvas/</code>)</td>
+            </tr>
+            <tr>
               <td><strong>공용 코어</strong></td>
               <td><code>packages/total-core</code></td>
               <td>Tier 1 (검증 완료)</td>
-              <td>정준 좌표(<code>+Z</code> 위, <code>-Y</code> 정면), 소켓·라이선스 계약, <code>port-quadloom</code>, <code>blender_voxel</code> 외피 정리, <code>K ∈ {3, 4}</code> 공용 LSCM UV</td>
+              <td>정준 좌표, 가변 짝수 소켓, 무경로 <code>total_core.paths</code>, <code>port-quadloom</code>, <code>blender_voxel</code>, <code>K ∈ {3, 4}</code> 공용 LSCM UV</td>
             </tr>
             <tr>
               <td><strong>프로덕션 모듈</strong></td>
-              <td><code>models/total-head</code> · <code>models/total-prop</code> · <code>models/total-body</code></td>
+              <td><code>models/total-*</code></td>
               <td>Tier 1 (주력 개발)</td>
-              <td>검증 완료된 <a href="../../models/total-head/docs/learn/index.html">TotalHead 상세 청사진</a>, <a href="../../models/total-prop/showcase/README.md">TotalProp 쇼케이스</a>, <a href="../../models/total-body/showcase/README.md">TotalBody 전신 조립 쇼케이스</a> 및 후속 <code>TotalCloth</code> 모듈</td>
+              <td>검증 완료 <a href="../../models/total-head/docs/learn/index.html">TotalHead</a>, <a href="../../models/total-prop/showcase/README.md">TotalProp</a>, <a href="../../models/total-body/showcase/README.md">TotalBody</a> 및 후속 <code>TotalCloth</code>·<code>TotalMotion</code></td>
             </tr>
             <tr>
               <td><strong>선행 탐색 보관소</strong></td>
               <td><code>research/</code></td>
               <td>Tier 3 (읽기 전용)</td>
-              <td><code>character-topo</code>, <code>face-head</code>, <code>rig-graph-head</code> 공개 데이터 실사 및 초기 아키텍처 대조 기록</td>
+              <td><code>character-topo</code>, <code>face-head</code>, <code>rig-graph-head</code> 공개 데이터 실사 및 초기 대조 기록</td>
             </tr>
           </tbody>
         </table>
       </section>
 
       <section id="pipeline">
-        <h2>3. Stage 0–3 시리즈 공통 파이프라인</h2>
+        <h2>3. E2E 3D 파이프라인 &amp; Unreal Canvas 스테이지 흐름</h2>
         <div class="card-grid">
           <div class="step-card">
-            <h3>Stage 0. 2D 디라이팅 &amp; 파츠 분리</h3>
-            <p><code>SAM 3 + P-H3</code>로 가림·그림자·선화를 제거한 정투영 4~6뷰 플랫 알베도 시트를 생성합니다.</p>
+            <h3>Step 0. 컨셉 · 파츠 분할 · 조립/PCG 계획</h3>
+            <p>컨셉 확정(로컬 <code>MOSS</code>/<code>Krea2</code> 또는 API 선택) 후 파츠별 트랙(<code>head</code>·<code>body</code>·<code>cloth</code>·<code>prop</code>·<code>env</code>)과 소켓/절차적 계획을 세웁니다.</p>
           </div>
           <div class="step-card">
-            <h3>Stage 1. 멀티뷰 Highpoly &amp; 단일 외피 정제</h3>
-            <p><code>TRELLIS.2 / Pixal3D MV</code> + <code>blender_voxel</code> 내부 이중벽 제거 + <code>Direct3D-V3 1.1</code> 풀 캐스케이드(<code>512→1024→1536</code>) 스컬프를 생성합니다.</p>
+            <h3>Stage 1–4. 파츠별 독립 스테이지 노드 + 검수1</h3>
+            <p><strong>Stage 1</strong> 하이폴리(<code>TRELLIS.2</code>/Blender) → <strong>Stage 2</strong> 리토포(<code>port-quadloom</code>/Decimate) → <strong>Stage 3</strong> <code>BakeForge</code>/텍스처 → <strong>Stage 4</strong> 경량 프리뷰(<code>total-preview</code>) → 이중 토글 <strong>검수1</strong>.</p>
           </div>
           <div class="step-card">
-            <h3>Stage 2. 무마스터 절차적 띠 + port-quadloom</h3>
-            <p>개구부·관절·재단선·2열 베벨 절차적 쿼드 띠와 포트 잠금 Safe Rust 크로스필드를 <code>0.0 mm</code> 오차로 100% 올쿼드 용접합니다.</p>
+            <h3>조립/PCG → 검수2 → 단일 UEImport → 검수3</h3>
+            <p>소켓 강체 조립(<code>0.0 mm</code>) 또는 Geometry Nodes / Unreal PCG 구성 후 <strong>검수2</strong>를 통과하면 Unreal Engine에 1회 임포트해 <code>M_</code>/<code>MI_</code>를 확정합니다.</p>
           </div>
           <div class="step-card">
-            <h3>Stage 3. 분리 파츠 · 자동 UV · 베이킹 · UE 5.9 검증</h3>
-            <p>분리 가동 기관 및 <code>scalp</code> 3모드 <code>Hair</code>, 자동 심 LSCM 코너 UV, NPR(<code>FaceSDF</code>)/PBR 베이킹, 18채널 표정·스프링 본 리그, Unreal Engine 5.9 D3D12+MCP 라이브 검증을 수행합니다.</p>
+            <h3>리깅(검수4) → 모션 라우팅(검수5) → 마무리</h3>
+            <p>UE5 54본 + <code>SOMA-X</code>/<code>GEM-X</code> 양방향 IK Rig, <strong>NVIDIA MotionBricks</strong>·<code>Kimodo</code>·<code>MoCapAnything V2</code>·<code>RGBMoCap</code>을 거쳐 <code>UAF</code>·<code>M_</code>/<code>MI_</code>로 납품합니다.</p>
           </div>
         </div>
       </section>
@@ -137,7 +149,7 @@
       <section id="roadmap">
         <h2>4. 다음 세션 착수 지도 (Next-Session Entry)</h2>
         <div class="callout warn">
-          새 세션에서는 <a href="../dev/INDEX.md">docs/dev/INDEX.md</a> → <a href="../dev/total-series-roadmap/handoff.md">total-series-roadmap/handoff.md</a> 순서로 진입하여 완료된 <code>T1</code>(<code>packages/total-core</code>)·<code>T2</code>(<code>models/total-prop</code>)·<code>T5</code>(<code>TotalHead</code> UE 5.9 졸업)·<code>T3</code>(<code>models/total-body</code> 가변 짝수 소켓·7파츠 전신 조립·UE 5.9 라이브 검증)를 기반으로 사용자 최신 <code>3d-pipeline</code> 정렬 및 후속 트랙 <code>T4</code>(<code>TotalCloth</code>) / <code>T8</code>(<code>TotalMotion</code>) / <code>T9</code>(<code>total-pixel</code>)에 착수합니다.
+          새 세션에서는 <a href="../dev/INDEX.md">docs/dev/INDEX.md</a> → <a href="../dev/total-series-roadmap/handoff.md">total-series-roadmap/handoff.md</a> 순서로 진입하여 완료된 <code>T1</code>·<code>T2</code>·<code>T5</code>·<code>T3</code>·<code>T10</code>(허브 통합·개인 경로 0건)을 기반으로 최우선 신규 트랙 <code>T11</code>(<code>TotalPreview</code> 오픈소스 Stage 4 프리뷰어) 또는 <code>T12</code>(<code>NVIDIA MotionBricks</code> + UE5 54본↔<code>SOMA-X</code>/<code>GEM-X</code> 양방향 IK Rig)에 착수합니다.
         </div>
       </section>
     </main>

@@ -22,11 +22,10 @@ from total_core.geometry import (
     extract_dihedral_crease_chains,
     extract_single_exterior_shell,
 )
+from total_core.paths import resolve_blender_bin
 from total_core.port_quad import DEFAULT_CLI, solve_port_locked_quads
 
-BLENDER_BIN = os.environ.get(
-    "BLENDER_BIN", r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
-)
+BLENDER_BIN = str(resolve_blender_bin())
 
 
 @dataclass

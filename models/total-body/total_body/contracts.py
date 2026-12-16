@@ -13,6 +13,7 @@ from typing import Any, Literal
 
 import numpy as np
 
+from total_core.paths import resolve_blender_bin, resolve_ue_root
 from total_core.sockets import (
     MIN_RING_SOCKET_VERTICES,
     NECK_SOCKET_VERTEX_COUNT,
@@ -243,8 +244,8 @@ class BodyBuildConfig:
     mirror_x: bool = True
     allow_meshlib: bool = False
     verify_ue59: bool = False
-    ue_root: Path = Path(r"C:\UE\UE_5.9")
-    blender_bin: Path = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
+    ue_root: Path = field(default_factory=resolve_ue_root)
+    blender_bin: Path = field(default_factory=resolve_blender_bin)
     tex_res: int = 2048
 
     def __post_init__(self) -> None:
@@ -267,8 +268,8 @@ class CharacterAssemblyConfig:
     head_license: str | None = None
     strict_production_license: bool = False
     verify_ue59: bool = False
-    ue_root: Path = Path(r"C:\UE\UE_5.9")
-    blender_bin: Path = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
+    ue_root: Path = field(default_factory=resolve_ue_root)
+    blender_bin: Path = field(default_factory=resolve_blender_bin)
 
 
 def _sha256_file(path: Path) -> str:

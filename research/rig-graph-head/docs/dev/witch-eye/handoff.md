@@ -33,10 +33,10 @@
 $cache = "$env:LOCALAPPDATA/3ho-model-cache"
 $topos = "$cache/TOPOS"
 $moge = "$cache/MoGe"
-$comfy = 'D:/AIProjects/ComfyUI-3D/ComfyUI-Easy-Install'
+$comfy = $env:COMFYUI_ROOT
 $py = "$comfy/python_embeded/python.exe"
 $guide = "$HOME/.game-assets/characters/crimson_witch/modeling/references/base_front_apose_00001_.png"
-$dino = 'D:/3ho-blender-extensions-refs/auto-retopo-engines/lato2-models/dinov2/checkpoints/dinov2_vitl14_reg4_pretrain.pth'
+$dino = Join-Path $env:TOTAL_REFS_DIR 'auto-retopo-engines/lato2-models/dinov2/checkpoints/dinov2_vitl14_reg4_pretrain.pth'
 uv run --no-project --script eye_observer/verify.py $guide --out runs/eye-observer-repro
 $obs = 'runs/eye-observer-repro/original/observation.json'
 & $py eye_pipeline/surface_evidence.py --observation $obs --moge $moge --weights "$comfy/ComfyUI/models/Ruicheng/moge-2-vitl/model.pt" --out runs/eye-depth-repro

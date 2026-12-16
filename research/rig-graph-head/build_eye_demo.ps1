@@ -5,7 +5,7 @@ param(
     [string]$Carrier = "$HOME/.game-assets/characters/crimson_witch/review/face-fit-akane/portrait/CrimsonWitch_Face.blend",
     [string]$ArtistAtlas = "$HOME/.game-assets/characters/crimson_witch/modeling/face_fit/witch-face-atlas.png",
     [string]$MoGe = "$env:LOCALAPPDATA/3ho-model-cache/MoGe",
-    [string]$Comfy = 'D:/AIProjects/ComfyUI-3D/ComfyUI-Easy-Install'
+    [string]$Comfy = $env:COMFYUI_ROOT
 )
 $ErrorActionPreference = 'Stop'
 function Run([string]$Program, [array]$ArgList) {

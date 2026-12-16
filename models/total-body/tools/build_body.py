@@ -15,6 +15,7 @@ for p in (str(REPO_ROOT / "packages/total-core"), str(ROOT)):
 
 from total_body.contracts import MATERIAL_TRACKS, SKINNING_BACKENDS, BodyBuildConfig, RingCountsSpec
 from total_body.pipeline import build_total_body
+from total_core.paths import resolve_ue_root
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -40,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--strict-production-license", action="store_true")
     parser.add_argument("--tex-res", type=int, default=2048)
     parser.add_argument("--verify-ue59", action="store_true")
-    parser.add_argument("--ue-root", type=Path, default=Path(r"C:\UE\UE_5.9"))
+    parser.add_argument("--ue-root", type=Path, default=resolve_ue_root())
     parser.add_argument("--allow-meshlib", action="store_true")
     args = parser.parse_args(argv)
 

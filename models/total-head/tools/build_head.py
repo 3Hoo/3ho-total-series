@@ -11,16 +11,19 @@ import sys
 from typing import Any, Dict
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+CORE_ROOT = ROOT.parents[1] / "packages" / "total-core"
+for _p in (str(ROOT), str(CORE_ROOT)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
+from total_core.paths import resolve_blender_bin, resolve_ue_root  # noqa: E402
 from total_head import contracts as c  # noqa: E402
 from total_head.assembly import solve as assembly_solve  # noqa: E402
 from total_head.intent.predict import predict_intent_bundle  # noqa: E402
 
 DEFAULT_MASTER = ROOT / "runs" / "masters_v1" / "mint_v1"
 DEFAULT_CKPT = ROOT / "runs" / "m4_h1_sam3_identity_loss" / "best.pt"
-DEFAULT_BLENDER = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
+DEFAULT_BLENDER = resolve_blender_bin()
 
 
 def build_head_e2e(
@@ -113,7 +116,7 @@ def main() -> int:
     parser.add_argument("--target-quads", type=int, default=1850, help="Target port-quadloom field quads")
     parser.add_argument("--neck-vertices", type=int, default=16, help="Even neck socket vertex count >= 8 (default: 16)")
     parser.add_argument("--verify-ue59", action="store_true", help="Run live Unreal Engine 5.9 D3D12 & MCP verification")
-    parser.add_argument("--ue-root", type=Path, default=Path(r"C:\UE\UE_5.9"), help="Unreal Engine 5.9 installation root")
+    parser.add_argument("--ue-root", type=Path, default=resolve_ue_root(), help="Unreal Engine 5.9 installation root")
     parser.add_argument("--allow-meshlib", action="store_true", help="Opt-in commercial MeshLib Stage-1 cleanup")
     parser.add_argument("--legacy-m2", action="store_true", help="Run legacy M2 fixed-template baseline instead of M7+")
     parser.add_argument("--master-dir", type=Path, default=DEFAULT_MASTER)

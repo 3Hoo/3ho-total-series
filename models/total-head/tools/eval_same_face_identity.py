@@ -817,7 +817,7 @@ def sheet(work, cases):
 
     from total_head.assembly import solve
 
-    font = Path("C:/Windows/Fonts/segoeui.ttf")
+    font = __import__("total_core.paths", fromlist=["resolve_system_font"]).resolve_system_font("segoeui.ttf")
     w = 292
     stride = 352
     canvas = Image.new("RGB", (w * 7 + 40, 135 + stride * len(cases)), (18, 24, 35))

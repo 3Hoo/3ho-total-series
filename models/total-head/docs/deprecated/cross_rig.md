@@ -33,7 +33,7 @@
 
 ## 실행
 
-모델 폴더에서 실행한다. 원본 PC의 로컬 Python 경로는 `D:/AIProjects/ComfyUI-3D/ComfyUI-Easy-Install/python_embeded/python.exe`다. 새 RGB 이미지에서는 머리와 목을 포함하고 좌우 30도 이내가 학습 범위에 가깝다.
+모델 폴더에서 실행한다. 원본 PC의 로컬 Python 경로는 `$env:PYTHON_EXE` (로컬 Python 3.12)다. 새 RGB 이미지에서는 머리와 목을 포함하고 좌우 30도 이내가 학습 범위에 가깝다.
 
 ~~~sh
 python tools/direct.py portable input.png --pose Neutral --out runs/direct/portable

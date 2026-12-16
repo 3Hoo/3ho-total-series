@@ -24,7 +24,7 @@ if str(ROOT) not in sys.path:
 from total_head.contracts import EXPR_CHANNELS, fit_canonical_box  # noqa: E402
 from total_head.geometry import compute_vertex_normals, extract_edges_from_faces, padded_quads_to_tris  # noqa: E402
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
 RAW_DIR = ROOT / "data/raw/vroid_cc0"
 ARCH_DIR = ROOT / "data/archetypes"
 CMP_DIR = ROOT / "runs/phase1_archetypes"

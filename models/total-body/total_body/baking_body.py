@@ -14,9 +14,10 @@ from PIL import Image
 
 from total_body.retopo_body import BodyRetopoResult
 from total_body.sculpt_ingest import IngestedBodySculpt
+from total_core.paths import resolve_review_sheet_py
 from total_core.uv_unwrap import BLENDER
 
-REVIEW_SHEET_PY = Path(r"C:\Users\klklp\.pi\agent\skills\game-asset-pipeline\shared\review_sheet.py")
+REVIEW_SHEET_PY = resolve_review_sheet_py()
 
 
 def bake_body_maps(

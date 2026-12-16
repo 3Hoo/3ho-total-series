@@ -12,7 +12,7 @@
      - **Stage 1**: `TRELLIS.2 / Pixal3D MV` + 내부 이중벽 제거(`WindingRule`) + `Direct3D-V3 1.1` 풀 캐스케이드(`512→1024→1536`) 단일 외피 하이폴리 생성
      - **Stage 2**: 의미론적 3D 구조선 추출(VLM 그라운딩 또는 3D 구조선 예측기) + 절차적 쿼드 띠(개구부 동심 링, 관절 단면 링·거싯, 귓바퀴·재단선 양면 분리 심, 하드서피스 2열 베벨 띠) + 포트 잠금 Safe Rust 크로스필드(`port-quadloom`) 100% 올쿼드 용접 *(정적 배경 소품·LOD에 한해 Blender 단계별 `Decimate` 분기 허용)*
      - **Stage 3**: 분리 가동 파츠 조립, 자동 심 LSCM 코너 UV, 재질 베이킹(캐릭터 NPR `FaceSDF`/알베도 · 소품 PBR `BakeForger` Normal/AO + `UltraTex` Albedo/ORM), 가동 리그 및 엔진 바인딩(`bindings.json`) 출고
-  3. **상위 스킬과의 2계층 명명 분리**: 에이전트 오케스트레이션 스킬(`~/.pi/agent`)은 매체 단위 `kebab-case`(`total-3d`, `total-pixel`, `total-vfx`)로, 본 리포의 3D 생성 엔진은 부위 단위 `PascalCase`(예: `TotalHead`, `TotalBody`, `TotalCloth`, `TotalProp` 등)로 구분한다.
+  3. **상위 스킬과의 2계층 명명 분리**: 에이전트 오케스트레이션 스킬(`skills/`)은 매체 단위 `kebab-case`(`total-3d`, `total-pixel`, `total-vfx`, `total-comfy`)로, 본 리포의 3D 생성 엔진은 부위 단위 `PascalCase`(예: `TotalHead`, `TotalBody`, `TotalCloth`, `TotalProp` 등)로 구분한다.
 - **Consequences**:
   - **쉬워진 점**: `TotalHead`에서 검증된 `port-quadloom` 포트 하드 잠금(`0.0 mm` 접합)과 절차적 스트립·자동 UV 엔진을 코드 복제 없이 `TotalProp`·`TotalBody`·`TotalCloth`에 재사용할 수 있으며, 62포즈 무충돌 게이트를 통과한 산출물을 학습용 `3D 구조선·소켓 예측 모델`의 상업 클린 합성 학습 데이터(Teacher)로 직결할 수 있다.
   - **감수한 트레이드오프 및 제약**: `research/` 및 `**/runs/`·`**/data/`의 대용량 바이너리가 Git 인덱스를 오염시키지 않도록 `.gitignore`와 Tier 3 읽기 전용 경계를 엄격히 유지해야 하며, `port-quadloom`(`GPL-3.0-or-later`)과 헤드리스 Blender는 서브프로세스 CLI 경계로 격리 호출해야 한다.

@@ -231,7 +231,10 @@ def main() -> None:
     # 3. Held-out Amarillo (CC0 anime - force anime_sheet for visual anime evaluation, record auto-router probs)
     eval_m = json.loads((ROOT / "data/eval/manifest.json").read_text(encoding="utf-8"))
     am_item = [s for s in eval_m["samples"] if s["id"] == "amarillo-blender-chan"][0]
+    repo_root = Path(__file__).resolve().parents[3]
     am_img = Path(am_item["views"][0])
+    if not am_img.is_absolute():
+        am_img = repo_root / am_img
     am_npz = args.out / "amarillo_pred.npz"
     run_inference(args.ckpt, am_img, am_npz, force_archetype="anime_sheet", token_npz=ROOT / am_item["tokens"], view_idx=0)
     summary["amarillo_auto_router_probs"] = np.load(am_npz)["arch_probs"].tolist()
@@ -240,6 +243,8 @@ def main() -> None:
     # 4. Held-out Rain-v4: Base (stylized_globe) vs Western LoRA (auto-routed!)
     rain_item = [s for s in eval_m["samples"] if s["id"] == "rain-v4"][0]
     rain_img = Path(rain_item["views"][0])
+    if not rain_img.is_absolute():
+        rain_img = repo_root / rain_img
     rain_base_npz = args.out / "rain_base_pred.npz"
     run_inference(args.ckpt, rain_img, rain_base_npz, force_archetype="stylized_globe", token_npz=ROOT / rain_item["tokens"], view_idx=0)
     visual_sheets.append(export_and_render(rain_base_npz, args.out / "rain_base", stem="rain_base", ref_image=rain_img))
@@ -252,7 +257,7 @@ def main() -> None:
         visual_sheets.append(export_and_render(rain_lora_npz, args.out / "rain_lora", stem="rain_lora", ref_image=rain_img))
 
     # 5. Private local diagnostic probe (witch illustration, diagnostic only)
-    witch_img = Path("D:/AIProjects/3ho-my-ai-models/research/rig-graph-head/runs/witch-topos-7301/condition.png")
+    witch_img = (Path(__file__).resolve().parents[3] / "research/rig-graph-head/runs/witch-topos-7301/condition.png")
     if witch_img.exists():
         witch_npz = args.out / "witch_diag_pred.npz"
         run_inference(args.ckpt, witch_img, witch_npz, force_archetype="anime_sheet")

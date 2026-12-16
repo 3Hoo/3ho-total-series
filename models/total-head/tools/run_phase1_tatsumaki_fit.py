@@ -30,7 +30,7 @@ from total_head.rig import build_facial_rig_blender  # noqa: E402
 from total_head.texture import apply_textures_and_render_blender, bake_hybrid_anime_textures  # noqa: E402
 from total_head.uv.unwrap_blender import predict_skin_uv_seams, unwrap_mesh_with_blender  # noqa: E402
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
 
 
 def _paste_labeled(sheet: Image.Image, draw: ImageDraw.ImageDraw, col: int, row: int, im: Image.Image, label: str, sz: int = 256) -> None:

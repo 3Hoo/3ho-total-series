@@ -1,0 +1,26 @@
+# 3d-refine-direct3d-v3-mv
+
+## 용도
+Direct3D-V3 1.1 4뷰 풀 캐스케이드(`512 → 1024 → 1536`) 형상 정제
+
+## 입력 설명
+- `MeshPath`: 네 참조 이미지와 방향·자세가 일치하는 초벌 GLB (+Z 정면, +Y 위).
+- `front`, `back`, `left`, `right`: 메시와 정렬된 4뷰(좌우는 캐릭터 기준 `left=+X`, `right=-X`; 무외곽선 클레이·노멀 또는 플랫 셰이딩 권장).
+- `RemoveBackground`: `true`면 BiRefNet으로 배경 제거, `false`면 네 투명 PNG 알파 채널 사용(내부 `InvertMask`로 전경=1 변환).
+- `seed`: 샘플링 시드(기본 `42`).
+- `SavePath`: 출력 저장 접두사.
+
+로컬 메시는 자동 업로드되지 않습니다. UI에서는 서버 `ComfyUI/input/3d/`의 GLB를 선택하고(100 MB 초과 파일은 업로드 버튼 대신 직접 복사 후 새로고침해 `3d/파일명.glb` 선택), CLI에서는 `3d/파일명.glb` 또는 같은 서버 출력인 `3d/파일명.glb [output]`처럼 지정합니다.
+
+## 출력 설명
+`Save3DAdvanced` #23. ComfyUI 코어 내장 `Direct3DV3Conditioning`(`512`, 4뷰 동시 입력) → `Direct3DV3UpsampleStage`(`1024` → `1536`) → `Direct3DV3Decode` 캐스케이드가 지오메트리만 정제·저장합니다. 생성물은 형상용 GLB이며 최종 UV/텍스처·리토폴로지를 보장하지 않습니다.
+
+## 실행 환경·주의사항
+- **요구사항·모델:** ComfyUI 코어 `master ≥ 6e6edc661`(PR `#18144`·`#18397`, `comfy-kitchen ≥ 0.2.43`) 내장 노드와 `install_models` `[direct3d-v3]`(`Comfy-Org/Direct3D-v3`의 `direct3d_v3_1.1_{512,1024,1536}_int8_convrot.safetensors`, `dino_v3_vit_h_bf16.safetensors`, `birefnet.safetensors`; `HF_TOKEN` 불필요)를 사용합니다.
+- **기본값:** `512`(`12` steps) → `1024`(`12` steps) → `1536`(`10` steps), `euler`/`simple`, `cfg=4.0`. `512`부터 시작하는 풀 캐스케이드로 단일 스테이지(`1024`) 후두부 복셀 밴드 클리핑과 1뷰 정제의 뒷목 이음선 단차를 방지합니다.
+- **전처리·메모리:** 초벌 메시(`TRELLIS.2 MV` 등)에 내부 이중벽이나 구멍이 있으면 `CuMesh` 구멍 메움 및 Dual-Contouring 내부 쉘 제거 후 투입하세요. 16 GB VRAM / 32 GB RAM Windows 환경에서는 `--disable-fast-disk --cache-none` 실행을 권장합니다.
+
+## 실행 예시
+```powershell
+uv run python "$skill/run_workflow.py" 3d-refine-direct3d-v3-mv.json --var "front=front.png" --var "back=back.png" --var "left=left.png" --var "right=right.png" --var "MeshPath=3d/asset.glb [output]" --out ./output/review
+```

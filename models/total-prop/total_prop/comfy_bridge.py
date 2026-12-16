@@ -6,7 +6,9 @@ from pathlib import Path
 import subprocess
 from typing import Literal
 
-DEFAULT_WORKFLOW_SKILL = Path.home() / ".pi/agent/skills/comfyui-workflows"
+from total_core.paths import resolve_total_comfy_dir
+
+DEFAULT_WORKFLOW_SKILL = resolve_total_comfy_dir()
 
 
 def _runner_path(skill_dir: Path = DEFAULT_WORKFLOW_SKILL) -> Path:

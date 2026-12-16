@@ -33,8 +33,8 @@ from total_head.geometry import (  # noqa: E402
     resample_polyline,
 )
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
-AKANE_BLEND = Path("D:/AIProjects/3ho-my-ai-models/research/character-topo/data/raw/akane/PC_akane.blend")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
+AKANE_BLEND = (Path(__file__).resolve().parents[3] / "research/character-topo/data/raw/akane/PC_akane.blend")
 ICT_BASIS = ROOT / "data/ict/ict_basis.npz"
 ARCH_DIR = ROOT / "data/archetypes"
 

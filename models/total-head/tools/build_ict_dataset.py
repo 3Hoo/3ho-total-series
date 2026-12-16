@@ -36,7 +36,7 @@ from total_head.geometry import (  # noqa: E402
     padded_quads_to_tris,
 )
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
 ICT_DIR = ROOT / "data/raw/ict-facekit/FaceXModel"
 OUT_DIR = ROOT / "data/ict"
 

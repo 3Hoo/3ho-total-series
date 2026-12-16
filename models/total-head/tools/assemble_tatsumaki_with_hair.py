@@ -11,7 +11,7 @@ from typing import Dict
 
 from PIL import Image, ImageDraw
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
 
 
 def assemble_head_with_hair(

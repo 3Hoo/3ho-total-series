@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image
 from scipy.special import ndtr, softmax
 
+from total_core.paths import resolve_refs_dir
 from .transfer import BASE, RUN, apply_transfer, read_model
 
 ENCODER = "36e4deffbaef061a2576705b0c36f93621e2ae20bf6274694821b0b492551b51"
@@ -23,7 +24,7 @@ DINO = (
     Path(
         os.environ.get(
             "TOTALHEAD_DINO_ROOT",
-            "D:/3ho-blender-extensions-refs/auto-retopo-engines/lato2-models/dinov2",
+            str(resolve_refs_dir() / "auto-retopo-engines/lato2-models/dinov2"),
         )
     )
     / "checkpoints/dinov2_vitl14_reg4_pretrain.pth"

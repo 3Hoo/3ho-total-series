@@ -41,14 +41,12 @@ FORBIDDEN_LICENSE_TOKENS: tuple[str, ...] = (
     "mmd",
 )
 
-DEFAULT_BLENDER = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
-DEFAULT_HAIRDECK_NODE_DIR = Path(
-    r"D:\AIProjects\ComfyUI-3D\ComfyUI-Easy-Install\ComfyUI\custom_nodes\ComfyUI-HairDeck"
-)
-DEFAULT_HAIRDECK_MODELS = Path(
-    r"D:\AIProjects\ComfyUI-3D\ComfyUI-Easy-Install\ComfyUI\models\hairdeck"
-)
-DEFAULT_COMFY_WORKFLOW_SKILL = Path.home() / ".pi/agent/skills/comfyui-workflows"
+from total_core.paths import resolve_blender_bin, resolve_comfy_dir, resolve_total_comfy_dir
+
+DEFAULT_BLENDER = resolve_blender_bin()
+DEFAULT_HAIRDECK_NODE_DIR = resolve_comfy_dir() / "custom_nodes" / "ComfyUI-HairDeck"
+DEFAULT_HAIRDECK_MODELS = resolve_comfy_dir() / "models" / "hairdeck"
+DEFAULT_COMFY_WORKFLOW_SKILL = resolve_total_comfy_dir()
 
 HAIRDECK_CANONICAL_W = 0.12759823777166274
 HAIRDECK_CANONICAL_O = np.array([-2.22859431e-08, 0.4790549478, 0.0258014528], dtype=np.float64)

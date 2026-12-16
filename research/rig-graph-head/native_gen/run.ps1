@@ -3,7 +3,7 @@
     [Parameter(Mandatory)][string[]]$TrainId,
     [Parameter(Mandatory)][string[]]$TestId,
     [Parameter(Mandatory)][string]$Out,
-    [string]$Python='D:/AIProjects/ComfyUI-3D/ComfyUI-Easy-Install/python_embeded/python.exe'
+    [string]$Python='python'
 )
 $ErrorActionPreference='Stop'
 function Invoke-Stage([string]$Script,[array]$Argv) {

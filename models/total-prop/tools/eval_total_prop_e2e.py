@@ -16,14 +16,17 @@ for p in (str(PROP_ROOT), str(CORE_ROOT)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from total_core.paths import resolve_refs_dir
 from total_prop.contracts import PropBuildConfig
 from total_prop.pipeline import build_prop_e2e
+
+REFS_DIR = resolve_refs_dir()
 
 CC0_BENCHMARK_CASES = (
     {
         "case_id": "jrpg_chest",
         "profile": "moving_prop",
-        "source": Path(r"D:\3ho-blender-extensions-refs\smart-mesh-highpoly\models\jrpg_chest\jrpg_chest.blend"),
+        "source": REFS_DIR / "smart-mesh-highpoly/models/jrpg_chest/jrpg_chest.blend",
         "license_id": "CC0-1.0",
         "expected_source_sha256": "fba07e32230115c1b4368df20cdfc9882ef6c79a159472e29b7e0df38ba31ca6",
         "tex_size": 1024,
@@ -32,7 +35,7 @@ CC0_BENCHMARK_CASES = (
     {
         "case_id": "barramundi",
         "profile": "organic_prop",
-        "source": Path(r"D:\3ho-blender-extensions-refs\auto-retopo-bench\barramundi\fish.glb"),
+        "source": REFS_DIR / "auto-retopo-bench/barramundi/fish.glb",
         "license_id": "CC0",
         "expected_source_sha256": "ecc3bafb6b00f2c8b810863c388e3768a7b7ea0d0335e8cb8c574c266e571f4a",
         "tex_size": 1024,
@@ -41,7 +44,7 @@ CC0_BENCHMARK_CASES = (
     {
         "case_id": "rock_07",
         "profile": "static_prop",
-        "source": Path(r"D:\3ho-blender-extensions-refs\smart-mesh-highpoly\models\rock_07\rock_07.glb"),
+        "source": REFS_DIR / "smart-mesh-highpoly/models/rock_07/rock_07.glb",
         "license_id": "CC0",
         "expected_source_sha256": "a4494912c1906559dece7661af2bcc325dd58c198a549601ea08c1802196bd81",
         "tex_size": 1024,

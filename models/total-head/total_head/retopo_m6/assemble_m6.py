@@ -19,7 +19,7 @@ from . import surface_slide_skin as slide
 
 ROOT = slide.ROOT
 PACKET = ROOT / "runs/m6_stage1_packets/styleb_anime_v3"
-BLENDER = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+BLENDER = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
 
 
 def load_packet(path):

@@ -10,12 +10,13 @@ import numpy as np
 import torch
 from PIL import Image, ImageOps
 
+from total_core.paths import resolve_refs_dir
 from .contracts import PART_TO_ID, ict_to_blender
 
 DINO_ROOT = Path(
     os.environ.get(
         "TOTALHEAD_DINO_ROOT",
-        "D:/3ho-blender-extensions-refs/auto-retopo-engines/lato2-models/dinov2",
+        str(resolve_refs_dir() / "auto-retopo-engines/lato2-models/dinov2"),
     )
 )
 DINO_SHA256 = "36e4deffbaef061a2576705b0c36f93621e2ae20bf6274694821b0b492551b51"

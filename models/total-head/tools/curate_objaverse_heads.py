@@ -26,7 +26,7 @@ from total_head.ar.symmetry import extract_half_head  # noqa: E402
 from total_head.ar.tokenizer import QuadStripTokenizer  # noqa: E402
 from total_head.contracts import fit_canonical_box  # noqa: E402
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
 OBJ_ROOT = ROOT / "data/raw/objaverse_cc"
 CURATED_DIR = OBJ_ROOT / "curated"
 STAGE_DIR = OBJ_ROOT / "stage_npz"

@@ -22,8 +22,8 @@ if str(ROOT) not in sys.path:
 from total_head import contracts as c  # noqa: E402
 from total_head.gpu_lease import acquire_gpu_lease  # noqa: E402
 
-SAM3_SRC = Path(r"D:\AIProjects\ComfyUI-3D\ComfyUI-Easy-Install\ComfyUI\models\hairdeck\third_party\sam3_src")
-SAM3_CKPT = Path(r"D:\AIProjects\ComfyUI-3D\ComfyUI-Easy-Install\ComfyUI\models\hairdeck\third_party\weights\sam3\sam3.pt")
+SAM3_SRC = (__import__("total_core.paths", fromlist=["resolve_comfy_dir"]).resolve_comfy_dir() / "models/hairdeck/third_party/sam3_src")
+SAM3_CKPT = (__import__("total_core.paths", fromlist=["resolve_comfy_dir"]).resolve_comfy_dir() / "models/hairdeck/third_party/weights/sam3/sam3.pt")
 CONCEPTS: Tuple[str, ...] = ("eye", "eyebrow", "mouth", "nose", "hair", "ear")
 CONCEPT_TO_DYNAMIC_TYPE: Dict[str, int] = {
     "eye": c.DYNAMIC_PART_TYPE_TO_ID["eye_socket"],

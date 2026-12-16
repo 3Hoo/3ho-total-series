@@ -15,6 +15,7 @@ for p in (str(REPO_ROOT / "packages/total-core"), str(ROOT)):
 
 from total_body.assemble_character import assemble_total_character
 from total_body.contracts import CharacterAssemblyConfig
+from total_core.paths import resolve_ue_root
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -26,7 +27,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--head-license", type=str, default=None, help="Explicit head source SPDX license")
     parser.add_argument("--strict-production-license", action="store_true")
     parser.add_argument("--verify-ue59", action="store_true")
-    parser.add_argument("--ue-root", type=Path, default=Path(r"C:\UE\UE_5.9"))
+    parser.add_argument("--ue-root", type=Path, default=resolve_ue_root())
     args = parser.parse_args(argv)
 
     cfg = CharacterAssemblyConfig(

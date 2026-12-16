@@ -1,0 +1,4732 @@
+{
+  "version": 0.4,
+  "config": {},
+  "nodes": [
+    {
+      "id": 100,
+      "type": "MarkdownNote",
+      "pos": [
+        72,
+        95
+      ],
+      "size": [
+        335,
+        190
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "**Mesh:** choose a coarse GLB (+Z front, +Y up) on this server.\n\n**Guidance:** front, back, left and right.\n\n**Cascade:** Direct3D-V3 1.1 (512 → 1024 → 1536).\n\n**Output:** untextured GLB."
+      ],
+      "title": "Direct3D-V3 1.1 · geometry refinement",
+      "color": "#334",
+      "bgcolor": "#535372"
+    },
+    {
+      "id": 5,
+      "type": "Load3DAdvanced",
+      "pos": [
+        477,
+        95
+      ],
+      "size": [
+        360,
+        510
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model_file",
+          "localized_name": "model_file",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "model_file"
+          }
+        },
+        {
+          "name": "viewport_state",
+          "localized_name": "viewport_state",
+          "type": "LOAD_3D",
+          "link": null,
+          "widget": {
+            "name": "viewport_state"
+          }
+        },
+        {
+          "name": "width",
+          "localized_name": "width",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "localized_name": "height",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "height"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "localized_name": "model_3d",
+          "type": "FILE_3D",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "model_3d_info",
+          "localized_name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "links": []
+        },
+        {
+          "name": "camera_info",
+          "localized_name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": []
+        },
+        {
+          "name": "width",
+          "localized_name": "width",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "name": "height",
+          "localized_name": "height",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Load3DAdvanced"
+      },
+      "widgets_values": [
+        "none",
+        "upload3dmodel",
+        "",
+        1024,
+        1024
+      ],
+      "title": "MeshPath"
+    },
+    {
+      "id": 101,
+      "type": "SetNode",
+      "pos": [
+        867,
+        121
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "FILE_3D",
+          "type": "FILE_3D",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "FILE_3D",
+          "type": "FILE_3D",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "MeshPath"
+      },
+      "widgets_values": [
+        "MeshPath"
+      ],
+      "title": "Set MeshPath"
+    },
+    {
+      "id": 102,
+      "type": "PrimitiveBoolean",
+      "pos": [
+        1192,
+        95
+      ],
+      "size": [
+        282,
+        98
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "localized_name": "value",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveBoolean"
+      },
+      "widgets_values": [
+        true
+      ],
+      "title": "Remove background"
+    },
+    {
+      "id": 103,
+      "type": "SetNode",
+      "pos": [
+        1504,
+        121
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "RemoveBackground"
+      },
+      "widgets_values": [
+        "RemoveBackground"
+      ],
+      "title": "Set RemoveBackground"
+    },
+    {
+      "id": 104,
+      "type": "PrimitiveInt",
+      "pos": [
+        1192,
+        260
+      ],
+      "size": [
+        282,
+        121
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "localized_name": "value",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INT",
+          "localized_name": "INT",
+          "type": "INT",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveInt"
+      },
+      "widgets_values": [
+        42,
+        "fixed"
+      ],
+      "title": "Shape seed"
+    },
+    {
+      "id": 105,
+      "type": "SetNode",
+      "pos": [
+        1504,
+        286
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "seed"
+      },
+      "widgets_values": [
+        "seed"
+      ],
+      "title": "Set seed"
+    },
+    {
+      "id": 106,
+      "type": "PrimitiveString",
+      "pos": [
+        1829,
+        95
+      ],
+      "size": [
+        282,
+        98
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "localized_name": "value",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "localized_name": "STRING",
+          "type": "STRING",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveString"
+      },
+      "widgets_values": [
+        "3d/3d-refine-direct3d-v3-mv"
+      ],
+      "title": "GLB filename prefix"
+    },
+    {
+      "id": 107,
+      "type": "SetNode",
+      "pos": [
+        2141,
+        121
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "SavePath"
+      },
+      "widgets_values": [
+        "SavePath"
+      ],
+      "title": "Set SavePath"
+    },
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        2577,
+        1347
+      ],
+      "size": [
+        280,
+        330
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            5
+          ]
+        },
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png"
+      ],
+      "title": "front"
+    },
+    {
+      "id": 108,
+      "type": "SetNode",
+      "pos": [
+        2933,
+        1407
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "front"
+      },
+      "widgets_values": [
+        "front"
+      ],
+      "title": "Set front"
+    },
+    {
+      "id": 109,
+      "type": "SetNode",
+      "pos": [
+        2933,
+        1487
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "front_alpha"
+      },
+      "widgets_values": [
+        "front_alpha"
+      ],
+      "title": "Set front_alpha"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        2577,
+        937
+      ],
+      "size": [
+        280,
+        330
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            7
+          ]
+        },
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png"
+      ],
+      "title": "back"
+    },
+    {
+      "id": 110,
+      "type": "SetNode",
+      "pos": [
+        2933,
+        997
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "back"
+      },
+      "widgets_values": [
+        "back"
+      ],
+      "title": "Set back"
+    },
+    {
+      "id": 111,
+      "type": "SetNode",
+      "pos": [
+        2933,
+        1077
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "back_alpha"
+      },
+      "widgets_values": [
+        "back_alpha"
+      ],
+      "title": "Set back_alpha"
+    },
+    {
+      "id": 3,
+      "type": "LoadImage",
+      "pos": [
+        2577,
+        527
+      ],
+      "size": [
+        280,
+        330
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            9
+          ]
+        },
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png"
+      ],
+      "title": "left"
+    },
+    {
+      "id": 112,
+      "type": "SetNode",
+      "pos": [
+        2933,
+        587
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "left"
+      },
+      "widgets_values": [
+        "left"
+      ],
+      "title": "Set left"
+    },
+    {
+      "id": 113,
+      "type": "SetNode",
+      "pos": [
+        2933,
+        667
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "left_alpha"
+      },
+      "widgets_values": [
+        "left_alpha"
+      ],
+      "title": "Set left_alpha"
+    },
+    {
+      "id": 4,
+      "type": "LoadImage",
+      "pos": [
+        2577,
+        117
+      ],
+      "size": [
+        280,
+        330
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            11
+          ]
+        },
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png"
+      ],
+      "title": "right"
+    },
+    {
+      "id": 114,
+      "type": "SetNode",
+      "pos": [
+        2933,
+        177
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "right"
+      },
+      "widgets_values": [
+        "right"
+      ],
+      "title": "Set right"
+    },
+    {
+      "id": 115,
+      "type": "SetNode",
+      "pos": [
+        2933,
+        257
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "right_alpha"
+      },
+      "widgets_values": [
+        "right_alpha"
+      ],
+      "title": "Set right_alpha"
+    },
+    {
+      "id": 116,
+      "type": "GetNode",
+      "pos": [
+        3709,
+        110
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 21,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            16,
+            23,
+            30,
+            37
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "RemoveBackground"
+      ],
+      "title": "Get RemoveBackground"
+    },
+    {
+      "id": 117,
+      "type": "GetNode",
+      "pos": [
+        3369,
+        110
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 22,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BACKGROUND_REMOVAL",
+          "type": "BACKGROUND_REMOVAL",
+          "links": [
+            14,
+            21,
+            28,
+            35
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "birefnet_background_removal"
+      ],
+      "title": "Get birefnet_background_removal"
+    },
+    {
+      "id": 118,
+      "type": "GetNode",
+      "pos": [
+        3369,
+        210
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 23,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "front_alpha"
+      ],
+      "title": "Get front_alpha"
+    },
+    {
+      "id": 119,
+      "type": "InvertMask",
+      "pos": [
+        3699,
+        200
+      ],
+      "size": [
+        260,
+        98
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "localized_name": "mask",
+          "type": "MASK",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "InvertMask"
+      },
+      "widgets_values": [],
+      "title": "Front · alpha"
+    },
+    {
+      "id": 120,
+      "type": "GetNode",
+      "pos": [
+        3369,
+        330
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 25,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "front"
+      ],
+      "title": "Get front"
+    },
+    {
+      "id": 121,
+      "type": "RemoveBackground",
+      "pos": [
+        3699,
+        320
+      ],
+      "size": [
+        260,
+        98
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "bg_removal_model",
+          "localized_name": "bg_removal_model",
+          "type": "BACKGROUND_REMOVAL",
+          "link": 14
+        },
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mask",
+          "localized_name": "mask",
+          "type": "MASK",
+          "links": [
+            18
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RemoveBackground"
+      },
+      "widgets_values": [],
+      "title": "Front · BiRefNet"
+    },
+    {
+      "id": 122,
+      "type": "ComfySwitchNode",
+      "pos": [
+        4019,
+        240
+      ],
+      "size": [
+        282,
+        119
+      ],
+      "flags": {},
+      "order": 27,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "link": 16,
+          "widget": {
+            "name": "switch"
+          }
+        },
+        {
+          "name": "on_false",
+          "localized_name": "on_false",
+          "type": "MASK",
+          "link": 17,
+          "shape": 7
+        },
+        {
+          "name": "on_true",
+          "localized_name": "on_true",
+          "type": "MASK",
+          "link": 18,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "localized_name": "output",
+          "type": "MASK",
+          "links": [
+            19
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        true
+      ],
+      "title": "Front · foreground mask"
+    },
+    {
+      "id": 123,
+      "type": "SetNode",
+      "pos": [
+        4349,
+        265
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 28,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "link": 19
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "front_foreground_mask"
+      },
+      "widgets_values": [
+        "front_foreground_mask"
+      ],
+      "title": "Set front_foreground_mask"
+    },
+    {
+      "id": 124,
+      "type": "GetNode",
+      "pos": [
+        3369,
+        565
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 29,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            20
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "right_alpha"
+      ],
+      "title": "Get right_alpha"
+    },
+    {
+      "id": 125,
+      "type": "InvertMask",
+      "pos": [
+        3699,
+        555
+      ],
+      "size": [
+        260,
+        98
+      ],
+      "flags": {},
+      "order": 30,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "localized_name": "mask",
+          "type": "MASK",
+          "link": 20
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            24
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "InvertMask"
+      },
+      "widgets_values": [],
+      "title": "Right · alpha"
+    },
+    {
+      "id": 126,
+      "type": "GetNode",
+      "pos": [
+        3369,
+        685
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 31,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            22
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "right"
+      ],
+      "title": "Get right"
+    },
+    {
+      "id": 127,
+      "type": "RemoveBackground",
+      "pos": [
+        3699,
+        675
+      ],
+      "size": [
+        260,
+        98
+      ],
+      "flags": {},
+      "order": 32,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "bg_removal_model",
+          "localized_name": "bg_removal_model",
+          "type": "BACKGROUND_REMOVAL",
+          "link": 21
+        },
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 22
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mask",
+          "localized_name": "mask",
+          "type": "MASK",
+          "links": [
+            25
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RemoveBackground"
+      },
+      "widgets_values": [],
+      "title": "Right · BiRefNet"
+    },
+    {
+      "id": 128,
+      "type": "ComfySwitchNode",
+      "pos": [
+        4019,
+        595
+      ],
+      "size": [
+        282,
+        119
+      ],
+      "flags": {},
+      "order": 33,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "link": 23,
+          "widget": {
+            "name": "switch"
+          }
+        },
+        {
+          "name": "on_false",
+          "localized_name": "on_false",
+          "type": "MASK",
+          "link": 24,
+          "shape": 7
+        },
+        {
+          "name": "on_true",
+          "localized_name": "on_true",
+          "type": "MASK",
+          "link": 25,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "localized_name": "output",
+          "type": "MASK",
+          "links": [
+            26
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        true
+      ],
+      "title": "Right · foreground mask"
+    },
+    {
+      "id": 129,
+      "type": "SetNode",
+      "pos": [
+        4349,
+        620
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 34,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "link": 26
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "right_foreground_mask"
+      },
+      "widgets_values": [
+        "right_foreground_mask"
+      ],
+      "title": "Set right_foreground_mask"
+    },
+    {
+      "id": 130,
+      "type": "GetNode",
+      "pos": [
+        3369,
+        920
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 35,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            27
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "left_alpha"
+      ],
+      "title": "Get left_alpha"
+    },
+    {
+      "id": 131,
+      "type": "InvertMask",
+      "pos": [
+        3699,
+        910
+      ],
+      "size": [
+        260,
+        98
+      ],
+      "flags": {},
+      "order": 36,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "localized_name": "mask",
+          "type": "MASK",
+          "link": 27
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            31
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "InvertMask"
+      },
+      "widgets_values": [],
+      "title": "Left · alpha"
+    },
+    {
+      "id": 132,
+      "type": "GetNode",
+      "pos": [
+        3369,
+        1040
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 37,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            29
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "left"
+      ],
+      "title": "Get left"
+    },
+    {
+      "id": 133,
+      "type": "RemoveBackground",
+      "pos": [
+        3699,
+        1030
+      ],
+      "size": [
+        260,
+        98
+      ],
+      "flags": {},
+      "order": 38,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "bg_removal_model",
+          "localized_name": "bg_removal_model",
+          "type": "BACKGROUND_REMOVAL",
+          "link": 28
+        },
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 29
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mask",
+          "localized_name": "mask",
+          "type": "MASK",
+          "links": [
+            32
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RemoveBackground"
+      },
+      "widgets_values": [],
+      "title": "Left · BiRefNet"
+    },
+    {
+      "id": 134,
+      "type": "ComfySwitchNode",
+      "pos": [
+        4019,
+        950
+      ],
+      "size": [
+        282,
+        119
+      ],
+      "flags": {},
+      "order": 39,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "link": 30,
+          "widget": {
+            "name": "switch"
+          }
+        },
+        {
+          "name": "on_false",
+          "localized_name": "on_false",
+          "type": "MASK",
+          "link": 31,
+          "shape": 7
+        },
+        {
+          "name": "on_true",
+          "localized_name": "on_true",
+          "type": "MASK",
+          "link": 32,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "localized_name": "output",
+          "type": "MASK",
+          "links": [
+            33
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        true
+      ],
+      "title": "Left · foreground mask"
+    },
+    {
+      "id": 135,
+      "type": "SetNode",
+      "pos": [
+        4349,
+        975
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 40,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "link": 33
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "left_foreground_mask"
+      },
+      "widgets_values": [
+        "left_foreground_mask"
+      ],
+      "title": "Set left_foreground_mask"
+    },
+    {
+      "id": 136,
+      "type": "GetNode",
+      "pos": [
+        3369,
+        1275
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 41,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            34
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "back_alpha"
+      ],
+      "title": "Get back_alpha"
+    },
+    {
+      "id": 137,
+      "type": "InvertMask",
+      "pos": [
+        3699,
+        1265
+      ],
+      "size": [
+        260,
+        98
+      ],
+      "flags": {},
+      "order": 42,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "localized_name": "mask",
+          "type": "MASK",
+          "link": 34
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            38
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "InvertMask"
+      },
+      "widgets_values": [],
+      "title": "Back · alpha"
+    },
+    {
+      "id": 138,
+      "type": "GetNode",
+      "pos": [
+        3369,
+        1395
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 43,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            36
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "back"
+      ],
+      "title": "Get back"
+    },
+    {
+      "id": 139,
+      "type": "RemoveBackground",
+      "pos": [
+        3699,
+        1385
+      ],
+      "size": [
+        260,
+        98
+      ],
+      "flags": {},
+      "order": 44,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "bg_removal_model",
+          "localized_name": "bg_removal_model",
+          "type": "BACKGROUND_REMOVAL",
+          "link": 35
+        },
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 36
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mask",
+          "localized_name": "mask",
+          "type": "MASK",
+          "links": [
+            39
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RemoveBackground"
+      },
+      "widgets_values": [],
+      "title": "Back · BiRefNet"
+    },
+    {
+      "id": 140,
+      "type": "ComfySwitchNode",
+      "pos": [
+        4019,
+        1305
+      ],
+      "size": [
+        282,
+        119
+      ],
+      "flags": {},
+      "order": 45,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "link": 37,
+          "widget": {
+            "name": "switch"
+          }
+        },
+        {
+          "name": "on_false",
+          "localized_name": "on_false",
+          "type": "MASK",
+          "link": 38,
+          "shape": 7
+        },
+        {
+          "name": "on_true",
+          "localized_name": "on_true",
+          "type": "MASK",
+          "link": 39,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "localized_name": "output",
+          "type": "MASK",
+          "links": [
+            40
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        true
+      ],
+      "title": "Back · foreground mask"
+    },
+    {
+      "id": 141,
+      "type": "SetNode",
+      "pos": [
+        4349,
+        1330
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 46,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "link": 40
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "back_foreground_mask"
+      },
+      "widgets_values": [
+        "back_foreground_mask"
+      ],
+      "title": "Set back_foreground_mask"
+    },
+    {
+      "id": 142,
+      "type": "GetNode",
+      "pos": [
+        3369,
+        1660
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 47,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "FILE_3D",
+          "type": "FILE_3D",
+          "links": [
+            41
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "MeshPath"
+      ],
+      "title": "Get MeshPath"
+    },
+    {
+      "id": 143,
+      "type": "Get3DComponents",
+      "pos": [
+        3699,
+        1645
+      ],
+      "size": [
+        282,
+        98
+      ],
+      "flags": {},
+      "order": 48,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model_3d",
+          "localized_name": "model_3d",
+          "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_STL,FILE_3D",
+          "link": 41
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "localized_name": "mesh",
+          "type": "MESH",
+          "links": [
+            42
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Get3DComponents"
+      },
+      "widgets_values": [],
+      "title": "Load mesh geometry"
+    },
+    {
+      "id": 144,
+      "type": "SetNode",
+      "pos": [
+        4029,
+        1660
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 49,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MESH",
+          "type": "MESH",
+          "link": 42
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MESH",
+          "type": "MESH",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "load_mesh_geometry"
+      },
+      "widgets_values": [
+        "load_mesh_geometry"
+      ],
+      "title": "Set load_mesh_geometry"
+    },
+    {
+      "id": 145,
+      "type": "LoadBackgroundRemovalModel",
+      "pos": [
+        72,
+        1966
+      ],
+      "size": [
+        360,
+        98
+      ],
+      "flags": {},
+      "order": 50,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "bg_removal_name",
+          "localized_name": "bg_removal_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "bg_removal_name"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "bg_model",
+          "localized_name": "bg_model",
+          "type": "BACKGROUND_REMOVAL",
+          "links": [
+            43
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadBackgroundRemovalModel"
+      },
+      "widgets_values": [
+        "birefnet.safetensors"
+      ],
+      "title": "BiRefNet · background removal"
+    },
+    {
+      "id": 146,
+      "type": "SetNode",
+      "pos": [
+        480,
+        1986
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 51,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "BACKGROUND_REMOVAL",
+          "type": "BACKGROUND_REMOVAL",
+          "link": 43
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BACKGROUND_REMOVAL",
+          "type": "BACKGROUND_REMOVAL",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "birefnet_background_removal"
+      },
+      "widgets_values": [
+        "birefnet_background_removal"
+      ],
+      "title": "Set birefnet_background_removal"
+    },
+    {
+      "id": 147,
+      "type": "CLIPVisionLoader",
+      "pos": [
+        72,
+        2106
+      ],
+      "size": [
+        360,
+        98
+      ],
+      "flags": {},
+      "order": 52,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip_name",
+          "localized_name": "clip_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "clip_name"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CLIP_VISION",
+          "localized_name": "CLIP_VISION",
+          "type": "CLIP_VISION",
+          "links": [
+            44
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPVisionLoader"
+      },
+      "widgets_values": [
+        "dino_v3_vit_h_bf16.safetensors"
+      ],
+      "title": "DINOv3 ViT-H/16+"
+    },
+    {
+      "id": 148,
+      "type": "SetNode",
+      "pos": [
+        480,
+        2126
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 53,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "CLIP_VISION",
+          "type": "CLIP_VISION",
+          "link": 44
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CLIP_VISION",
+          "type": "CLIP_VISION",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "d3_clip_vision"
+      },
+      "widgets_values": [
+        "d3_clip_vision"
+      ],
+      "title": "Set d3_clip_vision"
+    },
+    {
+      "id": 149,
+      "type": "UNETLoader",
+      "pos": [
+        72,
+        2246
+      ],
+      "size": [
+        380,
+        122
+      ],
+      "flags": {},
+      "order": 54,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "unet_name",
+          "localized_name": "unet_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "unet_name"
+          }
+        },
+        {
+          "name": "weight_dtype",
+          "localized_name": "weight_dtype",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "weight_dtype"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "localized_name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            45
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "direct3d_v3_1.1_512_int8_convrot.safetensors",
+        "default"
+      ],
+      "title": "Direct3D-V3 1.1 · 512"
+    },
+    {
+      "id": 150,
+      "type": "SetNode",
+      "pos": [
+        480,
+        2271
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 55,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "link": 45
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "d3_model_512"
+      },
+      "widgets_values": [
+        "d3_model_512"
+      ],
+      "title": "Set d3_model_512"
+    },
+    {
+      "id": 151,
+      "type": "UNETLoader",
+      "pos": [
+        72,
+        2411
+      ],
+      "size": [
+        380,
+        122
+      ],
+      "flags": {},
+      "order": 56,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "unet_name",
+          "localized_name": "unet_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "unet_name"
+          }
+        },
+        {
+          "name": "weight_dtype",
+          "localized_name": "weight_dtype",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "weight_dtype"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "localized_name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            46
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "direct3d_v3_1.1_1024_int8_convrot.safetensors",
+        "default"
+      ],
+      "title": "Direct3D-V3 1.1 · 1024"
+    },
+    {
+      "id": 152,
+      "type": "SetNode",
+      "pos": [
+        480,
+        2436
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 57,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "link": 46
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "d3_model_1024"
+      },
+      "widgets_values": [
+        "d3_model_1024"
+      ],
+      "title": "Set d3_model_1024"
+    },
+    {
+      "id": 153,
+      "type": "UNETLoader",
+      "pos": [
+        72,
+        2576
+      ],
+      "size": [
+        380,
+        122
+      ],
+      "flags": {},
+      "order": 58,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "unet_name",
+          "localized_name": "unet_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "unet_name"
+          }
+        },
+        {
+          "name": "weight_dtype",
+          "localized_name": "weight_dtype",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "weight_dtype"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "localized_name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            47
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "direct3d_v3_1.1_1536_int8_convrot.safetensors",
+        "default"
+      ],
+      "title": "Direct3D-V3 1.1 · 1536"
+    },
+    {
+      "id": 154,
+      "type": "SetNode",
+      "pos": [
+        480,
+        2601
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 59,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "link": 47
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "d3_model_1536"
+      },
+      "widgets_values": [
+        "d3_model_1536"
+      ],
+      "title": "Set d3_model_1536"
+    },
+    {
+      "id": 155,
+      "type": "GetNode",
+      "pos": [
+        900,
+        1966
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 60,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP_VISION",
+          "type": "CLIP_VISION",
+          "links": [
+            48
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "d3_clip_vision"
+      ],
+      "title": "Get d3_clip_vision"
+    },
+    {
+      "id": 156,
+      "type": "GetNode",
+      "pos": [
+        900,
+        2056
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 61,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MESH",
+          "type": "MESH",
+          "links": [
+            49
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "load_mesh_geometry"
+      ],
+      "title": "Get load_mesh_geometry"
+    },
+    {
+      "id": 157,
+      "type": "GetNode",
+      "pos": [
+        900,
+        2146
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 62,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            50
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "front"
+      ],
+      "title": "Get front"
+    },
+    {
+      "id": 158,
+      "type": "GetNode",
+      "pos": [
+        900,
+        2236
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 63,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            51
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "front_foreground_mask"
+      ],
+      "title": "Get front_foreground_mask"
+    },
+    {
+      "id": 159,
+      "type": "Direct3DV3Conditioning",
+      "pos": [
+        1180,
+        2006
+      ],
+      "size": [
+        310,
+        340
+      ],
+      "flags": {},
+      "order": 64,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip_vision",
+          "localized_name": "clip_vision",
+          "type": "CLIP_VISION",
+          "link": 48
+        },
+        {
+          "name": "resolution",
+          "localized_name": "resolution",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "resolution"
+          }
+        },
+        {
+          "name": "mesh",
+          "localized_name": "mesh",
+          "type": "MESH",
+          "link": 49
+        },
+        {
+          "name": "front_image",
+          "localized_name": "front_image",
+          "type": "IMAGE",
+          "link": 50
+        },
+        {
+          "name": "front_mask",
+          "localized_name": "front_mask",
+          "type": "MASK",
+          "link": 51,
+          "shape": 7
+        },
+        {
+          "name": "left_image",
+          "localized_name": "left_image",
+          "type": "IMAGE",
+          "link": 52,
+          "shape": 7
+        },
+        {
+          "name": "left_mask",
+          "localized_name": "left_mask",
+          "type": "MASK",
+          "link": 53,
+          "shape": 7
+        },
+        {
+          "name": "back_image",
+          "localized_name": "back_image",
+          "type": "IMAGE",
+          "link": 54,
+          "shape": 7
+        },
+        {
+          "name": "back_mask",
+          "localized_name": "back_mask",
+          "type": "MASK",
+          "link": 55,
+          "shape": 7
+        },
+        {
+          "name": "right_image",
+          "localized_name": "right_image",
+          "type": "IMAGE",
+          "link": 56,
+          "shape": 7
+        },
+        {
+          "name": "right_mask",
+          "localized_name": "right_mask",
+          "type": "MASK",
+          "link": 57,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "localized_name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            59,
+            63
+          ]
+        },
+        {
+          "name": "negative",
+          "localized_name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            60
+          ]
+        },
+        {
+          "name": "LATENT",
+          "localized_name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            61
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Direct3DV3Conditioning"
+      },
+      "widgets_values": [
+        "512"
+      ],
+      "title": "Direct3D-V3 Conditioning (512)"
+    },
+    {
+      "id": 160,
+      "type": "GetNode",
+      "pos": [
+        900,
+        2326
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 65,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            52
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "left"
+      ],
+      "title": "Get left"
+    },
+    {
+      "id": 161,
+      "type": "GetNode",
+      "pos": [
+        900,
+        2416
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 66,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            53
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "left_foreground_mask"
+      ],
+      "title": "Get left_foreground_mask"
+    },
+    {
+      "id": 162,
+      "type": "GetNode",
+      "pos": [
+        900,
+        2506
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 67,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            54
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "back"
+      ],
+      "title": "Get back"
+    },
+    {
+      "id": 163,
+      "type": "GetNode",
+      "pos": [
+        900,
+        2596
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 68,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            55
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "back_foreground_mask"
+      ],
+      "title": "Get back_foreground_mask"
+    },
+    {
+      "id": 164,
+      "type": "GetNode",
+      "pos": [
+        900,
+        2686
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 69,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            56
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "right"
+      ],
+      "title": "Get right"
+    },
+    {
+      "id": 165,
+      "type": "GetNode",
+      "pos": [
+        900,
+        2776
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 70,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            57
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "right_foreground_mask"
+      ],
+      "title": "Get right_foreground_mask"
+    },
+    {
+      "id": 166,
+      "type": "GetNode",
+      "pos": [
+        1180,
+        2416
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 71,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            62,
+            69,
+            76
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "seed"
+      ],
+      "title": "Get seed"
+    },
+    {
+      "id": 167,
+      "type": "GetNode",
+      "pos": [
+        1540,
+        1966
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 72,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            58
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "d3_model_512"
+      ],
+      "title": "Get d3_model_512"
+    },
+    {
+      "id": 168,
+      "type": "KSampler",
+      "pos": [
+        1540,
+        2066
+      ],
+      "size": [
+        300,
+        308
+      ],
+      "flags": {},
+      "order": 73,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "localized_name": "model",
+          "type": "MODEL",
+          "link": 58
+        },
+        {
+          "name": "positive",
+          "localized_name": "positive",
+          "type": "CONDITIONING",
+          "link": 59
+        },
+        {
+          "name": "negative",
+          "localized_name": "negative",
+          "type": "CONDITIONING",
+          "link": 60
+        },
+        {
+          "name": "latent_image",
+          "localized_name": "latent_image",
+          "type": "LATENT",
+          "link": 61
+        },
+        {
+          "name": "seed",
+          "localized_name": "seed",
+          "type": "INT",
+          "link": 62,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "steps",
+          "localized_name": "steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "steps"
+          }
+        },
+        {
+          "name": "cfg",
+          "localized_name": "cfg",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "cfg"
+          }
+        },
+        {
+          "name": "sampler_name",
+          "localized_name": "sampler_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "sampler_name"
+          }
+        },
+        {
+          "name": "scheduler",
+          "localized_name": "scheduler",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "scheduler"
+          }
+        },
+        {
+          "name": "denoise",
+          "localized_name": "denoise",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "denoise"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "localized_name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            64
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        42,
+        "fixed",
+        12,
+        4.0,
+        "euler",
+        "simple",
+        1.0
+      ],
+      "title": "KSampler (512)"
+    },
+    {
+      "id": 169,
+      "type": "Direct3DV3UpsampleStage",
+      "pos": [
+        1900,
+        1966
+      ],
+      "size": [
+        290,
+        150
+      ],
+      "flags": {},
+      "order": 74,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "localized_name": "positive",
+          "type": "CONDITIONING",
+          "link": 63
+        },
+        {
+          "name": "samples",
+          "localized_name": "samples",
+          "type": "LATENT",
+          "link": 64
+        },
+        {
+          "name": "resolution",
+          "localized_name": "resolution",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "resolution"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "localized_name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            66,
+            70
+          ]
+        },
+        {
+          "name": "negative",
+          "localized_name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            67
+          ]
+        },
+        {
+          "name": "LATENT",
+          "localized_name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            68
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Direct3DV3UpsampleStage"
+      },
+      "widgets_values": [
+        "1024"
+      ],
+      "title": "Direct3D-V3 Upsample (1024)"
+    },
+    {
+      "id": 170,
+      "type": "GetNode",
+      "pos": [
+        1900,
+        2166
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 75,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            65
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "d3_model_1024"
+      ],
+      "title": "Get d3_model_1024"
+    },
+    {
+      "id": 171,
+      "type": "KSampler",
+      "pos": [
+        1900,
+        2266
+      ],
+      "size": [
+        300,
+        308
+      ],
+      "flags": {},
+      "order": 76,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "localized_name": "model",
+          "type": "MODEL",
+          "link": 65
+        },
+        {
+          "name": "positive",
+          "localized_name": "positive",
+          "type": "CONDITIONING",
+          "link": 66
+        },
+        {
+          "name": "negative",
+          "localized_name": "negative",
+          "type": "CONDITIONING",
+          "link": 67
+        },
+        {
+          "name": "latent_image",
+          "localized_name": "latent_image",
+          "type": "LATENT",
+          "link": 68
+        },
+        {
+          "name": "seed",
+          "localized_name": "seed",
+          "type": "INT",
+          "link": 69,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "steps",
+          "localized_name": "steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "steps"
+          }
+        },
+        {
+          "name": "cfg",
+          "localized_name": "cfg",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "cfg"
+          }
+        },
+        {
+          "name": "sampler_name",
+          "localized_name": "sampler_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "sampler_name"
+          }
+        },
+        {
+          "name": "scheduler",
+          "localized_name": "scheduler",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "scheduler"
+          }
+        },
+        {
+          "name": "denoise",
+          "localized_name": "denoise",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "denoise"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "localized_name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            71
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        42,
+        "fixed",
+        12,
+        4.0,
+        "euler",
+        "simple",
+        1.0
+      ],
+      "title": "KSampler (1024)"
+    },
+    {
+      "id": 172,
+      "type": "Direct3DV3UpsampleStage",
+      "pos": [
+        2270,
+        1966
+      ],
+      "size": [
+        290,
+        150
+      ],
+      "flags": {},
+      "order": 77,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "localized_name": "positive",
+          "type": "CONDITIONING",
+          "link": 70
+        },
+        {
+          "name": "samples",
+          "localized_name": "samples",
+          "type": "LATENT",
+          "link": 71
+        },
+        {
+          "name": "resolution",
+          "localized_name": "resolution",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "resolution"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "localized_name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            73
+          ]
+        },
+        {
+          "name": "negative",
+          "localized_name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            74
+          ]
+        },
+        {
+          "name": "LATENT",
+          "localized_name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            75
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Direct3DV3UpsampleStage"
+      },
+      "widgets_values": [
+        "1536"
+      ],
+      "title": "Direct3D-V3 Upsample (1536)"
+    },
+    {
+      "id": 173,
+      "type": "GetNode",
+      "pos": [
+        2270,
+        2166
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 78,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            72
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "d3_model_1536"
+      ],
+      "title": "Get d3_model_1536"
+    },
+    {
+      "id": 174,
+      "type": "KSampler",
+      "pos": [
+        2270,
+        2266
+      ],
+      "size": [
+        300,
+        308
+      ],
+      "flags": {},
+      "order": 79,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "localized_name": "model",
+          "type": "MODEL",
+          "link": 72
+        },
+        {
+          "name": "positive",
+          "localized_name": "positive",
+          "type": "CONDITIONING",
+          "link": 73
+        },
+        {
+          "name": "negative",
+          "localized_name": "negative",
+          "type": "CONDITIONING",
+          "link": 74
+        },
+        {
+          "name": "latent_image",
+          "localized_name": "latent_image",
+          "type": "LATENT",
+          "link": 75
+        },
+        {
+          "name": "seed",
+          "localized_name": "seed",
+          "type": "INT",
+          "link": 76,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "steps",
+          "localized_name": "steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "steps"
+          }
+        },
+        {
+          "name": "cfg",
+          "localized_name": "cfg",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "cfg"
+          }
+        },
+        {
+          "name": "sampler_name",
+          "localized_name": "sampler_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "sampler_name"
+          }
+        },
+        {
+          "name": "scheduler",
+          "localized_name": "scheduler",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "scheduler"
+          }
+        },
+        {
+          "name": "denoise",
+          "localized_name": "denoise",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "denoise"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "localized_name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            77
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        42,
+        "fixed",
+        10,
+        4.0,
+        "euler",
+        "simple",
+        1.0
+      ],
+      "title": "KSampler (1536)"
+    },
+    {
+      "id": 175,
+      "type": "Direct3DV3Decode",
+      "pos": [
+        2630,
+        2266
+      ],
+      "size": [
+        260,
+        98
+      ],
+      "flags": {},
+      "order": 80,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "localized_name": "samples",
+          "type": "LATENT",
+          "link": 77
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "localized_name": "mesh",
+          "type": "MESH",
+          "links": [
+            78
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Direct3DV3Decode"
+      },
+      "widgets_values": [],
+      "title": "Direct3D-V3 Decode"
+    },
+    {
+      "id": 176,
+      "type": "SetNode",
+      "pos": [
+        2630,
+        2406
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 81,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MESH",
+          "type": "MESH",
+          "link": 78
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MESH",
+          "type": "MESH",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "direct3d_v3_four_views"
+      },
+      "widgets_values": [
+        "direct3d_v3_four_views"
+      ],
+      "title": "Set direct3d_v3_four_views"
+    },
+    {
+      "id": 177,
+      "type": "GetNode",
+      "pos": [
+        3120,
+        2026
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 82,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MESH",
+          "type": "MESH",
+          "links": [
+            79
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "direct3d_v3_four_views"
+      ],
+      "title": "Get direct3d_v3_four_views"
+    },
+    {
+      "id": 178,
+      "type": "MeshToFile3D",
+      "pos": [
+        3400,
+        2011
+      ],
+      "size": [
+        282,
+        98
+      ],
+      "flags": {},
+      "order": 83,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "localized_name": "mesh",
+          "type": "MESH",
+          "link": 79
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "localized_name": "model_3d",
+          "type": "FILE_3D_GLB",
+          "links": [
+            80
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MeshToFile3D"
+      },
+      "widgets_values": [],
+      "title": "Mesh → GLB"
+    },
+    {
+      "id": 179,
+      "type": "GetNode",
+      "pos": [
+        3400,
+        2166
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 84,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            81
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "SavePath"
+      ],
+      "title": "Get SavePath"
+    },
+    {
+      "id": 23,
+      "type": "Save3DAdvanced",
+      "pos": [
+        3760,
+        1966
+      ],
+      "size": [
+        430,
+        480
+      ],
+      "flags": {},
+      "order": 85,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model_3d",
+          "localized_name": "model_3d",
+          "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_FBX,FILE_3D_OBJ,FILE_3D_STL,FILE_3D_USDZ,FILE_3D",
+          "link": 80
+        },
+        {
+          "name": "filename_prefix",
+          "localized_name": "filename_prefix",
+          "type": "STRING",
+          "link": 81,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        },
+        {
+          "name": "viewport_state",
+          "localized_name": "viewport_state",
+          "type": "LOAD_3D",
+          "link": null,
+          "widget": {
+            "name": "viewport_state"
+          }
+        },
+        {
+          "name": "width",
+          "localized_name": "width",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "localized_name": "height",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "height"
+          }
+        },
+        {
+          "name": "model_3d_info",
+          "localized_name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "camera_info",
+          "localized_name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "localized_name": "model_3d",
+          "type": "FILE_3D",
+          "links": []
+        },
+        {
+          "name": "model_3d_info",
+          "localized_name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "links": []
+        },
+        {
+          "name": "camera_info",
+          "localized_name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": []
+        },
+        {
+          "name": "width",
+          "localized_name": "width",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "name": "height",
+          "localized_name": "height",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Save3DAdvanced"
+      },
+      "widgets_values": [
+        "3d/3d-refine-direct3d-v3-mv",
+        "",
+        1024,
+        1024
+      ],
+      "title": "Save and preview GLB"
+    }
+  ],
+  "links": [
+    [
+      1,
+      5,
+      0,
+      101,
+      0,
+      "FILE_3D"
+    ],
+    [
+      2,
+      102,
+      0,
+      103,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      3,
+      104,
+      0,
+      105,
+      0,
+      "INT"
+    ],
+    [
+      4,
+      106,
+      0,
+      107,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      1,
+      0,
+      108,
+      0,
+      "IMAGE"
+    ],
+    [
+      6,
+      1,
+      1,
+      109,
+      0,
+      "MASK"
+    ],
+    [
+      7,
+      2,
+      0,
+      110,
+      0,
+      "IMAGE"
+    ],
+    [
+      8,
+      2,
+      1,
+      111,
+      0,
+      "MASK"
+    ],
+    [
+      9,
+      3,
+      0,
+      112,
+      0,
+      "IMAGE"
+    ],
+    [
+      10,
+      3,
+      1,
+      113,
+      0,
+      "MASK"
+    ],
+    [
+      11,
+      4,
+      0,
+      114,
+      0,
+      "IMAGE"
+    ],
+    [
+      12,
+      4,
+      1,
+      115,
+      0,
+      "MASK"
+    ],
+    [
+      13,
+      118,
+      0,
+      119,
+      0,
+      "MASK"
+    ],
+    [
+      14,
+      117,
+      0,
+      121,
+      0,
+      "BACKGROUND_REMOVAL"
+    ],
+    [
+      15,
+      120,
+      0,
+      121,
+      1,
+      "IMAGE"
+    ],
+    [
+      16,
+      116,
+      0,
+      122,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      17,
+      119,
+      0,
+      122,
+      1,
+      "MASK"
+    ],
+    [
+      18,
+      121,
+      0,
+      122,
+      2,
+      "MASK"
+    ],
+    [
+      19,
+      122,
+      0,
+      123,
+      0,
+      "MASK"
+    ],
+    [
+      20,
+      124,
+      0,
+      125,
+      0,
+      "MASK"
+    ],
+    [
+      21,
+      117,
+      0,
+      127,
+      0,
+      "BACKGROUND_REMOVAL"
+    ],
+    [
+      22,
+      126,
+      0,
+      127,
+      1,
+      "IMAGE"
+    ],
+    [
+      23,
+      116,
+      0,
+      128,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      24,
+      125,
+      0,
+      128,
+      1,
+      "MASK"
+    ],
+    [
+      25,
+      127,
+      0,
+      128,
+      2,
+      "MASK"
+    ],
+    [
+      26,
+      128,
+      0,
+      129,
+      0,
+      "MASK"
+    ],
+    [
+      27,
+      130,
+      0,
+      131,
+      0,
+      "MASK"
+    ],
+    [
+      28,
+      117,
+      0,
+      133,
+      0,
+      "BACKGROUND_REMOVAL"
+    ],
+    [
+      29,
+      132,
+      0,
+      133,
+      1,
+      "IMAGE"
+    ],
+    [
+      30,
+      116,
+      0,
+      134,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      31,
+      131,
+      0,
+      134,
+      1,
+      "MASK"
+    ],
+    [
+      32,
+      133,
+      0,
+      134,
+      2,
+      "MASK"
+    ],
+    [
+      33,
+      134,
+      0,
+      135,
+      0,
+      "MASK"
+    ],
+    [
+      34,
+      136,
+      0,
+      137,
+      0,
+      "MASK"
+    ],
+    [
+      35,
+      117,
+      0,
+      139,
+      0,
+      "BACKGROUND_REMOVAL"
+    ],
+    [
+      36,
+      138,
+      0,
+      139,
+      1,
+      "IMAGE"
+    ],
+    [
+      37,
+      116,
+      0,
+      140,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      38,
+      137,
+      0,
+      140,
+      1,
+      "MASK"
+    ],
+    [
+      39,
+      139,
+      0,
+      140,
+      2,
+      "MASK"
+    ],
+    [
+      40,
+      140,
+      0,
+      141,
+      0,
+      "MASK"
+    ],
+    [
+      41,
+      142,
+      0,
+      143,
+      0,
+      "FILE_3D"
+    ],
+    [
+      42,
+      143,
+      0,
+      144,
+      0,
+      "MESH"
+    ],
+    [
+      43,
+      145,
+      0,
+      146,
+      0,
+      "BACKGROUND_REMOVAL"
+    ],
+    [
+      44,
+      147,
+      0,
+      148,
+      0,
+      "CLIP_VISION"
+    ],
+    [
+      45,
+      149,
+      0,
+      150,
+      0,
+      "MODEL"
+    ],
+    [
+      46,
+      151,
+      0,
+      152,
+      0,
+      "MODEL"
+    ],
+    [
+      47,
+      153,
+      0,
+      154,
+      0,
+      "MODEL"
+    ],
+    [
+      48,
+      155,
+      0,
+      159,
+      0,
+      "CLIP_VISION"
+    ],
+    [
+      49,
+      156,
+      0,
+      159,
+      2,
+      "MESH"
+    ],
+    [
+      50,
+      157,
+      0,
+      159,
+      3,
+      "IMAGE"
+    ],
+    [
+      51,
+      158,
+      0,
+      159,
+      4,
+      "MASK"
+    ],
+    [
+      52,
+      160,
+      0,
+      159,
+      5,
+      "IMAGE"
+    ],
+    [
+      53,
+      161,
+      0,
+      159,
+      6,
+      "MASK"
+    ],
+    [
+      54,
+      162,
+      0,
+      159,
+      7,
+      "IMAGE"
+    ],
+    [
+      55,
+      163,
+      0,
+      159,
+      8,
+      "MASK"
+    ],
+    [
+      56,
+      164,
+      0,
+      159,
+      9,
+      "IMAGE"
+    ],
+    [
+      57,
+      165,
+      0,
+      159,
+      10,
+      "MASK"
+    ],
+    [
+      58,
+      167,
+      0,
+      168,
+      0,
+      "MODEL"
+    ],
+    [
+      59,
+      159,
+      0,
+      168,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      60,
+      159,
+      1,
+      168,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      61,
+      159,
+      2,
+      168,
+      3,
+      "LATENT"
+    ],
+    [
+      62,
+      166,
+      0,
+      168,
+      4,
+      "INT"
+    ],
+    [
+      63,
+      159,
+      0,
+      169,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      64,
+      168,
+      0,
+      169,
+      1,
+      "LATENT"
+    ],
+    [
+      65,
+      170,
+      0,
+      171,
+      0,
+      "MODEL"
+    ],
+    [
+      66,
+      169,
+      0,
+      171,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      67,
+      169,
+      1,
+      171,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      68,
+      169,
+      2,
+      171,
+      3,
+      "LATENT"
+    ],
+    [
+      69,
+      166,
+      0,
+      171,
+      4,
+      "INT"
+    ],
+    [
+      70,
+      169,
+      0,
+      172,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      71,
+      171,
+      0,
+      172,
+      1,
+      "LATENT"
+    ],
+    [
+      72,
+      173,
+      0,
+      174,
+      0,
+      "MODEL"
+    ],
+    [
+      73,
+      172,
+      0,
+      174,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      74,
+      172,
+      1,
+      174,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      75,
+      172,
+      2,
+      174,
+      3,
+      "LATENT"
+    ],
+    [
+      76,
+      166,
+      0,
+      174,
+      4,
+      "INT"
+    ],
+    [
+      77,
+      174,
+      0,
+      175,
+      0,
+      "LATENT"
+    ],
+    [
+      78,
+      175,
+      0,
+      176,
+      0,
+      "MESH"
+    ],
+    [
+      79,
+      177,
+      0,
+      178,
+      0,
+      "MESH"
+    ],
+    [
+      80,
+      178,
+      0,
+      23,
+      0,
+      "FILE_3D_GLB"
+    ],
+    [
+      81,
+      179,
+      0,
+      23,
+      1,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "01 · Inputs",
+      "bounding": [
+        32,
+        32,
+        2413,
+        640
+      ],
+      "color": "#3f789e",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "02 · Reference images",
+      "bounding": [
+        2537,
+        32,
+        700,
+        1700
+      ],
+      "color": "#3f789e",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "03 · Image preparation",
+      "bounding": [
+        3329,
+        32,
+        1420,
+        1780
+      ],
+      "color": "#b58b2a",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "04 · Models",
+      "bounding": [
+        32,
+        1886,
+        760,
+        860
+      ],
+      "color": "#8AA",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "06 · Sampling / shape",
+      "bounding": [
+        860,
+        1886,
+        2140,
+        1140
+      ],
+      "color": "#8A5CF6",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "07 · Output",
+      "bounding": [
+        3080,
+        1886,
+        1208,
+        620
+      ],
+      "color": "#8AA",
+      "font_size": 26,
+      "flags": {}
+    }
+  ],
+  "extra": {
+    "ds": {
+      "scale": 0.34,
+      "offset": [
+        220,
+        260
+      ]
+    }
+  },
+  "id": "647cc8eb-cc6a-5917-ae50-45ab694e44ae",
+  "revision": 0,
+  "last_node_id": 179,
+  "last_link_id": 81
+}

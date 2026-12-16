@@ -26,6 +26,7 @@ from total_body.contracts import (
     validate_verified_head_bundle,
 )
 from total_body.ue59_verify_body import _inspect_character_glb_skin_material
+from total_core.paths import resolve_clash_check_py, to_repo_relative_posix
 from total_core.sockets import (
     _require_strict_int,
     canonical_frame_dict,
@@ -33,7 +34,7 @@ from total_core.sockets import (
     resolve_neck_socket_from_manifest,
 )
 
-CLASH_CHECK_PY = Path(r"C:\Users\klklp\.pi\agent\skills\game-asset-pipeline\3d-pipeline\scripts\clash_check.py")
+CLASH_CHECK_PY = resolve_clash_check_py()
 
 
 def validate_character_clash_report(
@@ -1036,8 +1037,8 @@ out_json.write_text(json.dumps(rep, indent=2), encoding="utf-8")
         "hair_licenses": head_lic_info["hair_licenses"],
         "head_licenses": head_lic_info["all_licenses"],
         "hair_mode": hair_mode,
-        "body_source": str(body_dir),
-        "head_source": str(head_dir),
+        "body_source": to_repo_relative_posix(body_dir),
+        "head_source": to_repo_relative_posix(head_dir),
         "parts": asm_rep["parts"],
         "neck_vertex_count": asm_rep["neck_vertex_count"],
         "canonical_frame": canonical_frame_dict(

@@ -1,0 +1,51 @@
+{
+  "id": "29733684-5a44-4a85-a83e-89aa790765ea",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 1, "type": "LoadImage", "title": "Character portrait", "pos": [0, 0], "size": [320, 386], "flags": {}, "order": 0, "mode": 0,
+      "inputs": [],
+      "outputs": [{"name": "IMAGE", "type": "IMAGE", "links": [1]}, {"name": "MASK", "type": "MASK", "links": null}],
+      "properties": {"Node name for S&R": "LoadImage", "cnr_id": "comfy-core"},
+      "widgets_values": ["", "image"]
+    },
+    {
+      "id": 2, "type": "HairDeckModelLoader", "pos": [0, 460], "size": [320, 198], "flags": {}, "order": 1, "mode": 0,
+      "inputs": [],
+      "outputs": [{"name": "model", "type": "HAIRDECK_MODEL", "links": [2]}],
+      "properties": {"Node name for S&R": "HairDeckModelLoader", "aux_id": "visualbruno/ComfyUI-HairDeck"},
+      "widgets_values": ["on", true, false, "", "huggingface", true]
+    },
+    {
+      "id": 3, "type": "HairDeckGenerate", "pos": [404, 150], "size": [344, 305], "flags": {}, "order": 2, "mode": 0,
+      "inputs": [{"name": "model", "type": "HAIRDECK_MODEL", "link": 2}, {"name": "image", "type": "IMAGE", "link": 1}, {"name": "mask", "type": "MASK", "link": null}],
+      "outputs": [
+        {"name": "hair", "type": "HAIRDECK_HAIR", "links": [3, 4]}, {"name": "mesh", "type": "TRIMESH", "links": null},
+        {"name": "preprocess", "type": "IMAGE", "links": null}, {"name": "model_input", "type": "IMAGE", "links": null}, {"name": "info", "type": "STRING", "links": null}
+      ],
+      "properties": {"Node name for S&R": "HairDeckGenerate", "aux_id": "visualbruno/ComfyUI-HairDeck"},
+      "widgets_values": [0, "fixed", 50, 2.0, true, "hairdeck/generation", false, true]
+    },
+    {
+      "id": 4, "type": "HairDeckSaveGLB", "pos": [838, 0], "size": [354, 308], "flags": {}, "order": 3, "mode": 0,
+      "inputs": [{"name": "hair", "type": "HAIRDECK_HAIR", "link": 3}],
+      "outputs": [{"name": "model_3d", "type": "FILE_3D_GLB", "links": null}, {"name": "glb_path", "type": "STRING", "links": null}],
+      "properties": {"Node name for S&R": "HairDeckSaveGLB", "aux_id": "visualbruno/ComfyUI-HairDeck"},
+      "widgets_values": [false, false, "hairdeck/hair_cards"]
+    },
+    {
+      "id": 5, "type": "HairDeckRiggedGLB", "pos": [838, 380], "size": [354, 308], "flags": {}, "order": 4, "mode": 0,
+      "inputs": [{"name": "hair", "type": "HAIRDECK_HAIR", "link": 4}, {"name": "avatar", "type": "HAIRDECK_AVATAR", "link": null}],
+      "outputs": [{"name": "model_3d", "type": "FILE_3D_GLB", "links": null}, {"name": "glb_path", "type": "STRING", "links": null}, {"name": "info", "type": "STRING", "links": null}],
+      "properties": {"Node name for S&R": "HairDeckRiggedGLB", "aux_id": "visualbruno/ComfyUI-HairDeck"},
+      "widgets_values": ["hairdeck/hair_rigged", "executable", ""]
+    }
+  ],
+  "links": [[1, 1, 0, 3, 1, "IMAGE"], [2, 2, 0, 3, 0, "HAIRDECK_MODEL"], [3, 3, 0, 4, 0, "HAIRDECK_HAIR"], [4, 3, 0, 5, 0, "HAIRDECK_HAIR"]],
+  "groups": [],
+  "config": {},
+  "extra": {},
+  "version": 0.4
+}

@@ -1,0 +1,160 @@
+# Models used by the bundled workflows. install_models.ps1 downloads every active URL line.
+#
+#   [section]  starts a weight group. Section names are stable across workflow renames.
+#              Skip groups you do not use with: install_models.ps1 -Skip moss,qwen
+#              Clean non-active/commented/skipped files in -ModelsDir with: install_models.ps1 -Delete (-DryRun to preview)
+#   <url>  <path under the models folder>  [gated] [comfy]
+#              gated: needs HF_TOKEN; skipped without it.
+#              comfy: the node only looks under ComfyUI/models and ignores extra_model_paths.yaml.
+#                     With a separate -ModelsDir, its top folder is linked into ComfyUI/models.
+#   [windows|linux] keep <dir>
+#              Protects <ModelsDir>/<dir> from -Delete while this section is active (not -Skip'd).
+#   [windows|linux] link <comfy-relpath> -> <models-relpath>
+#              Links <ComfyUI>/<comfy-relpath> to <ModelsDir>/<models-relpath> (Junction on Windows, symlink on Linux).
+#   [windows|linux] installer <script-path> [args...]
+#              Runs a .py (ComfyUI Python) or .ps1 (pwsh) script with ($ModelsDir, $ComfyUI, ...args) on sync (not -DryRun).
+# A path listed in several sections is downloaded once.
+
+[p-h3]  image-edit-ph3
+https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors  diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors
+https://huggingface.co/PrunaAI/p-h3-image-comfy/resolve/main/text_encoders/p-h3-image_text_encoder_int8_convrot.safetensors  text_encoders/p-h3-image_text_encoder_int8_convrot.safetensors
+https://huggingface.co/PrunaAI/p-h3-image-comfy/resolve/main/text_encoders/p-h3-image_prompt_upsampler_w4a8.safetensors     text_encoders/p-h3-image_prompt_upsampler_w4a8.safetensors
+https://huggingface.co/PrunaAI/p-h3-image-comfy/resolve/main/vae/p-h3-image_vae_int8_convrot.safetensors                    vae/p-h3-image_vae_int8_convrot.safetensors
+https://huggingface.co/PrunaAI/p-h3-image-comfy/resolve/main/loras/p-h3-image_lora_bf16.safetensors                         loras/p-h3-image_lora_bf16.safetensors
+
+[moss]  text-to-image-moss — MossYume v0.2 BF16 (MOSS-Image-Base fine-tune)
+https://huggingface.co/duongve/MossYume/resolve/f9dfd829d24028cbe4586388c8a8fbb8e5dab284/diffusion_models/MossYume_v02.safetensors  diffusion_models/moss/MossYume_v02.safetensors
+# qwen3.5_9b_bf16 is shared with [moss-snapref]; flux2-vae is shared with [pixel-art] and [basic-texture].
+https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors  text_encoders/qwen/qwen3.5_9b_bf16.safetensors
+https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors       vae/flux2-vae.safetensors
+
+[moss-snapref]  ref-to-image-moss-snapref (MOSS-Image Base, not MossYume/SFT)
+https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/diffusion_models/moss_image_base_bf16.safetensors  diffusion_models/moss/moss_image_base_bf16.safetensors
+https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors  text_encoders/qwen/qwen3.5_9b_bf16.safetensors
+https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/vae/flux2-vae_small.safetensors  vae/flux2-vae_small.safetensors
+https://huggingface.co/0ppxnhximxr/SnapRef-Moss-PRE1/resolve/main/snapref_moss_v1_pre1.safetensors  snapref_moss/snapref_moss_v1_pre1.safetensors  comfy
+
+[pixel-art]  pixel-art-moss — MOSS SFT + pixel-art LoRA (+ 8-step DMD LoRA when turbo=true)
+https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/diffusion_models/moss_image_sft_bf16.safetensors  diffusion_models/moss/moss_image_sft_bf16.safetensors
+https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors    text_encoders/qwen/qwen3.5_9b_w4a8_gptq.safetensors
+https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors              vae/flux2-vae.safetensors
+https://huggingface.co/lodestones/MOSS-Image-SFT-8-steps-dmd/resolve/main/lora.safetensors                 loras/moss/moss_sft_8step_dmd_lora.safetensors
+# Trigger "pxl8x", draws 8 output px per art px. HF mirror of civitai 3024672 (civitai downloads need a token)
+https://huggingface.co/ProbablyHumanAB/moss-pixelart-v.0.3/resolve/main/moss-pixelart-v.0.3.safetensors    loras/moss/moss-pixelart-v0.3.safetensors
+
+[qwen]  image-edit-qwen
+https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_bf16.safetensors                          diffusion_models/qwen/qwen_image_2.1_bf16.safetensors
+https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors                                 text_encoders/qwen/qwen3vl_8b_bf16.safetensors
+https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3.5_9b_qwen_image_2.1_pe_i2i.int8_convrot.safetensors   text_encoders/qwen/qwen3.5_9b_qwen_image_2.1_pe_i2i.int8_convrot.safetensors
+https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors                                   vae/qwen_image_2.1_vae_bf16.safetensors
+
+[krea2]  text-to-image-krea2 — choose anime or general with style
+https://huggingface.co/ricecake/Krea-2-Anime-tuned-Turbo/resolve/main/krea2_anime_tuned_turbo_int8_convrot.safetensors  diffusion_models/krea2/krea2_turbo_anime_int8_convrot.safetensors  gated
+https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_int8_convrot.safetensors              diffusion_models/krea2/krea2_turbo_int8_convrot.safetensors
+https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors                    text_encoders/qwen/qwen3vl_4b_fp8_scaled.safetensors
+https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors                                     vae/qwen_image_vae.safetensors
+
+[video]  video-gen-minimaxh3 — MiniMax H3 ref2va (pruned int8) + 4-step turbo LoRA
+https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors  diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors
+https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors    loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors
+https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors          text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors
+https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors                   vae/minimax_h3_video_vae_int8_convrot.safetensors
+https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors                           vae/minimax_h3_audio_vae_fp32.safetensors
+
+[video-postprocess]  video-postprocess — RIFE v4.26 frame interpolation + SeedVR2 3B int8 upscale
+https://huggingface.co/Comfy-Org/Frame-Interpolation/resolve/main/frame_interpolation/rife_v4.26.safetensors  frame_interpolation/rife_v4.26.safetensors
+https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_3b_int8_convrot.safetensors     diffusion_models/seedvr2_3b_int8_convrot.safetensors
+https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors                     vae/seedvr2_ema_vae_fp16.safetensors
+
+[lora-caption]  Qwen3-VL for LoRA auto-captioning (not used by the bundled workflows)
+https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors  text_encoders/qwen3vl_8b_int8_convrot.safetensors
+
+[basic-texture]  3d-texture-ultratex — UltraTex + FLUX.2 Klein Base 9B + BiRefNet
+https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors                       background_removal/birefnet.safetensors
+https://huggingface.co/black-forest-labs/FLUX.2-klein-base-9b-fp8/resolve/main/flux-2-klein-base-9b-fp8.safetensors  diffusion_models/FLUX/flux-2-klein-base-9b-fp8.safetensors  gated
+https://huggingface.co/Comfy-Org/flux2-klein-9B/resolve/main/split_files/text_encoders/qwen_3_8b_fp8mixed.safetensors  text_encoders/FLUX/qwen_3_8b_fp8mixed.safetensors
+https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors                        vae/flux2-vae.safetensors
+https://www.modelscope.ai/models/Yibo-Zhang/UltraTex/resolve/master/flux2/decoder.pt                                 ultratex/ultratex_flux2_decoder.pt
+https://www.modelscope.ai/models/Yibo-Zhang/UltraTex/resolve/master/flux2/lora/dit_lora.safetensors                  loras/ultratex_flux2.safetensors
+https://www.modelscope.ai/models/Yibo-Zhang/UltraTex/resolve/master/flux2_mr/lora/dit_lora.safetensors               loras/ultratex_flux2_mr.safetensors
+
+[highpoly]  3d-gen-pixal3d and 3d-gen-pixal3d-mv — Pixal3D + MoGe + DINOv3. 3d-gen-trellis2 selects its own TRELLIS.2 checkpoint.
+https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors              background_removal/birefnet.safetensors
+https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors  geometry_estimation/moge_2_vitl_normal_fp16.safetensors
+https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/clip_vision/dino_v3_L_naf_fp32.safetensors            clip_vision/dino_v3_L_naf_fp32.safetensors
+https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/diffusion_models/pixal3d_bf16.safetensors             diffusion_models/pixal3d_bf16.safetensors
+https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/diffusion_models/pixal3d_multiview_bf16.safetensors   diffusion_models/pixal3d_multiview_bf16.safetensors
+https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_shape_vae_bf16.safetensors              vae/trellis_2_shape_vae_bf16.safetensors
+https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_texture_vae_bf16.safetensors            vae/trellis_2_texture_vae_bf16.safetensors
+# DINOv3 for Generator=trellis2 (ComfyUI-Trellis2 reads ComfyUI/models/facebook directly, ignoring extra_model_paths.yaml)
+https://huggingface.co/visualbruno/dinov3-vitl16-pretrain-lvd1689m/resolve/main/config.json               facebook/dinov3-vitl16-pretrain-lvd1689m/config.json  comfy
+https://huggingface.co/visualbruno/dinov3-vitl16-pretrain-lvd1689m/resolve/main/model.safetensors         facebook/dinov3-vitl16-pretrain-lvd1689m/model.safetensors  comfy
+https://huggingface.co/visualbruno/dinov3-vitl16-pretrain-lvd1689m/resolve/main/preprocessor_config.json  facebook/dinov3-vitl16-pretrain-lvd1689m/preprocessor_config.json  comfy
+
+[vecshape]  3d-gen-vecshape — prequantized INT8 DiT + FP16 decoder + DINOv2-L + BiRefNet
+# VecShape reads VecShape_int8 and facebook/dinov2-large directly under ComfyUI/models (ignoring extra_model_paths.yaml).
+https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors  background_removal/birefnet.safetensors
+https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/config.json  VecShape_int8/config.json  comfy
+https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/model_index.json  VecShape_int8/model_index.json  comfy
+https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/quantization.json  VecShape_int8/quantization.json  comfy
+https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/LICENSE  VecShape_int8/LICENSE  comfy
+https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/dit/config.json  VecShape_int8/dit/config.json  comfy
+https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/dit/model.safetensors  VecShape_int8/dit/model.safetensors  comfy
+https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/vea/config.json  VecShape_int8/vea/config.json  comfy
+https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/vea/model.safetensors  VecShape_int8/vea/model.safetensors  comfy
+https://huggingface.co/facebook/dinov2-large/resolve/47b73eefe95e8d44ec3623f8890bd894b6ea2d6c/config.json               facebook/dinov2-large/config.json  comfy
+https://huggingface.co/facebook/dinov2-large/resolve/47b73eefe95e8d44ec3623f8890bd894b6ea2d6c/model.safetensors         facebook/dinov2-large/model.safetensors  comfy
+https://huggingface.co/facebook/dinov2-large/resolve/47b73eefe95e8d44ec3623f8890bd894b6ea2d6c/preprocessor_config.json  facebook/dinov2-large/preprocessor_config.json  comfy
+
+[direct3d-v3]  3d-refine-direct3d-v3 and 3d-refine-direct3d-v3-mv — ComfyUI built-in Direct3D-V3 1.1 INT8 cascade (512/1024/1536) + DINOv3 ViT-H/16+ + BiRefNet
+https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors                                 background_removal/birefnet.safetensors
+https://huggingface.co/Comfy-Org/Direct3D-v3/resolve/main/clip_vision/dino_v3_vit_h_bf16.safetensors                           clip_vision/dino_v3_vit_h_bf16.safetensors
+https://huggingface.co/Comfy-Org/Direct3D-v3/resolve/main/diffusion_models/direct3d_v3_1.1_512_int8_convrot.safetensors        diffusion_models/direct3d_v3_1.1_512_int8_convrot.safetensors
+https://huggingface.co/Comfy-Org/Direct3D-v3/resolve/main/diffusion_models/direct3d_v3_1.1_1024_int8_convrot.safetensors       diffusion_models/direct3d_v3_1.1_1024_int8_convrot.safetensors
+https://huggingface.co/Comfy-Org/Direct3D-v3/resolve/main/diffusion_models/direct3d_v3_1.1_1536_int8_convrot.safetensors       diffusion_models/direct3d_v3_1.1_1536_int8_convrot.safetensors
+
+[hi3d]  Geometry refinement (3d-refine-hi3d)
+https://huggingface.co/hi3d-official/Hi3Dv1.0/resolve/23d1bace196f618265b4b0b9c90d95fa9a9b1df5/model_index.json  hi3d/Hi3Dv1.0/model_index.json
+https://huggingface.co/hi3d-official/Hi3Dv1.0/resolve/23d1bace196f618265b4b0b9c90d95fa9a9b1df5/scheduler/scheduler_config.json  hi3d/Hi3Dv1.0/scheduler/scheduler_config.json
+https://huggingface.co/hi3d-official/Hi3Dv1.0/resolve/23d1bace196f618265b4b0b9c90d95fa9a9b1df5/vae/config.json  hi3d/Hi3Dv1.0/vae/config.json
+https://huggingface.co/hi3d-official/Hi3Dv1.0/resolve/23d1bace196f618265b4b0b9c90d95fa9a9b1df5/vae/model.safetensors  hi3d/Hi3Dv1.0/vae/model.safetensors
+https://huggingface.co/hi3d-official/Hi3Dv1.0/resolve/23d1bace196f618265b4b0b9c90d95fa9a9b1df5/transformer_512/config.json  hi3d/Hi3Dv1.0/transformer_512/config.json
+https://huggingface.co/hi3d-official/Hi3Dv1.0/resolve/23d1bace196f618265b4b0b9c90d95fa9a9b1df5/transformer_512/model.safetensors  hi3d/Hi3Dv1.0/transformer_512/model.safetensors
+https://huggingface.co/hi3d-official/Hi3Dv1.0/resolve/23d1bace196f618265b4b0b9c90d95fa9a9b1df5/transformer_1024/config.json  hi3d/Hi3Dv1.0/transformer_1024/config.json
+https://huggingface.co/hi3d-official/Hi3Dv1.0/resolve/23d1bace196f618265b4b0b9c90d95fa9a9b1df5/transformer_1024/model.safetensors  hi3d/Hi3Dv1.0/transformer_1024/model.safetensors
+https://huggingface.co/facebook/dinov2-large/resolve/47b73eefe95e8d44ec3623f8890bd894b6ea2d6c/config.json  hi3d/dinov2-large/config.json
+https://huggingface.co/facebook/dinov2-large/resolve/47b73eefe95e8d44ec3623f8890bd894b6ea2d6c/model.safetensors  hi3d/dinov2-large/model.safetensors
+https://huggingface.co/openai/clip-vit-large-patch14/resolve/32bd64288804d66eefd0ccbe215aa642df71cc41/config.json  hi3d/clip-vit-large-patch14/config.json
+https://huggingface.co/openai/clip-vit-large-patch14/resolve/32bd64288804d66eefd0ccbe215aa642df71cc41/model.safetensors  hi3d/clip-vit-large-patch14/model.safetensors
+
+# [idol]  IDOL — Image to Gaussian Splat
+# https://huggingface.co/Comfy-Org/Idol/resolve/main/diffusion_models/idol_fp16.safetensors  diffusion_models/idol_fp16.safetensors
+# https://huggingface.co/Comfy-Org/Idol/resolve/main/clip_vision/dino_v3_vit_h_bf16.safetensors  clip_vision/dino_v3_vit_h_bf16.safetensors
+# https://huggingface.co/Comfy-Org/Idol/resolve/main/vae/idol_decoder_fp16.safetensors  vae/idol_decoder_fp16.safetensors
+# https://huggingface.co/Comfy-Org/Idol/resolve/main/vae/flux2-vae.safetensors  vae/idol_flux2-vae.safetensors
+# https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors  background_removal/birefnet.safetensors
+
+[retopology]  3d-retopo-squadgen — SQuadGen (also needs the runtime built by comfy_3ho_retopo/install_squadgen.py)
+https://huggingface.co/microsoft/SQuadGen/resolve/main/ckpts/sqvae_geomae.safetensors  squadgen/sqvae_geomae.safetensors
+https://huggingface.co/microsoft/SQuadGen/resolve/main/ckpts/sqdiffuse.safetensors     squadgen/sqdiffuse.safetensors
+
+[rigging]  3d-rig-skintokens — SkinTokens (last.ckpt is the VAE the loader needs next to grpo_1400; the node overwrites its folder registration)
+https://huggingface.co/VAST-AI/SkinTokens/resolve/main/experiments/articulation_xl_quantization_256_token_4/grpo_1400.ckpt  skintoken/experiments/articulation_xl_quantization_256_token_4/grpo_1400.ckpt  comfy
+https://huggingface.co/VAST-AI/SkinTokens/resolve/main/experiments/skin_vae_2_10_32768/last.ckpt                            skintoken/experiments/skin_vae_2_10_32768/last.ckpt  comfy
+
+[animating]  3d-animate-mocapanything — MoCapAnything V2 (also needs the runtime built by comfy_3ho_anim/install_mocapanything.py). t5-base and DINOv2-large are read as local folders, never fetched at run time
+https://huggingface.co/kehong/MoCapAnythingV2-weights/resolve/main/video2pos2rot_epoch60.pt  mocapanything/video2pos2rot_epoch60.pt
+https://huggingface.co/google-t5/t5-base/resolve/main/config.json                          mocapanything/t5-base/config.json
+https://huggingface.co/google-t5/t5-base/resolve/main/model.safetensors                    mocapanything/t5-base/model.safetensors
+https://huggingface.co/google-t5/t5-base/resolve/main/spiece.model                         mocapanything/t5-base/spiece.model
+https://huggingface.co/google-t5/t5-base/resolve/main/tokenizer.json                       mocapanything/t5-base/tokenizer.json
+https://huggingface.co/facebook/dinov2-large/resolve/main/config.json                      mocapanything/dinov2-large/config.json
+https://huggingface.co/facebook/dinov2-large/resolve/main/model.safetensors                mocapanything/dinov2-large/model.safetensors
+https://huggingface.co/facebook/dinov2-large/resolve/main/preprocessor_config.json         mocapanything/dinov2-large/preprocessor_config.json
+
+[hairdeck]  3d-hair-hairdeck — HairDeck checkpoints, BiRefNet-matting, sam3_src, dinov3_src (+ gated sam3, dinov3)
+# Protects models/hairdeck from -Delete, links <ComfyUI>/models/hairdeck -> <ModelsDir>/hairdeck,
+# and syncs via HairDeck's download_weights.py (gated sam3/dinov3 need HF_TOKEN or `hf auth login`).
+keep hairdeck
+link models/hairdeck -> hairdeck
+installer install_hairdeck_models.py

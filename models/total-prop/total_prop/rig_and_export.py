@@ -16,12 +16,11 @@ from total_prop.contracts import (
     build_prop_asset_manifest,
     build_prop_bindings_manifest,
 )
+from total_core.paths import resolve_blender_bin, resolve_clash_check_py
 from total_prop.retopo import RetopoPart
 
-BLENDER_BIN = os.environ.get(
-    "BLENDER_BIN", r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
-)
-CLASH_CHECK_SCRIPT = Path.home() / ".pi/agent/skills/game-asset-pipeline/3d-pipeline/scripts/clash_check.py"
+BLENDER_BIN = str(resolve_blender_bin())
+CLASH_CHECK_SCRIPT = resolve_clash_check_py()
 
 
 def _sha256_file(path: Path) -> str:

@@ -16,7 +16,7 @@ def element(row):
     name = row["case"]
     folder = OUT / name
     meta = read(folder / "head.json")
-    base = f"../../../../rig-graph-head/data/paired-native-v1/{name}-v1/view-front.png"
+    base = f"../../../research/rig-graph-head/data/paired-native-v1/{name}-v1/view-front.png"
     images = [
         (base, "입력 · 헤어 포함"),
         (name + "/before.png", "이전 · 중립"),

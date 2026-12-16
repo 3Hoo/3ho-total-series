@@ -35,7 +35,7 @@ from total_head.geometry import (  # noqa: E402
     resample_polyline,
 )
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
 RAW_VIPE_DIR = ROOT / "data/raw/vipe"
 OUT_DIR = ROOT / "data/vipe"
 VIPE_CATALOG_URL = "https://raw.githubusercontent.com/ToxSam/open-source-avatars/main/data/avatars/vipe-heroes-genesis.json"

@@ -70,9 +70,9 @@
         "engineBranch": "//UE5/Release-5.9",
         "engineChangelist": 61469031,
         "projectName": "TotalHeadVerify",
-        "engineDirectory": "C:/UE/UE_5.9/Engine/",
-        "projectDirectory": "D:/AIProjects/3ho-my-ai-models/models/total-head/runs/ue59_verify_proj/",
-        "projectFile": "D:/AIProjects/3ho-my-ai-models/models/total-head/runs/ue59_verify_proj/TotalHeadVerify.uproject"
+        "engineDirectory": "<UE_ROOT>/Engine/",
+        "projectDirectory": "models/total-head/runs/ue59_verify_proj/",
+        "projectFile": "models/total-head/runs/ue59_verify_proj/TotalHeadVerify.uproject"
       }
     },
     "tool_count": 4,
@@ -178,9 +178,9 @@
     },
     "head_turns_visibly_distinct": true,
     "sheets": {
-      "azimuth": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-head\\runs\\t5_e2e\\styleb_triclops_elf\\ue59_azimuth_sweep.png",
-      "morphs": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-head\\runs\\t5_e2e\\styleb_triclops_elf\\ue59_morph_18ch_sheet.png",
-      "hair_and_turns": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-head\\runs\\t5_e2e\\styleb_triclops_elf\\ue59_hair_and_headturn_sheet.png"
+      "azimuth": "models/total-head/runs/t5_e2e/styleb_triclops_elf/ue59_azimuth_sweep.png",
+      "morphs": "models/total-head/runs/t5_e2e/styleb_triclops_elf/ue59_morph_18ch_sheet.png",
+      "hair_and_turns": "models/total-head/runs/t5_e2e/styleb_triclops_elf/ue59_hair_and_headturn_sheet.png"
     }
   }
 }

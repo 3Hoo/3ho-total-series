@@ -20,8 +20,8 @@ sys.path.insert(0, str(ROOT))
 
 from total_head.uv.unwrap_blender import predict_skin_uv_seams  # noqa: E402
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
-RIG_GRAPH_RAW = Path("D:/AIProjects/3ho-my-ai-models/research/rig-graph-head/data/raw")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
+RIG_GRAPH_RAW = (Path(__file__).resolve().parents[3] / "research/rig-graph-head/data/raw")
 
 TARGET_SAMPLES = [
     ("uv_heldout_amarillo", "Held-out | Amarillo", str(RIG_GRAPH_RAW / "native-head-sources/amarillo-blender-chan/blender-chan-free.blend"), "amarillo"),

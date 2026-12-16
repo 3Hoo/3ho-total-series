@@ -2,13 +2,19 @@
 
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
 
+_CORE_ROOT = str(Path(__file__).resolve().parents[4] / "packages" / "total-core")
+if _CORE_ROOT not in sys.path:
+    sys.path.insert(0, _CORE_ROOT)
+
+from total_core.paths import resolve_licensed_artist_dir
 from total_head import contracts as c
 
-STYLE = Path("D:/coloso강의자료/박상우/s07-3d-아티스트-박상우-강의자료/StyleC_MOD_V01_TK13_RIG_pack.blend")
+STYLE = resolve_licensed_artist_dir() / "StyleC_MOD_V01_TK13_RIG_pack.blend"
 STYLE_SHA = "7e9677ce923bc692b0ce72a303c6e13df9d41c7738ca9a63c329ab401b8cca4b"
 DEV_PARTS = [
     ("head",),

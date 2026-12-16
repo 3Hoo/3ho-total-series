@@ -556,7 +556,7 @@ def sheet(folder, d):
             (x, y),
             label,
             font=ImageFont.truetype(
-                "C:/Windows/Fonts/" + ("segoeuib" if bold else "segoeui") + ".ttf", sz
+                str(__import__("total_core.paths", fromlist=["resolve_system_font"]).resolve_system_font(("segoeuib" if bold else "segoeui") + ".ttf")), sz
             ),
             fill=(118, 228, 201) if bold else (227, 233, 239),
         )

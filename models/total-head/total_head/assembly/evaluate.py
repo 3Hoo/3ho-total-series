@@ -314,7 +314,7 @@ def sheet(out, results):
     draw = ImageDraw.Draw(canvas)
 
     def text(x, y, s, size=19, color=vis.INK):
-        draw.text((x, y), s, font=ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", size), fill=color)
+        draw.text((x, y), s, font=ImageFont.truetype(str(__import__("total_core.paths", fromlist=["resolve_system_font"]).resolve_system_font("segoeui.ttf")), size), fill=color)
 
     def put(i, j, im, title):
         x, y = 18 + 316 * i, 110 + 375 * j

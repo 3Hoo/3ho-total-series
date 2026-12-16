@@ -244,7 +244,7 @@
     }
   },
   "source": {
-    "source_path": "D:\\3ho-blender-extensions-refs\\blender-studio-human\\x\\human-base-meshes-bundle-v1.4.1\\human_base_meshes_bundle.blend",
+    "source_path": "<TOTAL_REFS_DIR>/blender-studio-human/x/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend",
     "object_name": "GEO-body_male_stylized",
     "source_vertices": 12502,
     "source_polygons": 12500,

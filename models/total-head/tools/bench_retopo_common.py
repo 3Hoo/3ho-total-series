@@ -31,7 +31,7 @@ from total_head.uv.unwrap_blender import (  # noqa: E402
     unwrap_mesh_with_blender,
 )
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
 UV_CKPT_V3 = ROOT / "runs/uv-seam-gnn/best.pt"
 BENCH_DIR = ROOT / "runs/retopo_bench"
 INPUTS_DIR = BENCH_DIR / "inputs"

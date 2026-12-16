@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
 from typing import Any, Literal
 
+from total_core.paths import resolve_ue_root
 from total_core.sockets import MIN_RING_SOCKET_VERTICES, _require_strict_int
 
 from total_head import contracts as c
@@ -41,7 +42,7 @@ class HeadBuildConfig:
     extended_channels: bool = True
     allow_meshlib: bool = False
     verify_ue59: bool = False
-    ue_root: Path = Path(r"C:\UE\UE_5.9")
+    ue_root: Path = field(default_factory=resolve_ue_root)
     blender_bin: Path = Path(BLENDER)
     comfy_url: str = "http://127.0.0.1:8188"
     neck_socket_vertices: int = 16

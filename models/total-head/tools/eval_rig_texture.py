@@ -495,7 +495,7 @@ def sheet(work, cases):
     draw = ImageDraw.Draw(canvas)
 
     def text(x, y, label, size=19, color="#d9e3ef"):
-        draw.text((x, y), label, font=ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", size), fill=color)
+        draw.text((x, y), label, font=ImageFont.truetype(str(__import__("total_core.paths", fromlist=["resolve_system_font"]).resolve_system_font("segoeui.ttf")), size), fill=color)
 
     def put(i, y, im, title):
         x = 22 + 294 * i

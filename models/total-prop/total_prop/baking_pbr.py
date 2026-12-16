@@ -23,12 +23,11 @@ from total_core.uv_unwrap import (
     run_blender_lscm,
     unwrap_mesh_lscm_uv,
 )
+from total_core.paths import resolve_blender_bin, resolve_review_sheet_py
 from total_prop.retopo import RetopoPart
 
-BLENDER_BIN = os.environ.get(
-    "BLENDER_BIN", r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
-)
-REVIEW_SHEET_SCRIPT = Path.home() / ".pi/agent/skills/game-asset-pipeline/shared/review_sheet.py"
+BLENDER_BIN = str(resolve_blender_bin())
+REVIEW_SHEET_SCRIPT = resolve_review_sheet_py()
 
 
 def _face_areas_3d(v: np.ndarray, f: np.ndarray) -> np.ndarray:

@@ -10,12 +10,12 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "packages" / "total-core"))
+from total_core.paths import resolve_licensed_artist_dir
 from total_head import contracts as c
 from total_head.assembly import masters
 
-SOURCE = Path(
-    "D:/coloso강의자료/minust/c75-3d-애니메이터-minust-강의자료/animation_minusT/C_model_character/Character_Mint.blend"
-)
+SOURCE = resolve_licensed_artist_dir() / "Character_Mint.blend"
 SHA = masters.MINT_SHA
 PARTS = {
     "Body.Face": 0,

@@ -168,7 +168,7 @@
     ]
   },
   "hair": {
-    "source_file": "D:\\coloso강의자료\\minust\\c75-3d-애니메이터-minust-강의자료\\animation_minusT\\C_model_character\\Character_Mint.blend",
+    "source_file": "<TOTAL_LICENSED_ARTIST_DIR>/Character_Mint.blend",
     "source_objects": [
       "Hair.back",
       "Hair.Band",
@@ -393,9 +393,9 @@
     "engine_version": "5.9.0-61469031+++UE5+Release-5.9",
     "imported_morph_count": 18,
     "sheets": {
-      "azimuth": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-head\\runs\\t5_e2e\\styleb_2eye_ext_hair\\ue59_azimuth_sweep.png",
-      "morphs": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-head\\runs\\t5_e2e\\styleb_2eye_ext_hair\\ue59_morph_18ch_sheet.png",
-      "hair_and_turns": "D:\\AIProjects\\3ho-my-ai-models\\models\\total-head\\runs\\t5_e2e\\styleb_2eye_ext_hair\\ue59_hair_and_headturn_sheet.png"
+      "azimuth": "models/total-head/runs/t5_e2e/styleb_2eye_ext_hair/ue59_azimuth_sweep.png",
+      "morphs": "models/total-head/runs/t5_e2e/styleb_2eye_ext_hair/ue59_morph_18ch_sheet.png",
+      "hair_and_turns": "models/total-head/runs/t5_e2e/styleb_2eye_ext_hair/ue59_hair_and_headturn_sheet.png"
     }
   }
 }

@@ -13,10 +13,9 @@ import numpy as np
 
 from total_body.contracts import UE5_HUMANOID_BONES_54, UE5_HUMANOID_PARENTS
 from total_body.retopo_body import BodyRetopoResult
+from total_core.paths import resolve_comfy_dir
 
-DEFAULT_SKINTOKENS_DIR = Path(
-    r"D:\AIProjects\ComfyUI-3D\ComfyUI-Easy-Install\ComfyUI\custom_nodes\ComfyUI-SkinTokens"
-)
+DEFAULT_SKINTOKENS_DIR = resolve_comfy_dir() / "custom_nodes" / "ComfyUI-SkinTokens"
 
 
 def _load_mit_voxel_skin(skintokens_dir: Path) -> tuple[Any, Path, str]:

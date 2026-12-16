@@ -14,12 +14,11 @@ import numpy as np
 import trimesh
 
 from total_core.geometry import extract_single_exterior_shell
+from total_core.paths import resolve_comfy_dir, resolve_total_comfy_dir
 from total_head.gpu_lease import acquire_gpu_lease
 
-DEFAULT_WORKFLOW_SKILL = Path.home() / ".pi/agent/skills/comfyui-workflows"
-DEFAULT_COMFY_INPUT_3D = Path(
-    r"D:\AIProjects\ComfyUI-3D\ComfyUI-Easy-Install\ComfyUI\input\3d"
-)
+DEFAULT_WORKFLOW_SKILL = resolve_total_comfy_dir()
+DEFAULT_COMFY_INPUT_3D = resolve_comfy_dir() / "input" / "3d"
 
 
 def free_comfy_vram(comfy_url: str = "http://127.0.0.1:8188") -> bool:

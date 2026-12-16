@@ -26,14 +26,16 @@ from total_body.contracts import (
     atomic_write_json,
 )
 from total_body.pipeline import build_total_body
+from total_core.paths import resolve_blender_bin, resolve_refs_dir
 
-CC0_HUMAN_BLEND = Path(
-    r"D:\3ho-blender-extensions-refs\blender-studio-human\x\human-base-meshes-bundle-v1.4.1\human_base_meshes_bundle.blend"
+CC0_HUMAN_BLEND = (
+    resolve_refs_dir()
+    / "blender-studio-human/x/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend"
 )
 STYLEB_HEAD_DIR = REPO_ROOT / "models/total-head/showcase/styleb_2eye"
 STYLEB_PACKET_DIR = REPO_ROOT / "models/total-head/runs/m6_stage1_packets/styleb_anime_v3"
 HEAD_CLI = REPO_ROOT / "models/total-head/tools/build_head.py"
-BLENDER_BIN = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
+BLENDER_BIN = resolve_blender_bin()
 SHOWCASE_DIR = ROOT / "showcase"
 RUNS_DIR = ROOT / "runs"
 

@@ -1,4 +1,4 @@
-[CmdletBinding()]param([Parameter(Mandatory)][string]$Out,[string]$Python='D:/AIProjects/ComfyUI-3D/ComfyUI-Easy-Install/python_embeded/python.exe')
+[CmdletBinding()]param([Parameter(Mandatory)][string]$Out,[string]$Python='python')
 $ErrorActionPreference='Stop'
 $Root=Split-Path $PSScriptRoot -Parent
 function Run([string]$File,[array]$Argv){& $Python "$PSScriptRoot/$File" @Argv;if($LASTEXITCODE){throw "$File exited $LASTEXITCODE"}}

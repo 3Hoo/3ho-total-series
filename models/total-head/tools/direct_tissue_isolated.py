@@ -61,7 +61,7 @@ def verify():
     (OUT / "isolated.json").write_text(json.dumps(report, indent=2), encoding="utf8")
     blender = env.get(
         "BLENDER_EXE",
-        "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"
+        str(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
         if os.name == "nt"
         else "blender",
     )

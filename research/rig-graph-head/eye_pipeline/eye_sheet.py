@@ -1,3 +1,4 @@
+import os
 import argparse
 import json
 from pathlib import Path
@@ -34,7 +35,7 @@ def main():
             round(cy + 0.66 * gap),
         )
     )
-    fnt = Path("C:/Windows/Fonts")
+    fnt = Path(os.environ.get("SYSTEMROOT", "")) / "Fonts"
     font = lambda n: ImageFont.truetype(str(fnt / "malgun.ttf"), n)
     bold = lambda n: ImageFont.truetype(str(fnt / "malgunbd.ttf"), n)
     sheet = Image.new("RGB", (1504, 805), "#17202a")

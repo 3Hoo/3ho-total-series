@@ -1,4 +1,4 @@
-[CmdletBinding()]param([Parameter(Mandatory)][string]$Out,[Parameter(Mandatory)][string]$Vitruvian,[Parameter(Mandatory)][string]$Victoria,[Parameter(Mandatory)][string]$Ellie,[Parameter(Mandatory)][string]$Rex,[string]$Python='D:/AIProjects/ComfyUI-3D/ComfyUI-Easy-Install/python_embeded/python.exe')
+[CmdletBinding()]param([Parameter(Mandatory)][string]$Out,[Parameter(Mandatory)][string]$Vitruvian,[Parameter(Mandatory)][string]$Victoria,[Parameter(Mandatory)][string]$Ellie,[Parameter(Mandatory)][string]$Rex,[string]$Python='python')
 $ErrorActionPreference='Stop'
 function Run([string]$Stage,[array]$Argv){ & $Python (Join-Path $PSScriptRoot $Stage) @Argv;if($LASTEXITCODE){throw "$Stage failed: $LASTEXITCODE"} }
 if(Test-Path $Out){throw 'Output already exists'}

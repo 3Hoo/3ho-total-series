@@ -23,15 +23,17 @@ from total_prop.contracts import (
     validate_prop_asset_manifest,
     validate_prop_bindings_manifest,
 )
+from total_core.paths import resolve_refs_dir
 from total_prop.pipeline import build_prop_e2e
 
 PROP_ROOT = Path(__file__).resolve().parents[1]
 PROP_PKG = PROP_ROOT / "total_prop"
 SHOWCASE_DIR = PROP_ROOT / "showcase"
+REFS_DIR = resolve_refs_dir()
 
-CHEST_SRC = Path(r"D:\3ho-blender-extensions-refs\smart-mesh-highpoly\models\jrpg_chest\jrpg_chest.blend")
-BARRAMUNDI_SRC = Path(r"D:\3ho-blender-extensions-refs\auto-retopo-bench\barramundi\fish.glb")
-ROCK_SRC = Path(r"D:\3ho-blender-extensions-refs\smart-mesh-highpoly\models\rock_07\rock_07.glb")
+CHEST_SRC = REFS_DIR / "smart-mesh-highpoly/models/jrpg_chest/jrpg_chest.blend"
+BARRAMUNDI_SRC = REFS_DIR / "auto-retopo-bench/barramundi/fish.glb"
+ROCK_SRC = REFS_DIR / "smart-mesh-highpoly/models/rock_07/rock_07.glb"
 
 
 def test_zero_master_and_no_total_head_cross_imports():

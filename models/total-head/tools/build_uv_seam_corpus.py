@@ -30,9 +30,9 @@ sys.path.insert(0, str(ROOT))
 from total_head.contracts import fit_canonical_box, ict_to_blender  # noqa: E402
 from total_head.uv.edge_gnn import build_edge_graph  # noqa: E402
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
-CHAR_TOPO_RAW = Path("D:/AIProjects/3ho-my-ai-models/research/character-topo/data/raw")
-RIG_GRAPH_RAW = Path("D:/AIProjects/3ho-my-ai-models/research/rig-graph-head/data/raw")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
+CHAR_TOPO_RAW = (Path(__file__).resolve().parents[3] / "research/character-topo/data/raw")
+RIG_GRAPH_RAW = (Path(__file__).resolve().parents[3] / "research/rig-graph-head/data/raw")
 MPFB_OBJ = ROOT / "data/raw/mpfb2/src/mpfb/data/3dobjs/base.obj"
 OUT_DIR = ROOT / "data/uv_seam_corpus"
 

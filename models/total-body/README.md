@@ -15,7 +15,7 @@
 
 ## 사전 요구 사항
 
-- Windows 11, NVIDIA GPU (`≥16 GB VRAM`), **Blender 5.2** (`C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`), **Unreal Engine 5.9** (`C:\UE\UE_5.9`, `--verify-ue59` 사용 시)
+- Windows 11, NVIDIA GPU (`≥16 GB VRAM`), **Blender 5.2** (`$env:BLENDER_BIN` 또는 PATH), **Unreal Engine 5.9** (`$env:UE_ROOT`, `--verify-ue59` 사용 시)
 - Python 3.12 (`total-core`, `numpy`, `scipy`, `shapely`, `trimesh`, `pillow`, `zstandard`, `pytest`)
 - Rust 1.94+ (`cargo`) — 공용 `packages/total-core/vendor/port_quadloom` Safe Rust 솔버 빌드용
 

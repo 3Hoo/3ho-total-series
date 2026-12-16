@@ -25,7 +25,7 @@ from total_head.contracts import fit_canonical_box  # noqa: E402
 from total_head.geometry import faces_to_padded_quads, load_obj_mesh  # noqa: E402
 from total_head.uv.edge_gnn import UVSeamEdgeGNN, build_edge_graph  # noqa: E402
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
 
 
 def load_head_mesh_for_uv(mesh_path: Path) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:

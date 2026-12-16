@@ -9,7 +9,7 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
-BENCH_DIR = Path(r"D:\AIProjects\3ho-my-ai-models\models\total-head\runs\m6_highpoly_mv_bench")
+BENCH_DIR = (Path(__file__).resolve().parents[1] / "runs" / "m6_highpoly_mv_bench")
 MODELS = [
     ("1. TRELLIS.2-4B MV (4-view)", BENCH_DIR / "trellis2_mv" / "m6_trellis2_mv_00001_.glb", 366.68),
     ("2. Pixal3D MV (4-view)", BENCH_DIR / "pixal3d_mv" / "m6_pixal3d_mv_00001.glb", 221.92),

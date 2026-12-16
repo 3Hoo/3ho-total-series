@@ -18,7 +18,7 @@ def main():
         "--blender",
         default=shutil.which("blender")
         or os.environ.get("BLENDER_EXE")
-        or "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe",
+        or str(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin()),
     )
     p.add_argument("--out", type=Path, default=RUN / "parts")
     group = p.add_mutually_exclusive_group()

@@ -41,15 +41,15 @@
 
 1. **상용 게임·애니메 헤드 좋은 UV 기준 연구 (`SeamGPT`, `ArtUV`, `PartUV`, `SeamCrafter`, `MeshTailor`, `SeamFlow`):**
    - 단순 Conformal Stretch 최소화만으로는 아티스트 UV에 못 미침. 실무 4대 핵심 기준은 **(a) 전면부 가시성 무결점** (코/볼/이마 위 절단 금지, 뒤통수 정중선·귀 뒤·목·두피 경계로 숨김), **(b) 닫힌 심 루프 & 적은 아일랜드 파편화** (`deg-1` 끊긴 스퍼 억제), **(c) X=0 좌우 대칭 일관성**, **(d) 정립(Upright) 히어로 페이스 아일랜드 + 텍셀 밀도 우선 배분**입니다.
-2. **UV 심 학습 코퍼스 v3 (`data/uv_seam_corpus/`, [build_uv_seam_corpus.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/tools/build_uv_seam_corpus.py)):**
+2. **UV 심 학습 코퍼스 v3 (`data/uv_seam_corpus/`, [build_uv_seam_corpus.py](../tools/build_uv_seam_corpus.py)):**
    - `DECIMATE(UNSUBDIV)` 전 `e.seam` 명시 마킹·추출 버그 수정으로 누락됐던 `human_base` 7종, `blender_studio` 6종(`rex`/`spring` 복구), `held_out_eval` 3종(`rain`/`snow` 복구)을 복원하고 `objaverse_cc`(30종), `ict_facekit`(1종), `vipe`(120종)를 추가해 총 **190종** (`train=178, val=6, test=3, held_out_eval=3`)을 구축했습니다.
-3. **UVSeamEdgeGNN v3 하이브리드 아키텍처 (`2,240,033` params, [edge_gnn.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/total_head/uv/edge_gnn.py), [train_uv_gnn.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/total_head/uv/train_uv_gnn.py)):**
+3. **UVSeamEdgeGNN v3 하이브리드 아키텍처 (`2,240,033` params, [edge_gnn.py](../total_head/uv/edge_gnn.py), [train_uv_gnn.py](../total_head/uv/train_uv_gnn.py)):**
    - **22차원** 에지 기하·아티스트 단서 특징 + 6계층 Gated Edge Message-Passing + **전역 Multi-Head Self-Attention 2계층**(`global_attn_every=3, n_heads=4`)으로 6-hop 시야 한계를 넘어 전역 관상·귀 루프·정중선 대칭을 직접 학습합니다.
    - **과적합 방지 정규화:** 6x 3D 형태·기울기 증강 + 온라인 연속 특징 노이즈 + 50% X-Mirror 반전 + DropEdge(`0.10`) + BCE label smoothing(`0.03`) + Weight Decay(`0.05`) + EMA(`0.985`) + `bf16` 혼합 정밀도 + 과밀(flooding) 방지 임계값 캘리브레이션(`--eval-only` 지원).
    - RTX 5070 Ti 100에폭 로컬 학습 (`best_epoch=55`, `best_thresh=0.625`): `val_loss`가 `1.0649 → 0.9531`로 안정 수렴(`v2` `1.3252` 과적합 해소), `val macro F1=0.3619` (`artist_score=0.6040`), `held_out_eval`: `amarillo F1=0.3576 (front=0.0074)`, `rain F1=0.2656`, `snow F1=0.2354`.
-4. **그래프 후처리 & Blender LSCM 히어로 페이스 언랩 ([unwrap_blender.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/total_head/uv/unwrap_blender.py), [compare_artist_vs_pred_uv.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/tools/compare_artist_vs_pred_uv.py)):**
+4. **그래프 후처리 & Blender LSCM 히어로 페이스 언랩 ([unwrap_blender.py](../total_head/uv/unwrap_blender.py), [compare_artist_vs_pred_uv.py](../tools/compare_artist_vs_pred_uv.py)):**
    - 양측 대칭 확률 블렌딩(`0.65/0.35`) → 스퍼 제거 & Dijkstra 브리징 → 과포장 셸 대칭 관상 Dinic 최소 컷 → `< 5` faces 파편 병합 → 닫힌 3D 컴포넌트 심 보장 → Blender 5.2 `LSCM` → `average_islands_scale()` → 히어로 페이스 `+Z → +V` 정립 회전 + `1.45x` 부스트 → `pack_islands(rotate=False)`.
-   - **미공개 4종 헤드 v1 → v2 → v3 비교 ([artist_vs_pred_uv_summary.json](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/runs/uv-seam-gnn/artist_vs_pred_uv_summary.json)):**
+   - **미공개 4종 헤드 v1 → v2 → v3 비교 (`runs/uv-seam-gnn/artist_vs_pred_uv_summary.json`):**
      - `Amarillo` (Held-out): `F1` `0.2812 → 0.3563 → 0.3223`, `front_seam` `0.0714 → 0.1079 → 0.0000`, `area_std` `1.2682 → 1.3634 → 0.5163` (Artist LSCM `0.6348`보다 낮음), `stretch` `1.0916 → 1.0639 → 1.0488`, `coverage=0.5433`, `flipped=0`.
      - `Kite HxH` (Val): `F1` `0.8187 → 0.8354 → 0.9875` (`precision=1.0, recall=0.9753`), `seam_chamfer` `0.1021 → 0.0508 → 0.0012`, `front_seam=0.0`, `pred_sym=1.0`, `islands=8`, `flipped=0`.
      - `Victoria` (Test): `front_seam` `0.1014 → 0.0543 → 0.0128`, `area_std` `1.8632 → 0.9017 → 0.6301`, `face_texel_ratio=2.1685`, `islands=12`, `flipped=0`, 정립 대칭 얼굴 마스크 분리 달성.
@@ -59,5 +59,5 @@
 
 ## 5. Option C Stage 1 브리지 & v2 검증 도구
 
-- **Stage 1 정준 정규화 브리지 ([stage1_bridge.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/total_head/ar/stage1_bridge.py), [run_stage1_to_ar.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/tools/run_stage1_to_ar.py)):** `TRELLIS.2` / `VecShape` / `Hi3D`의 `.glb` (`+Y up, +Z front`)를 `+Z up, -Y front` 정준 좌표로 변환하고 벡터화 면적 가중 샘플링(`8,192` pts+normal)을 수행합니다 (`6.64M`-face TRELLIS.2 GLB 기준 Open3D vertex-clustering 프리뷰 포함 `7.26s`).
-- **v2 8케이스·LOD 스윕 감사 ([run_ar_audit.py](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/tools/run_ar_audit.py)):** `held_out_eval` 3종 + 미공개 리깅 3종 + `vipe`/`mpfb2` 테스트 2종 및 `--lod-sweep` (`half q800/1400/2400` + `full q1400`) 비교 시트 생성.
+- **Stage 1 정준 정규화 브리지 ([stage1_bridge.py](../total_head/ar/stage1_bridge.py), [run_stage1_to_ar.py](../tools/run_stage1_to_ar.py)):** `TRELLIS.2` / `VecShape` / `Hi3D`의 `.glb` (`+Y up, +Z front`)를 `+Z up, -Y front` 정준 좌표로 변환하고 벡터화 면적 가중 샘플링(`8,192` pts+normal)을 수행합니다 (`6.64M`-face TRELLIS.2 GLB 기준 Open3D vertex-clustering 프리뷰 포함 `7.26s`).
+- **v2 8케이스·LOD 스윕 감사 ([run_ar_audit.py](../tools/run_ar_audit.py)):** `held_out_eval` 3종 + 미공개 리깅 3종 + `vipe`/`mpfb2` 테스트 2종 및 `--lod-sweep` (`half q800/1400/2400` + `full q1400`) 비교 시트 생성.

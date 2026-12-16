@@ -2,6 +2,20 @@
 
 from __future__ import annotations
 
+from total_core.paths import (
+    REPO_ROOT,
+    SKILLS_DIR,
+    resolve_blender_bin,
+    resolve_clash_check_py,
+    resolve_comfy_dir,
+    resolve_licensed_artist_dir,
+    resolve_refs_dir,
+    resolve_review_sheet_py,
+    resolve_system_font,
+    resolve_total_comfy_dir,
+    resolve_ue_root,
+    to_repo_relative_posix,
+)
 from total_core.sockets import (
     ALLOWED_COMMERCIAL_LICENSES,
     ASSET_SOURCE_LICENSES,
@@ -50,6 +64,8 @@ __all__ = [
     "NECK_SOCKET_VERTEX_COUNT",
     "PRODUCTION_CORE_LICENSES",
     "PUBLIC_DOMAIN_ASSET_LICENSES",
+    "REPO_ROOT",
+    "SKILLS_DIR",
     "ScalpSocketSpec",
     "SocketSpec",
     "canonical_frame_dict",
@@ -57,7 +73,17 @@ __all__ = [
     "compute_canonical_normalization",
     "measure_socket_drift_mm",
     "resample_canonical_socket_ring",
+    "resolve_blender_bin",
+    "resolve_clash_check_py",
+    "resolve_comfy_dir",
+    "resolve_licensed_artist_dir",
     "resolve_neck_socket_from_manifest",
+    "resolve_refs_dir",
+    "resolve_review_sheet_py",
+    "resolve_system_font",
+    "resolve_total_comfy_dir",
+    "resolve_ue_root",
+    "to_repo_relative_posix",
     "validate_even_socket_ring",
     "validate_license_gate",
 ]

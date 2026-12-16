@@ -13,7 +13,7 @@ import numpy as np
 from total_head.rig.landmarks import detect_facial_landmarks
 from total_head.rig.skinning import STANDARD_EXPR_CHANNELS, compute_rig_bones_and_weights
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
 
 
 def build_facial_rig_blender(

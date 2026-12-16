@@ -30,10 +30,10 @@ from total_head.ar.symmetry import mirror_half_to_full  # noqa: E402
 from total_head.ar.tokenizer import QuadStripTokenizer  # noqa: E402
 from total_head.contracts import fit_canonical_box, ict_to_blender  # noqa: E402
 
-BLENDER_EXE = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
-CHAR_TOPO_RAW = Path("D:/AIProjects/3ho-my-ai-models/research/character-topo/data/raw")
-FACE_HEAD_RAW = Path("D:/AIProjects/3ho-my-ai-models/research/face-head/data/raw")
-RIG_GRAPH_RAW = Path("D:/AIProjects/3ho-my-ai-models/research/rig-graph-head/data/raw")
+BLENDER_EXE = Path(__import__("total_core.paths", fromlist=["resolve_blender_bin"]).resolve_blender_bin())
+CHAR_TOPO_RAW = (Path(__file__).resolve().parents[3] / "research/character-topo/data/raw")
+FACE_HEAD_RAW = (Path(__file__).resolve().parents[3] / "research/face-head/data/raw")
+RIG_GRAPH_RAW = (Path(__file__).resolve().parents[3] / "research/rig-graph-head/data/raw")
 MPFB_DIR = ROOT / "data/raw/mpfb2/src/mpfb/data"
 OUT_DIR = ROOT / "data/ar_corpus_v2"
 

@@ -44,6 +44,7 @@ from total_body.ue59_verify_body import (
     parse_glb_morph_target_map,
     verify_body_or_character_in_ue59,
 )
+from total_core.paths import resolve_refs_dir
 from total_core.sockets import resolve_neck_socket_from_manifest
 
 MODEL_ROOT = Path(__file__).resolve().parents[1]
@@ -52,8 +53,9 @@ PKG_DIR = MODEL_ROOT / "total_body"
 TOOLS_DIR = MODEL_ROOT / "tools"
 SHOWCASE_DIR = MODEL_ROOT / "showcase"
 STYLEB_HEAD_DIR = REPO_ROOT / "models" / "total-head" / "showcase" / "styleb_2eye"
-CC0_HUMAN_BLEND = Path(
-    r"D:\3ho-blender-extensions-refs\blender-studio-human\x\human-base-meshes-bundle-v1.4.1\human_base_meshes_bundle.blend"
+CC0_HUMAN_BLEND = (
+    resolve_refs_dir()
+    / "blender-studio-human/x/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend"
 )
 
 

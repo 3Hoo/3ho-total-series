@@ -113,8 +113,8 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/di
 - `generalization`은 분리한 Sprite Fright 5명 × 3뷰의 실제 피부 정점에 대해 최근접 양방향 P95 중 큰 값을 정준 박스 장변으로 나눈다. 가림·머리 절단부 및 카메라 차이가 있어 표면 오차나 납품 통과 수치로 쓰지 않는다. 연속 분기의 피부 기저 및 포즈에 따른 피부 변위가 0에 가까운지 검사하고 정적 피부만 재생한다. 두 원본 실험에서 19.65%, 세 원본에서 23.49%였다. 15/15가 학습한 캐릭터의 피부에 더 가까웠으며 세 원본 실험의 8/15는 부분 조립을 골랐다. 동일 인물의 세 시점에서 구조가 일치한 비율도 4/5에서 2/5로 하락했다. **범용 체크포인트로 선택하지 않는다.** 새로운 두상에 대한 피부 조건화와 완전한 후두부 훈련 자료가 필요하다.
 
 ~~~powershell
-$py='D:/AIProjects/ComfyUI-3D/ComfyUI-Easy-Install/python_embeded/python.exe'
-$bl='C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'
+$py = if ($env:PYTHON_EXE) { $env:PYTHON_EXE } else { 'python' }
+$bl = if ($env:BLENDER_BIN) { $env:BLENDER_BIN } else { 'blender' }
 & $py tools/direct.py komachi
 & $bl -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/direct_komachi.py
 & $py tools/direct.py komachi --admit
@@ -149,8 +149,8 @@ $bl='C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'
 ### 실행
 
 ~~~powershell
-$py='D:/AIProjects/ComfyUI-3D/ComfyUI-Easy-Install/python_embeded/python.exe'
-$bl='C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'
+$py = if ($env:PYTHON_EXE) { $env:PYTHON_EXE } else { 'python' }
+$bl = if ($env:BLENDER_BIN) { $env:BLENDER_BIN } else { 'blender' }
 $joint='runs/direct/mid_v2/latest.pt'
 $control='runs/direct/facial_v1/best.pt'
 & $py tools/direct.py infer $joint runs/direct/native_views/fresh/closed/frame_0000.png runs/direct/example_blink --device cuda --controls $control
@@ -173,7 +173,7 @@ DINO 경로는 `total_head/geometry.py`의 `TOTALHEAD_DINO_ROOT`와 SHA-256으�
 
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 출처와 변경 기록은 각 pack의 source.json 및 전송본 CREDITS.txt에 있다. 원본과 렌더를 외부로 전송하지 않았다. Einar는 Blender 5.2에서 자동 실행을 끄고 열 때 원본 속성·보조 드라이버 경고가 있다. 얼굴 텍스처와 displacement를 압축에서 풀어 재렌더한 결과만 사용했다. 팔·도구 관련 누락 경고는 남는다.
 
-`D:/coloso강의자료`에서 Mint 단계별 파일, StyleA, StyleC를 확인했다. 박상우·minust 동봉 PDF 21개 텍스트 검색에서 별도 모델 학습 허가를 찾지 못했다. [콜로소 FAQ](https://coloso.co.kr/info/faq)의 강의 자료 사용 범위, 기존 OQ-05의 마스터 용도, StyleC의 dev 지정을 구분한다. 이번 학습과 전송본에 포함하지 않았다. [StyleA 안내문이 연결한 원출처](https://studio.blender.org/training/stylized-character-workflow/base-meshes/)는 제작용 베이스 메시이며 완성된 독립 캐릭터 정답으로 세지 않았다. Anna의 게임 추출물, Rain, Snow, Amarillo 등은 제외했다.
+`$env:TOTAL_LICENSED_ARTIST_DIR`에서 Mint 단계별 파일, StyleA, StyleC를 확인했다. 박상우·minust 동봉 PDF 21개 텍스트 검색에서 별도 모델 학습 허가를 찾지 못했다. [콜로소 FAQ](https://coloso.co.kr/info/faq)의 강의 자료 사용 범위, 기존 OQ-05의 마스터 용도, StyleC의 dev 지정을 구분한다. 이번 학습과 전송본에 포함하지 않았다. [StyleA 안내문이 연결한 원출처](https://studio.blender.org/training/stylized-character-workflow/base-meshes/)는 제작용 베이스 메시이며 완성된 독립 캐릭터 정답으로 세지 않았다. Anna의 게임 추출물, Rain, Snow, Amarillo 등은 제외했다.
 
 ## 구조
 
@@ -202,8 +202,8 @@ Ellie의 세 시점은 전부 Gabby 레이아웃으로 분류했다. 정면·좌
 작업 위치는 `models/total-head`다. Windows에서는 아래 Python으로 실행했다. 일반 Python에서는 `python tools/direct.py ...`도 동작한다. 정사각형에 머리가 중심에 오도록 자른 RGB를 사용한다. 임의 원화에는 과적합 위험이 크다.
 
 ~~~powershell
-$py='D:/AIProjects/ComfyUI-3D/ComfyUI-Easy-Install/python_embeded/python.exe'
-$bl='C:/Program Files/Blender Foundation/Blender 5.2/blender.exe'
+$py = if ($env:PYTHON_EXE) { $env:PYTHON_EXE } else { 'python' }
+$bl = if ($env:BLENDER_BIN) { $env:BLENDER_BIN } else { 'blender' }
 & $py tools/direct.py infer runs/direct/mid_v2/latest.pt runs/direct/einar/N_64.png runs/direct/example
 & $bl -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/direct_blend.py -- runs/direct/example
 & $bl -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/direct_review.py -- runs/direct/example

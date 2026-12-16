@@ -719,7 +719,7 @@ def sheet(work, cases):
 
     def label(x, y, msg, size=20, color="#d5e0eb", bold=False):
         family = "segoeuib" if bold else "segoeui"
-        font = ImageFont.truetype("C:/Windows/Fonts/" + family + ".ttf", size)
+        font = ImageFont.truetype(str(__import__("total_core.paths", fromlist=["resolve_system_font"]).resolve_system_font(family + ".ttf")), size)
         draw.text((x, y), msg, font=font, fill=color)
 
     label(20, 10, "TOTALHEAD    /    M5     +     DIRECT CONSTRUCTION", 38, "#f3f6fb", True)

@@ -46,7 +46,7 @@ def main():
     w = 230
     im = Image.new("RGB", (3 * w + 220, 70 + n * (w + 10)), "#121921")
     d = ImageDraw.Draw(im)
-    font = ImageFont.truetype("C:/Windows/Fonts/malgun.ttf", 16)
+    font = ImageFont.truetype(str(Path(__import__("os").environ.get("SYSTEMROOT", "")) / "Fonts/malgun.ttf"), 16)
     d.text(
         (12, 13),
         "이미지 입력                 원본 면 연결 (정면 투영)       이미지 단독 예측 (정면 투영)       데이터 / 판정",

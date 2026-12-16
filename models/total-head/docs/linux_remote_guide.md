@@ -9,10 +9,10 @@
 단위 테스트 및 데이터셋 검증이 끝난 상태에서 아래를 실행합니다. (`data/raw/`, `renders/`, `.blend`, `.vrm`, 개인 진단 이미지는 자동으로 제외됩니다.)
 
 ```powershell
-& "D:/AIProjects/ComfyUI-3D/ComfyUI-Easy-Install/python_embeded/python.exe" `
-  D:\AIProjects\3ho-my-ai-models\models\total-head\scripts\package_for_linux.py `
+python `
+  models/total-head/scripts/package_for_linux.py `
   --tag v3 `
-  --include-ckpt D:\AIProjects\3ho-my-ai-models\models\total-head\runs\totalhead-base-v3\best.pt
+  --include-ckpt models/total-head/runs/totalhead-base-v3/best.pt
 ```
 
 생성 결과물 (`models/total-head/transfer/`):
@@ -59,8 +59,8 @@ bash scripts/train_linux_3090.sh totalhead-base-v3-3090
 
 1. **Windows에서 AR v2 전용 전송 번들 생성 (`--mode ar`):**
    ```powershell
-   & "D:/AIProjects/ComfyUI-3D/ComfyUI-Easy-Install/python_embeded/python.exe" `
-     D:\AIProjects\3ho-my-ai-models\models\total-head\scripts\package_for_linux.py `
+   python `
+     models/total-head/scripts/package_for_linux.py `
      --tag ar-v2 --mode ar
    ```
 2. **Linux RTX 3090 서버에서 다운로드 → 환경 구성 → Full AR v2(55M) 120 에폭 학습:**
@@ -71,7 +71,7 @@ bash scripts/train_linux_3090.sh totalhead-base-v3-3090
    bash scripts/train_ar_linux_3090.sh totalhead-ar-v2-3090
    ```
    - `train_ar_linux_3090.sh`는 `d_model=512, n_layers=12, n_heads=8, max_seq_len=8192, batch_size=2, grad_accum=8, --grad-ckpt` 구성으로 24GB VRAM 내에서 안정적으로 학습하고, `11.2시간` 도달 시 자동 저장·압축 후 종료합니다.
-   - 학습 중 매 20에폭(`PREVIEW_EVERY=20`)마다 `runs/<RUN_NAME>/previews/epXXX_half.obj` 및 `epXXX_full.obj`(+`.npz`)가 자동 저장되며, [pack_results.sh](file:///D:/AIProjects/3ho-my-ai-models/models/total-head/scripts/pack_results.sh)가 결과 아카이브에 함께 묶어 줍니다.
+   - 학습 중 매 20에폭(`PREVIEW_EVERY=20`)마다 `runs/<RUN_NAME>/previews/epXXX_half.obj` 및 `epXXX_full.obj`(+`.npz`)가 자동 저장되며, [pack_results.sh](../scripts/pack_results.sh)가 결과 아카이브에 함께 묶어 줍니다.
 
 ---
 
@@ -108,4 +108,4 @@ HF_RESULTS_REPO="3Ho/totalhead-ar-v2" bash scripts/train_ar_linux_3090.sh totalh
    EPOCHS=120 bash scripts/train_linux_3090.sh totalhead-base-v3-3090
    ```
 3. `RCLONE_DEST="gdrive:totalhead-v3/results"` 환경변수를 지정하고 실행하면 종료 시 결과 아카이브가 Google Drive로 자동 업로드됩니다.
-4. Windows 로컬로 돌아온 뒤 `tar -xzf totalhead-results-*.tar.gz -C D:\AIProjects\3ho-my-ai-models\models\total-head` 후 `tools/run_audit_suite.py`로 Blender/ZZZ 품질 게이트를 재검증합니다.
+4. Windows 로컬로 돌아온 뒤 `tar -xzf totalhead-results-*.tar.gz -C models/total-head` 후 `tools/run_audit_suite.py`로 Blender/ZZZ 품질 게이트를 재검증합니다.

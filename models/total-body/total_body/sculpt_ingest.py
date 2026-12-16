@@ -23,6 +23,7 @@ from total_core.geometry import (
     symmetrize_closed_loop_x,
     unit_vectors,
 )
+from total_core.paths import resolve_blender_bin
 from total_core.sockets import (
     CANONICAL_SCALE_M_PER_UNIT,
     resample_canonical_socket_ring,
@@ -31,7 +32,7 @@ from total_core.sockets import (
     validate_license_gate,
 )
 
-DEFAULT_BLENDER = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
+DEFAULT_BLENDER = resolve_blender_bin()
 
 
 @dataclass

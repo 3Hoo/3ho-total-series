@@ -1,0 +1,47 @@
+# Custom nodes for the bundled workflows. Install or sync with install_nodes.ps1.
+#
+#   owner/repo[@commit]  [windows|linux]  [-> folder]  [installer path]  [! script args]...
+#
+#   @commit     pin to this full commit hash; without it the latest commit is installed
+#   windows     install only on Windows (linux: only on Linux)
+#   -> folder   clone to custom_nodes/<folder> instead of custom_nodes/<repo>
+#   installer   Python recipe relative to this skill; replaces requirements install, receives node directory
+#   ! script    run with the ComfyUI python in the node folder (only after install or a commit change)
+#
+# requirements.txt is installed automatically after install or a commit change.
+
+kijai/ComfyUI-KJNodes
+yolain/ComfyUI-Easy-Use
+ostris/ComfyUI-MOSS-Image-Ostris-Edit
+Chenkin-x/ComfyUI-Moss-Image-Edit
+ArcAnima/SnapRef@0bf68558b01d58e0b0be5392ade77abdefae66dd  -> ComfyUI-SnapRef-Moss/_upstream  installer install_snapref_moss.py
+# 3d-retopo-squadgen and 3d-animate-mocapanything (Direct3D-V3 1.1 uses ComfyUI built-in nodes)
+3Hoo/3HoComfyCustomNodes@55bc88b146a568d45273da7aca89632ef77e08e5  ! comfy_3ho_retopo/install_squadgen.py  ! comfy_3ho_anim/install_mocapanything.py
+crystian/comfyui-crystools
+# SkinTokens imports diffusers without declaring it: <= 0.27 breaks on huggingface_hub >= 0.26 (cached_download removed),
+# >= 0.43 drops diffusers.models.normalization.LayerNorm. 0.42.1 imports cleanly with huggingface_hub 2.4.
+Aero-Ex/ComfyUI-SkinTokens@92d844dec46a210e22940deb8c1eef7088a1e598  windows  installer install_skintokens.py  ! download.py --model  ! -m pip install -q diffusers==0.42.1
+Aero-Ex/ComfyUI-SkinTokens@92d844dec46a210e22940deb8c1eef7088a1e598  linux  ! install.py  ! download.py --model  ! -m pip install -q diffusers==0.42.1
+visualbruno/ComfyUI-UltraTex   # Windows: Install-UltraTex.bat (models, deps) checks out an older commit; -Update moves it to the latest
+
+# pixel-art-moss (both postprocess options are validated even when not selected)
+mediapixelkr/ComfyUI-SpriteFusion-PixelSnapper@7fb8883ba5b6c76a51754e43f8604bd30c07d47c  ! install.py   # downloads the Rust binary
+CalaKuad1/ComfyUI-PixelArt-Unfaker@4fa56639503c7d3e2569cace50e887d75beb4192
+
+# video-postprocess upscaler=rtx: installs nvidia-vfx for KJNodes' nvidia_rtx_vsr (imported lazily, not a graph dependency).
+# Linux needs NVIDIA driver 570.190+ (or 580.82+); add a linux line once the host driver allows it.
+Comfy-Org/ComfyUI_Nvidia_VFX_Nodes@38d790ded00650681fa3645362efe28c8560cf40  windows installer install_nvidia_vfx.py
+
+# 3d-refine-hi3d, 3d-gen-vecshape, 3d-hair-hairdeck, and system-clear-memory
+# Last Hi3D loader with local-folder selection and no mandatory snapshot download.
+visualbruno/ComfyUI-Hi3D@15389b88ba0a209dd668df4c3cc9d7cbea339ec9  installer install_hi3d.py
+Mstafa-awad/VecShape-ComfyUI-nodes@3afe2c5b9dfb72bb77a5b35ee727d23457c8b9a8  -> ComfyUI-VecShape
+visualbruno/ComfyUI-HairDeck@745b0264315fef860749930db1056bc6b2376189  installer install_hairdeck.py
+Mstafa-awad/ComfyUI-Memory-Cleaner@3357282290278c96ffa0da180d43bc5eac5f2286
+
+# TRELLIS.2 multiview generation, multiview texturing, remesh and fill-holes nodes.
+# Linux: the recipe builds its CUDA packages from the sources below when the node ships no wheels for this torch.
+visualbruno/ComfyUI-Trellis2@b0e84c0f29857a444e8bcb5b9be2ea218e96efd0  linux  installer install_trellis2.py
+visualbruno/TRELLIS.2@65d1e13b4a92296036044df0633242bb9e95abf6  linux  -> ComfyUI-Trellis2/_build/TRELLIS.2
+visualbruno/FlexGEMM@db388bd17c34abc697792aa718dca780734c2783  linux  -> ComfyUI-Trellis2/_build/FlexGEMM
+NVlabs/nvdiffrast@253ac4fcea7de5f396371124af597e6cc957bfae  linux  -> ComfyUI-Trellis2/_build/nvdiffrast

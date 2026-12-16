@@ -1,4 +1,4 @@
-"""Live Unreal Engine 5.9 (C:\\UE\\UE_5.9) D3D12 & MCP verification harness for TotalHead."""
+"""Live Unreal Engine 5.9 D3D12 & MCP verification harness for TotalHead."""
 
 from __future__ import annotations
 
@@ -17,9 +17,10 @@ import urllib.request
 import numpy as np
 from PIL import Image, ImageDraw
 
+from total_core.paths import resolve_ue_root, to_repo_relative_posix
 from total_head import contracts as c
 
-DEFAULT_UE59_ROOT = Path(r"C:\UE\UE_5.9")
+DEFAULT_UE59_ROOT = resolve_ue_root()
 REPO_MODEL_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_UE59_PROJECT_DIR = REPO_MODEL_ROOT / "runs" / "ue59_verify_proj"
 WORKER_SCRIPT = REPO_MODEL_ROOT / "tools" / "ue59_verify_worker.py"
@@ -311,9 +312,9 @@ def _analyze_ue59_tiles(tiles_dir: Path, raw_worker_report: dict[str, Any]) -> d
         "head_turn_diff_pixels_gt10": head_turn_diffs,
         "head_turns_visibly_distinct": head_turns_visibly_distinct,
         "sheets": {
-            "azimuth": str(az_sheet),
-            "morphs": str(morph_sheet),
-            "hair_and_turns": str(hair_sheet),
+            "azimuth": to_repo_relative_posix(az_sheet),
+            "morphs": to_repo_relative_posix(morph_sheet),
+            "hair_and_turns": to_repo_relative_posix(hair_sheet),
         },
     }
 
