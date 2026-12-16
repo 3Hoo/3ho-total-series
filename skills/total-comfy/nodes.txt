@@ -16,7 +16,7 @@ ostris/ComfyUI-MOSS-Image-Ostris-Edit
 Chenkin-x/ComfyUI-Moss-Image-Edit
 ArcAnima/SnapRef@0bf68558b01d58e0b0be5392ade77abdefae66dd  -> ComfyUI-SnapRef-Moss/_upstream  installer install_snapref_moss.py
 # 3d-retopo-squadgen and 3d-animate-mocapanything (Direct3D-V3 1.1 uses ComfyUI built-in nodes)
-3Hoo/3HoComfyCustomNodes@55bc88b146a568d45273da7aca89632ef77e08e5  ! comfy_3ho_retopo/install_squadgen.py  ! comfy_3ho_anim/install_mocapanything.py
+3Hoo/3HoComfyCustomNodes  ! comfy_3ho_retopo/install_squadgen.py  ! comfy_3ho_anim/install_mocapanything.py
 crystian/comfyui-crystools
 # SkinTokens imports diffusers without declaring it: <= 0.27 breaks on huggingface_hub >= 0.26 (cached_download removed),
 # >= 0.43 drops diffusers.models.normalization.LayerNorm. 0.42.1 imports cleanly with huggingface_hub 2.4.
