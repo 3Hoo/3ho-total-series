@@ -1,11 +1,11 @@
 # Unreal Canvas Built-in Script Node Template: Direct Local CLI Stage Runner
 # Runs deterministic headless Total* / Blender / Aseprite / Pixel Composer CLIs
 # while keeping primary artifact (output_file) distinct from visual preview (preview_file).
-# @input stage_name: text = "stage4_preview"
-# @input command_line: text = ""
-# @input output_file: text = ""
-# @input preview_file: text = ""
-# @input work_dir: text = "."
+# @setting stage_name: text = "stage4_material"
+# @setting command_line: text = ""
+# @setting output_file: text = ""
+# @setting preview_file: text = ""
+# @setting work_dir: text = "."
 # @view status: text
 # @view preview: image
 # @output artifact_path: text

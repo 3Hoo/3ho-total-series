@@ -26,12 +26,12 @@ description: 유저의 요청(텍스트 아이디어~완성 컨셉)으로부터 
    - **Stage 1 (`Highpoly / Splat / Code`)**: 3D 생성 AI(`TRELLIS.2 MV` 우선, `Pixal3D MV`, `Direct3D-V3 1.1` 정제; `VecShape`는 `MIT` 라이선스이나 단안 정준 각도 정합 해결 전까지 기본 라우팅 보류) 또는 Blender 직접/절차적 코드 모델링.
    - **Stage 2 (`Retopology / Optimization`)**: 히어로·가동 파츠는 무마스터 절차적 쿼드 띠 + Safe Rust `port-quadloom`(`TotalHead`/`TotalBody`/`TotalCloth`/`TotalProp`), 단순 닫힌 파츠는 `AutoRemesher`/`SQuadGen`, 정적 소품·LOD는 단계별 `Decimate` *(대화형 수동 보정은 선택 위성 애드온 `3Hoo/3ho-blender-extensions` 사용)*.
    - **Stage 3 (`Texture & BakeForge`)**: `BakeForge` 공정(High→Mid/Low 파츠 격리 Cycles / `LODTailor-Bake-Forger` 맵 베이킹), `UltraTex`(`FLUX.2 Klein` 생성 분기는 상용 허가 게이트), NPR `FaceSDF`+`ILM`, 멀티뷰 텍스처 전사(`nanobanana3`, `Krea2`, `MOSS` — 로컬/API 선택).
-   - **Stage 4 (`Lightweight UE Material & Render Test`)**: 매 파츠마다 무거운 Unreal Editor를 띄우지 않고 오픈소스 경량 UE 동등 프리뷰(`packages/total-preview` — PBR GGX+ACES Filmic & NPR `FaceSDF`/`ILM` `< 1s` 멀티라이트 시트 + `bindings.json`/`M_`/`MI_` 레시피 생성)로 룩뎁을 검증한다.
+   - **Stage 4 (파츠별 머티리얼)**: `total-material define`으로 파츠 재질과 `M_`/`MI_` 레시피를 고정한다. Canvas에서 네이티브 모델과 자동 시트를 대조한다. [검수·버전 규약](modules/unreal-canvas-stages.md)을 따른다.
    - **검수 1 (`Per-Part Review Gate`)**: 자동(`review_sheet.py` + `reviewer-agent`) / 사람 검수 토글에 따라 통과 또는 피드백 반영 루프. 모든 파츠가 완료될 때까지 파츠별 Stage 1~4 반복.
 4. **조립 또는 절차적 구성 (`Assemble` vs `Geometry Nodes / Unreal PCG`) → 검수 2**:
-   - 일반 에셋은 소켓(`0.0 mm` 드리프트, `clash_check.py` 0건) 기준 조립, 건축·환경·모듈러 에셋은 Blender Geometry Nodes 또는 Unreal PCG 그래프 구성 후 **검수 2** 통과.
+   - 일반 에셋은 소켓(`0.0 mm` 드리프트, `clash_check.py` 0건) 기준 조립, 건축·환경·모듈러 에셋은 Blender Geometry Nodes 또는 Unreal PCG 그래프로 구성한다. 두 경로 모두 `total-material calibrate`로 검수 1의 재질을 유지한 채 배치별 색·거칠기를 조정한 후 **검수 2**로 전체 룩을 확정한다.
 5. **단일 엔진 임포트 (`UEImport`) → 검수 3**:
-   - **검수 2** 완료 후 Unreal Engine(5.9+ / UE6 대응)에 1회 일괄 임포트하여 `M_`/`MI_` 머티리얼·`sRGB=False`/`TC_MASKS`·소켓·충돌체(`UBX_`/`UCX_`/`PHYS_`)를 확정하고 **검수 3** 통과.
+   - **검수 2**의 `handoff.json`과 `bindings.json`을 기준으로 Unreal Engine(5.9+ / UE6 대응)에 1회 일괄 임포트하여 `M_`/`MI_` 머티리얼·마스크의 `sRGB=False`/`TC_Masks`·소켓·충돌체(`UBX_`/`UCX_`/`PHYS_`)를 확정하고 **검수 3** 통과.
 6. **애니메이션 분기 (`Animation Needed?`)**:
    - **리깅 (`Rigging`) → 검수 4**:
      - `Total*` 절차적 리그(`TotalHead` 18채널, `TotalBody` **UE5 표준 54본 유지 + `SOMA-X`/`GEM-X` 양방향 `IKRig`/`IKRetargeter` 프로파일 기본 내장**), `SkinTokens`(인간형 `ue5` / 비인간형 `articulated`), 또는 사람/에이전트 직접 리깅.
@@ -63,6 +63,6 @@ description: 유저의 요청(텍스트 아이디어~완성 컨셉)으로부터 
 | :--- | :--- | :--- |
 | 로컬 ComfyUI 워크플로 | **[../total-comfy/SKILL.md](../total-comfy/SKILL.md)** (`image-edit-*`, `3d-gen-*`, `3d-refine-*`, `3d-retopo-squadgen`, `3d-texture-ultratex`, `3d-rig-skintokens`, `3d-animate-mocapanything`, `video-gen-minimaxh3`) | 중립 포즈·Lineless 6뷰, AI 하이폴리, SQuadGen, UltraTex, SkinTokens, MoCapAnything V2, 로컬 I2V |
 | 공용 검수 · 환경 탐지 | **[../shared/review_sheet.py](../shared/review_sheet.py)** · **[../shared/probe_env.py](../shared/probe_env.py)** · **[scripts/clash_check.py](scripts/clash_check.py)** | Pre-VLM 맵/클립 Sanity, 진단 시트·스트립 조판, 전 프레임 BVHTree Clash 검사 |
-| 로컬 Total 기하·모션 솔버 | `packages/total-core`, `models/total-head`, `models/total-prop`, `models/total-body` *(후속 `total-cloth`, `total-preview`, `total-motion`)* | 무마스터 올쿼드 리토포(`port-quadloom`), 소켓 강체 접합, Cycles PBR/NPR 베이킹, UE5 54본·18채널 표정 |
+| 로컬 Total 기하·모션 솔버 | `packages/total-core`, `models/total-head`, `models/total-prop`, `models/total-body`, `packages/total-texture`, `packages/total-material` *(후속 `total-cloth`, `total-motion`)* | 무마스터 올쿼드 리토포(`port-quadloom`), 소켓 강체 접합, Cycles PBR/NPR 베이킹, UE5 54본·18채널 표정 |
 | 선택 외부 Blender 스킬 | `$env:AGENT_SKILLS_DIR/blender-skills/<skill>/SKILL.md` (`blender-hardsurface-modeling`, `blender-retopology-uv`, `blender-pbr-materials`, `blender-stylized-npr`, `blender-texture-baking`, `blender-geometry-nodes`, `blender-character-rigging`, `blender-animation`, `blender-asset-qa`, `blender-game-optimization`, `blender-export-pipelines`), `blender-ucupaint-texturing/SKILL.md` | 모디파이어 스택, PBR/NPR 셰이더, Cycles 베이크, GN, QA, 익스포트 |
 | 선택 외부 Unreal·모션 스킬 | `$env:AGENT_SKILLS_DIR/unreal-skills/unreal-mcp/SKILL.md`, `ue5-but-ue6-like/SKILL.md`, `animation-12-law/SKILL.md` | `Substrate`, `Modular Control Rig`, `UAF`, `DA_`/Prefab 조립, 12원칙 모션 비평 |

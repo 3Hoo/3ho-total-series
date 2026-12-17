@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "total-texture"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "total-core>=0.2.0",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "numba>=0.61",
+    "opencv-python-headless>=4.10,<6",
+]
+
+[project.scripts]
+total-texture = "total_texture.cli:main"
+
+[tool.setuptools]
+packages = ["total_texture"]

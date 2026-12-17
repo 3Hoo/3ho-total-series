@@ -60,8 +60,8 @@ flowchart TB
       sdf["얼굴/캐릭터 NPR 추가: FaceSDF + ILM + Custom Normal"]
       trim["건축/반복 부품: Trim / Tileable UV 매핑"]
     end
-    subgraph 4차생성["Stage 4: Material 경량 UE 프리뷰"]
-      mat["packages/total-preview (UE5 PBR/NPR 동등 프리뷰 + M_/MI_ 레시피)<br>(무거운 UE Editor·Marmoset 불필요)"]
+    subgraph 4차생성["Stage 4: 파츠 재질 정의"]
+      mat["TotalMaterial define: 파츠 재질·마스터/인스턴스 레시피<br>Canvas 모델 + 자동 비교 시트"]
     end
     1차생성 --> 2차생성
     2차생성 --> 3차생성
@@ -75,15 +75,16 @@ flowchart TB
   전부완성 -->|NO| 파츠별생성
   전부완성 -->|YES| 절차적{절차적 배치/생성용인가?}
 
-  절차적 -->|NO| assemble["소켓 조립 Assemble (0.0mm 정합 · 이종 파츠 룩뎁 캘리브레이션 · clash_check)"]
+  절차적 -->|NO| assemble["소켓 조립 Assemble (0.0mm 정합 · clash_check)"]
   절차적 -->|YES| procedural["Geometry Nodes 또는 Unreal PCG 그래프 구성 (마스터 인스턴스 배치)"]
-  assemble --> 검수2
-  procedural --> 검수2{"검수2 (Auto + Human 토글)<br>Auto: 전체/접합/회전/스윕 · Human: 조화 미감"}
-  피드백반영2["피드백 반영"] --> 검수2
+  assemble --> calibrate["TotalMaterial calibrate<br>파츠 원본 유지 · 배치별 룩 보정"]
+  procedural --> calibrate
+  calibrate --> 검수2{"검수2 (Auto + Human 토글)<br>Auto: 전체/접합/회전/스윕 · Human: 조화 미감"}
+  피드백반영2["배치·보정 수정"] --> calibrate
   검수2 -->|NO| 피드백반영2
-  검수2 -->|YES| UEImport["단일 UEImport (UE 5.9+/UE6 · bindings 기반 M_/MI_ · sRGB=False · UBX_/PHYS_)"]
+  검수2 -->|YES| UEImport["단일 UEImport (UE 5.9+/UE6 · 조립 레시피 기반 M_/MI_ · 맵별 색공간 · UBX_/PHYS_)"]
 
-  UEImport --> 검수3{"검수3 (Auto + Human 토글)<br>Auto: 실척/압축/Stage4 대조 · Human: UE 라이팅 미감"}
+  UEImport --> 검수3{"검수3 (Auto + Human 토글)<br>Auto: 실척/압축/검수 2 승인본 대조 · Human: UE 라이팅 미감"}
   피드백반영3["피드백 반영"] --> 검수3
   검수3 -->|NO| 피드백반영3
   검수3 -->|YES| 애니메이션{Animation 필요 여부}
@@ -165,8 +166,8 @@ flowchart TB
   - **Realistic / PBR** *(원본 재질·사진 질감 보존)*: `BakeForge` + **`UltraTex`(`sheet` 우선)** 또는 멀티뷰 전사
   - **Stylized / Hand-painted / NPR**: `BakeForge` → **그래디언트 텍스처(AO·Curvature·Z Color Ramp) + 절차적 재질** + **`Nano Banana 3 / P-H3 / Krea2 / MOSS` 멀티뷰 전사(Z-buffer × `cos⁴` 역투영 + UV 심 인페인트) / 2D 데칼(+ Depth/Normal) 투영 베이크** *(얼굴은 `FaceSDF`+`ILM`+Custom Normal 추가)*
   - **건축·메카 대면적 반복 부품**: **`Trim / Tileable`**
-- **Stage 4 (`Material` 경량 프리뷰) + `검수 1`**
-  - `packages/total-preview` 경량 프리뷰 (`PBR` / `NPR` / `Trim`) + `M_`/`MI_` 레시피 생성
+- **Stage 4 (파츠별 재질 제작) + `검수 1`**
+  - [TotalMaterial](../total-material/implementation-spec.md) `define`으로 파츠 재질·셰이더·맵 설정과 `M_`/`MI_` 레시피를 고정한다. Canvas에서 네이티브 3D 모델과 동일 버전의 검수 시트를 대조한다.
   - `검수 1`: `Auto`(단독 기준 이미지 vs 전체/확대/회전 비교 & 수정) → `Human`(최종 미감 승인)
 
 ---
@@ -175,22 +176,23 @@ flowchart TB
 
 | 도메인 | 파츠/부품 | 역할 (분할 이유) | Stage 1 | Stage 2 | Stage 3 | Stage 4 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **얼굴** | 두상 외피 | `LP_export` (표정·`FaceSDF`) | `TRELLIS.2 MV` | `QuadLoom(head)` | `FaceSDF+ILM` + 그래디언트/멀티뷰 전사 | `preview NPR` |
-| **얼굴** | 안구 · 속눈썹 · 눈썹 · 구강 | `LP_export` (각막/알파/표정 분리) | `by blender` | 코드 직출 | 홍채 데칼(`NB3`/`P-H3`) / 알파 | `preview NPR` |
-| **메카** | 외판 · 유압 실린더 | `LP_export` (구동·실루엣) | `by blender` | 코드 직출 / `QuadLoom` | `BakeForge` + 절차적/데칼 | `preview PBR` |
+| **얼굴** | 두상 외피 | `LP_export` (표정·`FaceSDF`) | `TRELLIS.2 MV` | `QuadLoom(head)` | `FaceSDF+ILM` + 그래디언트/멀티뷰 전사 | NPR 재질 정의 |
+| **얼굴** | 안구 · 속눈썹 · 눈썹 · 구강 | `LP_export` (각막/알파/표정 분리) | `by blender` | 코드 직출 | 홍채 데칼(`NB3`/`P-H3`) / 알파 | NPR 재질 정의 |
+| **메카** | 외판 · 유압 실린더 | `LP_export` (구동·실루엣) | `by blender` | 코드 직출 / `QuadLoom` | `BakeForge` + 절차적/데칼 | PBR 재질 정의 |
 | **메카** | 볼트 · 기판 · 방열 홈 | `HP_bake_only` (요철 전용) | `by blender` | 불필요 | 외판 `BakeForge` 입력으로 흡수 | 외판과 합산 |
-| **건축** | 기둥 · 벽 · 지붕 기와 | `GN_PCG_instance` (반복 모듈) | `by blender` | 직출 / `Decimate` | `Trim / Tileable` + 그래디언트 | `preview PBR` |
+| **건축** | 기둥 · 벽 · 지붕 기와 | `GN_PCG_instance` (반복 모듈) | `by blender` | 직출 / `Decimate` | `Trim / Tileable` + 그래디언트 | PBR 재질 정의 |
 
 ---
 
 ### [카드 4] 조립 (`Assemble`) vs 절차적 (`GN / UnrealPCG`) → `검수 2`
-- **일반 조립**: `owner`/`mate` 소켓(`0.0 mm`), 이종 파츠 명도·Roughness 캘리브레이션, `clash_check.py` `0`건.
+- **일반 조립**: `owner`/`mate` 소켓(`0.0 mm`), `clash_check.py` `0`건.
 - **절차적 (`GN / UnrealPCG`)**: 마스터 파츠를 Blender `Geometry Nodes` 또는 `Unreal PCG`로 배치·변주 구성 + 시드/스케일 3케이스 스윕 검증.
+- **전체 룩 보정**: 두 경로 모두 `calibrate`로 파츠 검수본의 해시와 배치를 연결한다. 색과 거칠기는 배치별로 조정하고 파츠 원본은 유지한다.
 - **`검수 2`**: `Auto`(전체·접합부 확대·회전/스윕 검증) → `Human`(조립 전체 조화·밀도 미감).
 
 ### [카드 5] 단일 `UEImport` → `검수 3`
-- Stage 4 `bindings.json` / `M_`·`MI_` 레시피 기반 UE 5.9+/UE6 1회 일괄 임포트, `sRGB=False`·`TC_Masks`·DirectX `-Y`·`UBX_`/`UCX_`/`PHYS_`·소켓 확정.
-- **`검수 3`**: `Auto`(UE 실렌더 vs Stage 4 대조, cm BBox, 텍스처 설정, 충돌체) → `Human`(실제 UE 라이팅 룩뎁 미감).
+- 검수 2에서 채택한 `handoff.json`과 `bindings.json`의 `M_`·`MI_` 레시피로 UE 5.9+/UE6 1회 일괄 임포트. BaseColor는 sRGB, 마스크는 `sRGB=False`·`TC_Masks`·DirectX `-Y`·`UBX_`/`UCX_`/`PHYS_`·소켓 확정.
+- **`검수 3`**: `Auto`(UE 실렌더 vs 검수 2 승인본 및 Stage 4 기준 대조, cm BBox, 텍스처 설정, 충돌체) → `Human`(실제 UE 라이팅 룩뎁 미감).
 
 ### [카드 6] 리깅 (`Rigging`) → `검수 4`
 - **Pre-ready Bone (인간형 1순위)**: **UE5 표준 54본 유지 + `SOMA-X`/`GEM-X` 양방향 `IKRig`/`IKRetargeter` 기본 내장**.
