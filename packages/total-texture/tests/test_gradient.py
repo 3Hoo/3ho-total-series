@@ -21,7 +21,7 @@ from total_texture.guides import guides
 def chest(tmp_path_factory):
     base = tmp_path_factory.mktemp("gradient")
     case = "jrpg_chest"
-    source = ROOT / "models/total-prop/showcase" / case
+    source = ROOT / "research/legacy-models/total-prop/showcase" / case
     request = base / "request.json"
     request.write_text(json.dumps(request_for(case, base)), encoding="utf8")
     meta = guides(request, base / "guide")

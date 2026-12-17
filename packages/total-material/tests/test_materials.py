@@ -8,7 +8,7 @@ from unittest.mock import patch
 from total_preview import MaterialContractError, SlotSpec, build_ue_recipe, normalize_materials
 
 
-SHOWCASES = Path(__file__).resolve().parents[3] / "models"
+SHOWCASES = Path(__file__).resolve().parents[3] / "research" / "legacy-models"
 UV0, UV1 = "TEXCOORD_0", "TEXCOORD_1"
 
 

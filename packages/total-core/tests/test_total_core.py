@@ -55,7 +55,7 @@ from total_core.paths import (
 from total_core.uv_unwrap import pack_uv_charts, polygon_signed_area_2d, unwrap_mesh_lscm_uv
 
 CORE_PKG = Path(__file__).resolve().parents[1] / "total_core"
-STYLEB_PACKET = REPO_ROOT / "models/total-head/runs/m6_stage1_packets/styleb_anime_v3/packet.npz"
+STYLEB_PACKET = REPO_ROOT / "research/legacy-models/total-head/runs/m6_stage1_packets/styleb_anime_v3/packet.npz"
 BARRAMUNDI_GLB = resolve_refs_dir() / "auto-retopo-bench/barramundi/fish.glb"
 
 
@@ -363,4 +363,4 @@ def test_portable_path_resolvers_respect_env_and_stay_repo_rooted(monkeypatch, t
     assert resolve_refs_dir() == custom_refs
     assert resolve_comfy_dir() == custom_comfy
     assert resolve_system_font().name in ("segoeui.ttf", "DejaVuSans.ttf")
-    assert to_repo_relative_posix(REPO_ROOT / "models" / "total-head" / "README.md") == "models/total-head/README.md"
+    assert to_repo_relative_posix(REPO_ROOT / "packages" / "total-core" / "README.md") == "packages/total-core/README.md"

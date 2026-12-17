@@ -6,7 +6,7 @@
 가이드 생성과 전사를 분리한다. 입력 이미지를 만드는 서비스가 없어도 같은 카메라로 다시 베이크할 수 있게 한다.
 
 ## 기준 코드 지도
-- [Prop 베이커](../../../models/total-prop/total_prop/baking_pbr.py)는 필요한 기하 맵 전체를 출고하지 않는다.
+- [Prop 베이커](../../../research/legacy-models/total-prop/total_prop/baking_pbr.py)는 필요한 기하 맵 전체를 출고하지 않는다.
 - [TotalMaterial 입력 검사](../../../packages/total-material/total_material/materials.py)는 파츠·슬롯·용도로 교체할 맵을 찾고 원본과 UV가 일치하는지 검사한다. ORM 채널 충돌 거부는 단위 검사와 독립 리뷰를 통과했다. 슬롯은 GLB 인덱스가 아니라 이름이다.
 
 ## 실제로 건드린 곳
@@ -31,7 +31,7 @@ CLI:
 1. 정준 +Z 상단·−Y 정면·+X 해부학적 좌측에서 정면/후면/좌우/상하와 수평 대각 4방향을 렌더한다. 각 뷰에 Clay·Normal·Depth·Color-ID를 출력한다. 시각화용 깊이 PNG가 아닌 원래 수치로 가시성을 판정한다.
 2. 가이드의 삼각형 스냅숏에서 파츠별 코너 UV(Prop UV0, Head 피부 BakeUV)를 래스터화한다. 텍셀 중심을 무게중심 좌표로 표면에 복원하고 각 카메라에 투영한다. 소수점 위치에서 가장 앞선 삼각형을 확인하고 색 샘플도 그 표면의 관측으로 제한한다. 가이드에 보이는 양면 재질의 뒷면도 다른 면을 가리지만 전사 대상은 아니다. 유효 마스크·동일 삼각형 ID·깊이 일치·앞면 조건을 모두 만족할 때만 `max(0, dot(N,V))⁴`로 가중해 선형 RGB를 정규화한다. 깊이 허용차는 실척·픽셀 크기와 함께 기록한다.
 3. 가중치 합이 0인 영역과 실제 검정을 구분한다. 대응하는 심 경계와 같은 섬의 유효 텍셀로만 인페인트하고 외곽 2~4px 블리드는 다른 섬을 침범하지 않는다. 복원 근거가 없는 영역은 마스크와 면적으로 남기고 성공 처리하지 않는다.
-4. [기존 Prop 베이커](../../../models/total-prop/total_prop/baking_pbr.py)는 AO를 내보내지만 Curvature·Position은 출고하지 않는다. Prop은 제공된 AO를 쓰고, Skin 자체 AO는 별도 Blender/Cycles 프로세스에서 격리해 굽는다. 굴곡은 원위상의 부호 있는 이면각, 높이는 정준 좌표의 Z를 쓴다. High→Low가 필요한데 High가 없으면 중단한다.
+4. [기존 Prop 베이커](../../../research/legacy-models/total-prop/total_prop/baking_pbr.py)는 AO를 내보내지만 Curvature·Position은 출고하지 않는다. Prop은 제공된 AO를 쓰고, Skin 자체 AO는 별도 Blender/Cycles 프로세스에서 격리해 굽는다. 굴곡은 원위상의 부호 있는 이면각, 높이는 정준 좌표의 Z를 쓴다. High→Low가 필요한데 High가 없으면 중단한다.
 5. AO·Curvature·정준 Position.Z로 절차적 색상·마스크를 만들고 Color Ramp에 적용한다. 정렬된 데칼 RGBA를 깊이·방향으로 제한한다. 데칼 노멀은 대상 접선 공간으로 변환·합성·재정규화한다. 색만 sRGB로 내보낸다. 기존 얼굴 SDF·ILM·커스텀 노멀을 보존한다. 얼굴 전용 맵 생성은 TotalHead가 담당하며 누락 시 재생성을 요청한다.
 
 ## 건드리지 않을 곳 (경계)
@@ -44,7 +44,7 @@ CLI:
 - 전용 가상 환경에서 `uv pip install -e packages/total-core -e packages/total-texture pytest` 후 `python -B -m pytest -q packages/total-texture/tests`. 수치 배열로 동일 각도 혼합, 가림·뒷면 기여 0, 영가중치, 좌표 반전, ID 경계, 섬 간 전염, 램프 양 끝·데칼 알파 및 노멀 길이를 검사한다.
 - 수치 회귀 제안: 동일 카메라·해상도에서 유효 표면점의 왕복 투영 오차 최대 0.5px, 같은 상수색 입력을 적용한 심 쌍의 8비트 채널 차이 최대 1. 유효 UV 안에서 미복원 텍셀이 1개라도 남으면 발행하지 않는다. 실제 재질의 의도된 색 차이에 상수색 기준을 적용하지 않는다.
 - 실물: 권리 확인된 TotalHead, CC0 `jrpg_chest`·`barramundi`. 10뷰×4종 가이드, 원본 대비 재투영, 심 확대·가림·전사 전후·데칼 시트를 기록한다. 같은 표면의 경계 양쪽을 대조하고 타 파츠 유입·가려진 픽셀 기여·미복원 구멍·심 결함 각 0건을 확인한다.
-- [review_sheet.py](../../../skills/shared/review_sheet.py) `--check-pbr-maps`에 PBR은 `--profile pbr-prop --normal … --orm … --basecolor …`, 얼굴은 `--profile char-anime --basecolor … --sdf … --ilm …`을 지정해 종료 0을 확인한다. 평탄도 검사만으로 단조성을 증명할 수 없다. 별도로 [FaceSDF 기준](../../../models/total-head/total_head/texture/face_sdf.py)에 따라 좌우 0~180° 스윕 역전 0건과 가림 오염 0건을 검사한다.
+- [review_sheet.py](../../../skills/shared/review_sheet.py) `--check-pbr-maps`에 PBR은 `--profile pbr-prop --normal … --orm … --basecolor …`, 얼굴은 `--profile char-anime --basecolor … --sdf … --ilm …`을 지정해 종료 0을 확인한다. 평탄도 검사만으로 단조성을 증명할 수 없다. 별도로 [FaceSDF 기준](../../../research/legacy-models/total-head/total_head/texture/face_sdf.py)에 따라 좌우 0~180° 스윕 역전 0건과 가림 오염 0건을 검사한다.
 - 생성 서비스 없이 재현하고 TotalMaterial에서 새 맵을 읽은 결과를 원본과 비교한다. 외부 커넥터 미실행은 커넥터 실증으로 집계하지 않는다.
 
 ## 작업 분할
@@ -143,7 +143,7 @@ CLI:
 
 ### 데칼 디테일의 접선 기저
 - **Status**: accepted
-- **Context**: 두 Prop GLB에 접선이 없고 [생산자](../../../models/total-prop/total_prop/baking_pbr.py)는 Cycles 접선 노멀을 굽는다.
+- **Context**: 두 Prop GLB에 접선이 없고 [생산자](../../../research/legacy-models/total-prop/total_prop/baking_pbr.py)는 Cycles 접선 노멀을 굽는다.
 - **Decision**: Codex·Claude 독립안과 Gemini 대조에서 공통인 화면축 입력과 선택용 월드 노멀 분리를 채택했다. 두 원본에서 삼각화 불일치가 0건이므로 Blender 코너 접선과 [RNM](https://blog.selfshadow.com/publications/blending-in-detail/)을 쓴다. 삼각형마다 다른 UV 미분 기저만으로 굽거나 기울기를 단순 가산하지 않는다.
 - **Consequences**: Blender 프로세스가 추가된다. 미러 방향 부호를 보존하되 원본 슬롯·삼각화·노멀 대응이 틀리면 반려한다. 프리뷰와 게임의 실제 렌더 일치는 별도 검증이다.
 

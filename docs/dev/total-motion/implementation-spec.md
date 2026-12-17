@@ -6,7 +6,7 @@
 생성·영상 추출과 리타겟 사이에 공통 클립을 둔다. Phase 1은 첫 생성기와 양방향 IK에 한정하며 생성기 없이 기존 클립도 전달할 수 있도록 설계한다.
 
 ## 기준 코드 지도
-- [Body 본 계약](../../../models/total-body/total_body/contracts.py): 54본 부모 계층을 정의한다. 조립본의 추가 본은 별도 보존한다.
+- [Body 본 계약](../../../research/legacy-models/total-body/total_body/contracts.py): 54본 부모 계층을 정의한다. 조립본의 추가 본은 별도 보존한다.
 - [모션 선택](../total-series-roadmap/3d-pipeline-flow.md): 카드 7에서 입력 경로를 고른 뒤 공통 보정과 검수로 합류한다.
 
 ## 건드릴 곳
@@ -28,7 +28,7 @@
 1. **추론 전 사용권 검사**. [공식 라이선스 구분](https://github.com/NVlabs/motionbricks#license)에 따라 Apache-2.0 코드, NVIDIA Open Model Agreement 대상 SOMA 가중치, 평가용 BONES 샘플을 분리한다. 승인된 모델 버전·해시와 자체 제작 또는 허용된 입력 계보를 대조한다. 출처 불명·해시 불일치·샘플 및 파생 클립은 이름을 바꿔도 거부한다. 자동 다운로드·약관 동의·체크포인트 재배포는 없다.
    - [FP32 후보의 공식 Git LFS 포인터](https://github.com/NVlabs/motionbricks/blob/54fc563aeaaf819a753d72cc9fdc6713989cdd43/motionbricks/assets/onnx/soma/mmm_v6_soma_fp32.onnx)는 757,864,273바이트, SHA-256 `856419dc72aeb14e591eebf4dd0ea05734a2506ddb00bcd39dd6dac2ad60f4fb`다. 이 값은 대조용이며 사용 승인이나 로컬 파일 검증을 뜻하지 않는다.
 2. 출처·해시·약관 검증 후 로컬 FP32 ONNX와 ONNX Runtime을 격리해 연결한다. [Runtime API](https://github.com/NVlabs/motionbricks/blob/main/docs/runtime_api.md)의 과거 4포즈와 목표 1~4포즈를 받고, [ONNX 경계 처리](https://github.com/NVlabs/motionbricks/blob/main/docs/onnx_inference.md)에 따라 양 끝 경계 프레임 제거·끝점 보정·월드 배치 복원을 수행한다. 생성 길이를 임의로 고정하지 않는다. 추론 실패 시 보간으로 대체하지 않는다.
-3. [TotalBody 기준 계층](../../../models/total-body/total_body/contracts.py)의 `UE5_HUMANOID_PARENTS`와 실제 스킨을 대조한다. 프로파일은 기준 자세 차이, pelvis와 이동 root 분리, 척추·목·좌우 팔다리 체인, 손발 IK 목표, 축·본 길이 보정과 미대응 채널 정책을 가진다. 무웨이트 단일 root, 단위 스케일, 목 심 `neck_01` 고정, 18채널 표정·눈·헤어를 보존한다.
+3. [TotalBody 기준 계층](../../../research/legacy-models/total-body/total_body/contracts.py)의 `UE5_HUMANOID_PARENTS`와 실제 스킨을 대조한다. 프로파일은 기준 자세 차이, pelvis와 이동 root 분리, 척추·목·좌우 팔다리 체인, 손발 IK 목표, 축·본 길이 보정과 미대응 채널 정책을 가진다. 무웨이트 단일 root, 단위 스케일, 목 심 `neck_01` 고정, 18채널 표정·눈·헤어를 보존한다.
 4. SOMA-X↔54본과 GEM-X의 SOMA 표현↔54본을 각각 양방향으로 평가한다. 직접 표현할 수 없는 손가락·턱·눈 등의 원본 채널과 변환 잔차는 별도 데이터로 보존한다. 동일 출처·시간축·프로파일인 왕복에서만 복원하고 편집된 공통 체인을 원본으로 덮지 않는다. 별도 데이터 없이 30관절만으로 54본 무손실 복원을 주장하지 않는다.
 5. 같은 프로파일을 읽는 UE 5.9 Python 빌더로 실제 IKRig·방향별 IKRetargeter를 생성하고 UAnimSequence로 재생한다. JSON 생성과 엔진 적용을 구분한다.
 
@@ -42,7 +42,7 @@ TotalBody 출고물과 스켈레톤 계약을 수정하지 않는다. Kimodo, AI
 
 ## 검증 계획
 - 계획 명령: `uv run --project models/total-motion --with pytest pytest models/total-motion/tests`. 금지 입력의 추론 전 차단, 잘못된 부모·좌우·단위·시간축, 첫/끝 포즈, 쿼터니언 부호 동치, 발 접지와 왕복 오차를 검사한다. 원본 보존분은 해시로, 공통 체인은 본별 각도·손발 위치·루트 궤적 최대 오차로 보고한다.
-- 적격 TotalBody 단독 54본과 [전신 조립본](../../../models/total-body/showcase/README.md)의 기본 계층을 구분한다. 조립본은 56/62본이며 추가 본을 지우지 않는다. 새 액션에 대해 Blender에서 [clash_check.py](../../../skills/total-3d/scripts/clash_check.py) `--actions <action> --step 1 --check-same-bone --out clash.json` 실행. 대상·샘플 수와 제외 쌍을 확인하고 새 충돌 0건을 요구한다. 이 도구는 메시 2개 이상을 요구하고 정지 자세의 접촉 쌍을 제외하므로 별도 전 프레임 비인접 삼각형 자기교차·관통 검사도 통과해야 한다.
+- 적격 TotalBody 단독 54본과 [전신 조립본](../../../research/legacy-models/total-body/showcase/README.md)의 기본 계층을 구분한다. 조립본은 56/62본이며 추가 본을 지우지 않는다. 새 액션에 대해 Blender에서 [clash_check.py](../../../skills/total-3d/scripts/clash_check.py) `--actions <action> --step 1 --check-same-bone --out clash.json` 실행. 대상·샘플 수와 제외 쌍을 확인하고 새 충돌 0건을 요구한다. 이 도구는 메시 2개 이상을 요구하고 정지 자세의 접촉 쌍을 제외하므로 별도 전 프레임 비인접 삼각형 자기교차·관통 검사도 통과해야 한다.
 - 회귀 기준 제안(실측 전): 같은 기준 자세의 왕복에서 공통 본 회전 최대 1°, 손발·루트 위치 최대 1cm, 고정 접지 구간의 첫 접점 대비 수평 변위 최대 1cm. 원본 보존분의 복원은 별도 검사하며 허용 오차로 원본 누락을 면제하지 않는다. 저장소에 `loop_check.py`가 없어 루프 지정 시에는 모션 패키지 안에서 주기당 루트 변위를 제거한 뒤 경계 포즈와 속도 연속성을 검사한다.
 - 실생성 클립, 양방향 왕복, 접지 구간 미끄러짐·루프 지정 시 이음새, UE 5.9 라이브 재생의 프레임 수·이동량·회전량·스트립을 대조한다. 에디터가 없으면 미검증이다. 이 결과로 Phase 2까지 수락하지 않는다.
 

@@ -9,7 +9,7 @@ import pytest
 from total_preview.scene import _local, load_scene
 
 
-MODELS = Path(__file__).resolve().parents[3] / "models"
+MODELS = Path(__file__).resolve().parents[3] / "research" / "legacy-models"
 
 
 def bundle(module, case):
@@ -19,7 +19,7 @@ def bundle(module, case):
     if module == "head":
         attached = MODELS / "total-body/showcase/assembled_styleb_female/asset.json"
         source = json.loads(attached.read_bytes())
-        assert source["head_source"] == folder.relative_to(MODELS.parent).as_posix()
+        assert source["head_source"] == "models/" + folder.relative_to(MODELS).as_posix()
         assert source["head_license"] == "ORIGINAL-COMMERCIAL"
         assert asset["engine_status"] == "verified"
         digest = asset["sha256"][path.name]

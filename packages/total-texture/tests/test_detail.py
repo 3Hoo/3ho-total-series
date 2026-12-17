@@ -40,7 +40,7 @@ def test_screen_up_and_mirrored_bitangent(sign):
 def prepare(layer, folder, flat=False):
     request, _ = request_for_layer(layer, folder)
     spec = json.loads(request.read_bytes())
-    root = ROOT / "models/total-prop/showcase/jrpg_chest"
+    root = ROOT / "research/legacy-models/total-prop/showcase/jrpg_chest"
 
     def ref(path):
         data = path.read_bytes()

@@ -52,7 +52,7 @@ def request_for_layer(layer, folder, fault=None):
     def ref(path):
         return dict(path=Path(os.path.relpath(path, folder)).as_posix(), sha256=sha256(path.read_bytes()).hexdigest())
 
-    source = ROOT / "models/total-prop/showcase/jrpg_chest/BaseColor.png"
+    source = ROOT / "research/legacy-models/total-prop/showcase/jrpg_chest/BaseColor.png"
     original = cv2.resize(cv2.imread(str(source)), (256, 256), interpolation=cv2.INTER_AREA)
     assert cv2.imwrite(str(folder / "original.png"), original)
     meta = scene.source

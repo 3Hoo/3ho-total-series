@@ -6,9 +6,9 @@
 Stage 4에서 재사용할 파츠 재질을 만들고, 조립·PCG는 고정된 정의와 배치 정보를 제공한다. 동일한 유효 재질로 자동 시트와 UEImport 레시피를 생성한다. 검수 1은 파츠, 검수 2는 조립본, 검수 3은 게임 엔진 결과에만 유효하다.
 
 ## 기준 코드 지도
-- [Prop](../../../models/total-prop/showcase/jrpg_chest/bindings.json): 파츠 6개가 한 슬롯을 공유한다. UV0, OpenGL +Y, ORM(R=AO, G=Roughness, B=Metallic)을 보존한다.
-- [Head](../../../models/total-head/showcase/styleb_2eye/bindings.json): 피부 BakeUV와 별도 눈·구강·헤어, FaceSDF와 ILM을 유지한다.
-- [Body](../../../models/total-body/total_body/rig_skin.py): PBR과 NPR의 노멀 강도·맵 구성이 다르다.
+- [Prop](../../../research/legacy-models/total-prop/showcase/jrpg_chest/bindings.json): 파츠 6개가 한 슬롯을 공유한다. UV0, OpenGL +Y, ORM(R=AO, G=Roughness, B=Metallic)을 보존한다.
+- [Head](../../../research/legacy-models/total-head/showcase/styleb_2eye/bindings.json): 피부 BakeUV와 별도 눈·구강·헤어, FaceSDF와 ILM을 유지한다.
+- [Body](../../../research/legacy-models/total-body/total_body/rig_skin.py): PBR과 NPR의 노멀 강도·맵 구성이 다르다.
 - [TotalTexture](../total-texture/implementation-spec.md): `total.texture.set/1`은 GLB 해시와 파츠·슬롯·용도를 기준으로 교체한다. UV는 일치 조건이다. 색공간 불일치, 중복, 잘못된 ORM 선언과 맵 해시를 거부한다.
 
 ## 실제로 건드린 곳
@@ -39,7 +39,7 @@ Stage 4에서 재사용할 파츠 재질을 만들고, 조립·PCG는 고정된 
 
 ## 검증 계획
 - `python -B -m pytest -q packages/total-material/tests`와 설치된 두 명령을 확인한다. 파츠 설정·다중 배치·교체 맵·컬러·노멀·실패 전파를 대조한다.
-- 권리 확인된 Prop 2종, Head, Body 양 트랙에서 `define`으로 1024px 시트와 레시피를 새 프로세스에서 6회씩 저장한다. 2초 미만 필수·1초 미만 목표를 구분한다. [UE 비교 기준](../../../models/total-head/total_head/ue59_verify.py)의 ±90° 볼 휘도차 변화 방향 및 0.008 하한을 확인한다.
+- 권리 확인된 Prop 2종, Head, Body 양 트랙에서 `define`으로 1024px 시트와 레시피를 새 프로세스에서 6회씩 저장한다. 2초 미만 필수·1초 미만 목표를 구분한다. [UE 비교 기준](../../../research/legacy-models/total-head/total_head/ue59_verify.py)의 ±90° 볼 휘도차 변화 방향 및 0.008 하한을 확인한다.
 - 동일한 파츠를 두 배치로 재사용하고 세 가지 스케일에서 한 슬롯만 수정한다. 원본과 시트·맵·레시피 해시, Canvas 표시와 UE 실검증을 별도로 판정한다.
 
 ## 작업 분할

@@ -12,9 +12,9 @@
 | 단계 | 마일스톤 | 상태 · 남은 일 |
 |---|---|---|
 | 기반 | [T1 공용 코어](tasks/T1.md) · [T2 소품](tasks/T2.md) · [T5 두상](tasks/T5.md) · [T3 신체](tasks/T3.md) · [T10 제작 허브](tasks/T10.md) | ✅ 완료 |
-| Wave 1 | [T11 TotalMaterial](../total-material/handoff.md) | ✅ 파츠·조립 룩과 Canvas 검증 완료. UEImport 별도 |
-| Wave 1 | [T14 TotalTexture](../total-texture/handoff.md) | ✅ 전사·그래디언트·데칼 노멀·심·가림·얼굴 맵 검증 완료 |
-| Wave 1 | [T12 TotalMotion 1단계](../total-motion/handoff.md) | ⏳ **다음**: 공통 클립·출처 → 키포즈 생성 → 양방향 IK → 충돌·UE 재생 |
+| Wave 1 | [T11 TotalMaterial](../total-material/handoff.md) | 🔄 **우선 정리**: 내부 프리뷰·레시피 엔진 완료, 로더/계약에서 레거시 Head/Prop/Body 강결합 제거 필요 (임의 무텍스처·멀티슬롯 GLB 1급 지원) |
+| Wave 1 | [T14 TotalTexture](../total-texture/handoff.md) | 🔄 **우선 정리**: 내부 역투영·그래디언트·데칼 코어 완료, 로더에서 `asset.json`/`bindings.json`·Head/Prop 스키마 의존 제거 필요 |
+| Wave 1 | [T12 TotalMotion 1단계](../total-motion/handoff.md) | ⏳ **다음**: `packages/total-motion/` (스테이지 패키지) — 공통 클립·출처 → 키포즈 생성 → 양방향 IK → 충돌·UE 재생 |
 | Wave 2 | T4 의상·장구류 · [T8 TotalMotion 2단계](../total-motion/handoff.md) | ⏳ 신체 결합·물리 본 / 영상 모캡·보정 |
 | 별도 | T6 구조선·패치·소켓 예측 학습 | 🚧 원격 GPU 세션 승인 필요 |
 | Wave 3 | T7 환경·절차 배치 → T13 전신 통합 쇼케이스 | 💭 후보. 의상·모션·재질·전사 검증 후 |
@@ -22,8 +22,13 @@
 
 각 모듈의 T 번호는 이 표와 별개다. [의존 관계·완료 근거·최종 문서 인계](implementation-spec.md)를 참조한다.
 
+## 아키텍처 전환 (`2026-12-17`)
+- **스테이지 중심 `packages/` 단일화**: `packages/total-core`, `packages/total-texture`, `packages/total-material`, 후속 `packages/total-retopo`, `packages/total-motion` 구조로 고정 ([20261217-stage-centric-packages-and-legacy-model-archive.md](../../decisions/20261217-stage-centric-packages-and-legacy-model-archive.md)).
+- **레거시 `models/total-{head,body,prop}` Tier 3 격리**: `research/legacy-models/`로 이동(읽기 전용 아카이브). `packages/` 코어·CLI는 `total.head`/`total.prop`/`total.body` 스키마·파츠명 화이트리스트·`asset.json`/`bindings.json` 필수 의존 없이 **임의의 표준 GLB(무텍스처·멀티슬롯 포함)** 를 1급 입력으로 받아야 한다(`AGENTS.md` 불변식 5).
+
 ## 다음 행동
-T11·T14의 Stage 3→4 로컬 검증은 완료했다. 다음은 [T12 공통 클립과 사용권 검사](../total-motion/handoff.md)다. 로컬 가중치 검증 전에는 추론하지 않는다.
+1. **우선 리팩터링 (`T11` + `T14`)**: `packages/total-texture`와 `packages/total-material`의 로더·계약·CLI에서 `research/legacy-models` 번들 강결합(`_SCHEMAS`, `_HEAD_PARTS`, `asset.json`/`bindings.json` 필수, `baseColorTexture`·단일 프리미티브 제한)을 걷어내고 임의 무텍스처·멀티슬롯 GLB E2E 테스트로 검증한다.
+2. 이어서 [T12 `packages/total-motion` Phase 1](../total-motion/handoff.md) (`MotionBricks` + UE5 54본 ↔ `SOMA-X`/`GEM-X` 양방향 IK Rig)을 구현한다.
 
 ## 사용자 결정 대기
 Wave 1의 설계 결정은 없음. 후속 [상용화 질문](functional-spec.md): UltraTex 생성 분기를 허용할까? 실사 모캡을 상용 출고에 포함할까? See-Through를 채택할까?

@@ -21,7 +21,7 @@ BLENDS = {
 def original(scene):
     case = scene.source["case_id"]
     kind = "prop" if case in BLENDS else "head"
-    path = ROOT / f"models/total-{kind}/showcase/{case}/{kind}.blend"
+    path = ROOT / f"research/legacy-models/total-{kind}/showcase/{case}/{kind}.blend"
     if kind == "prop":
         digest = BLENDS[case]
     else:
@@ -84,7 +84,7 @@ def test_repair_rejects_unbound_data(target):
     p = project(scene, views, part, slot, 128)
     source = original(scene)
     if part == "Body":
-        other = ROOT / "models/total-prop/showcase/barramundi/prop.blend"
+        other = ROOT / "research/legacy-models/total-prop/showcase/barramundi/prop.blend"
         with pytest.raises(ValueError, match="Topology verification failed"):
             repair(scene, p, part, slot, blend=other, blend_sha256=BLENDS["barramundi"])
     with pytest.raises(ValueError, match="SHA-256"):

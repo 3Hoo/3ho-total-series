@@ -9,7 +9,7 @@
 | 계층 | 책임 |
 |---|---|
 | 제작과 검수 | `total-3d`가 파츠 프로파일을 정해 하나의 제작 흐름에서 방법을 고른다. `total-board`와 Unreal Canvas는 버전·비교·사람 검수를 연결한다. |
-| 공용 코어와 전문 모듈 | TotalCore는 좌표·소켓·경로를 공유한다. Head·Body·Prop·Cloth는 파츠, Env는 환경 배치, Texture는 전사·합성, Material은 재질 정의·배치별 보정·UE 레시피, Motion은 생성·추출·리타겟·보정을 담당하도록 설계한다. |
+| 공용 코어와 스테이지 패키지 | TotalCore는 좌표·소켓·경로를 공유한다. Stage별 범용 패키지(`packages/total-retopo`, `total-texture`, `total-material`, `total-motion`)는 특정 부위 스키마가 아니라 임의 GLB + 선언적 파츠 프로파일(`head`/`body`/`cloth`/`prop`/`env`)로 동작한다. (기존 `total-{head,body,prop}`은 `research/legacy-models/` Tier 3로 격리) |
 | 교체 가능한 방법과 실행 도구 | QuadLoom·Cycles·ModernGL·MotionBricks 등은 개별 방법이다. Blender·Unreal·ComfyUI와 선택 API를 직접 사용할 수도 있다. |
 
 목표는 독립 CLI·API를 조합하는 E2E 프리셋이다. 예를 들어 기존 GLB와 맵을 바로 프리뷰하거나 같은 GLB에 데칼만 합성한 뒤 다시 프리뷰한다. 컨셉부터 검수까지의 분기와 생략 조건은 [실행 카드](3d-pipeline-flow.md)를 따른다.
@@ -18,10 +18,10 @@
 - 공용 코어 및 무경로 해석기: `packages/total-core/total_core/{__init__,paths,sockets,port_quad,geometry,uv_unwrap}.py` + `packages/total-core/vendor/port_quadloom/` (`426` Rust 테스트).
 - 내장 프로덕션 스킬 허브: `skills/{README.md,COMMON.md,STYLE_TEMPLATE.md}`, `skills/shared/{probe_env,review_sheet,compile_style_sheet}.py`, `skills/total-board/{SKILL.md,canvas/}`, `skills/total-3d/{SKILL.md,tracks/,modules/,scripts/clash_check.py}`, `skills/total-pixel/{SKILL.md,pixel-composer/}`, `skills/total-vfx/`, `skills/total-comfy/{SKILL.md,samples.md,run_workflow.py,nodes.txt,models.txt,workflows/}`.
 - 에이전트 스킬 링크 스크립트: `scripts/{link_skills.ps1,link_skills.sh}`.
-- 검증 완료 프로덕션 모듈:
-  - `models/total-head/` (`T5` 졸업, UE 5.9 4/4 케이스 `verified`, [세부 명세](../../../models/total-head/docs/dev/e2e-training/implementation-spec.md))
-  - `models/total-prop/` (`T2` 완료, CC0 3종 PBR+가동 검증)
-  - `models/total-body/` (`T3` 완료, 가변 짝수 `N >= 8` 소켓 + 6/7파츠 전신 조립 + UE 5.9 3종 `verified`)
+- 초기 부위별 검증 아카이브 (Tier 3 `research/legacy-models/`, 읽기 전용):
+  - `research/legacy-models/total-head/` (`T5` 졸업, UE 5.9 4/4 케이스 `verified`, [세부 명세](../../../research/legacy-models/total-head/docs/dev/e2e-training/implementation-spec.md))
+  - `research/legacy-models/total-prop/` (`T2` 완료, CC0 3종 PBR+가동 검증)
+  - `research/legacy-models/total-body/` (`T3` 완료, 가변 짝수 `N >= 8` 소켓 + 6/7파츠 전신 조립 + UE 5.9 3종 `verified`)
 - 런타임 플러그인 위성 리포(외부 유지): `3Hoo/3HoComfyCustomNodes`(`skills/total-comfy/nodes.txt` 등록 최신 자동 설치), `3Hoo/3ho-blender-extensions`.
 
 ### 기존 기술 기준과 후속 후보
@@ -49,7 +49,7 @@
 |---|---|---|
 | [T11 파츠 재질·조립 룩](../total-material/handoff.md) | `packages/total-material/` | AC-10: 실물 멀티라이트 시트·UE 레시피·Canvas |
 | [T14 Stage 3 전사](../total-texture/handoff.md) | `packages/total-texture/` | AC-04·12: 맵 품질·가림·심·데칼과 프리뷰 인계 |
-| [T12 모션 Phase 1](../total-motion/handoff.md) | `models/total-motion/` | AC-11 및 AC-07의 Phase 1: 실생성·양방향 IK·관통·UE 재생 |
+| [T12 모션 Phase 1](../total-motion/handoff.md) | `packages/total-motion/` | AC-11 및 AC-07의 Phase 1: 실생성·양방향 IK·관통·UE 재생 |
 
 ### T10 허브 통합 변경 범위 (완료)
 | 파일/모듈 | 무엇을 | 왜 |
@@ -62,7 +62,7 @@
 ## 건드리지 않을 곳 (경계)
 - 외부 개인 설정 리포(`3ho-pi-settings`)의 워킹트리 파일(본 리포의 `scripts/link_skills.ps1`로 사용자가 원할 때 링크 전환).
 - `models/total-head/showcase/*/*.{glb,blend,png}` 및 `models/total-body/showcase/*/*.{glb,blend,png}` 바이너리 에셋 본체(`glb_sha256`/`blend_sha256` 보존).
-- `research/` 선행 연구와 기존 Prop 쇼케이스. Wave 1은 원본 파일을 수정하지 않는다.
+- `research/` 선행 연구 및 `research/legacy-models/` Tier 3 아카이브(스냅샷·쇼케이스 바이너리 포함). Wave 1은 원본 파일을 수정하지 않으며, `packages/` 코어에 레거시 스키마를 재결합하지 않는다.
 
 ## 리스크 / 롤백
 모듈 사이에서 해시·파츠·슬롯·좌표·시간축이 어긋나면 다음 공정으로 보내지 않는다. 원본과 이전 승인 버전을 보존하고 실패한 버전만 격리한다. 공용 코어나 기존 일괄 CLI 변경은 Wave 1 범위 밖이다.
@@ -72,7 +72,7 @@
 
 ### 기반 회귀 검사
 - **개인 경로 0건 감사**: 전체 추적·신규 텍스트 파일 대상 정규식 스캔(드라이브 문자, 개인 계정명/로컬 폴더, 개인 에이전트 홈 경로, 절대 파일 URI) `0`건 확인.
-- **Rust + 4패키지 통합 테스트**: `cargo test` (`426/426`) + `pytest` (`packages/total-core/tests`, `models/total-prop/tests`, `models/total-head/tests`, `models/total-body/tests`).
+- **Rust + 패키지 통합 테스트**: `cargo test` (`426/426`) + `pytest` (`packages/total-core/tests`, `packages/total-texture/tests`, `packages/total-material/tests`). *(레거시 부위별 아카이브 테스트는 `research/legacy-models/` 참조)*
 - **이관 스킬 테스트**: `skills/shared/test_{probe_env,review_sheet}.py`, `skills/total-3d/scripts/test_scripts.py`, `skills/total-comfy/test_{run_workflow,describe_workflow,install_nodes,install_models}.py` 전량 통과.
 - **문서·청사진**: `check_links.py` 전원 `OK` + `docs/learn/index.html` 헤드리스 브라우저 PNG 스크린샷 시각 검수.
 
@@ -201,7 +201,7 @@ Wave 3 통합 후보 경로는 `models/total-env/`와 `showcase/`다. 재질·�
 
 ### 전문 모듈과 개별 공정의 경계
 - **Status**: accepted · 목표 구조. 최종 문서 인계는 아래 As-built 참조.
-- **Context**: [Body](../../../models/total-body/total_body/pipeline.py)와 [Prop](../../../models/total-prop/total_prop/pipeline.py)은 여러 공정을 한 번에 실행한다. 프리뷰나 모션을 단일 생성기 안에 두면 이미 만든 입력에도 앞 공정을 강제한다.
+- **Context**: [Body](../../../research/legacy-models/total-body/total_body/pipeline.py)와 [Prop](../../../research/legacy-models/total-prop/total_prop/pipeline.py)은 여러 공정을 한 번에 실행한다. 프리뷰나 모션을 단일 생성기 안에 두면 이미 만든 입력에도 앞 공정을 강제한다.
 - **Decision**: 라우터가 경로를 고르고 각 모듈은 분야별 기능을 독립적으로 제공한다. 기본 프리셋도 공정별 입력과 산출물을 사용한다. 전문 모듈마다 GUI나 모든 외부 도구의 래퍼를 만들지 않는다.
 - **Consequences**: 기존 번들의 Stage 4 단독 실행과 생성기 없는 영상 리타겟이 목표다. 대신 파일 버전·좌표·실척·입력 해시를 대조해야 한다. 기존 일괄 CLI 분리는 후속 검토한다.
 

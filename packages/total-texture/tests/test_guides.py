@@ -26,13 +26,13 @@ PROPS = {
 
 def request_for(case, tmp_path):
     kind = "prop" if case in PROPS else "head"
-    folder = ROOT / f"models/total-{kind}/showcase" / case
+    folder = ROOT / f"research/legacy-models/total-{kind}/showcase" / case
     asset = json.loads((folder / "asset.json").read_bytes())
     glb = folder / f"{kind}.glb"
     if kind == "head":
-        evidence = ROOT / "models/total-body/showcase/assembled_styleb_female/asset.json"
+        evidence = ROOT / "research/legacy-models/total-body/showcase/assembled_styleb_female/asset.json"
         rights = json.loads(evidence.read_bytes())
-        assert rights["head_source"] == folder.relative_to(ROOT).as_posix()
+        assert rights["head_source"] == "models/" + folder.relative_to(ROOT / "research/legacy-models").as_posix()
         assert rights["head_license"] == "ORIGINAL-COMMERCIAL" and asset["engine_status"] == "verified"
         license_id = rights["head_license"]
         digest = asset["sha256"]["head.glb"]

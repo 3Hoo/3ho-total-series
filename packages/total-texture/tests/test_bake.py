@@ -26,7 +26,7 @@ def source(tmp_path_factory):
     guide.write_text(json.dumps(request_for(case, folder)), encoding="utf8")
     version = folder / "guide"
     meta = guides(guide, version)
-    shutil.copyfile(ROOT / f"models/total-prop/showcase/{case}/prop.blend", folder / "source.blend")
+    shutil.copyfile(ROOT / f"research/legacy-models/total-prop/showcase/{case}/prop.blend", folder / "source.blend")
     path = version / "views.json"
     rows = []
     for v in meta["views"]:
