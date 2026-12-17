@@ -128,7 +128,7 @@ def test_decal_never_colors_unseen_texels(target):
     view = views[0]
     base = np.full((192, 192, 3), 110, np.uint8)
     alpha = np.full(view.mask.shape, 255, np.uint8)
-    _, opacity, valid = _composite(scene, part, slot, base, view, alpha, 2)
+    _, opacity, valid, _ = _composite(scene, part, slot, base, view, alpha, 2)
     assert (opacity > 0).any() and not opacity[~valid].any()
     owner, bary = _target(scene, part, slot, len(base))
     for y, x in np.argwhere(valid)[::83]:

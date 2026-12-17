@@ -86,6 +86,16 @@ def _signals(scene, owner, bary, geometry):
     return signals
 
 
+def _padding_samples(scene, part, slot, valid, pad):
+    occupied = valid.copy()
+    for surface in scene.surfaces:
+        if surface["slot"] == slot and surface["part"] != part:
+            owner, _ = _target(scene, surface["part"], slot, len(valid))
+            occupied |= owner >= 0
+    distance, nearest = distance_transform_edt(~occupied, return_indices=True)
+    return ~occupied & (distance <= pad) & valid[nearest[0], nearest[1]], nearest
+
+
 def gradient(request: Path, output: Path):
     if output.exists():
         raise FileExistsError(output)
@@ -147,8 +157,7 @@ def gradient(request: Path, output: Path):
         np.clip(signals["ao"], 0, 1, out=signals["ao"])
     changed = apply_ramps(original, signals, valid, spec["ramps"])
     if not np.array_equal(original, changed):
-        distance, nearest = distance_transform_edt(~valid, return_indices=True)
-        border = ~valid & (distance <= pad)
+        border, nearest = _padding_samples(scene, part, slot, valid, pad)
         changed[border] = changed[nearest[0][border], nearest[1][border]]
     difference = cv2.absdiff(original, changed)
     modified = np.any(difference, axis=-1)

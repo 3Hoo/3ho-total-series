@@ -132,7 +132,7 @@ def _sheet(observed, repaired, status):
     return sheet
 
 
-def publish_color(stage, report, pixels, original=None):
+def publish_color(stage, report, pixels, original=None, *, normal=None):
     path = stage / "base_color.png"
     if original is None:
         color = _png(path, pixels)
@@ -144,6 +144,10 @@ def publish_color(stage, report, pixels, original=None):
                uv_set=report["uv_set"], color_space="sRGB", **color)
     textures = dict(schema="total.texture.set/1", glb_sha256=report["glb_sha256"],
                     report=_file(stage / "report.json"), maps=[row])
+    if normal is not None:
+        textures["maps"].append(dict(part=row["part"], slot=row["slot"], uv_set=row["uv_set"],
+                                     semantic="normal", normal_space="OpenGL_+Y", color_space="linear",
+                                     **_file(normal)))
     (stage / "textures.json").write_text(json.dumps(textures, indent=2), encoding="utf8")
 
 

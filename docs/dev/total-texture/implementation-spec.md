@@ -1,6 +1,6 @@
-# TotalTexture — 구현 계획
+# TotalTexture — 구현 보고서
 
-> 상태: in-progress | 최종 갱신: 2026-12-17 | [기획](functional-spec.md) · [로드맵 T14 Stage 3 멀티뷰 전사·합성](../total-series-roadmap/implementation-spec.md)
+> 상태: done | 최종 갱신: 2026-12-17 | [기획](functional-spec.md) · [로드맵 T14 Stage 3 멀티뷰 전사·합성](../total-series-roadmap/implementation-spec.md)
 
 ## 접근
 가이드 생성과 전사를 분리한다. 입력 이미지를 만드는 서비스가 없어도 같은 카메라로 다시 베이크할 수 있게 한다.
@@ -9,7 +9,7 @@
 - [Prop 베이커](../../../models/total-prop/total_prop/baking_pbr.py)는 필요한 기하 맵 전체를 출고하지 않는다.
 - [TotalMaterial 입력 검사](../../../packages/total-material/total_material/materials.py)는 파츠·슬롯·용도로 교체할 맵을 찾고 원본과 UV가 일치하는지 검사한다. ORM 채널 충돌 거부는 단위 검사와 독립 리뷰를 통과했다. 슬롯은 GLB 인덱스가 아니라 이름이다.
 
-## 건드릴 곳
+## 실제로 건드린 곳
 | 파일·모듈 | 변경 | 근거 |
 |---|---|---|
 | [패키지](../../../packages/total-texture/) | 가이드·역투영·합성·격리 베이크 | AC-12 전사·합성 |
@@ -21,11 +21,11 @@ CLI:
 1. 구현: `total-texture guides --request guide.json --out guides-v1` → `views.json`, 개별 가이드와 시트.
 2. 단일 불투명 슬롯 구현: `total-texture bake --request bake.json --out stage3-v1` → BaseColor·진단 마스크·`sheet.png`·보고서 작성 후 [T11 파츠 재질](../total-material/implementation-spec.md) 입력 `textures.json` 발행.
 3. 구현: `total-texture gradient --request gradient.json --out gradient-v1` → [T6](tasks/T6.md)의 단일 슬롯 색상 램프와 기하 신호 진단.
-4. 구현: `total-texture decal --request decal.json --out decal-v1` → [T7](tasks/T7.md)의 정렬된 색상 데칼 한 장과 진단.
+4. 구현: `total-texture decal --request decal.json --out decal-v1` → [T7 색상](tasks/T7.md)·[T8 노멀](tasks/T8.md) 데칼 한 장과 [T9 연속면 검사](tasks/T9.md).
 
-`views.json`은 원본 GLB SHA-256, 정준 좌표와 실척, 뷰별 ID·직교 행렬·해상도·픽셀 원점·깊이 방향과 단위·유효 영역을 고정한다. 베이크 요청은 [T5](tasks/T5.md)의 뷰별 정렬 이미지·마스크와 원위상 파일을 참조한다. 그래디언트는 원본 또는 전사본의 BaseColor 한 장을 교체한다. 색상 데칼은 깊이와 월드 노멀로 대상 면을 고른다. 재질 노멀 합성은 후속 범위다. 순서나 파일명으로 카메라를 추측하지 않는다.
+`views.json`은 원본 GLB SHA-256, 정준 좌표와 실척, 뷰별 ID·직교 행렬·해상도·픽셀 원점·깊이 방향과 단위·유효 영역을 고정한다. 베이크 요청은 [T5](tasks/T5.md)의 뷰별 정렬 이미지·마스크와 원위상 파일을 참조한다. 그래디언트는 원본 또는 전사본의 BaseColor 한 장을 교체한다. 색상 데칼은 깊이와 월드 노멀로 대상 면을 고른다. 데칼에는 검증된 `blend`를 전달해 원위상의 심을 추적한다. 재질 노멀은 생산자 `bindings`와 기존 `normal`이 있는 Prop에서만 `decal.detail_normal`으로 합성한다. 순서나 파일명으로 카메라를 추측하지 않는다.
 
-`textures.json` 교환 규약(현재 발행은 BaseColor만 지원): `schema=total.texture.set/1`, `glb_sha256`, `maps[]`. 맵마다 `part, slot, uv_set, semantic, path, sha256, color_space`와 노멀일 때 `normal_space`를 기록한다. 경로는 매니페스트 기준 상대 경로다. 파츠·슬롯·용도가 같은 행은 중복으로 거부한다. UV는 식별 키가 아니라 원본과 일치해야 하는 속성이다. 원본의 미변경 슬롯은 유지한다. ORM의 채널은 R=AO, G=Roughness, B=Metallic으로 고정한다. 선택 필드 `channels`를 선언했다면 이 배치와 일치해야 한다.
+`textures.json` 교환 규약(BaseColor 단독 또는 소품의 BaseColor·Normal 한 쌍): `schema=total.texture.set/1`, `glb_sha256`, `maps[]`. 맵마다 `part, slot, uv_set, semantic, path, sha256, color_space`와 노멀일 때 `normal_space`를 기록한다. 경로는 매니페스트 기준 상대 경로다. 파츠·슬롯·용도가 같은 행은 중복으로 거부한다. UV는 식별 키가 아니라 원본과 일치해야 하는 속성이다. 원본의 미변경 슬롯은 유지한다. ORM의 채널은 R=AO, G=Roughness, B=Metallic으로 고정한다. 선택 필드 `channels`를 선언했다면 이 배치와 일치해야 한다.
 
 ### 구현 순서
 1. 정준 +Z 상단·−Y 정면·+X 해부학적 좌측에서 정면/후면/좌우/상하와 수평 대각 4방향을 렌더한다. 각 뷰에 Clay·Normal·Depth·Color-ID를 출력한다. 시각화용 깊이 PNG가 아닌 원래 수치로 가시성을 판정한다.
@@ -118,9 +118,35 @@ CLI:
 - plan: [T7 색상 데칼](tasks/T7.md)
 <!-- task:T7:end -->
 
-남은 순서: 대상 슬롯의 접선 기저와 방향 부호를 확인해 노멀 합성 → 심·가림·미복원·얼굴 맵 최종 검사 → AC-12·AC-04 판정. 상세 작업서는 착수 시 작성한다.
+<!-- task:T8:start -->
+### T8: 데칼 노멀의 접선 공간 합성
+상태: done
+- 목표·수락: 기존 노멀 슬롯이 있는 Prop에서만 색상과 노멀을 함께 발행한다. 중립 입력·비대상 영역과 기존 맵을 보존하고 방향을 검증한다.
+- 선행: T7. 사람 확인 필요: 없음.
+- plan: [T8 데칼 노멀의 접선 공간 합성](tasks/T8.md)
+<!-- task:T8:end -->
+
+<!-- task:T9:start -->
+### T9: 심·가림·얼굴 맵 통합 검수
+상태: done
+- 목표·수락: 원위상을 기준으로 삼각형 경계의 데칼 누락을 검사하고 AC-12·AC-04를 독립 판정한다.
+- 선행: T8. 사람 확인 필요: 없음.
+- plan: [T9 심·가림·얼굴 맵 통합 검수](tasks/T9.md)
+<!-- task:T9:end -->
 
 ## 결정 사항
+### 데칼의 경계 샘플
+- **Status**: accepted · T9
+- **Context**: 같은 삼각형의 픽셀만 허용하면 연속된 표면에서도 문양 안쪽이 반투명해진다.
+- **Decision**: Gemini 대조를 거쳐 Codex의 투영 선분 추적과 Claude의 공유 모서리·법선 제한을 결합한다. 검증된 원위상에서만 앞면 이웃을 따라가고 접힘·가림은 차단한다. 단일 이웃만 허용하면 가는 삼각형을 넘지 못한다. 단순 가중치 재정규화는 알파와 가림 경계를 왜곡한다.
+- **Consequences**: 투영 선분을 검사하는 비용이 추가된다. 원위상이 없는 색상 요청은 보수적인 단일 삼각형 검사를 유지하며 연속면 검수 증거에 포함하지 않는다.
+
+### 데칼 디테일의 접선 기저
+- **Status**: accepted
+- **Context**: 두 Prop GLB에 접선이 없고 [생산자](../../../models/total-prop/total_prop/baking_pbr.py)는 Cycles 접선 노멀을 굽는다.
+- **Decision**: Codex·Claude 독립안과 Gemini 대조에서 공통인 화면축 입력과 선택용 월드 노멀 분리를 채택했다. 두 원본에서 삼각화 불일치가 0건이므로 Blender 코너 접선과 [RNM](https://blog.selfshadow.com/publications/blending-in-detail/)을 쓴다. 삼각형마다 다른 UV 미분 기저만으로 굽거나 기울기를 단순 가산하지 않는다.
+- **Consequences**: Blender 프로세스가 추가된다. 미러 방향 부호를 보존하되 원본 슬롯·삼각화·노멀 대응이 틀리면 반려한다. 프리뷰와 게임의 실제 렌더 일치는 별도 검증이다.
+
 ### 데칼의 표면 선택과 실제 재질 노멀
 - **Status**: accepted · T7
 - **Context**: 기존 다중 시점 전사는 관측색을 평균하지만 데칼은 반투명 레이어다. 현재 스냅숏에는 코너의 월드 노멀만 있고 접선 부호는 없다.
@@ -128,13 +154,13 @@ CLI:
 - **Consequences**: 가림 경계에서 모양이 가늘어질 수 있다. 월드 노멀로 방향만 검사하고 기존 재질 노멀은 보존한다. 실제 요철은 접선 기저 확인 후 별도로 합성한다.
 
 ### 가이드와 전사가 공유하는 가시 표면
-- **Status**: accepted · T2 가이드, 후속 전사 계획
+- **Status**: accepted · T2 가이드와 T3 전사
 - **Context**: 같은 파츠의 두 면이 겹치면 색상 ID만으로 구분할 수 없다. 시각화한 깊이의 보간은 실루엣에서 앞뒤를 섞는다.
 - **Decision**: Codex와 Claude의 독립안은 디스크 삼각형 스냅숏과 CPU 최근접 교차에 수렴했다. Gemini 대조를 거쳐 Codex의 슬롯·삼각형·알파 규약에 Claude의 배정밀도 교차와 독립 전수 대조를 적용한다. 파츠와 GLB의 실제 재질명(예: `Skin_NPR.001`)을 보존한다. 자체 스킨 해석기 중복 대신 격리한 Blender에서 기본 자세와 코너 속성을 얻고, 파츠·슬롯·UV·실척은 원본과 대조한다. 카메라를 바꾸지 않고 픽셀 중심마다 전 파츠를 비교한다. 전사는 같은 표면 데이터로 소수점 위치의 가림도 확인해야 한다.
 - **Consequences**: Blender 기동과 CPU 계산 비용을 감수한다. Preview를 import하지 않으며 GL 드라이버나 PNG 정밀도에 가시성 판정을 맡기지 않는다. Head의 GLB 미터 단위와 외부 실물 치수 검증은 구분한다.
 
 ### 카메라와 이미지 공급자의 분리
-- **Status**: accepted · 카메라 고정, 심 복원은 후속 검증 대상
+- **Status**: accepted · 카메라 고정과 표면 기반 심 복원
 - **Context**: 이미지 순서만으로 카메라와 가림을 복원할 수 없다. 특정 생성기를 강제하면 오프라인 재현도 어렵다.
 - **Decision**: 카메라·깊이·유효 영역을 버전별로 고정하고 정렬된 이미지와 합친다. 심 복원은 같은 표면의 근거로 제한한다.
 - **Consequences**: 공급자를 교체할 수 있다. 크롭이나 원점이 바뀌면 재정렬하고 유효성 검사를 다시 해야 한다.
@@ -152,4 +178,7 @@ CLI:
 - **Consequences**: BaseColor만 바꾸며 ORM·Normal·얼굴 마스크는 유지한다. AO는 사용자 지정 램프 신호로만 사용한다. 자체 기하는 별도 High 디테일을 재현하지 않는다.
 
 ## As-built
-[T1 직교 카메라](tasks/T1.md)는 실물 좌표 왕복과 독립 리뷰를 통과했다. [T2 가이드](tasks/T2.md)는 실물 3종과 독립 재리뷰를 통과했다. [T3 역투영](tasks/T3.md)은 가림 대조와 독립 리뷰를 통과했다. [T4 심 복원](tasks/T4.md)은 독립 재리뷰를 통과했다. [T5 BaseColor 인계](tasks/T5.md)는 실제 CLI 대조와 독립 검토를 통과했다. [T6 그래디언트](tasks/T6.md)는 실물 3종에서 슬롯 격리와 재실행 해시 일치를 확인하고 독립 재검토를 통과했다. [T7 색상 데칼](tasks/T7.md)은 실물 3종에서 전사 회귀와 투영·재질 인계를 검증했다. 노멀 합성과 최종 검수 전이므로 AC-12 (전사·합성), AC-04 (맵 품질): unverified.
+[T1 직교 카메라](tasks/T1.md)는 실물 좌표 왕복과 독립 리뷰를 통과했다. [T2 가이드](tasks/T2.md)는 실물 3종과 독립 재리뷰를 통과했다. [T3 역투영](tasks/T3.md)은 가림 대조와 독립 리뷰를 통과했다. [T4 심 복원](tasks/T4.md)은 독립 재리뷰를 통과했다. [T5 BaseColor 인계](tasks/T5.md)는 실제 CLI 대조와 독립 검토를 통과했다. [T6 그래디언트](tasks/T6.md)는 실물 3종에서 슬롯 격리와 재실행 해시 일치를 확인하고 독립 재검토를 통과했다. [T7 색상 데칼](tasks/T7.md)은 실물 3종에서 전사 회귀와 투영·재질 인계를 검증했다. [T8](tasks/T8.md)은 기존 소품의 접선 노멀을 보존하며 요철을 추가한다. [T9 실물 결과](tasks/T9.md)로 AC-12(전사·합성)와 AC-04(맵 품질)를 충족했다. 단일 삼각형 판정으로는 연결된 표면 안에서도 누락이 생겨 원위상 선분 검사를 추가했다.
+
+### 최종 문서 인계
+기준 `7178f48`, 전사·복원 `fa135c4`, 그래디언트와 색상 데칼 `4e11ad2`, 후속 T8·T9 노멀·연속면 검수까지 반영한다. 검증 범위는 비반복 UV의 불투명 슬롯 하나와 한 시점의 정렬 데칼이다. 다중 노멀 레이어나 신규 셰이더를 지원한다는 뜻이 아니다. OQ-01은 별도 생성 서비스의 상용 허가 질문으로 남는다.

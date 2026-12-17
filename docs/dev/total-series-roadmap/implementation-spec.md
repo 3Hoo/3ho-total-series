@@ -139,14 +139,14 @@
 
 <!-- task:T11:start -->
 ### T11: TotalMaterial — 파츠 재질 정의와 조립 룩 보정
-상태: in-progress
+상태: done
 - 선행: T10 허브 통합. [기능 진행 지도](../total-material/handoff.md) · [구현·검증 계획](../total-material/implementation-spec.md)
-- 통합 수락: AC-10 (재질): Prop·Head·Body 파츠 시트와 레시피 2초 미만, 원본 불변·배치 격리, Canvas 대조. 정상 경로는 통과했고 실패 전파는 실앱 확인이 남았다.
+- 통합 수락: AC-10 (재질): Prop·Head·Body 파츠 시트와 레시피 2초 미만, 원본 불변·배치 격리, Canvas 대조. 정상 실행 및 [실앱 실패 전파](../total-material/tasks/T5.md) 통과.
 <!-- task:T11:end -->
 
 <!-- task:T14:start -->
 ### T14: TotalTexture — Stage 3 멀티뷰 전사·합성
-상태: in-progress
+상태: done
 - 선행: T10 허브 통합. [기능 진행 지도](../total-texture/handoff.md) · [구현·검증 계획](../total-texture/implementation-spec.md)
 - 통합 수락: AC-12 (전사·합성)·AC-04 (맵 품질): Head·Prop에서 심·가림 결함 0건과 Stage 4 인계.
 <!-- task:T14:end -->
@@ -230,7 +230,7 @@ Wave 3 통합 후보 경로는 `models/total-env/`와 `showcase/`다. 재질·�
 - **Consequences**: 해상도가 다른 헤드·바디·의상이 단일 소켓 규약으로 강체 결합된다.
 
 ## As-built
-- **Wave 1**: T11의 [재질](../total-material/tasks/T1.md)·[장면](../total-material/tasks/T2.md)·[시트 발행](../total-material/tasks/T3.md)은 로컬 검증과 독립 리뷰를 통과했다. [T4 파츠 정의·배치 보정](../total-material/tasks/T4.md)의 Canvas 직접 실행과 10뷰 대조를 통과했다. 실제 게임 임포트는 미검증이다. T14는 [카메라](../total-texture/tasks/T1.md)·[가이드](../total-texture/tasks/T2.md)·[역투영](../total-texture/tasks/T3.md)을 검증하고 [심 복원](../total-texture/tasks/T4.md)·[BaseColor 인계](../total-texture/tasks/T5.md)를 실물로 대조했다. [기하 그래디언트](../total-texture/tasks/T6.md)와 [색상 데칼](../total-texture/tasks/T7.md)은 실물 3종에서 검증했다. 데칼 노멀 합성과 심·가림 최종 검수는 남아 있다. T12는 대기 중이다.
+- **Wave 1**: T11의 [재질](../total-material/tasks/T1.md)·[장면](../total-material/tasks/T2.md)·[시트 발행](../total-material/tasks/T3.md)은 로컬 검증과 독립 리뷰를 통과했다. [T4 파츠 정의·배치 보정](../total-material/tasks/T4.md)의 Canvas 직접 실행·10뷰 대조와 [T5 실앱 실패 전파](../total-material/tasks/T5.md)를 통과해 AC-10을 충족했다. 실제 게임 임포트는 미검증이다. T14는 [카메라](../total-texture/tasks/T1.md)·[가이드](../total-texture/tasks/T2.md)·[역투영](../total-texture/tasks/T3.md)을 검증하고 [심 복원](../total-texture/tasks/T4.md)·[BaseColor 인계](../total-texture/tasks/T5.md)를 실물로 대조했다. [기하 그래디언트](../total-texture/tasks/T6.md)와 [색상 데칼](../total-texture/tasks/T7.md)은 실물 3종에서 검증했다. [데칼 노멀](../total-texture/tasks/T8.md)과 [심·가림·얼굴 맵](../total-texture/tasks/T9.md)까지 검증해 AC-04·12를 충족했다. T12는 대기 중이다.
 - **`T1` (`packages/total-core`) & `T2` (`models/total-prop`) 완료 (커밋 `d2229fd`)**: 공용 코어 및 `TotalProp` CC0 3종 검증 완료.
 - **`T5` (`TotalHead` 졸업 마감) 완료 (커밋 `2c4ad46`)**: 18채널 표정 + 3모드 분리 `Hair` + 단일 CLI + UE 5.9 D3D12+MCP 4종 케이스 `13/13` 게이트 `verified`.
 - **`T3` (`models/total-body` & 가변 짝수 소켓) 완료 (커밋 `652aca0`)**: 5종 쇼케이스 전원 PASS, UE 5.9 D3D12+MCP 3종 `verified`, `cargo test` `426/426`, 통합 4패키지 `pytest` `284/284`, 14차 `interrogate` PASS.

@@ -30,7 +30,7 @@ class MissingEvidence(ValueError):
         super().__init__(f"No surface observations for {np.count_nonzero(mask)} texels")
 
 
-def producer_geometry(path, digest, part, layer, corners, *, dihedrals=False, ao_size=0):
+def producer_geometry(path, digest, part, layer, corners, *, dihedrals=False, ao_size=0, tangents=False):
     raw = Path(path).read_bytes()
     if sha256(raw).hexdigest() != digest:
         raise ValueError("Producer blend SHA-256 mismatch")
@@ -41,7 +41,7 @@ def producer_geometry(path, digest, part, layer, corners, *, dihedrals=False, ao
         result = subprocess.run(
             [resolve_blender_bin(), "-b", "--factory-startup", "--disable-autoexec",
              "--python-exit-code", "1", "--python", Path(__file__).with_name("_topology.py"),
-             "--", directory, part, layer, str(int(dihedrals)), str(ao_size)],
+             "--", directory, part, layer, str(int(dihedrals)), str(ao_size), str(int(tangents))],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180,
         )
         if result.returncode:

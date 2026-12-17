@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 from io import BytesIO
+from itertools import chain
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,14 +10,16 @@ from zipfile import BadZipFile
 
 import cv2
 import numpy as np
-from scipy.ndimage import distance_transform_edt
 from total_core.sockets import validate_license_gate
 
 from .bake import _cameras, _image, _path, _read, _scene, _srgb, publish_color
-from .gradient import _albedo, _decode
+from .continuity import adjacent_taps
+from .detail import load_detail
+from .gradient import _albedo, _decode, _padding_samples
 from .guides import _file, _png
 from .projection import Observation, _linear, _surface, _taps, _visible_samples
 from .raster import render_visibility
+from .repair import producer_geometry
 
 
 def _alignment(raw, active):
@@ -54,29 +57,44 @@ def _observation(scene, root, base, layer, surface):
     return Observation(cam, ids, depth, rgba[..., 2::-1], aligned), alpha, counts
 
 
-def _composite(scene, part, slot, original, view, alpha, pad):
-    _, valid, target, xyz, normals = _surface(scene, part, slot, len(original))
+def _composite(scene, part, slot, original, view, alpha, pad, detail=None, topology=None):
+    _, valid, target, xyz, normals, bary = _surface(scene, part, slot, len(original))
     ids, samples, xy, z, _ = _visible_samples(scene, target, xyz, normals, view.camera)
     coverage = np.zeros(len(ids))
     paint = np.zeros((len(ids), 3))
-    for idx, x, y, weight in _taps(view, samples, target[ids], xy, z):
+    if detail is not None:
+        slopes = np.zeros((len(ids), 2))
+    taps = _taps(view, samples, target[ids], xy, z)
+    if topology is not None:
+        taps = chain(taps, adjacent_taps(scene, topology, view, samples, target[ids], xy, z))
+    for idx, x, y, weight in taps:
         opacity = weight * (alpha[y, x] / 255.0)
         coverage[idx] += opacity
         paint[idx] += _linear(view.rgb[y, x]) * opacity[:, None]
+        if detail is not None:
+            slopes[idx] += detail.slopes[y, x] * opacity[:, None]
     used = coverage > 0
     pixels = np.flatnonzero(valid)[ids[used]]
     before = original.reshape(-1, 3)[pixels]
     mixed = paint[used] + (1 - coverage[used, None]) * _linear(before)
     result = original.copy()
     result.reshape(-1, 3)[pixels] = _srgb(mixed)[..., ::-1]
-    changed = np.any(result != original, axis=2)
-    if changed.any():
-        distance, nearest = distance_transform_edt(~valid, return_indices=True)
-        border = ~valid & (distance <= pad) & changed[nearest[0], nearest[1]]
-        result[border] = result[nearest[0][border], nearest[1][border]]
+    normal = None
+    pairs = [(original, result)]
+    if detail is not None:
+        affected = ids[used]
+        normal = detail.apply(view.camera, pixels, target[affected], bary.reshape(-1, 3)[pixels],
+                              normals[affected], slopes[used])
+        pairs.append((detail.original, normal))
+    if pixels.size:
+        border, nearest = _padding_samples(scene, part, slot, valid, pad)
+        for source, output in pairs:
+            changed = np.any(output != source, axis=2)
+            extend = border & changed[nearest[0], nearest[1]]
+            output[extend] = output[nearest[0][extend], nearest[1][extend]]
     opacity = np.zeros(valid.shape, dtype=np.float32)
     opacity.flat[pixels] = coverage[used]
-    return result, opacity, valid
+    return result, opacity, valid, normal
 
 
 def decal(request: Path, output: Path):
@@ -85,10 +103,17 @@ def decal(request: Path, output: Path):
     raw = request.read_bytes()
     spec = json.loads(raw)
     fields = {"views", "part", "slot", "base_color", "texture_set", "padding_px", "decal"}
-    if not isinstance(spec, dict) or spec.keys() - fields:
+    normal_fields = {"normal", "blend", "bindings"}
+    if not isinstance(spec, dict) or spec.keys() - (fields | normal_fields):
         raise ValueError("Unexpected decal request")
     layer = spec["decal"]
-    if not isinstance(layer, dict) or layer.keys() != {"view_id", "source_license", "rgba", "surface"}:
+    required = {"view_id", "source_license", "rgba", "surface"}
+    relief = "normal" in spec or "bindings" in spec
+    if relief:
+        if not normal_fields <= spec.keys():
+            raise ValueError("Missing normal, blend or bindings")
+        required.add("detail_normal")
+    if not isinstance(layer, dict) or layer.keys() != required:
         raise ValueError("Expected one calibrated decal")
     validate_license_gate(layer["source_license"], scope="asset_source")
     pad = spec["padding_px"]
@@ -108,7 +133,17 @@ def decal(request: Path, output: Path):
     if original.shape[0] != original.shape[1]:
         raise ValueError("Expected square albedo")
     view, alpha, counts = _observation(scene, root, base, layer, surface)
-    result, opacity, valid = _composite(scene, part, slot, original, view, alpha, pad)
+    detail = topology = None
+    if relief:
+        detail, topology = load_detail(base, spec, scene, surface, len(original), alpha)
+        licenses.add(spec["normal"]["source_license"])
+    elif "blend" in spec:
+        triangles = np.flatnonzero(scene.surface_ids == scene.surfaces.index(surface))
+        blend = spec["blend"]
+        uv_name = {"TEXCOORD_0": "UV0", "TEXCOORD_1": "BakeUV"}[surface["uv_set"]]
+        data = producer_geometry(_path(base, blend), blend["sha256"], part, uv_name, scene.corners[triangles])
+        topology = triangles, data["vertices"]
+    result, opacity, valid, normal = _composite(scene, part, slot, original, view, alpha, pad, detail, topology)
     modified = np.any(result != original, axis=2)
     report = dict(glb_sha256=meta["glb_sha256"], part=part, slot=slot, uv_set=surface["uv_set"],
                   request_sha256=sha256(raw).hexdigest(), views_sha256=spec["views"]["sha256"],
@@ -117,6 +152,8 @@ def decal(request: Path, output: Path):
                   surface_sha256=layer["surface"]["sha256"], input_pixels=counts,
                   valid=int(valid.sum()), covered=int((opacity > 0).sum()), padding_px=pad,
                   changed=int((modified & valid).sum()), padding_changed=int((modified & ~valid).sum()))
+    if topology is not None:
+        report["blend_sha256"] = spec["blend"]["sha256"]
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as scratch:
         stage = Path(scratch) / "decal"
@@ -127,7 +164,19 @@ def decal(request: Path, output: Path):
             tiles = [original, result, cv2.absdiff(original, result)]
             sheet = np.hstack([cv2.resize(t[..., ::-1], (512, 512), interpolation=cv2.INTER_AREA) for t in tiles])
             report["sheet"] = _png(stage / "sheet.png", sheet)
-            publish_color(stage, report, result[..., ::-1], original=source if not modified.any() else None)
+            normal_path = None
+            if detail is not None:
+                normal_path = stage / "normal.png"
+                delta = np.any(detail.original != normal, axis=2)
+                report.update(normal_sha256=spec["normal"]["sha256"],
+                              detail_sha256=layer["detail_normal"]["sha256"],
+                              normal_changed=int((delta & valid).sum()), normal_padding=int((delta & ~valid).sum()))
+                if delta.any():
+                    _png(normal_path, normal[..., ::-1])
+                else:
+                    normal_path.write_bytes(detail.raw)
+            publish_color(stage, report, result[..., ::-1], original=source if not modified.any() else None,
+                          normal=normal_path)
         else:
             (stage / "report.json").write_text(json.dumps(report, indent=2), encoding="utf8")
         stage.rename(output)

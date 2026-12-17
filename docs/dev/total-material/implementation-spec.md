@@ -1,6 +1,6 @@
-# TotalMaterial — 구현 계획
+# TotalMaterial — 구현 보고서
 
-> 상태: in-progress | 최종 갱신: 2026-12-17 | [기획](functional-spec.md) · [로드맵 T11](../total-series-roadmap/implementation-spec.md)
+> 상태: done | 최종 갱신: 2026-12-17 | [기획](functional-spec.md) · [로드맵 T11](../total-series-roadmap/implementation-spec.md)
 
 ## 접근
 Stage 4에서 재사용할 파츠 재질을 만들고, 조립·PCG는 고정된 정의와 배치 정보를 제공한다. 동일한 유효 재질로 자동 시트와 UEImport 레시피를 생성한다. 검수 1은 파츠, 검수 2는 조립본, 검수 3은 게임 엔진 결과에만 유효하다.
@@ -11,7 +11,7 @@ Stage 4에서 재사용할 파츠 재질을 만들고, 조립·PCG는 고정된 
 - [Body](../../../models/total-body/total_body/rig_skin.py): PBR과 NPR의 노멀 강도·맵 구성이 다르다.
 - [TotalTexture](../total-texture/implementation-spec.md): `total.texture.set/1`은 GLB 해시와 파츠·슬롯·용도를 기준으로 교체한다. UV는 일치 조건이다. 색공간 불일치, 중복, 잘못된 ORM 선언과 맵 해시를 거부한다.
 
-## 건드릴 곳
+## 실제로 건드린 곳
 | 모듈 | 소유 범위 |
 |---|---|
 | [재질 API](../../../packages/total-material/total_material/materials.py) · [장면](../../../packages/total-material/total_material/scene.py) | 번들 정규화, 기본 자세, 파츠·슬롯·UV 검증 |
@@ -83,8 +83,14 @@ Stage 4에서 재사용할 파츠 재질을 만들고, 조립·PCG는 고정된 
 - plan: [T4 파츠 정의와 룩 보정](tasks/T4.md)
 <!-- task:T4:end -->
 
-### 남은 통합 검수
-Canvas의 직접 실행과 시트 대조는 통과했다. 실패 전파는 대역 검사와 구분해 실앱에서 잘못된 요청·출력 누락 시 마지막 정상 결과와 해시가 유지되는지 확인하고 AC-10을 판정한다. 게임용 재질 생성과 검수 3은 UEImport에 인계한다.
+<!-- task:T5:start -->
+### T5: Canvas 실패 전파와 정상본 보존
+상태: done
+- 목표·범위: AC-10의 실앱 부정 대조.
+- acceptance: 잘못된 요청과 주 산출물 누락 모두 성공 버전 미발행, 기존 정상 카드와 파일 불변.
+- 선행: T4. 별도 권한 완화 없음.
+- plan: [T5 실앱 실패 전파](tasks/T5.md)
+<!-- task:T5:end -->
 
 ## 결정 사항
 ### 재질 소유권과 조립 보정
@@ -94,4 +100,7 @@ Canvas의 직접 실행과 시트 대조는 통과했다. 실패 전파는 대�
 - **Consequences**: 스냅숏 저장 비용이 들지만 생산자 폴더 없이 재검증할 수 있다. Canvas는 감독·비교 공간이고 자동 시트는 검수 증거다. UE 실검증을 대신하지 않는다.
 
 ## As-built
-[T1](tasks/T1.md)~[T3](tasks/T3.md)는 자동 시트 기준선이다. [T4](tasks/T4.md)는 파츠 재사용·배치별 보정과 Canvas 분할 이미지 카드 대조를 통과했다. Canvas Script에서 직접 실행한 10개 렌더 영역은 CLI 기준본과 일치했다. 실패 전파는 실앱에서 아직 검증하지 않았다. 실제 UEImport와 검수 3은 별도다.
+[T1](tasks/T1.md)~[T3](tasks/T3.md)는 자동 시트 기준선이다. [T4](tasks/T4.md)는 파츠 재사용·배치별 보정과 Canvas 분할 이미지 카드 대조를 통과했다. Canvas Script에서 직접 실행한 10개 렌더 영역은 CLI 기준본과 일치했다. [T5](tasks/T5.md)에서 두 실패 경로와 정상본 보존을 검증했다. AC-10: met. 실제 UEImport와 검수 3은 별도다.
+
+### 최종 문서 인계
+기준 `7178f48`, T1~T4 구현 `fa135c4`, T5 실앱 검증 결과를 함께 반영한다. 별도 뷰어 대신 Canvas와 자동 시트를 결합했고 기존 프리뷰 명령을 유지했다. OQ-04는 해소됐다. 필수 2초 미만은 30회 모두 통과했고 1초 미만 최적화 목표는 28회 통과했다.

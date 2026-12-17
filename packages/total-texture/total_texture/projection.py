@@ -156,7 +156,7 @@ def _surface(scene, part, slot, size):
     if (lengths < 1e-10).any():
         raise ValueError("Invalid target normal")
     normals /= lengths
-    return owner, valid, target, xyz, normals
+    return owner, valid, target, xyz, normals, bary
 
 
 def _visible_samples(scene, target, xyz, normals, cam):
@@ -174,7 +174,7 @@ def _visible_samples(scene, target, xyz, normals, cam):
 
 
 def project(scene: Scene, observations, part: str, slot: str, size: int) -> Projection:
-    owner, valid, target, xyz, normals = _surface(scene, part, slot, size)
+    owner, valid, target, xyz, normals, _ = _surface(scene, part, slot, size)
     accum = np.zeros_like(xyz)
     weight = np.zeros(len(target))
     seen = set()
