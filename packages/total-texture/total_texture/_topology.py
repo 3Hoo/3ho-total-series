@@ -4,6 +4,7 @@ from collections import Counter
 from pathlib import Path
 import sys
 
+import bmesh
 import bpy
 from mathutils.kdtree import KDTree
 import numpy as np
@@ -46,10 +47,73 @@ def match(obj, corners, uv_layer):
     return np.array(result, dtype=np.int32)
 
 
+def curvature(obj):
+    mesh = bmesh.new()
+    mesh.from_mesh(obj.data)
+    mesh.transform(obj.matrix_world)
+    mesh.normal_update()
+    mesh.verts.index_update()
+    value = np.zeros(len(mesh.verts))
+    weight = np.zeros_like(value)
+    for edge in mesh.edges:
+        if len(edge.link_faces) > 2 or (edge.is_manifold and not edge.is_contiguous):
+            raise ValueError("Invalid edge orientation or incidence")
+        if not edge.is_manifold:
+            continue
+        angle = edge.calc_face_angle_signed()
+        length = edge.calc_length()
+        for v in edge.verts:
+            value[v.index] += length * angle
+            weight[v.index] += length
+    mesh.free()
+    return np.divide(value, weight, out=np.zeros_like(value), where=weight > 0)
+
+
+def bake_ao(obj, layer, size):
+    scene = bpy.context.scene
+    for other in scene.objects:
+        other.hide_render = True
+    mesh = obj.data.copy()
+    mesh.transform(obj.matrix_world)
+    mesh.uv_layers.active = mesh.uv_layers[layer]
+    mesh.uv_layers[layer].active_render = True
+    local = bpy.data.objects.new("Isolated", mesh)
+    scene.collection.objects.link(local)
+    bpy.ops.object.select_all(action="DESELECT")
+    local.select_set(True)
+    bpy.context.view_layer.objects.active = local
+    image = bpy.data.images.new("AO", size, size, alpha=True, float_buffer=True, is_data=True)
+    image.generated_color = (0, 0, 0, 0)
+    mat = bpy.data.materials.new("AO")
+    node = mat.node_tree.nodes.new("ShaderNodeTexImage")
+    node.image = image
+    mat.node_tree.nodes.active = node
+    mesh.materials.clear()
+    mesh.materials.append(mat)
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 64
+    scene.cycles.seed = 0
+    scene.render.bake.target = "IMAGE_TEXTURES"
+    result = bpy.ops.object.bake(type="AO", margin=3, margin_type="EXTEND", use_clear=True,
+                                 use_selected_to_active=False, uv_layer=layer)
+    if "FINISHED" not in result:
+        raise ValueError("Isolated AO bake did not finish")
+    pixels = np.empty(size * size * 4, np.float32)
+    image.pixels.foreach_get(pixels)
+    pixels = pixels.reshape(size, size, 4)[::-1]
+    return pixels[..., 0], pixels[..., 3] > 0
+
+
 if __name__ == "__main__":
-    folder, part, layer = sys.argv[sys.argv.index("--") + 1:]
+    folder, part, layer, dihedrals, ao_size = sys.argv[sys.argv.index("--") + 1:]
     folder = Path(folder)
     bpy.ops.wm.open_mainfile(filepath=str(folder / "source.blend"), load_ui=False, use_scripts=False)
     obj = bpy.context.scene.objects[part]
     corners = np.load(folder / "corners.npy", allow_pickle=False)
-    np.save(folder / "vertices.npy", match(obj, corners, layer))
+    data = {"vertices": match(obj, corners, layer)}
+    if int(dihedrals):
+        data["curvature"] = curvature(obj)
+    if int(ao_size) > 0:
+        data["ao"], data["ao_valid"] = bake_ao(obj, layer, int(ao_size))
+    np.savez(folder / "surface.npz", **data)

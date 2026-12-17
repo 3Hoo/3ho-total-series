@@ -9,7 +9,7 @@ from scipy.sparse.csgraph import connected_components
 
 from test_guides import ROOT
 from total_texture.projection import project
-from total_texture.repair import MissingEvidence, _graph, _producer_vertices, repair
+from total_texture.repair import MissingEvidence, _graph, producer_geometry, repair
 
 
 BLENDS = {
@@ -52,7 +52,7 @@ def test_filled_surface_and_bleed(target):
 
 def assert_isolated_components(scene, p, part, slot):
     source = original(scene)
-    vertices = _producer_vertices(source["blend"], source["blend_sha256"], part, "UV0", scene.corners)
+    vertices = producer_geometry(source["blend"], source["blend_sha256"], part, "UV0", scene.corners)["vertices"]
     nodes, graph = _graph(vertices, scene.corners[..., :3])
     reversed_ids = vertices.copy()
     reversed_ids[0] = reversed_ids[0, ::-1]

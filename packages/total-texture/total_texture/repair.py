@@ -30,7 +30,7 @@ class MissingEvidence(ValueError):
         super().__init__(f"No surface observations for {np.count_nonzero(mask)} texels")
 
 
-def _producer_vertices(path, digest, part, layer, corners):
+def producer_geometry(path, digest, part, layer, corners, *, dihedrals=False, ao_size=0):
     raw = Path(path).read_bytes()
     if sha256(raw).hexdigest() != digest:
         raise ValueError("Producer blend SHA-256 mismatch")
@@ -41,12 +41,13 @@ def _producer_vertices(path, digest, part, layer, corners):
         result = subprocess.run(
             [resolve_blender_bin(), "-b", "--factory-startup", "--disable-autoexec",
              "--python-exit-code", "1", "--python", Path(__file__).with_name("_topology.py"),
-             "--", directory, part, layer],
+             "--", directory, part, layer, str(int(dihedrals)), str(ao_size)],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180,
         )
         if result.returncode:
             raise ValueError("Topology verification failed: " + result.stdout[-1200:].decode(errors="replace"))
-        return np.load(folder / "vertices.npy", allow_pickle=False)
+        with np.load(folder / "surface.npz", allow_pickle=False) as data:
+            return dict(data)
 
 
 def _graph(vertices, positions):
@@ -131,7 +132,7 @@ def repair(scene, projection: Projection, part, slot, *, blend, blend_sha256, pa
     indices = np.flatnonzero(scene.surface_ids == sid)
     corners = scene.corners[indices]
     layer = {"TEXCOORD_0": "UV0", "TEXCOORD_1": "BakeUV"}[surface["uv_set"]]
-    vertices = _producer_vertices(blend, blend_sha256, part, layer, corners)
+    vertices = producer_geometry(blend, blend_sha256, part, layer, corners)["vertices"]
     nodes, graph = _graph(vertices, corners[..., :3])
     local = np.searchsorted(indices, owner[valid])
     values, missing = _interpolate(graph, nodes[local], bary[valid], weight[valid] > 0, rgb[valid])

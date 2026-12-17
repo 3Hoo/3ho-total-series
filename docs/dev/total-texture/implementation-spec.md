@@ -20,9 +20,10 @@ CLI:
 
 1. 구현: `total-texture guides --request guide.json --out guides-v1` → `views.json`, 개별 가이드와 시트.
 2. 단일 불투명 슬롯 구현: `total-texture bake --request bake.json --out stage3-v1` → BaseColor·진단 마스크·`sheet.png`·보고서 작성 후 [T11 파츠 재질](../total-material/implementation-spec.md) 입력 `textures.json` 발행.
-3. 계획: `total-texture gradient --request gradient.json --out gradient-v1` → [T6](tasks/T6.md)의 단일 슬롯 색상 램프와 기하 신호 진단.
+3. 구현: `total-texture gradient --request gradient.json --out gradient-v1` → [T6](tasks/T6.md)의 단일 슬롯 색상 램프와 기하 신호 진단.
+4. 구현: `total-texture decal --request decal.json --out decal-v1` → [T7](tasks/T7.md)의 정렬된 색상 데칼 한 장과 진단.
 
-`views.json`은 원본 GLB SHA-256, 정준 좌표와 실척, 뷰별 ID·직교 행렬·해상도·픽셀 원점·깊이 방향과 단위·유효 영역을 고정한다. 베이크 요청은 [T5](tasks/T5.md)의 뷰별 정렬 이미지·마스크와 원위상 파일을 참조한다. 기하 맵·램프·데칼 합성은 후속 범위다. 순서나 파일명으로 카메라를 추측하지 않는다.
+`views.json`은 원본 GLB SHA-256, 정준 좌표와 실척, 뷰별 ID·직교 행렬·해상도·픽셀 원점·깊이 방향과 단위·유효 영역을 고정한다. 베이크 요청은 [T5](tasks/T5.md)의 뷰별 정렬 이미지·마스크와 원위상 파일을 참조한다. 그래디언트는 원본 또는 전사본의 BaseColor 한 장을 교체한다. 색상 데칼은 깊이와 월드 노멀로 대상 면을 고른다. 재질 노멀 합성은 후속 범위다. 순서나 파일명으로 카메라를 추측하지 않는다.
 
 `textures.json` 교환 규약(현재 발행은 BaseColor만 지원): `schema=total.texture.set/1`, `glb_sha256`, `maps[]`. 맵마다 `part, slot, uv_set, semantic, path, sha256, color_space`와 노멀일 때 `normal_space`를 기록한다. 경로는 매니페스트 기준 상대 경로다. 파츠·슬롯·용도가 같은 행은 중복으로 거부한다. UV는 식별 키가 아니라 원본과 일치해야 하는 속성이다. 원본의 미변경 슬롯은 유지한다. ORM의 채널은 R=AO, G=Roughness, B=Metallic으로 고정한다. 선택 필드 `channels`를 선언했다면 이 배치와 일치해야 한다.
 
@@ -99,17 +100,33 @@ CLI:
 
 <!-- task:T6:start -->
 ### T6: 기하 신호 기반 그래디언트
-상태: in-progress
-- 목표: AC-12 중 기하 램프와 프리뷰 인계.
+상태: done
+- 목표: AC-12 중 기하 램프와 TotalMaterial 인계.
 - 범위: AO·부호 있는 곡률·정준 Z, 선형 RGB 램프와 단일 슬롯 발행.
 - acceptance: 강도 0 원본 유지, 신호 정합과 실물 3종 맵·슬롯 대조.
 - 선행: T2 가이드·T4 원위상 검증. 사람 확인 필요: 없음.
 - plan: [T6 기하 그래디언트](tasks/T6.md)
 <!-- task:T6:end -->
 
-후속 후보: 데칼 합성 → 맵 검수와 출고.
+<!-- task:T7:start -->
+### T7: 한 시점의 색상 데칼 투영
+상태: done
+- 목표: AC-12의 정렬된 색상·깊이·표면 방향 입력을 원본 UV에 적용한다.
+- 범위: 불투명 슬롯 하나, 가이드 한 시점, BaseColor 한 장.
+- acceptance: 가려진 영역과 투명 영역 보존, 권리·해시 검증, 실물 3종의 TotalMaterial 대조.
+- 선행: T3 가시성·T5 전사본·T6 합성. 사람 확인 필요: 없음.
+- plan: [T7 색상 데칼](tasks/T7.md)
+<!-- task:T7:end -->
+
+남은 순서: 대상 슬롯의 접선 기저와 방향 부호를 확인해 노멀 합성 → 심·가림·미복원·얼굴 맵 최종 검사 → AC-12·AC-04 판정. 상세 작업서는 착수 시 작성한다.
 
 ## 결정 사항
+### 데칼의 표면 선택과 실제 재질 노멀
+- **Status**: accepted · T7
+- **Context**: 기존 다중 시점 전사는 관측색을 평균하지만 데칼은 반투명 레이어다. 현재 스냅숏에는 코너의 월드 노멀만 있고 접선 부호는 없다.
+- **Decision**: Gemini 대조 후 Codex의 단일 뷰·슬롯과 Claude의 전사본 재사용·탈락 사유 기록을 결합한다. [Blender 투영 페인트](https://github.com/blender/blender/blob/main/source/blender/editors/sculpt_paint/mesh/paint_image_proj.cc)의 가림·심 처리 경계를 참고하고 [Porter–Duff](https://cseweb.ucsd.edu/~viscomp/classes/cse163/sp17/readings/p253-porter.pdf)의 알파 합성을 적용한다. 다중 뷰 평균과 가시성 PNG 의존은 배제한다.
+- **Consequences**: 가림 경계에서 모양이 가늘어질 수 있다. 월드 노멀로 방향만 검사하고 기존 재질 노멀은 보존한다. 실제 요철은 접선 기저 확인 후 별도로 합성한다.
+
 ### 가이드와 전사가 공유하는 가시 표면
 - **Status**: accepted · T2 가이드, 후속 전사 계획
 - **Context**: 같은 파츠의 두 면이 겹치면 색상 ID만으로 구분할 수 없다. 시각화한 깊이의 보간은 실루엣에서 앞뒤를 섞는다.
@@ -135,4 +152,4 @@ CLI:
 - **Consequences**: BaseColor만 바꾸며 ORM·Normal·얼굴 마스크는 유지한다. AO는 사용자 지정 램프 신호로만 사용한다. 자체 기하는 별도 High 디테일을 재현하지 않는다.
 
 ## As-built
-[T1 직교 카메라](tasks/T1.md)는 실물 좌표 왕복과 독립 리뷰를 통과했다. [T2 가이드](tasks/T2.md)는 실물 3종과 독립 재리뷰를 통과했다. [T3 역투영](tasks/T3.md)은 가림 대조와 독립 리뷰를 통과했다. [T4 심 복원](tasks/T4.md)은 독립 재리뷰를 통과했다. [T5 BaseColor 인계](tasks/T5.md)는 실제 CLI 대조와 독립 검토를 통과했다. Wave 1 통합 커밋의 구현 범위는 T1~T5다. [T6 그래디언트](tasks/T6.md)는 후속 작업이다. AC-12 (멀티뷰 전사), AC-04 (맵 품질): unverified.
+[T1 직교 카메라](tasks/T1.md)는 실물 좌표 왕복과 독립 리뷰를 통과했다. [T2 가이드](tasks/T2.md)는 실물 3종과 독립 재리뷰를 통과했다. [T3 역투영](tasks/T3.md)은 가림 대조와 독립 리뷰를 통과했다. [T4 심 복원](tasks/T4.md)은 독립 재리뷰를 통과했다. [T5 BaseColor 인계](tasks/T5.md)는 실제 CLI 대조와 독립 검토를 통과했다. [T6 그래디언트](tasks/T6.md)는 실물 3종에서 슬롯 격리와 재실행 해시 일치를 확인하고 독립 재검토를 통과했다. [T7 색상 데칼](tasks/T7.md)은 실물 3종에서 전사 회귀와 투영·재질 인계를 검증했다. 노멀 합성과 최종 검수 전이므로 AC-12 (전사·합성), AC-04 (맵 품질): unverified.

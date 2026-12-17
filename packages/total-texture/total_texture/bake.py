@@ -73,7 +73,7 @@ def _scene(root, meta):
     return Scene(meta, meta["surfaces"], corners, ids, alpha)
 
 
-def _observations(scene, root, images, directory):
+def _cameras(scene):
     views = scene.source["views"]
     if len(views) != 10:
         raise ValueError("Expected ten calibrated views")
@@ -81,20 +81,28 @@ def _observations(scene, root, images, directory):
     if type(size) is not int or not 64 <= size <= 2048:
         raise ValueError("Invalid guide resolution")
     expected = {v.view_id: v for v in build_views(*scene.bounds, size)}
-    supplied = {row["view_id"]: row for row in images}
-    if len(supplied) != len(images) or supplied.keys() != expected.keys():
-        raise ValueError("Exactly one observation per guide view is required")
+    cameras = {}
     for item in views:
         cam = OrthographicView.from_dict(item["camera"])
         if cam != expected.pop(cam.view_id, None):
             raise ValueError("Duplicate or uncalibrated view")
+        cameras[cam.view_id] = (cam, item)
+    return cameras
+
+
+def _observations(scene, root, images, directory):
+    expected = _cameras(scene)
+    supplied = {row["view_id"]: row for row in images}
+    if len(supplied) != len(images) or supplied.keys() != expected.keys():
+        raise ValueError("Exactly one observation per guide view is required")
+    for cam, item in expected.values():
         row = supplied[cam.view_id]
         if set(row) - {"view_id", "source_license", "rgb", "mask"}:
             raise ValueError("Unexpected observation fields")
         validate_license_gate(row["source_license"], scope="asset_source")
         with np.load(BytesIO(_read(root, item["visibility"])), allow_pickle=False) as data:
             ids, depth = data["triangle"], data["depth_m"]
-        shape = (size, size)
+        shape = (cam.size, cam.size)
         if (ids.shape != shape or ids.dtype != np.int32 or depth.shape != shape
                 or ids.min() < -1 or ids.max() >= len(scene.corners)
                 or (ids >= 0).sum() != item["valid_pixels"] or (depth[ids < 0] != 0).any()
@@ -108,8 +116,6 @@ def _observations(scene, root, images, directory):
                 raise ValueError("Expected a binary mask")
             mask &= values == 255
         yield Observation(cam, ids, depth, rgb, mask)
-    if expected:
-        raise ValueError("Missing calibrated views")
 
 
 def _srgb(linear):
@@ -124,6 +130,21 @@ def _sheet(observed, repaired, status):
         cv2.putText(sheet, title, (x, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.54, (234, 220, 205), 1, cv2.LINE_AA)
         sheet[36:384, x:x + 348] = cv2.resize(image, (348, 348), interpolation=cv2.INTER_AREA)
     return sheet
+
+
+def publish_color(stage, report, pixels, original=None):
+    path = stage / "base_color.png"
+    if original is None:
+        color = _png(path, pixels)
+    else:
+        path.write_bytes(original)
+        color = _file(path)
+    (stage / "report.json").write_text(json.dumps(report, allow_nan=False, indent=2), encoding="utf8")
+    row = dict(part=report["part"], slot=report["slot"], semantic="base_color",
+               uv_set=report["uv_set"], color_space="sRGB", **color)
+    textures = dict(schema="total.texture.set/1", glb_sha256=report["glb_sha256"],
+                    report=_file(stage / "report.json"), maps=[row])
+    (stage / "textures.json").write_text(json.dumps(textures, indent=2), encoding="utf8")
 
 
 def bake(request: Path, output: Path):
@@ -168,14 +189,9 @@ def bake(request: Path, output: Path):
         status[fixed.filled] = (42, 160, 255)
         status[fixed.padding] = (226, 117, 106)
         pixels = _srgb(fixed.linear_rgb)
-        color = _png(stage / "base_color.png", pixels)
         report.update(missing=0, filled=int(fixed.filled.sum()), padding=int(fixed.padding.sum()),
                       coverage=_png(stage / "coverage.png", status),
                       sheet=_png(stage / "sheet.png", _sheet(_srgb(projected.linear_rgb), pixels, status)))
-        (stage / "report.json").write_text(json.dumps(report, allow_nan=False, indent=2), encoding="utf8")
-        row = dict(part=part, slot=slot, semantic="base_color", uv_set=surface["uv_set"], color_space="sRGB", **color)
-        textures = dict(schema="total.texture.set/1", glb_sha256=meta["glb_sha256"],
-                        report=_file(stage / "report.json"), maps=[row])
-        (stage / "textures.json").write_text(json.dumps(textures, indent=2), encoding="utf8")
+        publish_color(stage, report, pixels)
         stage.rename(output)
     return report

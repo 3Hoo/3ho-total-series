@@ -4,13 +4,15 @@ import struct
 import subprocess
 
 from .bake import bake
+from .decal import decal
+from .gradient import gradient
 from .guides import guides
 
 
 def main():
     parser = argparse.ArgumentParser(prog="total-texture")
     commands = parser.add_subparsers(required=True)
-    for run in (guides, bake):
+    for run in (guides, bake, gradient, decal):
         command = commands.add_parser(run.__name__)
         command.add_argument("--request", type=Path, required=True)
         command.add_argument("--out", type=Path, required=True)

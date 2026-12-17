@@ -103,14 +103,12 @@ def _visible(xy, z, corners, surface_ids, sides, masks, alpha, samples, distance
     return visible
 
 
-def _samples(view, xy, target, projected, z):
+def _taps(view, xy, target, projected, z):
     corners = projected[target]
     edge1 = corners[:, 1] - corners[:, 0]
     edge2 = corners[:, 2] - corners[:, 0]
     det = edge1[:, 0] * edge2[:, 1] - edge1[:, 1] * edge2[:, 0]
     base = np.floor(xy).astype(np.int64)
-    rgb = np.zeros((len(xy), 3))
-    support = np.zeros(len(xy))
     for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
         x, y = (base + [dx, dy]).T
         size = view.camera.size
@@ -128,8 +126,19 @@ def _samples(view, xy, target, projected, z):
         actual = view.depth_m[y[idx], x[idx]]
         idx = idx[np.abs(actual - expected) <= 1e-9 / view.camera.pixels_per_meter]
         weight = (1 - abs(x[idx] - xy[idx, 0])) * (1 - abs(y[idx] - xy[idx, 1]))
-        color = view.rgb[y[idx], x[idx]] / 255.0
-        linear = np.where(color <= 0.04045, color / 12.92, ((color + 0.055) / 1.055) ** 2.4)
+        yield idx, x[idx], y[idx], weight
+
+
+def _linear(rgb):
+    color = rgb / 255.0
+    return np.where(color <= 0.04045, color / 12.92, ((color + 0.055) / 1.055) ** 2.4)
+
+
+def _samples(view, xy, target, projected, z):
+    rgb = np.zeros((len(xy), 3))
+    support = np.zeros(len(xy))
+    for idx, x, y, weight in _taps(view, xy, target, projected, z):
+        linear = _linear(view.rgb[y, x])
         support[idx] += weight
         rgb[idx] += linear * weight[:, None]
     valid = support > 0
@@ -137,7 +146,7 @@ def _samples(view, xy, target, projected, z):
     return rgb, valid
 
 
-def project(scene: Scene, observations, part: str, slot: str, size: int) -> Projection:
+def _surface(scene, part, slot, size):
     owner, bary = _target(scene, part, slot, size)
     valid = owner >= 0
     target = owner[valid]
@@ -147,7 +156,25 @@ def project(scene: Scene, observations, part: str, slot: str, size: int) -> Proj
     if (lengths < 1e-10).any():
         raise ValueError("Invalid target normal")
     normals /= lengths
+    return owner, valid, target, xyz, normals
+
+
+def _visible_samples(scene, target, xyz, normals, cam):
     sides, masks = _material_arrays(scene)
+    samples, distance = cam.world_to_pixel(xyz)
+    projected, z = cam.world_to_pixel(scene.corners[..., :3])
+    cosine = normals @ -cam.pixel_to_world_matrix[:3, 2]
+    a, b = projected[:, 1] - projected[:, 0], projected[:, 2] - projected[:, 0]
+    front = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0] < -1e-12
+    ids = np.flatnonzero(front[target] & (cosine > 0))
+    visible = _visible(projected, z, scene.corners, scene.surface_ids, sides, masks, scene.alpha,
+                       samples[ids], distance[ids], target[ids], cam.size, 1e-9 / cam.pixels_per_meter)
+    ids = ids[visible]
+    return ids, samples[ids], projected, z, cosine[ids]
+
+
+def project(scene: Scene, observations, part: str, slot: str, size: int) -> Projection:
+    owner, valid, target, xyz, normals = _surface(scene, part, slot, size)
     accum = np.zeros_like(xyz)
     weight = np.zeros(len(target))
     seen = set()
@@ -161,18 +188,10 @@ def project(scene: Scene, observations, part: str, slot: str, size: int) -> Proj
                 or not np.isfinite(view.depth_m).all()):
             raise ValueError("Invalid or duplicate view")
         seen.add(cam.view_id)
-        samples, distance = cam.world_to_pixel(xyz)
-        projected, z = cam.world_to_pixel(scene.corners[..., :3])
-        cosine = normals @ -cam.pixel_to_world_matrix[:3, 2]
-        a, b = projected[:, 1] - projected[:, 0], projected[:, 2] - projected[:, 0]
-        front = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0] < -1e-12
-        ids = np.flatnonzero(front[target] & (cosine > 0))
-        visible = _visible(projected, z, scene.corners, scene.surface_ids, sides, masks, scene.alpha,
-                           samples[ids], distance[ids], target[ids], cam.size, 1e-9 / cam.pixels_per_meter)
-        ids = ids[visible]
-        rgb, supported = _samples(view, samples[ids], target[ids], projected, z)
+        ids, samples, projected, z, cosine = _visible_samples(scene, target, xyz, normals, cam)
+        rgb, supported = _samples(view, samples, target[ids], projected, z)
         ids = ids[supported]
-        w = cosine[ids] ** 4
+        w = cosine[supported] ** 4
         accum[ids] += rgb[supported] * w[:, None]
         weight[ids] += w
     if not seen:
