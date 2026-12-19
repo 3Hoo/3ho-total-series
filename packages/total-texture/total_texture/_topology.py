@@ -142,13 +142,40 @@ def bake_ao(obj, layer, size):
     return pixels[..., 0], pixels[..., 3] > 0
 
 
+def indexed_mesh(corners, indices):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    _, first, inverse = np.unique(indices.ravel(), return_index=True, return_inverse=True)
+    xyz = corners[..., :3].reshape(-1, 3)[first]
+    faces = inverse.reshape(-1, 3)
+    mesh = bpy.data.meshes.new("Surface")
+    mesh.from_pydata(xyz.tolist(), [], faces.tolist(), shade_flat=False)
+    mesh.update()
+    if mesh.validate() or len(mesh.loops) != indices.size:
+        raise ValueError("Invalid indexed surface")
+    mesh.normals_split_custom_set(corners[..., 3:6].reshape(-1, 3).tolist())
+    layer = mesh.uv_layers.new()
+    uv = corners[..., 6:].reshape(-1, 2).copy()
+    uv[:, 1] = 1 - uv[:, 1]
+    layer.data.foreach_set("uv", uv.astype(np.float32).ravel())
+    obj = bpy.data.objects.new("Surface", mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    bpy.context.view_layer.update()
+    return obj, layer.name, faces
+
+
 if __name__ == "__main__":
     folder, part, layer, dihedrals, ao_size, tangents = sys.argv[sys.argv.index("--") + 1:]
     folder = Path(folder)
-    bpy.ops.wm.open_mainfile(filepath=str(folder / "source.blend"), load_ui=False, use_scripts=False)
-    obj = bpy.context.scene.objects[part]
     corners = np.load(folder / "corners.npy", allow_pickle=False)
-    data = {"vertices": match(obj, corners, layer)}
+    if (folder / "source.blend").exists():
+        bpy.ops.wm.open_mainfile(filepath=str(folder / "source.blend"), load_ui=False, use_scripts=False)
+        obj = bpy.context.scene.objects[part]
+        if layer.startswith("TEXCOORD_"):
+            layer = obj.data.uv_layers[int(layer.removeprefix("TEXCOORD_"))].name
+        vertices = match(obj, corners, layer)
+    else:
+        obj, layer, vertices = indexed_mesh(corners, np.load(folder / "vertices.npy", allow_pickle=False))
+    data = {"vertices": vertices}
     if int(tangents):
         data["tangents"] = tangent_frames(obj, layer, data["vertices"], corners)
     if int(dihedrals):

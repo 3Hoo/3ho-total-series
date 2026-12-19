@@ -33,11 +33,11 @@ def row(folder, key, x):
 def invoke(command, path, dest):
     exe = Path(sys.executable).with_name("total-material.exe" if os.name == "nt" else "total-material")
     subprocess.run([exe, command, "--request", path, "--out", dest], check=True)
-    recipe = json.loads((dest / "bindings.json").read_bytes())
+    recipe = json.loads((dest / "recipe.json").read_bytes())
     marker = "material.json" if command == "define" else "handoff.json"
     version = json.loads((dest / marker).read_bytes())
     assert version["engine_status"] == recipe["engine_status"] == "pending"
-    assert version["bindings_sha256"] == file_hash(dest / "bindings.json")
+    assert version["recipe_sha256"] == file_hash(dest / "recipe.json")
     for ref in [recipe["sheet"], recipe["report"], *(v for i in recipe["instances"] for v in i["textures"].values())]:
         assert file_hash(dest / ref["path"]) == ref["sha256"]
     return recipe
@@ -53,16 +53,16 @@ LID = dict(part="Lid", slot="M_TotalProp_PBR")
 
 
 def test_frozen_texture_set_and_independent_adjustments(tmp_path):
-    request = request_at(tmp_path, "prop", "jrpg_chest", texture_set="textures.json",
+    request = request_at(tmp_path, "prop", "jrpg_chest",
                          settings=[dict(LID, tint=[0.3, 0.85, 1])])
     source = tmp_path / "original-input"
     pixels = cv2.imread(str(source / "BaseColor.png"))
     changed = tmp_path / "retint.png"
     assert cv2.imwrite(str(changed), pixels[:, :, ::-1])
-    override = dict(LID, semantic="base_color", uv_set="UV0", path=changed.name,
-                    sha256=file_hash(changed), color_space="sRGB")
-    manifest = dict(schema="total.texture.set/1", glb_sha256=file_hash(source / "prop.glb"), maps=[override])
-    (tmp_path / "textures.json").write_text(json.dumps(manifest), encoding="utf8")
+    override = dict(path=changed.name, sha256=file_hash(changed), color_space="sRGB")
+    spec = json.loads(request.read_bytes())
+    spec["spec"]["surfaces"] = {"10:4:0": dict(textures={"base_color": override})}
+    request.write_text(json.dumps(spec), encoding="utf8")
     part = tmp_path / "frozen"
     define(request, part)
     changed.rename(tmp_path / "disconnected.png")
@@ -70,7 +70,7 @@ def test_frozen_texture_set_and_independent_adjustments(tmp_path):
     placement["overrides"] = [dict(LID, roughness_bias=0.6)]
     result = tmp_path / "adjusted"
     calibrate(assembly(tmp_path, [placement], "prop"), result)
-    recipe = json.loads((result / "bindings.json").read_bytes())
+    recipe = json.loads((result / "recipe.json").read_bytes())
     for item in recipe["instances"]:
         target = item["part"] == "Lid"
         expected = override["sha256"] if target else file_hash(source / "BaseColor.png")
@@ -86,10 +86,10 @@ def test_reusable_definition_and_placement_isolation(tmp_path):
     part = tmp_path / "part"
     recipe = invoke("define", request, part)
     assert len(recipe["masters"]) == 1 and len(recipe["instances"]) == 6
-    render(request, tmp_path / "legacy")
-    assert file_hash(part / "sheet.png") == file_hash(tmp_path / "legacy/sheet.png")
+    render(request, tmp_path / "preview")
+    assert file_hash(part / "sheet.png") == file_hash(tmp_path / "preview/sheet.png")
     assert frozen(tmp_path / "original-input") == baseline
-    (tmp_path / "original-input").rename(tmp_path / "offline")
+    assert not (part / "scene.glb").exists()
     before = frozen(part)
     left, right = row(part, "left", -0.48), row(part, "right", 0.48)
     plain = invoke("calibrate", assembly(tmp_path, [left, right], "plain"), tmp_path / "plain")
@@ -105,7 +105,7 @@ def test_reusable_definition_and_placement_isolation(tmp_path):
     images = [cv2.imread(str(tmp_path / version / "sheet.png")) for version in ("plain", "variant")]
     difference = cv2.absdiff(*images)[48:462, :512]
     assert not difference[:, :256].any() and difference[:, 256:].max() > 20
-    assert frozen(part) == before and frozen(tmp_path / "offline") == baseline
+    assert frozen(part) == before and frozen(tmp_path / "original-input") == baseline
 
 
 def test_head_calibration_respects_local_light_and_base_settings(tmp_path):
@@ -147,8 +147,8 @@ def test_invalid_and_stale_assembly_inputs_leave_no_output(tmp_path):
             calibrate(assembly(tmp_path, variants, "bad"), tmp_path / "out")
         assert not (tmp_path / "out").exists()
     request = assembly(tmp_path, [original], "stale")
-    for path in (next((part / "textures").glob("*.png")), part / "bindings.json", part / "sheet.png",
-                 part / "source" / "asset.json", part / "source" / "scene.glb"):
+    for path in (next((part / "textures").glob("*.png")), part / "recipe.json", part / "sheet.png",
+                 tmp_path / "original-input" / "prop.glb"):
         data = path.read_bytes()
         path.write_bytes(data + b"changed")
         with pytest.raises(ValueError):

@@ -7,7 +7,7 @@ import pytest
 from scipy.ndimage import distance_transform_edt
 from scipy.sparse.csgraph import connected_components
 
-from test_guides import ROOT
+from test_guides import PROPS, ROOT
 from total_texture.projection import project
 from total_texture.repair import MissingEvidence, _graph, producer_geometry, repair
 
@@ -19,7 +19,7 @@ BLENDS = {
 
 
 def original(scene):
-    case = scene.source["case_id"]
+    case = next((k for k, v in PROPS.items() if scene.source["glb_sha256"] == v), "styleb_2eye")
     kind = "prop" if case in BLENDS else "head"
     path = ROOT / f"research/legacy-models/total-{kind}/showcase/{case}/{kind}.blend"
     if kind == "prop":
@@ -31,14 +31,14 @@ def original(scene):
 
 
 def test_filled_surface_and_bleed(target):
-    scene, views, part, slot = target
-    projected = project(scene, views, part, slot, 256)
+    scene, views, part, surface = target
+    projected = project(scene, views, surface, 256)
     observed = projected.weight > 0
     valid = projected.triangle >= 0
     assert (valid & ~observed).any()
     projected.linear_rgb[~valid] = 1
     before = projected.linear_rgb.copy()
-    fixed = repair(scene, projected, part, slot, **original(scene), padding_px=3)
+    fixed = repair(scene, projected, surface, **original(scene), padding_px=3)
     np.testing.assert_array_equal(fixed.filled, valid & ~observed)
     np.testing.assert_array_equal(fixed.padding, (~valid) & (distance_transform_edt(~valid) <= 3))
     np.testing.assert_array_equal(fixed.linear_rgb[observed], before[observed])
@@ -47,10 +47,10 @@ def test_filled_surface_and_bleed(target):
     expected = before[observed][0]
     assert np.max(np.abs(fixed.linear_rgb[valid | fixed.padding] - expected)) < 1e-6
     if part == "BarramundiFish":
-        assert_isolated_components(scene, projected, part, slot)
+        assert_isolated_components(scene, projected, part, surface)
 
 
-def assert_isolated_components(scene, p, part, slot):
+def assert_isolated_components(scene, p, part, surface):
     source = original(scene)
     vertices = producer_geometry(source["blend"], source["blend_sha256"], part, "UV0", scene.corners)["vertices"]
     nodes, graph = _graph(vertices, scene.corners[..., :3])
@@ -67,7 +67,7 @@ def assert_isolated_components(scene, p, part, slot):
     colors = np.eye(3, dtype=np.float32)[component]
     colors[p.weight == 0] = 0
     labeled = replace(p, linear_rgb=colors)
-    fixed = repair(scene, labeled, part, slot, **source)
+    fixed = repair(scene, labeled, surface, **source)
     assert np.max(abs(fixed.linear_rgb[valid] - np.eye(3)[component[valid]])) < 1e-6
     _, (y, x) = distance_transform_edt(~valid, return_indices=True)
     expected = component[y[fixed.padding], x[fixed.padding]]
@@ -75,25 +75,25 @@ def assert_isolated_components(scene, p, part, slot):
     withheld = valid & (component == 1)
     assert withheld.any()
     with pytest.raises(MissingEvidence) as failure:
-        repair(scene, replace(labeled, weight=np.where(withheld, 0, p.weight)), part, slot, **source)
+        repair(scene, replace(labeled, weight=np.where(withheld, 0, p.weight)), surface, **source)
     np.testing.assert_array_equal(failure.value.mask, withheld)
 
 
 def test_repair_rejects_unbound_data(target):
-    scene, views, part, slot = target
-    p = project(scene, views, part, slot, 128)
+    scene, views, part, surface = target
+    p = project(scene, views, surface, 128)
     source = original(scene)
     if part == "Body":
         other = ROOT / "research/legacy-models/total-prop/showcase/barramundi/prop.blend"
         with pytest.raises(ValueError, match="Topology verification failed"):
-            repair(scene, p, part, slot, blend=other, blend_sha256=BLENDS["barramundi"])
+            repair(scene, p, surface, blend=other, blend_sha256=BLENDS["barramundi"])
     with pytest.raises(ValueError, match="SHA-256"):
-        repair(scene, p, part, slot, **(source | {"blend_sha256": "0" * 64}))
+        repair(scene, p, surface, **(source | {"blend_sha256": "0" * 64}))
     with pytest.raises(ValueError, match="ownership"):
-        repair(scene, replace(p, triangle=np.flip(p.triangle)), part, slot, **source)
+        repair(scene, replace(p, triangle=np.flip(p.triangle)), surface, **source)
     for padding in (1, 5, 2.5):
         with pytest.raises(ValueError, match="padding"):
-            repair(scene, p, part, slot, **source, padding_px=padding)
+            repair(scene, p, surface, **source, padding_px=padding)
 
 
 @pytest.mark.parametrize("epsilon", [1e-17, 1e-9, 1e-7])

@@ -22,7 +22,6 @@ from total_core.geometry import (
     extract_dihedral_creases,
     extract_single_exterior_shell,
 )
-from total_core.port_quad import DEFAULT_CLI, solve_port_locked_quads
 from total_core.sockets import (
     CANONICAL_NECK_SOCKET_16V,
     CANONICAL_SCALE_M_PER_UNIT,
@@ -95,8 +94,8 @@ def test_canonical_sockets_and_license_gate():
     spec = SocketSpec(
         name="neck_16v",
         kind="ring",
-        owner="TotalBody",
-        mate="TotalHead.Skin",
+        owner="base.out",
+        mate="collar.in",
         coords_xyz=ring,
         vertex_indices=np.arange(16, dtype=np.int32),
     )
@@ -137,28 +136,38 @@ def test_canonical_sockets_and_license_gate():
     # Verify X-symmetry of the canonical 16-vertex neck collar
     assert abs(float(CANONICAL_NECK_SOCKET_16V[:, 0].mean())) < 1.0e-3
     scalp = ScalpSocketSpec(
+        owner="collar.in",
+        mate="cap",
         center_xyz=np.array([0.0, 0.0, 0.12]),
         radii_xyz=np.array([0.52, 0.78, 0.85]),
         hairline_ring_xyz=np.zeros((24, 3), dtype=np.float64),
     )
     sm = scalp.to_manifest()
-    assert sm["owner"] == "TotalHead.Skin" and sm["mate"] == "TotalHead.Hair"
+    assert sm["owner"] == "collar.in" and sm["mate"] == "cap"
     assert sm["hairline_ring_count"] == 24
 
 
-def test_step_up_collar_and_crease_bevel_on_stage1_packet():
+def test_step_up_collar_quad_uv_and_crease_bevel_on_stage1_packet():
     assert STYLEB_PACKET.is_file(), f"Missing audited Stage-1 packet: {STYLEB_PACKET}"
     with np.load(STYLEB_PACKET, allow_pickle=False) as d:
         surf = HighPolySurface(d["hp_vertices"], d["hp_triangles"], d["hp_normals"], d["hp_is_eyeball_dome"])
         collar = build_step_up_socket_collar(surf, d["neck_socket_ring_3d"], dz=0.068, mirror_x=True)
         jaw = np.asarray(d["jawline_3d"][:11], dtype=np.float64)
 
-    rep_c = audit_manifold_topology(collar["v"], collar["f"])
-    assert rep_c.quad_fraction == 1.0
-    assert rep_c.nonmanifold_edges == 0
-    assert rep_c.winding_conflicts == 0
-    assert rep_c.degenerate_faces == 0
     assert len(collar["outer_port_ids"]) == 32
+    v_q, f_q, _, _ = clean_quad_topology(collar["v"], collar["f"])
+    for vertices, faces in ((collar["v"], collar["f"]), (v_q, f_q)):
+        rep = audit_manifold_topology(vertices, faces)
+        assert rep.quad_fraction == 1.0
+        assert rep.nonmanifold_edges == 0
+        assert rep.winding_conflicts == 0
+        assert rep.degenerate_faces == 0
+
+    uv_q, stats_q = unwrap_mesh_lscm_uv(v_q, f_q, dihedral_deg=42.0)
+    assert uv_q.shape == (len(f_q), 4, 2)
+    assert stats_q["face_arity"] == 4
+    assert stats_q["uv_flips"] == 0
+    assert stats_q["overlaps"] == 0
 
     bevel = build_crease_bevel_strips(surf, jaw, half_width=0.014, closed=False)
     rep_b = audit_manifold_topology(bevel["v"], bevel["f"])
@@ -168,9 +177,8 @@ def test_step_up_collar_and_crease_bevel_on_stage1_packet():
     assert rep_b.degenerate_faces == 0
 
 
-def test_port_quad_and_lscm_uv_on_cc0_barramundi_tri_and_quad():
+def test_creases_and_lscm_uv_on_cc0_barramundi_triangles():
     assert BARRAMUNDI_GLB.is_file(), f"Missing CC0 BarramundiFish asset: {BARRAMUNDI_GLB}"
-    assert DEFAULT_CLI.is_file(), f"Missing compiled quadloom.exe at {DEFAULT_CLI}"
 
     v_tri, f_tri = _load_glb_mesh(BARRAMUNDI_GLB)
     sharp = extract_dihedral_creases(v_tri, f_tri, angle_deg=35.0)
@@ -184,28 +192,6 @@ def test_port_quad_and_lscm_uv_on_cc0_barramundi_tri_and_quad():
     assert stats_tri["uv_flips"] == 0
     assert stats_tri["overlaps"] == 0
     assert float(polygon_signed_area_2d(uv_tri.astype(np.float64)).min()) > 0.0
-
-    pq = solve_port_locked_quads(
-        v_tri,
-        f_tri,
-        target_quads=900,
-        mirror_x=False,
-        use_angle=True,
-        angle_deg=38.0,
-        smoothing=16,
-    )
-    v_q, f_q, _, _ = clean_quad_topology(pq.vertices, pq.quads)
-    rep_q = audit_manifold_topology(v_q, f_q)
-    assert rep_q.quad_fraction == 1.0
-    assert rep_q.nonmanifold_edges == 0
-    assert rep_q.winding_conflicts == 0
-    assert rep_q.degenerate_faces == 0
-
-    uv_q, stats_q = unwrap_mesh_lscm_uv(v_q, f_q, dihedral_deg=42.0)
-    assert uv_q.shape == (len(f_q), 4, 2)
-    assert stats_q["face_arity"] == 4
-    assert stats_q["uv_flips"] == 0
-    assert stats_q["overlaps"] == 0
 
 
 def test_meshlib_license_guard_and_mixed_arity_uv_rejection():
@@ -263,8 +249,8 @@ def test_variable_even_socket_rings_and_joint_cap_primitives_on_stage1_packet():
         "scale_m_per_canon": 0.12,
         "sockets": {
             "neck_20v": {
-                "owner": "TotalBody",
-                "mate": "TotalHead.Skin",
+                "owner": "base.out",
+                "mate": "collar.in",
                 "vertex_count": 20,
                 "vertex_indices": list(range(20)),
                 "coords_canonical_xyz": canonical_neck_socket_ring(20).tolist(),
@@ -274,7 +260,9 @@ def test_variable_even_socket_rings_and_joint_cap_primitives_on_stage1_packet():
     key, sock, world_ring, scale = resolve_neck_socket_from_manifest(manifest_20)
     assert key == "neck_20v" and sock["vertex_count"] == 20 and world_ring.shape == (20, 3) and abs(scale - 0.12) < 1e-12
 
-    # Manifest inconsistencies must fail closed (reversed roles, floats, ambiguous keys, conflicting coords).
+    with pytest.raises(ValueError, match="must connect"):
+        resolve_neck_socket_from_manifest(manifest_20, expected_endpoints=("collar.in", "base.out"))
+
     r16 = canonical_neck_socket_ring(16).tolist()
     r20 = canonical_neck_socket_ring(20).tolist()
     bad_manifests = [
@@ -284,10 +272,10 @@ def test_variable_even_socket_rings_and_joint_cap_primitives_on_stage1_packet():
         {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"vertex_count": 16, "vertex_indices": [0.5] + list(range(1, 16)), "coords_canonical_xyz": r16}}},
         {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"vertex_count": 16, "vertex_indices": [0] * 16, "coords_canonical_xyz": r16}}},
         {"scale_m_per_canon": -0.1, "sockets": {"neck_16v": {"vertex_count": 16, "coords_canonical_xyz": r16}}},
-        {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"owner": "", "mate": "TotalHead.Skin", "vertex_count": 16, "coords_canonical_xyz": r16}}},
-        {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"mate": "TotalHead.Skin", "vertex_count": 16, "coords_canonical_xyz": r16}}},
-        {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"owner": "TotalBody", "vertex_count": 16, "coords_canonical_xyz": r16}}},
-        {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"owner": "TotalHead.Skin", "mate": "TotalBody", "vertex_count": 16, "coords_canonical_xyz": r16}}},
+        {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"owner": "", "mate": "collar.in", "vertex_count": 16, "coords_canonical_xyz": r16}}},
+        {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"mate": "collar.in", "vertex_count": 16, "coords_canonical_xyz": r16}}},
+        {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"owner": "base.out", "vertex_count": 16, "coords_canonical_xyz": r16}}},
+        {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"owner": "base.out", "mate": "base.out", "vertex_count": 16, "coords_canonical_xyz": r16}}},
         {"scale_m_per_canon": 0.12, "sockets": {"neck_16v": {"vertex_count": 16, "coords_world_xyz": r16, "coords_canonical_xyz": r16}}},
         {"ring_counts": {"neck": 20}, "sockets": {"neck_16v": {"vertex_count": 16, "coords_world_xyz": r16}}},
         {"sockets": {"neck_16v": {"vertex_count": 16, "coords_world_xyz": r16}, "neck_20v": {"vertex_count": 20, "coords_world_xyz": r20}}},

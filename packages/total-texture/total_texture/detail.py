@@ -2,13 +2,10 @@
 
 from dataclasses import dataclass
 from itertools import product
-import json
 
 import numpy as np
 
-from .bake import _path, _read
-from .gradient import _decode, _input_map
-from .repair import producer_geometry
+from .layers import decode
 
 
 def _unit(vectors):
@@ -80,20 +77,9 @@ class Detail:
         return result
 
 
-def load_detail(base, spec, scene, surface, size, alpha):
-    meta = scene.source
-    if spec["bindings"]["sha256"] != meta["bindings_sha256"]:
-        raise ValueError("Wrong producer bindings")
-    bindings = json.loads(_read(base, spec["bindings"]))
-    ref = spec["normal"]
-    if (bindings["schema"] != "total.prop.bindings/1" or surface["uv_set"] != "TEXCOORD_0"
-            or bindings["textures"].get("Normal.png") != "Non-Color"
-            or not bindings["normal_space"].startswith("OpenGL_+Y")
-            or ref["normal_space"] != "OpenGL_+Y"):
-        raise ValueError("Expected an existing OpenGL +Y Prop normal slot")
-    raw = _input_map(base, ref, meta, surface, "linear")
-    original = _decode(raw, 3)[..., ::-1]
-    detail = _decode(_read(base, spec["decal"]["detail_normal"]), 3)[..., ::-1]
+def load_detail(job, size, alpha, detail_bytes):
+    raw, original = job.rgb("normal", size)
+    detail = decode(detail_bytes, 3)[..., ::-1]
     if original.shape[:2] != (size, size) or detail.shape[:2] != alpha.shape:
         raise ValueError("Unaligned normal resolution")
     painted = alpha > 0
@@ -102,8 +88,6 @@ def load_detail(base, spec, scene, surface, size, alpha):
         raise ValueError("Detail normal must face the projector")
     slopes = np.zeros((*alpha.shape, 2))
     slopes[painted] = vectors[:, :2] / vectors[:, 2:]
-    triangles = np.flatnonzero(scene.surface_ids == scene.surfaces.index(surface))
-    blend = spec["blend"]
-    data = producer_geometry(_path(base, blend), blend["sha256"], surface["part"], "UV0",
-                             scene.corners[triangles], tangents=True)
+    triangles = job.triangles
+    data = job.geometry(tangents=True)
     return Detail(raw, original, slopes, data["tangents"], triangles), (triangles, data["vertices"])

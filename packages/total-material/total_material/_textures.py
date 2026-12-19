@@ -1,98 +1,112 @@
-from collections.abc import Mapping
-from dataclasses import dataclass, replace
-import hashlib
+"""Material map conventions and source validation."""
+
+from dataclasses import dataclass
+from hashlib import sha256
 from pathlib import Path
-import re
+
+from total_core import validate_license_gate
 
 
 class MaterialContractError(ValueError):
-    """A producer manifest, slot contract, or texture override is inconsistent."""
-
-
-@dataclass(frozen=True, slots=True)
-class TextureInput:
-    """A texture reference relative to its producer or override manifest directory."""
-
-    semantic: str
-    uv_set: str
-    path: str
-    color_space: str
-    source: str
-    sha256: str | None = None
-    normal_space: str | None = None
-    channels: tuple[tuple[str, str], ...] = ()
+    """Material inputs disagree with the mesh or map contract."""
 
 
 OPENGL = "OpenGL_+Y"
 DIRECTX = "DirectX_-Y"
 ORM_CHANNELS = (("R", "AO"), ("G", "Roughness"), ("B", "Metallic"))
+SEMANTICS = ("base_color", "normal", "orm", "face_sdf", "ilm", "ao", "emissive", "alpha_mask")
 
 
-def sha256_digest(value: object, context: str) -> str:
-    if not isinstance(value, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", value):
-        raise MaterialContractError(f"{context}: expected a SHA-256 hex digest")
-    return value.lower()
+@dataclass(frozen=True, slots=True)
+class TextureInput:
+    semantic: str
+    uv_set: str
+    path: str
+    color_space: str
+    source: str
+    sha256: str
+    licenses: tuple[str, ...]
+    normal_space: str | None = None
+    channels: tuple[tuple[str, str], ...] = ()
 
 
-def color_space(value: object, semantic: str, context: str) -> str:
-    label = value.lower() if isinstance(value, str) else None
-    expected = "sRGB" if semantic == "base_color" else "linear"
-    allowed = ("srgb",) if expected == "sRGB" else ("linear", "non-color")
-    if label not in allowed:
-        raise MaterialContractError(f"{context}: {semantic} requires {expected} color_space")
-    return expected
+def checked_bytes(root, ref):
+    path = root / ref["path"]
+    data = path.read_bytes()
+    if sha256(data).hexdigest() != ref["sha256"]:
+        raise MaterialContractError(f"SHA-256 mismatch: {path.name}")
+    return data
 
 
-def normal_space(value: object, context: str) -> str:
-    label = value.lower() if isinstance(value, str) else None
-    if label in ("opengl_+y", "opengl_+y_gltf",
-                 "opengl_+y_gltf (flip green for ue directx -y on import)"):
-        return OPENGL
-    if label == "directx_-y":
-        return DIRECTX
-    raise MaterialContractError(f"{context}: normal_space must be {OPENGL} or {DIRECTX}")
+def texture(semantic, ref, uv, source, licenses, data, blobs):
+    if semantic not in SEMANTICS or not licenses:
+        raise MaterialContractError(f"Missing license or unknown texture {semantic}")
+    for license_id in licenses:
+        validate_license_gate(license_id, scope="asset_source")
+    digest = sha256(data).hexdigest()
+    if ref.get("sha256", digest) != digest:
+        raise MaterialContractError(f"{semantic} SHA-256 mismatch")
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        suffix = "png"
+    elif data.startswith(b"\xff\xd8\xff"):
+        suffix = "jpg"
+    else:
+        raise MaterialContractError(f"Expected a PNG or JPEG for {semantic}")
+    space = "sRGB" if semantic in ("base_color", "emissive") else "linear"
+    if ref.get("color_space", space) != space:
+        raise MaterialContractError(f"{semantic} requires {space}")
+    normal = ref.get("normal_space", OPENGL if semantic == "normal" else None)
+    if (semantic == "normal" and normal not in (OPENGL, DIRECTX)) or (semantic != "normal" and normal is not None):
+        raise MaterialContractError("Invalid normal convention")
+    channels = ORM_CHANNELS if semantic == "orm" else ()
+    if "channels" in ref and (not channels or ref["channels"] != dict(channels)):
+        raise MaterialContractError("Invalid ORM channels")
+    path = f"textures/{digest}.{suffix}"
+    blobs.setdefault(path, data)
+    return TextureInput(semantic, uv, path, space, source, digest, tuple(sorted(set(licenses))), normal, channels)
 
 
-def validate_orm_channels(value: object, context: str) -> None:
-    expected = dict(ORM_CHANNELS)
-    if not isinstance(value, Mapping) or value != expected:
-        raise MaterialContractError(f"{context}: expected exactly {expected}")
+def read_set(path: Path, model):
+    import json
+
+    if path.is_dir():
+        path /= "textures.json"
+    raw = path.read_bytes()
+    doc = json.loads(raw)
+    if doc["schema"] != "total.texture.set/1" or doc["glb_sha256"] != model.sha256:
+        raise MaterialContractError("Texture set GLB mismatch")
+    source_license = doc["source_license"]
+    validate_license_gate(source_license, scope="asset_source")
+    surfaces = {surface_key(s): s for s in model.surfaces}
+    maps = {}
+    for ref in doc["maps"]:
+        key = ref["surface_id"]
+        semantic = ref["semantic"]
+        if key not in surfaces or semantic not in SEMANTICS or semantic in maps.setdefault(key, {}):
+            raise MaterialContractError("Unknown or duplicate surface map")
+        surface = surfaces[key]
+        if (ref["material_index"] != surface.material_index or ref["scene_index"] != model.scene_index
+                or ref["uv_set"] not in surface.uv_sets):
+            raise MaterialContractError("Texture set material, scene or UV mismatch")
+        report = json.loads(checked_bytes(path.parent, ref["report"]))
+        if (report["glb_sha256"] != model.sha256 or report.get("missing", 0) != 0
+                or any(report[k] != ref[k] for k in ("scene_index", "surface_id", "material_index", "uv_set"))):
+            raise MaterialContractError("Stale or incomplete texture report")
+        if "observations" in report:
+            observations = report["observations"]
+            if len(observations) != 10 or len({r["view_id"] for r in observations}) != 10:
+                raise MaterialContractError("Incomplete bake observations")
+            licenses = [o["source_license"] for o in observations]
+        else:
+            licenses = report["source_licenses"]
+        if not isinstance(licenses, list) or not licenses:
+            raise MaterialContractError("Missing texture provenance")
+        for license_id in licenses:
+            validate_license_gate(license_id, scope="asset_source")
+        maps[key][semantic] = (ref, checked_bytes(path.parent, ref), [source_license, *licenses])
+    return maps, source_license, sha256(raw).hexdigest()
 
 
-def relative_path(value: object, context: str) -> str:
-    if not isinstance(value, str) or re.search(r'[<>:"\\|?*\x00-\x1f]', value):
-        raise MaterialContractError(f"{context}: expected a portable relative texture path")
-    for component in value.split("/"):
-        if (not component or component.endswith((".", " "))
-                or re.fullmatch(r"CON|PRN|AUX|NUL|COM[0-9¹²³]|LPT[0-9¹²³]",
-                                component.partition(".")[0].rstrip(" "), re.IGNORECASE)):
-            raise MaterialContractError(f"{context}: invalid relative texture path {value!r}")
-    return value
-
-
-def override_texture(row: Mapping, original: TextureInput, root: Path,
-                     hashes: dict[Path, str], context: str) -> TextureInput:
-    semantic = original.semantic
-    if semantic == "orm" and "channels" in row:
-        validate_orm_channels(row["channels"], f"{context} channels")
-    space = color_space(row.get("color_space"), semantic, context)
-    normal = None
-    if semantic == "normal":
-        normal = normal_space(row.get("normal_space"), context)
-    elif "normal_space" in row:
-        raise MaterialContractError(f"{context}: normal_space only applies to normal maps")
-
-    path = relative_path(row.get("path"), context)
-    digest = sha256_digest(row.get("sha256"), f"{context} texture sha256")
-    try:
-        resolved = (root / path).resolve(strict=True)
-        if not resolved.is_relative_to(root) or not resolved.is_file():
-            raise MaterialContractError(f"{context}: texture must be a file inside the manifest directory")
-        if resolved not in hashes:
-            with resolved.open("rb") as stream:
-                hashes[resolved] = hashlib.file_digest(stream, "sha256").hexdigest()
-    except (OSError, RuntimeError) as error:
-        raise MaterialContractError(f"{context}: cannot read texture {path!r}") from error
-    if hashes[resolved] != digest:
-        raise MaterialContractError(f"{context}: SHA-256 mismatch for texture {path!r}")
-    return replace(original, path=path, color_space=space, source="override", sha256=digest, normal_space=normal)
+def surface_key(surface):
+    key = surface.id
+    return f"{key.node}:{key.mesh}:{key.primitive}"

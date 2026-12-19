@@ -70,6 +70,11 @@ def _require_strict_int(value: object, name: str) -> int:
     return int(value)
 
 
+def _validate_endpoints(owner: str, mate: str) -> None:
+    if not all(isinstance(s, str) and s.strip() for s in (owner, mate)) or owner.strip() == mate.strip():
+        raise ValueError("Socket owner and mate must be distinct nonempty names")
+
+
 @dataclass(frozen=True)
 class SocketSpec:
     name: str
@@ -80,6 +85,7 @@ class SocketSpec:
     vertex_indices: np.ndarray | None = None
 
     def to_manifest(self) -> dict:
+        _validate_endpoints(self.owner, self.mate)
         pts = np.asarray(self.coords_xyz, dtype=np.float64)
         out: dict = {
             "name": self.name,
@@ -99,10 +105,11 @@ class ScalpSocketSpec:
     center_xyz: np.ndarray
     radii_xyz: np.ndarray
     hairline_ring_xyz: np.ndarray
-    owner: str = "TotalHead.Skin"
-    mate: str = "TotalHead.Hair"
+    owner: str
+    mate: str
 
     def to_manifest(self) -> dict:
+        _validate_endpoints(self.owner, self.mate)
         c = np.asarray(self.center_xyz, dtype=np.float64).reshape(3)
         r = np.asarray(self.radii_xyz, dtype=np.float64).reshape(3)
         ring = np.asarray(self.hairline_ring_xyz, dtype=np.float64)
@@ -231,7 +238,9 @@ def canonical_neck_socket_ring(vertex_count: int = NECK_SOCKET_VERTEX_COUNT) -> 
     return resample_canonical_socket_ring(CANONICAL_NECK_SOCKET_16V, n, mirror_x=True)
 
 
-def resolve_neck_socket_from_manifest(asset_manifest: dict) -> tuple[str, dict, np.ndarray, float]:
+def resolve_neck_socket_from_manifest(
+    asset_manifest: dict, *, expected_endpoints: tuple[str, str] | None = None
+) -> tuple[str, dict, np.ndarray, float]:
     sockets = asset_manifest.get("sockets")
     if not isinstance(sockets, dict) or not sockets:
         raise ValueError("asset_manifest is missing non-empty 'sockets' mapping")
@@ -270,12 +279,10 @@ def resolve_neck_socket_from_manifest(asset_manifest: dict) -> tuple[str, dict, 
             raise ValueError(f"Neck socket count {expected_n} conflicts with neck_vertex_count={nvc}")
         expected_n = nvc
 
-    owner_val = sock.get("owner")
-    if not isinstance(owner_val, str) or owner_val.strip() != "TotalBody":
-        raise ValueError(f"Neck socket {key!r} must declare owner='TotalBody', got {owner_val!r}")
-    mate_val = sock.get("mate")
-    if not isinstance(mate_val, str) or mate_val.strip() != "TotalHead.Skin":
-        raise ValueError(f"Neck socket {key!r} must declare mate='TotalHead.Skin', got {mate_val!r}")
+    endpoints = sock.get("owner"), sock.get("mate")
+    _validate_endpoints(*endpoints)
+    if expected_endpoints is not None and endpoints != expected_endpoints:
+        raise ValueError(f"Neck socket {key!r} must connect {expected_endpoints!r}, got {endpoints!r}")
 
     reps: list[tuple[str, np.ndarray, float]] = []
     frame = asset_manifest.get("canonical_frame", {})

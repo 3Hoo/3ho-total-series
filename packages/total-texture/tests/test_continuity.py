@@ -59,7 +59,7 @@ def assert_seam_directions(scene, triangles, geometry):
 
 
 def test_visible_surface_trace_and_split_uv(target):
-    scene, _, part, slot = target
+    scene, _, part, surface = target
     sid = next(i for i, s in enumerate(scene.surfaces) if s["part"] == part)
     triangles = np.flatnonzero(scene.surface_ids == sid)
     ref = original(scene)
@@ -79,7 +79,7 @@ def test_visible_surface_trace_and_split_uv(target):
     obs = Observation(cam, ids, depth, rgb, mask)
     alpha = np.full(ids.shape, 255, np.uint8)
     base = np.zeros((512, 512, 3), np.uint8)
-    _, valid, faces, points, normals, _ = _surface(scene, part, slot, 512)
+    _, valid, faces, points, normals, _ = _surface(scene, surface, 512)
     sel, samples, xy, z, _ = _visible_samples(scene, faces, points, normals, cam)
     hits = 0
     for idx, x, y, _ in adjacent_taps(scene, topology, obs, samples, faces[sel], xy, z):
@@ -92,7 +92,7 @@ def test_visible_surface_trace_and_split_uv(target):
             nearest, _, _ = first_hit(scene.corners, cam, *mid)
             assert nearest >= 0 and scene.surface_ids[nearest] == sid
     assert hits > 100
-    _, opacity, _, _ = _composite(scene, part, slot, base, obs, alpha, 3, topology=topology)
+    _, opacity, _, _ = _composite(scene, surface, base, obs, alpha, 3, topology=topology)
     allowed = np.zeros(len(faces), bool)
     allowed[sel] = True
     assert not opacity[valid][~allowed].any()
@@ -111,5 +111,5 @@ def test_visible_surface_trace_and_split_uv(target):
         silhouette = flank & np.any(support < 0, axis=1)
         assert silhouette.any() and np.all(opacity[valid][sel[silhouette]] < 1)
     blocked = replace(obs, mask=np.zeros_like(mask))
-    _, opacity, _, _ = _composite(scene, part, slot, base, blocked, alpha, 3, topology=topology)
+    _, opacity, _, _ = _composite(scene, surface, base, blocked, alpha, 3, topology=topology)
     assert not opacity.any()

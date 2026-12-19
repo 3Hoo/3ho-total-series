@@ -49,7 +49,6 @@ def prepare(layer, folder, flat=False):
         return dict(path=path.name, sha256=sha256(data).hexdigest())
 
     spec["blend"] = ref(root / "prop.blend")
-    spec["bindings"] = ref(root / "bindings.json")
     spec["base_color"].update(ref(root / "BaseColor.png"))
     spec["normal"] = dict(spec["base_color"], color_space="linear", normal_space="OpenGL_+Y",
                           **ref(root / "Normal.png"))
@@ -76,20 +75,21 @@ def test_paired_publication_and_atlas_isolation(layer, tmp_path, flat):
     output = cv2.imread(str(image))
     source = cv2.imread(str(root / "Normal.png"))
     scene = layer[1]
-    valid = _target(scene, "Body", normal["slot"], len(output))[0] >= 0
+    body = next(s for s in scene.surfaces if s["part"] == "Body")
+    valid = _target(scene, body, len(output))[0] >= 0
     untouched = valid & (np.load(checked(dest, report["opacity"])) == 0)
     np.testing.assert_array_equal(output[untouched], source[untouched])
     others = np.zeros_like(valid)
     for surface in scene.surfaces:
         if surface["part"] != "Body":
-            others |= _target(scene, surface["part"], surface["slot"], len(output))[0] >= 0
+            others |= _target(scene, surface, len(output))[0] >= 0
     assert others.any()
     np.testing.assert_array_equal(output[others], source[others])
     np.testing.assert_array_equal(cv2.imread(str(checked(dest, color)))[others],
                                   cv2.imread(str(root / "BaseColor.png"))[others])
 
 
-@pytest.mark.parametrize("fault", ["space", "hash", "bindings", "missing", "zero"])
+@pytest.mark.parametrize("fault", ["space", "hash", "normal_hash", "missing", "zero"])
 def test_invalid_detail_leaves_no_manifest(layer, tmp_path, fault):
     request, _ = prepare(layer, tmp_path)
     spec = json.loads(request.read_bytes())
@@ -97,8 +97,8 @@ def test_invalid_detail_leaves_no_manifest(layer, tmp_path, fault):
         spec["normal"]["normal_space"] = "DirectX_-Y"
     elif fault == "hash":
         spec["decal"]["detail_normal"]["sha256"] = "0" * 64
-    elif fault == "bindings":
-        spec["bindings"]["sha256"] = "0" * 64
+    elif fault == "normal_hash":
+        spec["normal"]["sha256"] = "0" * 64
     elif fault == "missing":
         del spec["decal"]["detail_normal"]
     else:

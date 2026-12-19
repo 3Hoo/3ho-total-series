@@ -12,6 +12,8 @@ skills/total-vfx/samples/local/
 **/data/**/*.zip
 **/runs/
 **/target/
+/packages/total-core/total_core/_glb*.pyd
+/packages/total-core/total_core/_glb*.so
 .venv/
 __pycache__/
 .pytest_cache/

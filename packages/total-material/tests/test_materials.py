@@ -1,288 +1,194 @@
-from copy import deepcopy
-import hashlib
+"""Stage 4 contract checks on actual standalone GLBs and explicit maps."""
+
+from hashlib import sha256
 import json
 from pathlib import Path
-import unittest
-from unittest.mock import patch
 
-from total_preview import MaterialContractError, SlotSpec, build_ue_recipe, normalize_materials
+import cv2
+import numpy as np
+import pytest
 
-
-SHOWCASES = Path(__file__).resolve().parents[3] / "research" / "legacy-models"
-UV0, UV1 = "TEXCOORD_0", "TEXCOORD_1"
-
-
-def showcase(module, case):
-    directory = SHOWCASES / f"total-{module}" / "showcase" / case
-    asset = json.loads((directory / "asset.json").read_text(encoding="utf-8"))
-    bindings = json.loads((directory / "bindings.json").read_text(encoding="utf-8"))
-    return directory, asset, bindings
+from test_scene import bundle
+from total_material.api import define, render
+from total_material.look import apply_look, material_recipe
+from total_material.scene import load_scene
 
 
-def head_slots(asset):
-    return [SlotSpec(part, f"{part}_NPR", (UV0, UV1)) for part in asset["parts"]]
+@pytest.fixture()
+def standalone(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "total-core/tests"))
+    from cc0_glb import untextured_chest, write_glb
+
+    doc, data = untextured_chest()
+    doc["nodes"][6]["name"] = doc["nodes"][7]["name"]
+    return write_glb(tmp_path / "free.glb", doc, data)
 
 
-class ProducerMaterialsTest(unittest.TestCase):
-    def test_prop_atlas_and_deterministic_unreal_bindings(self):
-        _, asset, bindings = showcase("prop", "jrpg_chest")
-        slots = [SlotSpec(part["name"], "M_TotalProp_PBR", ("UV0",)) for part in asset["parts"]]
-        inputs = normalize_materials(asset, bindings, slots)
-        recipe = build_ue_recipe(inputs)
-        self.assertEqual(len(inputs.slots), 6)
-        self.assertIsNone(inputs.glb_sha256)
-        self.assertEqual({tex.uv_set for slot in inputs.slots for tex in slot.textures}, {UV0})
-        self.assertEqual(inputs.slots[0].textures[-1].channels, (("R", "AO"), ("G", "Roughness"), ("B", "Metallic")))
-        self.assertEqual(recipe["schema"], "total.preview.bindings/1")
-        self.assertNotIn("glb_sha256", recipe)
-        self.assertEqual(len({master["name"] for master in recipe["masters"]}), 6)
-        for master, instance in zip(recipe["masters"], recipe["instances"], strict=True):
-            self.assertTrue(master["name"].startswith("M_"))
-            self.assertTrue(instance["name"].startswith("MI_"))
-            self.assertEqual(instance["parent"], master["name"])
-            self.assertEqual(master["shading_model"], "MSM_DefaultLit")
-            maps = instance["textures"]
-            self.assertEqual(set(maps), {"base_color", "normal", "orm"})
-            self.assertTrue(maps["base_color"]["srgb"])
-            self.assertEqual(maps["orm"]["channels"], {"R": "AO", "G": "Roughness", "B": "Metallic"})
-            self.assertEqual(maps["orm"]["compression"], "TC_Masks")
-            self.assertFalse(maps["normal"]["srgb"])
-            self.assertEqual(maps["normal"]["normal_space"], "OpenGL_+Y")
-            self.assertEqual(maps["normal"]["target_normal_space"], "DirectX_-Y")
-            self.assertTrue(maps["normal"]["flip_green_channel"])
-        reordered = normalize_materials(asset, bindings, reversed(slots))
-        self.assertEqual(json.dumps(recipe), json.dumps(build_ue_recipe(reordered)))
+def test_rgb_override_preserves_mask_opacity(standalone, tmp_path):
+    from cc0_glb import CHEST, untextured_chest, write_glb
 
-    def test_head_parts_and_bake_uv(self):
-        _, asset, bindings = showcase("head", "styleb_2eye")
-        slots = head_slots(asset)
-        inputs = normalize_materials(asset, bindings, slots)
-        recipe = build_ue_recipe(inputs)
-        self.assertEqual(recipe["glb_sha256"], asset["sha256"]["head.glb"])
-        self.assertNotIn("engine_status", recipe)
-        self.assertNotIn("verified_engine", recipe)
-        by_part = {instance["part"]: (master, instance["textures"])
-                   for master, instance in zip(recipe["masters"], recipe["instances"], strict=True)}
-        self.assertEqual(set(by_part), set(asset["parts"]))
-        for part, (master, maps) in by_part.items():
-            self.assertEqual(master["shading_model"], "MSM_Unlit")
-            self.assertTrue(master["preserve_custom_normals"])
-            self.assertEqual(maps["base_color"]["path"], f"{part}.png")
-            self.assertEqual(maps["base_color"]["uv_set"], UV1)
-            self.assertEqual(maps["base_color"]["sha256"], asset["sha256"][f"{part}.png"])
-            self.assertEqual(set(maps), {"base_color", "face_sdf", "ilm"} if part == "Skin" else {"base_color"})
-        self.assertEqual(by_part["Skin"][1]["face_sdf"]["channels"], {"R": "+X", "G": "-X"})
-        self.assertEqual(by_part["Eyebrow_Eyelash"][0]["blend_mode"], "BLEND_Masked")
-        self.assertTrue(by_part["Hair"][0]["two_sided"])
-
-    def test_head_without_hair_and_authoritative_organ_uv(self):
-        _, asset, bindings = showcase("head", "styleb_triclops_elf")
-        slots = [SlotSpec(spec.part, spec.slot, (UV0,), UV0) if spec.part == "Eye_L" else spec
-                 for spec in head_slots(asset)]
-        materials = {slot.part: slot for slot in normalize_materials(asset, bindings, slots).slots}
-        self.assertNotIn("Hair", materials)
-        self.assertEqual(materials["Eye_L"].textures[0].uv_set, UV0)
-
-    def test_body_uses_material_track(self):
-        for case, workflow, expected in (
-            ("female_stylized_npr16", "npr_body", {"base_color", "normal", "ao", "ilm"}),
-            ("female_realistic_pbr24", "pbr", {"base_color", "normal", "orm"}),
-        ):
-            with self.subTest(case=case):
-                _, asset, bindings = showcase("body", case)
-                inputs = normalize_materials(asset, bindings, [SlotSpec("Body", "MAT_TotalBody", (UV0,))])
-                self.assertEqual(inputs.glb_sha256, asset["glb_sha256"])
-                recipe = build_ue_recipe(inputs)
-                instance = recipe["instances"][0]
-                self.assertEqual(recipe["masters"][0]["workflow"], workflow)
-                self.assertEqual(set(instance["textures"]), expected)
-                self.assertEqual(instance["scalars"]["NormalStrength"], 0.35 if workflow == "npr_body" else 1.0)
-
-    def test_required_uv_slots_and_maps_are_validated(self):
-        _, asset, bindings = showcase("head", "styleb_2eye")
-        slots = head_slots(asset)
-        skin = next(slot for slot in slots if slot.part == "Skin")
-        wrong_skin = SlotSpec(skin.part, skin.slot, (UV0,))
-        with self.assertRaisesRegex(MaterialContractError, "Skin/Skin_NPR.*TEXCOORD_1"):
-            normalize_materials(asset, bindings, [wrong_skin if slot == skin else slot for slot in slots])
-        with self.assertRaisesRegex(MaterialContractError, "duplicate slot"):
-            normalize_materials(asset, bindings, [*slots, skin])
-        with self.assertRaisesRegex(MaterialContractError, "missing slots.*Skin"):
-            normalize_materials(asset, bindings, [slot for slot in slots if slot != skin])
-        del bindings["textures"]["FaceSDF_Map.png"]
-        with self.assertRaisesRegex(MaterialContractError, "Skin/Skin_NPR.*FaceSDF_Map"):
-            normalize_materials(asset, bindings, slots)
-
-    def test_rejects_conflicting_producer_metadata(self):
-        _, asset, bindings = showcase("body", "female_realistic_pbr24")
-        slots = [SlotSpec("Body", "MAT_TotalBody", (UV0,))]
-        with self.assertRaisesRegex(MaterialContractError, "conflicts with asset"):
-            normalize_materials(asset, bindings, slots, glb_sha256="0" * 64)
-        invalid = deepcopy(bindings)
-        invalid["material_track"] = "npr_anime"
-        with self.assertRaisesRegex(MaterialContractError, "material_track"):
-            normalize_materials(asset, invalid, slots)
-        invalid = deepcopy(bindings)
-        invalid["textures"]["ORM.png"] = "sRGB"
-        with self.assertRaisesRegex(MaterialContractError, "Body/MAT_TotalBody.*orm.*linear"):
-            normalize_materials(asset, invalid, slots)
-        asset["textures"]["Normal.png"] = "sRGB"
-        with self.assertRaisesRegex(MaterialContractError, "Body/MAT_TotalBody asset Normal.png.*linear"):
-            normalize_materials(asset, bindings, slots)
-
-    def test_body_producer_orm_channels(self):
-        _, asset, bindings = showcase("body", "female_realistic_pbr24")
-        slots = [SlotSpec("Body", "MAT_TotalBody", (UV0,))]
-        original = normalize_materials(asset, bindings, slots)
-        channels = {"R": "AO", "G": "Roughness", "B": "Metallic"}
-        for name, manifest in (("asset", asset), ("bindings", bindings)):
-            with self.subTest(manifest=name), patch.dict(manifest, orm_channels=channels):
-                self.assertEqual(normalize_materials(asset, bindings, slots), original)
-                manifest["orm_channels"] = dict(channels, R="Roughness", G="AO")
-                with self.assertRaisesRegex(MaterialContractError, rf"Body/MAT_TotalBody.*{name} orm_channels"):
-                    normalize_materials(asset, bindings, slots)
+    doc, raw = untextured_chest()
+    doc["materials"][0].update(alphaMode="MASK", pbrMetallicRoughness={"baseColorFactor": [.2, .3, .4, .5]})
+    path = write_glb(tmp_path / "masked.glb", doc, raw)
+    spec = dict(map_license="CC0-1.0", defaults=dict(textures={"base_color": CHEST.with_name("BaseColor.png")}))
+    scene, _, _ = load_scene(path, source_license="CC0-1.0", spec=spec)
+    assert scene.materials.slots[0].base_factor == (1., 1., 1., .5)
 
 
-class TextureOverrideTest(unittest.TestCase):
-    def setUp(self):
-        self.directory, self.asset, self.bindings = showcase("head", "styleb_2eye")
-        self.slots = head_slots(self.asset)
-        # Use tracked metadata bytes to exercise file identity without image or GLB fixtures.
-        self.path = "bindings.json"
-        self.sha256 = hashlib.sha256((self.directory / self.path).read_bytes()).hexdigest()
-        self.row = {
-            "part": "Eye_L", "slot": "Eye_L_NPR", "uv_set": "BakeUV", "semantic": "base_color",
-            "path": self.path, "color_space": "sRGB", "sha256": self.sha256,
-        }
-        self.texture_set = {
-            "schema": "total.texture.set/1",
-            "glb_sha256": self.asset["sha256"]["head.glb"],
-            "maps": [self.row],
-        }
+def test_missing_normals_and_degenerate_indices(standalone, tmp_path):
+    from cc0_glb import untextured_chest, write_glb
 
-    def normalize(self):
-        return normalize_materials(self.asset, self.bindings, self.slots, texture_set=self.texture_set,
-                                   texture_set_dir=self.directory)
+    doc, raw = untextured_chest()
+    prim = doc["meshes"][0]["primitives"][0]
+    del prim["attributes"]["NORMAL"]
+    data = bytearray(raw)
+    view = doc["bufferViews"][doc["accessors"][prim["indices"]]["bufferView"]]
+    offset = view["byteOffset"]
+    data[offset:offset+6] = bytes(6)
+    scene, _, _ = load_scene(write_glb(tmp_path / "flat.glb", doc, data), source_license="CC0-1.0")
+    assert sum(len(s.indices) for s in scene.surfaces) == 8645
+    np.testing.assert_allclose(np.linalg.norm(scene.surfaces[0].vertices[:, 3:6], axis=1), 1, atol=1e-6)
 
-    def test_replaces_only_the_target_and_preserves_manifest(self):
-        original = normalize_materials(self.asset, self.bindings, self.slots)
-        unchanged_documents = deepcopy((self.asset, self.bindings, self.texture_set))
-        replaced = self.normalize()
-        self.assertEqual((self.asset, self.bindings, self.texture_set), unchanged_documents)
-        for before, after in zip(original.slots, replaced.slots, strict=True):
-            if before.part == "Eye_L":
-                self.assertEqual(after.textures[0].path, self.path)
-                self.assertEqual(after.textures[0].sha256, self.sha256)
-                self.assertEqual(after.textures[0].source, "override")
-            else:
-                self.assertEqual(before, after)
-        recipe = build_ue_recipe(replaced)
-        instance = next(instance for instance in recipe["instances"] if instance["part"] == "Eye_L")
-        self.assertEqual(instance["textures"]["base_color"]["source"], "override")
-        self.assertEqual(instance["textures"]["base_color"]["sha256"], self.sha256)
 
-    def test_normal_override_green_flip_matches_source_space(self):
-        _, asset, bindings = showcase("body", "female_realistic_pbr24")
-        slots = [SlotSpec("Body", "MAT_TotalBody", (UV0,))]
-        row = dict(self.row, part="Body", slot="MAT_TotalBody", uv_set="UV0", semantic="normal",
-                   color_space="linear")
-        texture_set = dict(self.texture_set, glb_sha256=asset["glb_sha256"], maps=[row])
-        for space, flip_green in (("OpenGL_+Y", True), ("DirectX_-Y", False)):
-            with self.subTest(normal_space=space):
-                row["normal_space"] = space
-                inputs = normalize_materials(asset, bindings, slots, glb_sha256=asset["glb_sha256"].upper(),
-                                             texture_set=texture_set, texture_set_dir=self.directory)
-                texture = build_ue_recipe(inputs)["instances"][0]["textures"]["normal"]
-                self.assertEqual((texture["source"], texture["path"], texture["sha256"]),
-                                 ("override", self.path, self.sha256))
-                self.assertEqual(texture["normal_space"], space)
-                self.assertEqual(texture["target_normal_space"], "DirectX_-Y")
-                self.assertEqual(texture["compression"], "TC_Normalmap")
-                self.assertEqual(texture["flip_green_channel"], flip_green)
-        del row["normal_space"]
-        with self.assertRaisesRegex(MaterialContractError, "normal_space"):
-            normalize_materials(asset, bindings, slots, texture_set=texture_set, texture_set_dir=self.directory)
+def test_two_sided_winding_and_normal_reversal(standalone, tmp_path):
+    from cc0_glb import untextured_chest, write_glb
 
-    def test_orm_override_channels_must_match_canonical_mapping(self):
-        channels = {"B": "Metallic", "G": "Roughness", "R": "AO"}
-        for module, case, slot_name in (
-            ("body", "female_realistic_pbr24", "MAT_TotalBody"),
-            ("prop", "jrpg_chest", "M_TotalProp_PBR"),
-        ):
-            producer_dir, asset, bindings = showcase(module, case)
-            self.assertNotEqual(producer_dir, self.directory)
-            parts = [part["name"] for part in asset["parts"]] if module == "prop" else asset["parts"]
-            slots = [SlotSpec(part, slot_name, (UV0,)) for part in parts]
-            digest = asset.get("glb_sha256", "a" * 64)
-            original = normalize_materials(asset, bindings, slots, glb_sha256=digest)
-            row = dict(self.row, part="Body", slot=slot_name, uv_set="UV0", semantic="orm", color_space="linear")
-            texture_set = dict(self.texture_set, glb_sha256=digest)
-            for fields in ({}, {"channels": channels}):
-                with self.subTest(module=module, fields=fields):
-                    texture_set["maps"] = [dict(row, **fields)]
-                    inputs = normalize_materials(asset, bindings, slots, glb_sha256=digest,
-                                                 texture_set=texture_set, texture_set_dir=self.directory)
-                    self.assertEqual(inputs.slots[1:], original.slots[1:])
-                    maps = build_ue_recipe(inputs)["instances"][0]["textures"]
-                    for semantic, filename in (("base_color", "BaseColor.png"), ("normal", "Normal.png")):
-                        self.assertEqual((maps[semantic]["source"], maps[semantic]["path"]), ("producer", filename))
-                    orm = maps["orm"]
-                    self.assertEqual((orm["source"], orm["path"], orm["sha256"]), ("override", self.path, self.sha256))
-                    self.assertEqual(orm["channels"], channels)
-            for invalid in (None, {"R": "AO", "G": "Roughness"}, dict(channels, R="Roughness", G="AO"),
-                            dict(channels, A="Alpha"), dict(channels, R="ao"), "AO"):
-                with self.subTest(module=module, channels=invalid):
-                    texture_set["maps"] = [dict(row, channels=invalid)]
-                    with self.assertRaisesRegex(MaterialContractError, rf"Body/{slot_name} \(orm\).*channels"):
-                        normalize_materials(asset, bindings, slots, glb_sha256=digest,
-                                            texture_set=texture_set, texture_set_dir=self.directory)
+    doc, raw = untextured_chest()
+    data = bytearray(raw)
+    spec = {"defaults": {"two_sided": True}}
+    define(standalone, out=tmp_path / "front", spec=spec, source_license="CC0-1.0")
+    processed = set()
+    for mesh in doc["meshes"]:
+        for primitive in mesh["primitives"]:
+            attr = primitive["attributes"]
+            if attr["NORMAL"] not in processed:
+                a = doc["accessors"][attr["NORMAL"]]
+                v = doc["bufferViews"][a["bufferView"]]
+                np.frombuffer(data, "<f4", a["count"]*3, v["byteOffset"] + a.get("byteOffset", 0))[:] *= -1
+                processed.add(attr["NORMAL"])
+            if primitive["indices"] in processed:
+                continue
+            processed.add(primitive["indices"])
+            a = doc["accessors"][primitive["indices"]]
+            v = doc["bufferViews"][a["bufferView"]]
+            dtype = {5121: "u1", 5123: "<u2", 5125: "<u4"}[a["componentType"]]
+            ids = np.frombuffer(data, dtype, a["count"], v["byteOffset"] + a.get("byteOffset", 0)).reshape(-1, 3)
+            ids[:, [1, 2]] = ids[:, [2, 1]]
+    define(write_glb(tmp_path / "back.glb", doc, data), out=tmp_path / "back", spec=spec, source_license="CC0-1.0")
+    a, b = [cv2.imread(str(tmp_path / name / "sheet.png"))[48:462] for name in ("front", "back")]
+    assert cv2.absdiff(a, b).mean() < .1
 
-    def test_rejects_identity_contract_and_file_mismatches(self):
-        for changes, message in (
-            ({"part": "Eye_R"}, "unknown part or slot"),
-            ({"slot": "Other"}, "unknown part or slot"),
-            ({"uv_set": UV0}, "expected map UV set"),
-            ({"semantic": "orm"}, "outside the slot map contract"),
-            ({"part": "Skin", "slot": "Skin_NPR", "semantic": "face_sdf"}, "must be preserved"),
-            ({"color_space": "linear"}, "color_space"),
-            ({"normal_space": None}, "only applies to normal maps"),
-            ({"path": "missing.json"}, "cannot read texture"),
-            ({"sha256": "0" * 64}, "SHA-256 mismatch"),
-            ({"sha256": "bad digest"}, "SHA-256 hex digest"),
-        ):
-            with self.subTest(changes=changes):
-                self.texture_set["maps"] = [dict(self.row, **changes)]
-                with self.assertRaisesRegex(MaterialContractError, message):
-                    self.normalize()
-        self.texture_set["maps"] = [self.row, dict(self.row, uv_set=UV1)]
-        with self.assertRaisesRegex(MaterialContractError, "duplicate texture override"):
-            self.normalize()
-        self.texture_set["glb_sha256"] = "0" * 64
-        with self.assertRaisesRegex(MaterialContractError, "must match the source GLB"):
-            self.normalize()
 
-    def test_override_requires_known_glb_digest(self):
-        _, asset, bindings = showcase("prop", "jrpg_chest")
-        slots = [SlotSpec(part["name"], "M_TotalProp_PBR", (UV0,)) for part in asset["parts"]]
-        texture_set = dict(self.texture_set, glb_sha256=asset["source_sha256"], maps=[])
-        with self.assertRaisesRegex(MaterialContractError, "must match the source GLB"):
-            normalize_materials(asset, bindings, slots, texture_set=texture_set, texture_set_dir=self.directory)
+def test_embedded_uv_survives_default(standalone, tmp_path):
+    from cc0_glb import CHEST, write_glb
 
-    def test_rejects_nonportable_paths_and_symlink_escape(self):
-        for path in ("../bindings.json", "nested/../bindings.json", "./bindings.json", "/bindings.json",
-                     "X:bindings.json", "nested\\bindings.json", "//share/bindings.json", "NUL.json",
-                     "bindings.json:stream", "", "file:///bindings.json"):
-            with self.subTest(path=path):
-                self.row["path"] = path
-                with self.assertRaisesRegex(MaterialContractError, "relative texture path"):
-                    self.normalize()
-        self.row["path"] = self.path
-        outside = self.directory.parent / "styleb_triclops_elf" / "bindings.json"
-        resolve = Path.resolve
+    raw = CHEST.read_bytes()
+    end = 20 + int.from_bytes(raw[12:16], "little")
+    doc = json.loads(raw[20:end])
+    for mesh in doc["meshes"]:
+        for primitive in mesh["primitives"]:
+            attrs = primitive["attributes"]
+            attrs["TEXCOORD_1"] = attrs["TEXCOORD_0"]
+    doc["materials"][0]["normalTexture"]["texCoord"] = 1
+    path = write_glb(tmp_path / "mixed.glb", doc, raw[end+8:])
+    scene, _, _ = load_scene(path, source_license="CC0-1.0", spec={"defaults": {"uv_set": "TEXCOORD_0"}})
+    assert {m.uv_set for s in scene.materials.slots for m in s.textures if m.semantic == "normal"} == {"TEXCOORD_1"}
 
-        def resolve_link(path, *, strict=False):
-            return resolve(outside if path == self.directory / self.path else path, strict=strict)
 
-        with patch.object(Path, "resolve", resolve_link):
-            with self.assertRaisesRegex(MaterialContractError, "inside the manifest directory"):
-                self.normalize()
+def test_untextured_arbitrary_names_and_ambiguous_selector(standalone, tmp_path):
+    spec = {"slots": {"미광": dict(workflow="trim", uv_set="TEXCOORD_1", two_sided=True)}}
+    scene, blobs, _ = load_scene(standalone, source_license="CC0-1.0", spec=spec)
+    assert not blobs and len(scene.materials.slots) == 7
+    assert sum(s.workflow == "trim" for s in scene.materials.slots) == 3
+    recipe = material_recipe(scene.materials, namespace="test", azimuth=20)
+    assert len({i["name"] for i in recipe["instances"]}) == 7
+    assert len({i["surface_id"] for i in recipe["instances"]}) == 7
+    with pytest.raises(ValueError, match="ambiguous"):
+        apply_look(scene.materials, [dict(part="unit.7", slot="미광", tint=[0, 1, 1])])
+    result = apply_look(scene.materials, [dict(surface_id="6:0:1", tint=[0, 1, 1])])
+    assert [s.surface_id for s in result.slots if s.tint != (1, 1, 1)] == ["6:0:1"]
+    define(standalone, out=tmp_path / "out", source_license="CC0-1.0", spec=spec)
+    render(material=tmp_path / "out", out=tmp_path / "preview")
+    assert (tmp_path / "out/sheet.png").read_bytes() == (tmp_path / "preview/sheet.png").read_bytes()
+
+
+def test_map_uvs_and_declarative_precedence(standalone, tmp_path):
+    glb, _, _ = bundle("prop", "jrpg_chest")
+    color = glb.with_name("BaseColor.png")
+    normal = glb.with_name("Normal.png")
+    orm = glb.with_name("ORM.png")
+    refs = {"base_color": str(color), "normal": dict(path=normal, uv_set="TEXCOORD_1", normal_space="DirectX_-Y"),
+            "orm": dict(path=orm, channels=dict(R="AO", G="Roughness", B="Metallic"))}
+    spec = dict(map_license="CC0-1.0", slots={"미광": dict(textures=refs)},
+                surfaces={"6:0:1": dict(textures=dict(normal=dict(path=normal, normal_space="OpenGL_+Y")))})
+    scene, blobs, _ = load_scene(standalone, source_license="CC0-1.0", spec=spec)
+    assert len(blobs) == 3
+    recipe = material_recipe(scene.materials, namespace="test", azimuth=0)
+    for i in recipe["instances"]:
+        maps = i["textures"]
+        if i["slot"] != "미광":
+            assert not maps
+            continue
+        assert maps["normal"]["flip_green_channel"] == (i["surface_id"] == "6:0:1")
+        assert maps["normal"]["uv_set"] == ("TEXCOORD_0" if i["surface_id"] == "6:0:1" else "TEXCOORD_1")
+        assert maps["base_color"]["srgb"] and not maps["orm"]["srgb"]
+        assert maps["orm"]["channels"] == refs["orm"]["channels"]
+        assert maps["base_color"]["sha256"] == sha256(color.read_bytes()).hexdigest()
+
+
+def test_unlit_emission_and_mask_are_rendered(standalone, tmp_path):
+    image = np.zeros((64, 64, 3), np.uint8)
+    image[:, :32, 2] = 150
+    assert cv2.imwrite(str(tmp_path / "red.png"), image)
+    mask = np.full((64, 64), 255, np.uint8)
+    mask[16:32] = 0
+    assert cv2.imwrite(str(tmp_path / "mask.png"), mask)
+    spec = dict(defaults=dict(workflow="npr_unlit", base_factor=[.16, .16, .16, 1], two_sided=True),
+                map_license="CC0-1.0")
+    tiles = []
+    for i, maps in enumerate(({}, {"emissive": "red.png"}, {"emissive": "red.png", "alpha_mask": "mask.png"})):
+        spec["defaults"]["textures"] = maps
+        out = tmp_path / str(i)
+        path = tmp_path / "style.json"
+        path.write_text(json.dumps(spec), encoding="utf8")
+        report = define(standalone, out=out, spec=path, source_license="CC0-1.0")
+        assert report["light_delta_rgb255"] == 0
+        tiles.append(cv2.imread(str(out / "sheet.png"))[48:462, :512])
+    assert np.max(tiles[1][:, :, 2].astype(int) - tiles[0][:, :, 2]) > 20
+    assert cv2.absdiff(tiles[1], tiles[2]).max() > 10
+    recipe = json.loads((out / "recipe.json").read_bytes())
+    assert all(m["blend_mode"] == "BLEND_Masked" for m in recipe["masters"])
+
+
+@pytest.mark.parametrize("invalid", [
+    {"defaults": {"uv_set": "TEXCOORD_3"}}, {"defaults": {"workflow": "other"}},
+    {"defaults": {"workflow": "npr_face"}}, {"defaults": {"workflow": "npr_body"}},
+    {"defaults": {"two_sided": 1}}, {"defaults": {"alpha_cutoff": -0.1}},
+    {"defaults": {"alpha_cutoff": 1.1}}, {"defaults": {"base_factor": [0, 0, 0]}},
+    {"slots": {"unknown": {}}}, {"surfaces": {"0:7:9": {}}},
+    {"defaults": {"textures": {"unknown": "invalid"}}},
+])
+def test_invalid_spec(standalone, invalid):
+    with pytest.raises(ValueError):
+        load_scene(standalone, source_license="CC0-1.0", spec=invalid)
+
+
+@pytest.mark.parametrize("semantic,properties", [
+    ("orm", {"channels": {"R": "Metallic", "G": "Roughness", "B": "AO"}}),
+    ("orm", {"channels": {"R": "AO"}}), ("orm", {"color_space": "sRGB"}),
+    ("base_color", {"color_space": "linear"}), ("emissive", {"color_space": "linear"}),
+    ("normal", {"normal_space": "world"}), ("normal", {"uv_set": "TEXCOORD_100"}),
+    ("normal", {"source_license": "NC"}), ("normal", {"sha256": "0"*64}),
+])
+def test_invalid_map(standalone, semantic, properties):
+    glb, _, _ = bundle("prop", "jrpg_chest")
+    ref = dict(path=glb.with_name("Normal.png"), **properties)
+    spec = dict(map_license="CC0-1.0", defaults=dict(textures={semantic: ref}))
+    with pytest.raises(ValueError):
+        load_scene(standalone, source_license="CC0-1.0", spec=spec)
+
+
+@pytest.mark.parametrize("bad", ["NC", None, "NoAI"])
+def test_mesh_rights_required(standalone, bad):
+    with pytest.raises(ValueError):
+        load_scene(standalone, source_license=bad)

@@ -13,6 +13,7 @@ def _texture_recipe(texture: TextureInput) -> dict:
     record = {
         "path": texture.path,
         "source": texture.source,
+        "source_licenses": list(texture.licenses),
         "uv_set": texture.uv_set,
         "color_space": texture.color_space,
         "srgb": srgb,
@@ -38,14 +39,15 @@ def build_ue_recipe(inputs: MaterialInputs) -> dict:
     flip_green_channel is a UE texture import setting. The texture reference
     always retains its original bytes and normal space.
     """
-    recipe: dict = {"schema": "total.preview.bindings/1", "asset_id": inputs.asset_id}
+    recipe: dict = {"schema": "total.material.recipe/1", "asset_id": inputs.asset_id,
+                    "scene_index": inputs.scene_index, "source_license": inputs.source_license}
     if inputs.glb_sha256 is not None:
         recipe["glb_sha256"] = inputs.glb_sha256
     masters = []
     instances = []
     names = set()
-    for material in sorted(inputs.slots, key=lambda material: (material.part, material.slot)):
-        identity = (inputs.asset_id, material.part, material.slot)
+    for material in sorted(inputs.slots, key=lambda material: material.key):
+        identity = (inputs.asset_id, *material.key)
         stem = re.sub(r"[^a-zA-Z0-9_]+", "_", "_".join(identity)).strip("_")[:80]
         suffix = hashlib.sha256(json.dumps(identity, ensure_ascii=True).encode("ascii")).hexdigest()[:12]
         name = f"{stem}_{suffix}" if stem else suffix
@@ -55,7 +57,7 @@ def build_ue_recipe(inputs: MaterialInputs) -> dict:
         master = {
             "name": f"M_{name}",
             "workflow": material.workflow,
-            "shading_model": "MSM_DefaultLit" if material.workflow == "pbr" else "MSM_Unlit",
+            "shading_model": "MSM_DefaultLit" if material.workflow in ("pbr", "trim") else "MSM_Unlit",
             "blend_mode": "BLEND_Opaque",
             "two_sided": material.two_sided,
             "preserve_custom_normals": material.preserve_custom_normals,
@@ -64,7 +66,8 @@ def build_ue_recipe(inputs: MaterialInputs) -> dict:
             master.update(blend_mode="BLEND_Masked", opacity_mask_clip_value=material.alpha_cutoff)
         masters.append(master)
 
-        scalars = {}
+        scalars = {"RoughnessFactor": material.roughness, "MetallicFactor": material.metallic,
+                   "OcclusionStrength": material.ao_strength}
         if material.normal_strength is not None:
             scalars["NormalStrength"] = material.normal_strength
         if material.workflow == "npr_face":
@@ -72,9 +75,13 @@ def build_ue_recipe(inputs: MaterialInputs) -> dict:
         instances.append({
             "name": f"MI_{name}",
             "parent": master["name"],
+            "surface_id": material.surface_id,
+            "material_index": material.material_index,
+            "packed_ao": material.packed_ao,
             "part": material.part,
             "slot": material.slot,
             "scalars": scalars,
+            "vectors": {"BaseColorFactor": list(material.base_factor), "EmissiveFactor": list(material.emissive_factor)},
             "textures": {texture.semantic: _texture_recipe(texture) for texture in material.textures},
         })
     recipe.update(masters=masters, instances=instances)

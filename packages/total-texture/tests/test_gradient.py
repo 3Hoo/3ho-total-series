@@ -13,7 +13,7 @@ from scipy.ndimage import distance_transform_edt
 
 from test_guides import ROOT, checked, request_for
 from test_repair import BLENDS
-from total_texture.gradient import _albedo, gradient
+from total_texture.gradient import gradient
 from total_texture.guides import guides
 
 
@@ -113,7 +113,9 @@ def test_reject_invalid_bake_report(chest, fault, tmp_path):
     meta = json.loads((base / spec["views"]["path"]).read_bytes())
     data = (base / ref["path"]).read_bytes()
     (tmp_path / "base.png").write_bytes(data)
-    target = {key: ref[key] for key in ("part", "slot", "uv_set")}
+    surface = next(s for s in meta["surfaces"] if s["part"] == ref["part"])
+    target = {key: surface[key] for key in ("part", "slot", "uv_set", "material_index", "surface_id")}
+    target["scene_index"] = meta["scene_index"]
     report = dict(**target, glb_sha256=ref["glb_sha256"], missing=0,
                   observations=[dict(view_id=v["camera"]["view_id"], source_license=ref["source_license"])
                                 for v in meta["views"]])
@@ -126,10 +128,11 @@ def test_reject_invalid_bake_report(chest, fault, tmp_path):
     payload = json.dumps(report).encode()
     (tmp_path / "report.json").write_bytes(payload)
     row = dict(**target, semantic="base_color", color_space="sRGB", path="base.png", sha256=ref["sha256"])
+    row["report"] = dict(path="report.json", sha256="0" * 64 if fault == "hash" else sha256(payload).hexdigest())
     doc = dict(schema="total.texture.set/1", glb_sha256=ref["glb_sha256"], maps=[row],
-               report=dict(path="report.json", sha256="0" * 64 if fault == "hash" else sha256(payload).hexdigest()))
-    manifest = json.dumps(doc).encode()
-    (tmp_path / "textures.json").write_bytes(manifest)
-    request = dict(texture_set=dict(path="textures.json", sha256=sha256(manifest).hexdigest()))
+               source_license=ref["source_license"])
+    (tmp_path / "textures.json").write_text(json.dumps(doc), encoding="utf8")
+    request = dict(views=base / spec["views"]["path"], texture_set=tmp_path, part=ref["part"],
+                   slot=ref["slot"], ramps=[spec["ramps"][1]])
     with pytest.raises(ValueError):
-        _albedo(tmp_path, request, meta, target)
+        gradient(request, tmp_path / "out")

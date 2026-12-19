@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from total_core.glb_io import GlbMotion, GlbScene, GlbSurface, SurfaceId, load_glb, load_glb_motion
+from total_core.kinematics import evaluate_poses
 from total_core.paths import (
     REPO_ROOT,
     SKILLS_DIR,
@@ -60,6 +62,13 @@ __all__ = [
     "ENGINE_STATUSES",
     "EVAL_AUXILIARY_OPEN_LICENSES",
     "FIRST_PARTY_SHOWCASE_LICENSES",
+    "GlbMotion",
+    "GlbScene",
+    "GlbSurface",
+    "SurfaceId",
+    "evaluate_poses",
+    "load_glb",
+    "load_glb_motion",
     "MIN_RING_SOCKET_VERTICES",
     "NECK_SOCKET_VERTEX_COUNT",
     "PRODUCTION_CORE_LICENSES",

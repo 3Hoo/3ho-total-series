@@ -1,31 +1,30 @@
-"""Publish immutable part definitions and consume them without the producer workspace."""
+"""Resolve a scene once and share its effective materials with review and assembly."""
 
-from dataclasses import replace
+from dataclasses import asdict, replace
 from hashlib import sha256
 import json
+import os
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from total_core import load_glb, validate_license_gate
+
+from ._textures import checked_bytes, texture
 from .look import apply_look, material_recipe
-from .recipe import build_ue_recipe
-from .scene import load_scene
+from .materials import MaterialInputs, SlotMaterial
+from .scene import bind_scene, load_scene
 
 
 def encode(value):
-    return (json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
+    return (json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False, default=os.fspath) + "\n").encode()
 
 
-def relative(base, name):
-    if not isinstance(name, str) or not name or Path(name).anchor or "\\" in name or ":" in name:
-        raise ValueError("Expected a relative path using forward slashes")
-    return (base / name).resolve(strict=True)
-
-
-def checked(path, digest):
-    data = path.read_bytes()
-    if sha256(data).hexdigest() != digest:
-        raise ValueError(f"SHA-256 mismatch: {path.name}")
-    return data
+def request_data(request):
+    if isinstance(request, dict):
+        return Path.cwd(), request
+    path = Path(request).resolve(strict=True)
+    return path.parent, json.loads(path.read_bytes())
 
 
 def view_settings(request):
@@ -38,38 +37,20 @@ def view_settings(request):
     return view
 
 
-def _freeze(materials, roots):
-    blobs, paths = {}, {}
-
-    def capture(tex):
-        key = tex.source, tex.path
-        if key not in paths:
-            root = roots[tex.source]
-            path = relative(root, tex.path)
-            if not path.is_relative_to(root):
-                raise ValueError(f"Texture outside source: {tex.path}")
-            data = path.read_bytes()
-            if not data.startswith(b"\x89PNG\r\n\x1a\n"):
-                raise ValueError(f"Expected PNG: {tex.path}")
-            digest = sha256(data).hexdigest()
-            paths[key] = digest
-            blobs[digest] = data
-        digest = paths[key]
-        if tex.sha256 and tex.sha256 != digest:
-            raise ValueError(f"SHA-256 mismatch: {tex.path}")
-        return replace(tex, path=f"textures/{digest}.png", sha256=digest)
-
-    slots = tuple(replace(s, textures=tuple(map(capture, s.textures))) for s in materials.slots)
-    return replace(materials, slots=slots), blobs
+def _publish_maps(stage, blobs):
+    if blobs:
+        (stage / "textures").mkdir()
+    for name, data in blobs.items():
+        (stage / name).write_bytes(data)
 
 
-def publish(out, scene, blobs, view, recipe, marker, manifest, source=None):
+def publish(out, scene, blobs, view, recipe, marker=None, manifest=None, mesh=None):
     import cv2
     from total_preview.render import render_sheet
 
     if out.exists():
-        raise FileExistsError(f"Use a new output version: {out}")
-    maps = {(t.source, t.path): blobs[t.sha256] for s in scene.materials.slots for t in s.textures}
+        raise FileExistsError(out)
+    maps = {(t.source, t.path): blobs[t.path] for s in scene.materials.slots for t in s.textures}
     sheet, report = render_sheet(scene, maps, **view)
     ok, png = cv2.imencode(".png", sheet, [cv2.IMWRITE_PNG_COMPRESSION, 2])
     if not ok:
@@ -78,119 +59,149 @@ def publish(out, scene, blobs, view, recipe, marker, manifest, source=None):
                   size=[sheet.shape[1], sheet.shape[0]])
     if scene.materials.glb_sha256:
         report["glb_sha256"] = scene.materials.glb_sha256
+    out = out.resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=out.parent) as work:
-        stage = Path(work) / "version"
-        (stage / "textures").mkdir(parents=True)
-        for digest, data in blobs.items():
-            (stage / f"textures/{digest}.png").write_bytes(data)
-        if source:
-            (stage / "source").mkdir()
-            for name, data in source.items():
-                (stage / "source" / name).write_bytes(data)
+        stage = Path(work) / "result"
+        stage.mkdir()
+        _publish_maps(stage, blobs)
+        if mesh is not None:
+            if mesh.drive == out.drive:
+                manifest["mesh"] = Path(os.path.relpath(mesh, out)).as_posix()
+            else:
+                manifest["mesh"] = "scene.glb"
+                data = checked_bytes(mesh.parent, {"path": mesh.name, "sha256": scene.materials.glb_sha256})
+                (stage / "scene.glb").write_bytes(data)
         recipe["engine_status"] = "pending"
         for key, name, data in (("sheet", "sheet.png", png.tobytes()), ("report", "report.json", encode(report))):
             (stage / name).write_bytes(data)
             recipe[key] = dict(path=name, sha256=sha256(data).hexdigest())
         payload = encode(recipe)
-        (stage / "bindings.json").write_bytes(payload)
-        if manifest is not None:
-            manifest.update(bindings_sha256=sha256(payload).hexdigest(), engine_status="pending")
+        (stage / "recipe.json").write_bytes(payload)
+        if marker is not None:
+            manifest.update(recipe_sha256=sha256(payload).hexdigest(), engine_status="pending")
             (stage / marker).write_bytes(encode(manifest))
         stage.rename(out)
     return report
 
 
-def define(request_file: Path, out: Path, *, legacy=False):
+def define(request_file, out: Path):
     if out.exists():
-        raise FileExistsError(f"Use a new output version: {out}")
-    request_file = request_file.resolve(strict=True)
-    raw = request_file.read_bytes()
-    request = json.loads(raw)
-    allowed = {"glb", "texture_set", "yaw", "pitch", "azimuth"}
-    if not legacy:
-        allowed.add("settings")
+        raise FileExistsError(out)
+    root, request = request_data(request_file)
+    allowed = {"glb", "texture_set", "source_license", "glb_sha256", "scene_index", "spec", "settings",
+               "yaw", "pitch", "azimuth"}
     if not isinstance(request, dict) or set(request) - allowed:
         raise ValueError("Unexpected material request fields")
     view = view_settings(request)
-    glb = relative(request_file.parent, request["glb"])
-    roots = {"producer": glb.parent}
-    source = {name: (glb.parent / name).read_bytes() for name in ("asset.json", "bindings.json")}
-    inputs = {"request": sha256(raw).hexdigest()}
-    inputs.update({Path(k).stem: sha256(v).hexdigest() for k, v in source.items()})
-    texture_set = None
-    if "texture_set" in request:
-        path = relative(request_file.parent, request["texture_set"])
-        data = path.read_bytes()
-        inputs["texture_set"] = sha256(data).hexdigest()
-        texture_set = json.loads(data)
-        roots["override"] = path.parent
-    scene = load_scene(glb, json.loads(source["asset.json"]), json.loads(source["bindings.json"]),
-                       texture_set=texture_set, texture_set_dir=roots.get("override"))
-    materials, blobs = _freeze(scene.materials, roots)
-    scene = replace(scene, materials=materials)
-    if legacy:
-        recipe = build_ue_recipe(materials)
-        for instance in recipe["instances"]:
-            if "LightAzimuthDeg" in instance["scalars"]:
-                instance["scalars"]["LightAzimuthDeg"] = view["azimuth"]
-        recipe["inputs"] = inputs
-        return publish(out, scene, blobs, view, recipe, None, None)
-    settings = request.get("settings", [])
-    materials = apply_look(materials, settings)
-    scene = replace(scene, materials=materials)
-    source["scene.glb"] = checked(glb, materials.glb_sha256)
+    glb = (root / request["glb"]).resolve(strict=True)
+    spec = request.get("spec", {})
+    spec_root = root
+    if isinstance(spec, (str, Path)):
+        path = (root / spec).resolve(strict=True)
+        spec = json.loads(path.read_bytes())
+        spec_root = path.parent
+    textures = root / request["texture_set"] if "texture_set" in request else None
+    scene, blobs, texture_digest = load_scene(
+        glb, source_license=request.get("source_license"), spec=spec, texture_set=textures, root=spec_root,
+        scene_index=request.get("scene_index"), expected_sha256=request.get("glb_sha256"))
+    materials = apply_look(scene.materials, request.get("settings", []))
     recipe = material_recipe(materials, namespace="part", azimuth=view["azimuth"])
-    definition = dict(schema="total.material.definition/1", glb_sha256=materials.glb_sha256,
-                      inputs=inputs, view=view, settings=settings)
-    return publish(out, scene, blobs, view, recipe, "material.json", definition, source)
+    definition = dict(schema="total.material.definition/1", materials=asdict(materials), view=view,
+                      spec_sha256=sha256(encode(spec)).hexdigest(), texture_set_sha256=texture_digest)
+    return publish(out, replace(scene, materials=materials), blobs, view, recipe, "material.json", definition, glb)
 
-def load_definition(path, digest):
-    data = json.loads(checked(path, digest))
-    if data["schema"] != "total.material.definition/1" or data["engine_status"] != "pending":
-        raise ValueError("Expected a Stage 4 material definition")
-    base = path.parent
-    recipe = json.loads(checked(base / "bindings.json", data["bindings_sha256"]))
-    for key in ("sheet", "report"):
-        name = {"sheet": "sheet.png", "report": "report.json"}[key]
+
+def _recipe(base, data):
+    if data["engine_status"] != "pending":
+        raise ValueError("Invalid material review state")
+    recipe = json.loads(checked_bytes(base, {"path": "recipe.json", "sha256": data["recipe_sha256"]}))
+    for key, name in (("sheet", "sheet.png"), ("report", "report.json")):
         if recipe[key]["path"] != name:
             raise ValueError("Unexpected evidence path")
-        checked(base / name, recipe.pop(key)["sha256"])
-    source = base / "source"
-    asset, bindings = (json.loads(checked(source / f"{name}.json", data["inputs"][name]))
-                       for name in ("asset", "bindings"))
-    refs = {}
-    overrides = []
+        checked_bytes(base, recipe[key])
+    return recipe
+
+
+def load_definition(path, digest=None):
+    path = Path(path)
+    if path.is_dir():
+        path /= "material.json"
+    raw = path.read_bytes()
+    actual = sha256(raw).hexdigest()
+    if digest is not None and digest != actual:
+        raise ValueError("Material SHA-256 mismatch")
+    data = json.loads(raw)
+    if data["schema"] != "total.material.definition/1":
+        raise ValueError("Expected a Stage 4 material definition")
+    base = path.parent
+    recipe = _recipe(base, data)
+    recipe.pop("report")
+    recipe.pop("sheet")
+    inputs = data["materials"]
+    validate_license_gate(inputs["source_license"], scope="asset_source")
+    model = load_glb(base / data["mesh"], scene_index=inputs["scene_index"],
+                     expected_sha256=inputs["glb_sha256"])
+    blobs, slots = {}, []
+    for row in inputs.pop("slots"):
+        maps = []
+        for ref in row.pop("textures"):
+            key = ref["path"]
+            if not key.startswith("textures/") or Path(key).name != key[len("textures/"):]:
+                raise ValueError("Invalid material map path")
+            raw = blobs[key] if key in blobs else checked_bytes(base, ref)
+            channels = ref.pop("channels")
+            if channels:
+                ref["channels"] = dict(channels)
+            mapped = texture(ref["semantic"], ref, ref["uv_set"], ref["source"], ref["licenses"], raw, blobs)
+            if mapped.path != key:
+                raise ValueError("Map path does not match digest")
+            maps.append(mapped)
+        slots.append(SlotMaterial(**row, textures=tuple(maps)))
+    materials = MaterialInputs(**inputs, slots=tuple(slots))
+    if material_recipe(materials, namespace="part", azimuth=data["view"]["azimuth"]) != recipe:
+        raise ValueError("Recipe disagrees with material definition")
+    return bind_scene(model, materials), blobs, actual, data["view"]
+
+
+def preview(request, out):
+    root, spec = request_data(request)
+    if "material" not in spec:
+        return define(request, out)
+    if spec.keys() - {"material", "yaw", "pitch", "azimuth"}:
+        raise ValueError("Unexpected preview settings")
+    scene, blobs, _, view = load_definition(root / spec["material"])
+    view = view_settings(view | spec)
+    recipe = material_recipe(scene.materials, namespace="part", azimuth=view["azimuth"])
+    return publish(out, scene, blobs, view, recipe)
+
+
+def export_recipe(request, out):
+    if out.exists():
+        raise FileExistsError(out)
+    root, spec = request_data(request)
+    if set(spec) != {"material"}:
+        raise ValueError("Expected material or assembly folder")
+    base = root / spec["material"]
+    if not base.is_dir():
+        base = base.parent
+    marker = "material.json" if (base / "material.json").exists() else "handoff.json"
+    data = json.loads((base / marker).read_bytes())
+    recipe = _recipe(base, data)
     blobs = {}
     for instance in recipe["instances"]:
-        part, slot = instance["part"], instance["slot"]
-        for semantic, texture in instance["textures"].items():
-            key = texture["sha256"]
-            if len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
-                raise ValueError("Invalid texture SHA-256")
-            if texture["path"] != f"textures/{key}.png":
-                raise ValueError("Unexpected texture path")
-            if key not in blobs:
-                blobs[key] = checked(base / texture["path"], key)
-            refs[part, slot, semantic] = texture
-            if texture["source"] == "override":
-                overrides.append(dict(texture, part=part, slot=slot, semantic=semantic))
-    texture_set = dict(schema="total.texture.set/1", glb_sha256=data["glb_sha256"], maps=overrides)
-    scene = load_scene(source / "scene.glb", asset, bindings, texture_set=texture_set, texture_set_dir=base)
-    if scene.materials.glb_sha256 != data["glb_sha256"]:
-        raise ValueError("Source GLB mismatch")
-
-    def bind(slot):
-        textures = []
-        for tex in slot.textures:
-            ref = refs[slot.part, slot.slot, tex.semantic]
-            if tex.sha256 and tex.sha256 != ref["sha256"]:
-                raise ValueError("Producer map SHA-256 mismatch")
-            textures.append(replace(tex, path=ref["path"], sha256=ref["sha256"]))
-        return replace(slot, textures=tuple(textures))
-
-    materials = replace(scene.materials, slots=tuple(map(bind, scene.materials.slots)))
-    materials = apply_look(materials, data["settings"])
-    if material_recipe(materials, namespace="part", azimuth=data["view"]["azimuth"]) != recipe:
-        raise ValueError("Recipe does not match the source bundle")
-    return replace(scene, materials=materials), blobs
+        for ref in instance["textures"].values():
+            key = ref["path"]
+            if (not re.fullmatch("[a-f0-9]{64}", ref["sha256"])
+                    or key not in {f'textures/{ref["sha256"]}.{ext}' for ext in ("jpg", "png")}):
+                raise ValueError("Invalid texture path")
+            blobs[key] = checked_bytes(base, ref)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=out.parent) as scratch:
+        stage = Path(scratch) / "export"
+        stage.mkdir()
+        _publish_maps(stage, blobs)
+        for name in ("sheet.png", "report.json", "recipe.json"):
+            (stage / name).write_bytes((base / name).read_bytes())
+        stage.rename(out)
+    return recipe

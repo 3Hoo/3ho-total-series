@@ -1,5 +1,5 @@
-"""Legacy scene API; GLB interpretation belongs to TotalMaterial."""
+"""Scene inputs shared by preview and assembly."""
 
-from total_material.scene import Scene, Surface, _local, load_scene
+from total_material.scene import Scene, Surface, load_scene
 
 __all__ = ["Scene", "Surface", "load_scene"]

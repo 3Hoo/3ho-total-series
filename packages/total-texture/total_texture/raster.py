@@ -83,7 +83,7 @@ def render_visibility(scene, view):
     xy, z = view.world_to_pixel(scene.corners[..., :3])
     sides, masks = _material_arrays(scene)
     owner, depth, weights = _raster(xy, z, view.size, scene.surface_ids, sides,
-                                    scene.corners[..., 6:], scene.alpha, masks)
+                                    scene.mask_uv, scene.alpha, masks)
     valid = owner >= 0
     if not valid.any():
         raise ValueError(f"Empty guide: {view.view_id}")

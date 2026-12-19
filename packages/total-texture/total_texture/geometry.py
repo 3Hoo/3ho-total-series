@@ -1,17 +1,12 @@
-"""Convert a standalone producer bundle to a reproducible corner-domain snapshot."""
+"""Corner-domain view of a complete scene. Selection never removes occluders."""
 
 from dataclasses import dataclass
-from hashlib import sha256
-import json
 from pathlib import Path
-import struct
-import subprocess
-from tempfile import TemporaryDirectory
+import re
 
 import cv2
 import numpy as np
-from total_core.paths import resolve_blender_bin
-from total_core.sockets import validate_license_gate
+from total_core import GlbScene, load_glb, validate_license_gate
 
 
 @dataclass(frozen=True)
@@ -21,6 +16,9 @@ class Scene:
     corners: np.ndarray
     surface_ids: np.ndarray
     alpha: np.ndarray
+    vertices: np.ndarray
+    mask_uv: np.ndarray
+    model: GlbScene | None = None
 
     @property
     def bounds(self):
@@ -28,137 +26,124 @@ class Scene:
         return xyz.min(0), xyz.max(0)
 
 
-def _chunks(raw):
-    magic, version, length, size, tag = struct.unpack_from("<4sIII4s", raw)
-    if (magic, version, length, tag) != (b"glTF", 2, len(raw), b"JSON"):
-        raise ValueError("Expected GLB 2.0")
-    doc = json.loads(raw[20:20 + size])
-    count, kind = struct.unpack_from("<I4s", raw, 20 + size)
-    binary = memoryview(raw)[28 + size:]
-    if (kind != b"BIN\x00" or count != len(binary) or len(doc["buffers"]) != 1
-            or any("uri" in item for item in doc["buffers"] + doc["images"])
-            or doc.get("extensionsRequired")):
-        raise ValueError("Expected a self-contained producer GLB")
-    return doc, binary
-
-
-def _item(items, index):
-    if type(index) is not int or not 0 <= index < len(items):
-        raise ValueError("Invalid GLB index")
-    return items[index]
-
-
-def _alpha(doc, binary, base):
-    texture = _item(doc["textures"], base["index"])
-    sampler = _item(doc["samplers"], texture["sampler"]) if "sampler" in texture else {}
+def _alpha(glb, base, factor):
+    if base is None or factor == 0:
+        return np.full((1, 1), 255, dtype=np.uint8)
+    if base.get("extensions"):
+        raise ValueError("Unsupported MASK texture transform")
+    texture = glb.textures[base["index"]]
+    sampler = glb.samplers[texture["sampler"]] if "sampler" in texture else {}
     if (any(sampler.get(axis, 10497) != 10497 for axis in ("wrapS", "wrapT"))
             or sampler.get("magFilter", 9729) != 9729):
         raise ValueError("MASK requires linear repeat sampling")
-    image = _item(doc["images"], texture["source"])
-    view = _item(doc["bufferViews"], image["bufferView"])
-    start, length = view.get("byteOffset", 0), view["byteLength"]
-    if start < 0 or length <= 0 or start + length > len(binary):
-        raise ValueError("Invalid MASK buffer")
-    rgba = cv2.imdecode(np.frombuffer(binary, np.uint8, length, start), cv2.IMREAD_UNCHANGED)
-    if rgba is None or rgba.ndim != 3 or rgba.shape[2] != 4 or rgba.dtype != np.uint8:
-        raise ValueError("MASK requires an 8-bit alpha channel")
+    image = glb.images[texture["source"]]
+    rgba = cv2.imdecode(np.frombuffer(image, np.uint8), cv2.IMREAD_UNCHANGED)
+    if rgba is None or rgba.dtype != np.uint8:
+        raise ValueError("Expected an 8-bit MASK image")
+    if rgba.ndim == 2 or rgba.shape[2] == 3:
+        return np.full((1, 1), 255, dtype=np.uint8)
     return rgba[..., 3].copy()
 
 
-def _surfaces(doc, binary, parts, uv_index):
-    surfaces, masks = [], []
+def _corners(surface, uv):
+    indices = surface.indices
+    xyz = surface.positions[indices]
+    if surface.normals is not None:
+        normals = surface.normals[indices]
+    else:
+        n = np.cross(xyz[:, 1] - xyz[:, 0], xyz[:, 2] - xyz[:, 0])
+        lengths = np.linalg.norm(n, axis=1, keepdims=True)
+        if (lengths == 0).any():
+            raise ValueError("Degenerate triangle without normals")
+        normals = np.broadcast_to((n / lengths)[:, None, :], xyz.shape)
+    coords = uv[indices] if uv is not None else np.zeros((*indices.shape, 2))
+    return np.concatenate((xyz, normals, coords), axis=2)
+
+
+def targets(surfaces, *, slots=None, surface_ids=None, part=None):
+    result = [s for s in surfaces if s["selected"]]
+    if slots is not None:
+        if not isinstance(slots, (list, tuple)) or not slots:
+            raise ValueError("Expected a nonempty slot list")
+        chosen = set()
+        for slot in slots:
+            if isinstance(slot, str):
+                matches = {s["material_index"] for s in result if s["slot"] == slot}
+            elif slot is None or type(slot) is int:
+                matches = {s["material_index"] for s in result if s["material_index"] == slot}
+            else:
+                raise ValueError("Invalid slot selector")
+            if len(matches) != 1:
+                raise ValueError(f"Unknown or ambiguous slot {slot!r}; select by material index")
+            chosen.update(matches)
+        result = [s for s in result if s["material_index"] in chosen]
+    if surface_ids is not None:
+        if not isinstance(surface_ids, (list, tuple)) or not surface_ids:
+            raise ValueError("Expected surface IDs in node:mesh:primitive form")
+        if not set(surface_ids) <= {s["surface_id"] for s in result}:
+            raise ValueError("Unknown or unselected surface ID")
+        result = [s for s in result if s["surface_id"] in surface_ids]
+    if part is not None:
+        result = [s for s in result if s["part"] == part]
+        if len(result) != 1:
+            raise ValueError("Unknown or ambiguous part; select by surface ID")
+    if not result:
+        raise ValueError("No target surfaces")
+    return result
+
+
+def load_scene(glb: Path, *, source_license: str, slots=None, surface_ids=None, uv_set=None,
+               expected_sha256=None, scene_index=None, map_uvs=None) -> Scene:
+    validate_license_gate(source_license, scope="asset_source")
+    if uv_set is not None and not re.fullmatch(r"TEXCOORD_(0|[1-9][0-9]*)", uv_set):
+        raise ValueError("Expected TEXCOORD_n")
+    model = load_glb(glb, scene_index=scene_index, expected_sha256=expected_sha256)
+    surfaces, corners, mask_uv, masks = [], [], [], []
     offset = 0
-    for node in doc["nodes"]:
-        if "mesh" not in node:
-            continue
-        mesh = _item(doc["meshes"], node["mesh"])
-        if len(mesh["primitives"]) != 1 or any(node.get("weights", mesh.get("weights", []))):
-            raise ValueError("Expected one primitive per part in default pose")
-        prim = mesh["primitives"][0]
-        mat = _item(doc["materials"], prim["material"])
-        pbr = mat["pbrMetallicRoughness"]
-        base = pbr["baseColorTexture"]
-        uv_set = f"TEXCOORD_{uv_index}"
-        count = _item(doc["accessors"], prim["indices"])["count"]
-        if (not mat["name"] or type(mat.get("doubleSided", False)) is not bool
-                or prim.get("mode", 4) != 4 or prim.get("extensions")
-                or count < 3 or count % 3 or base.get("extensions")
-                or base.get("texCoord", 0) != uv_index
-                or not {"POSITION", "NORMAL", uv_set} <= prim["attributes"].keys()):
-            raise ValueError("Expected indexed triangles and untransformed producer UVs")
+    for s in model.surfaces:
+        key = f"{s.id.node}:{s.id.mesh}:{s.id.primitive}"
+        mat = model.materials[s.material_index] if s.material_index is not None else {}
+        pbr = mat.get("pbrMetallicRoughness", {})
+        base = pbr.get("baseColorTexture")
+        color_uv = f"TEXCOORD_{base.get('texCoord', 0)}" if base else "TEXCOORD_0"
         mode = mat.get("alphaMode", "OPAQUE")
         if mode not in ("MASK", "OPAQUE"):
             raise ValueError("Unsupported alpha mode")
-        cutoff = float(mat.get("alphaCutoff", 0.5))
-        if not 0 <= cutoff <= 1 or pbr.get("baseColorFactor", [1] * 4)[3] != 1:
-            raise ValueError("Unsupported material opacity")
+        cutoff = mat.get("alphaCutoff", 0.5)
+        factor = pbr.get("baseColorFactor", [1] * 4)[3]
+        if not 0 <= cutoff <= 1 or not 0 <= factor <= 1:
+            raise ValueError("Invalid material opacity")
         height = width = 0
         if mode == "MASK":
-            alpha = _alpha(doc, binary, base)
-            height, width = alpha.shape
-            masks.append(alpha.ravel())
-        surfaces.append(dict(part=node["name"], slot=mat["name"], uv_index=uv_index, uv_set=uv_set,
-                             triangles=count // 3, two_sided=mat.get("doubleSided", False),
-                             alpha_mode=mode, cutoff=cutoff, alpha_offset=offset,
-                             height=height, width=width))
+            if base and color_uv not in s.uv_sets:
+                raise ValueError("Missing MASK UV coordinates")
+            mask = _alpha(model, base, factor)
+            cutoff = min(2., cutoff / factor) if factor else float(cutoff > 0) * 2
+            height, width = mask.shape
+            masks.append(mask.ravel())
+        surfaces.append(dict(surface_id=key, part=s.node_name, slot=mat.get("name"),
+                             material_index=s.material_index, selected=True, uv_set=color_uv,
+                             triangles=len(s.indices), two_sided=mat.get("doubleSided", False),
+                             alpha_mode=mode, cutoff=cutoff, alpha_offset=offset, height=height, width=width))
         offset += height * width
-    if not parts or sorted(parts) != sorted(s["part"] for s in surfaces) or len(set(parts)) != len(parts):
-        raise ValueError("GLB and manifest part lists differ")
-    return surfaces, np.concatenate(masks) if masks else np.empty(0, np.uint8)
-
-
-def _extract(raw, surfaces):
-    with TemporaryDirectory() as directory:
-        folder = Path(directory)
-        (folder / "source.glb").write_bytes(raw)
-        (folder / "surfaces.json").write_text(json.dumps(surfaces), encoding="utf8")
-        result = subprocess.run(
-            [resolve_blender_bin(), "-b", "--factory-startup", "--disable-autoexec",
-             "--python-exit-code", "1", "--python", Path(__file__).with_name("_blender.py"), "--", folder],
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180,
-        )
-        if result.returncode:
-            raise ValueError("Blender extraction failed: " + result.stdout[-1400:].decode(errors="replace"))
-        return np.concatenate([np.load(folder / f"{i}.npy", allow_pickle=False) for i in range(len(surfaces))])
-
-
-def load_scene(glb: Path, digest: str, license_id: str, *, asset_sha256: str, bindings_sha256: str) -> Scene:
-    validate_license_gate(license_id, scope="asset_source")
-    raw = glb.read_bytes()
-    if sha256(raw).hexdigest() != digest:
-        raise ValueError("GLB SHA-256 mismatch")
-    asset_raw, bindings_raw = [(glb.parent / name).read_bytes() for name in ("asset.json", "bindings.json")]
-    if sha256(asset_raw).hexdigest() != asset_sha256 or sha256(bindings_raw).hexdigest() != bindings_sha256:
-        raise ValueError("Producer metadata SHA-256 mismatch")
-    asset, bindings = json.loads(asset_raw), json.loads(bindings_raw)
-    frame = asset["canonical_frame"]
-    if [frame[k] for k in ("up", "front", "left")] != ["+Z", "-Y", "+X"]:
-        raise ValueError("Expected canonical Blender axes")
-    schemas = asset["schema"], bindings["schema"]
-    if schemas == ("total.head.asset_m7/1", "total.head.bindings_m7/1"):
-        if asset["sha256"]["head.glb"] != digest or bindings["uv"]["BakeUV"] != "TEXCOORD_1":
-            raise ValueError("Head GLB or BakeUV mismatch")
-        parts, uv_index = asset["parts"], 1
-    elif schemas == ("total.prop.asset/1", "total.prop.bindings/1"):
-        if ("UV0" not in bindings["uv"] or asset["profile"] != bindings["profile"]
-                or "scale_m_per_unit" not in frame or asset["license"] != license_id):
-            raise ValueError("Prop metadata mismatch")
-        parts, uv_index = [item["name"] for item in asset["parts"]], 0
-    else:
-        raise ValueError("Expected a standalone Head or Prop bundle")
-    scale = frame.get("scale_m_per_unit", 1.0)
-    if (type(scale) not in (int, float) or scale != 1 or asset.get("glb_sha256", digest) != digest
-            or asset.get("license", license_id) != license_id):
-        raise ValueError("Conflicting scale, hash or license")
-    surfaces, alpha = _surfaces(*_chunks(raw), parts, uv_index)
-    corners = _extract(raw, surfaces)
+    selected = {s["surface_id"] for s in targets(surfaces, slots=slots, surface_ids=surface_ids)}
+    selected_materials = {s["material_index"] for s in surfaces if s["surface_id"] in selected}
+    for s, item in zip(model.surfaces, surfaces, strict=True):
+        chosen = item["surface_id"] in selected
+        inherited = map_uvs.get(item["surface_id"]) if map_uvs else None
+        shares_atlas = item["material_index"] in selected_materials and uv_set in s.uv_sets
+        requested = uv_set if uv_set is not None and (chosen or shares_atlas) else inherited
+        key = item["uv_set"] if requested is None else requested
+        if requested is not None and key not in s.uv_sets:
+            raise ValueError(f"Missing {key} on surface {item['surface_id']}")
+        group = _corners(s, s.uv_sets.get(key))
+        corners.append(group)
+        alpha_uv = s.uv_sets.get(item["uv_set"])
+        mask_uv.append(alpha_uv[s.indices] if item["width"] and alpha_uv is not None else np.zeros_like(group[..., 6:]))
+        item.update(selected=chosen, uv_set=key if key in s.uv_sets else None)
     ids = np.repeat(np.arange(len(surfaces), dtype=np.int32), [s["triangles"] for s in surfaces])
-    source = dict(glb_sha256=digest, asset_sha256=asset_sha256, bindings_sha256=bindings_sha256,
-                  source_license=license_id, uv_origin="top_left", normal_space="world",
-                  case_id=asset["case_id"], scale_m_per_unit=scale,
-                  scale_source="canonical_frame" if "scale_m_per_unit" in frame else "glTF metre")
-    scene = Scene(source, surfaces, corners, ids, alpha)
-    for key, bound in zip(("physical_bbox_min_m", "physical_bbox_max_m"), scene.bounds):
-        if key in frame and not np.allclose(bound, frame[key], rtol=0, atol=2e-6):
-            raise ValueError("Geometry differs from physical bounds")
-    return scene
+    source = dict(glb_sha256=model.sha256, scene_index=model.scene_index, source_license=source_license,
+                  uv_origin="top_left", normal_space="world", scale_m_per_unit=1.0, uv_set=uv_set)
+    return Scene(source, surfaces, np.concatenate(corners), ids,
+                 np.concatenate(masks) if masks else np.empty(0, np.uint8),
+                 np.concatenate([s.indices for s in model.surfaces]), np.concatenate(mask_uv).astype(np.float64), model)

@@ -6,7 +6,7 @@ import struct
 import numpy as np
 import pytest
 
-from total_preview.scene import _local, load_scene
+from total_preview.scene import load_scene
 
 
 MODELS = Path(__file__).resolve().parents[3] / "research" / "legacy-models"
@@ -14,7 +14,7 @@ MODELS = Path(__file__).resolve().parents[3] / "research" / "legacy-models"
 
 def bundle(module, case):
     folder = MODELS / f"total-{module}" / "showcase" / case
-    asset, bindings = (json.loads((folder / name).read_bytes()) for name in ("asset.json", "bindings.json"))
+    asset = json.loads((folder / "asset.json").read_bytes())
     path = folder / f"{module}.glb"
     if module == "head":
         attached = MODELS / "total-body/showcase/assembled_styleb_female/asset.json"
@@ -34,7 +34,21 @@ def bundle(module, case):
             "barramundi": "4ec6a54812962e6774ee4b52ba11a612cc81ebd774d2256cf8c6b4dc351782e9",
         }[case]
     assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
-    return path, asset, bindings
+    license_id = "ORIGINAL-COMMERCIAL" if module == "head" else "CC0-1.0"
+    spec = dict(map_license=license_id)
+    if module == "head":
+        spec["defaults"] = dict(workflow="npr_unlit", uv_set="TEXCOORD_1")
+        spec["slots"] = {"Skin_NPR.001": dict(workflow="npr_face", textures={
+            "face_sdf": "FaceSDF_Map.png", "ilm": "ILM_Mask_Map.png"})}
+    elif case == "female_stylized_npr16":
+        spec["defaults"] = dict(workflow="npr_body", textures={"ao": "AO.png", "ilm": "ILM_Mask_Map.png",
+                                                              "emissive": None}, emissive_factor=[0, 0, 0])
+    return path, asset, spec
+
+
+def scene_for(module, case):
+    path, _, spec = bundle(module, case)
+    return load_scene(path, source_license=spec["map_license"], spec=spec)[0]
 
 
 @pytest.mark.parametrize("module,case,count,triangles", [
@@ -45,8 +59,8 @@ def bundle(module, case):
     ("head", "styleb_2eye", 6, 14742),
 ])
 def test_default_scene(module, case, count, triangles):
-    path, asset, bindings = bundle(module, case)
-    scene = load_scene(path, asset, bindings)
+    _, asset, _ = bundle(module, case)
+    scene = scene_for(module, case)
     slots = {(m.part, m.slot): m for m in scene.materials.slots}
     assert len(slots) == len(scene.surfaces) == count
     assert sum(len(s.indices) for s in scene.surfaces) == triangles
@@ -67,19 +81,29 @@ def test_default_scene(module, case, count, triangles):
     np.testing.assert_allclose(scene.bounds, expected, rtol=0, atol=2e-6)
 
 
-def test_column_major_matches_trs():
+def test_column_major_matches_trs(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "total-core/tests"))
+    from cc0_glb import untextured_chest, write_glb
+
+    doc, data = untextured_chest()
     angle = np.pi / 4
-    trs = _local(dict(translation=[2, 3, 4], rotation=[0, 0, np.sin(angle), np.cos(angle)], scale=[2, 3, 1]))
-    matrix = _local(dict(matrix=[0, 2, 0, 0, -3, 0, 0, 0, 0, 0, 1, 0, 2, 3, 4, 1]))
-    np.testing.assert_allclose(trs, matrix, atol=1e-12)
+    doc["scenes"] = [{"nodes": [len(doc["nodes"]), len(doc["nodes"]) + 1]}]
+    doc["nodes"].extend([
+        dict(mesh=1, translation=[2, 3, 4], rotation=[0, 0, np.sin(angle), np.cos(angle)], scale=[2, 3, 1]),
+        dict(mesh=1, matrix=[0, 2, 0, 0, -3, 0, 0, 0, 0, 0, 1, 0, 2, 3, 4, 1]),
+    ])
+    scene, _, _ = load_scene(write_glb(tmp_path / "transforms.glb", doc, data), source_license="CC0-1.0")
+    a, b = scene.surfaces
+    assert a.surface_id != b.surface_id
+    np.testing.assert_allclose(a.vertices, b.vertices, atol=5e-7)
 
 
 @pytest.mark.parametrize("problem,message", [
-    ("range", "byte range"), ("uv", "missing TEXCOORD"), ("cycle", "Repeated node"),
-    ("negative", "nonnegative"), ("index", "triangle indices"), ("weight", "skin weights"),
+    ("range", "range"), ("uv", "missing TEXCOORD"), ("cycle", "repeated"),
+    ("negative", "invalid"), ("index", "triangle indices"), ("weight", "skin weight"),
 ])
 def test_invalid_scene_rejected(tmp_path, problem, message):
-    path, asset, bindings = bundle("prop", "jrpg_chest")
+    path, _, _ = bundle("prop", "jrpg_chest")
     source = path.read_bytes()
     offset = 20 + struct.unpack_from("<I", source, 12)[0]
     doc = json.loads(source[20:offset])
@@ -107,4 +131,4 @@ def test_invalid_scene_rejected(tmp_path, problem, message):
     altered.write_bytes(struct.pack("<4sIII4s", b"glTF", 2, 28 + len(raw) + len(binary), len(raw), b"JSON")
                         + raw + source[offset:offset + 8] + binary)
     with pytest.raises(ValueError, match=message):
-        load_scene(altered, asset, bindings)
+        load_scene(altered, source_license="CC0-1.0")

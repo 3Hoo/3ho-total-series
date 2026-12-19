@@ -8,8 +8,8 @@ from total_texture.projection import project
 
 
 def test_no_other_part_contributes(target):
-    scene, views, part, slot = target
-    result = project(scene, views, part, slot, 128)
+    scene, views, part, surface = target
+    result = project(scene, views, surface, 128)
     observed = result.weight > 0
     assert observed.sum() > 1000 and not observed[result.triangle < 0].any()
     np.testing.assert_allclose(result.linear_rgb[observed, 0], 0)
@@ -18,12 +18,12 @@ def test_no_other_part_contributes(target):
 
 
 def test_subpixel_first_hit_and_fourth_power(target):
-    scene, views, part, slot = target
+    scene, views, part, surface = target
     rng = np.random.default_rng(45)
     checked = blocked = 0
     for view in views:
         cam = view.camera
-        result = project(scene, [view], part, slot, 128)
+        result = project(scene, [view], surface, 128)
         observed = np.flatnonzero(result.weight > 0)
         chosen = rng.choice(observed, min(6, len(observed)), replace=False)
         unknown = np.flatnonzero((result.triangle >= 0) & (result.weight == 0))
@@ -57,24 +57,24 @@ def test_subpixel_first_hit_and_fourth_power(target):
 
 
 def test_black_mask_depth_and_duplicate_views(target):
-    scene, views, part, slot = target
+    scene, views, part, surface = target
     cam = views[0]
     black = replace(cam, rgb=np.zeros_like(cam.rgb))
-    result = project(scene, [black], part, slot, 128)
+    result = project(scene, [black], surface, 128)
     assert result.weight.any() and not result.linear_rgb.any()
     for invalid in (replace(cam, mask=np.zeros_like(cam.mask)), replace(cam, depth_m=cam.depth_m + 0.001)):
-        assert not project(scene, [invalid], part, slot, 128).weight.any()
+        assert not project(scene, [invalid], surface, 128).weight.any()
     with pytest.raises(ValueError, match="duplicate"):
-        project(scene, [cam, cam], part, slot, 128)
+        project(scene, [cam, cam], surface, 128)
 
 
 def test_linear_mixture(target):
-    scene, views, part, slot = target
+    scene, views, part, surface = target
     left = replace(views[0], rgb=np.zeros_like(views[0].rgb))
     right = replace(views[6], rgb=np.full_like(views[6].rgb, 255))
-    a = project(scene, [left], part, slot, 128)
-    b = project(scene, [right], part, slot, 128)
-    both = project(scene, [left, right], part, slot, 128)
+    a = project(scene, [left], surface, 128)
+    b = project(scene, [right], surface, 128)
+    both = project(scene, [left, right], surface, 128)
     shared = (a.weight > 0) & (b.weight > 0)
     assert shared.any()
     np.testing.assert_allclose(both.linear_rgb[shared, 0],
@@ -82,4 +82,4 @@ def test_linear_mixture(target):
     if part == "Skin":
         eye = next(s for s in scene.surfaces if s["part"] == "Eye_L")
         with pytest.raises(ValueError, match="Overlapping UV"):
-            project(scene, views, eye["part"], eye["slot"], 128)
+            project(scene, views, eye, 128)

@@ -87,7 +87,7 @@ def test_installed_decal_linear_alpha_and_visibility(layer, tmp_path):
     assert np.isclose(opacity.max(), 128 / 255) and (opacity > 0).sum() == report["covered"]
     assert np.any((opacity > 0) & (opacity < .45))
     _, scene, cam, *_ = layer
-    owner, bary = _target(scene, row["part"], row["slot"], len(original))
+    owner, bary = _target(scene, next(s for s in scene.surfaces if s["part"] == row["part"]), len(original))
     valid = owner >= 0
     protected = (valid & (opacity == 0)) | (distance_transform_edt(~valid) > 3)
     np.testing.assert_array_equal(result[protected], original[protected])
@@ -124,13 +124,13 @@ def test_no_false_publication(layer, tmp_path, reason):
 
 
 def test_decal_never_colors_unseen_texels(target):
-    scene, views, part, slot = target
+    scene, views, part, surface = target
     view = views[0]
     base = np.full((192, 192, 3), 110, np.uint8)
     alpha = np.full(view.mask.shape, 255, np.uint8)
-    _, opacity, valid, _ = _composite(scene, part, slot, base, view, alpha, 2)
+    _, opacity, valid, _ = _composite(scene, surface, base, view, alpha, 2)
     assert (opacity > 0).any() and not opacity[~valid].any()
-    owner, bary = _target(scene, part, slot, len(base))
+    owner, bary = _target(scene, surface, len(base))
     for y, x in np.argwhere(valid)[::83]:
         triangle = owner[y, x]
         point = bary[y, x] @ scene.corners[triangle, :, :3]

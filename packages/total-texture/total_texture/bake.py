@@ -1,8 +1,9 @@
-"""Verified disk boundary between producer guides, aligned observations and Preview."""
+"""Transfer aligned observations and publish per-surface maps."""
 
 from hashlib import sha256
 from io import BytesIO
 import json
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -11,9 +12,9 @@ import numpy as np
 from total_core.sockets import validate_license_gate
 
 from .camera import OrthographicView, build_views
-from .geometry import Scene
+from .geometry import Scene, load_scene, targets
 from .guides import _file, _png
-from .projection import Observation, project
+from .projection import Observation, Projection, project
 from .repair import MissingEvidence, repair
 
 
@@ -24,16 +25,24 @@ def _path(root, ref):
     return root / path
 
 
-def _read(root, ref):
-    path = _path(root, ref)
+def _input(root, ref):
+    path = root / ref["path"]
     raw = path.read_bytes()
-    if sha256(raw).hexdigest() != ref["sha256"]:
+    digest = sha256(raw).hexdigest()
+    if ref.setdefault("sha256", digest) != digest:
         raise ValueError(f"SHA-256 mismatch: {path.name}")
     return raw
 
 
+def _read(root, ref):
+    if "sha256" not in ref:
+        raise ValueError("Missing artifact hash")
+    _path(root, ref)
+    return _input(root, ref)
+
+
 def _image(root, ref, shape):
-    raw = _read(root, ref)
+    raw = _input(root, ref)
     if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
         raise ValueError("Expected a PNG observation")
     pixels = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_UNCHANGED)
@@ -49,28 +58,33 @@ def _scene(root, meta):
     validate_license_gate(meta["source_license"], scope="asset_source")
     with np.load(BytesIO(_read(root, meta["scene"])), allow_pickle=False) as data:
         corners, ids, alpha = data["corners"], data["surface_ids"], data["alpha"]
+        vertices, mask_uv = data["vertices"], data["mask_uv"]
     if (ids.ndim != 1 or ids.dtype != np.int32 or not len(ids)
             or corners.shape != (len(ids), 3, 8) or corners.dtype != np.float64
+            or vertices.shape != (len(ids), 3) or vertices.dtype != np.uint32
+            or mask_uv.shape != (len(ids), 3, 2) or mask_uv.dtype != np.float64 or not np.isfinite(mask_uv).all()
             or not np.isfinite(corners).all() or alpha.ndim != 1 or alpha.dtype != np.uint8):
         raise ValueError("Invalid guide geometry")
     count = offset = 0
     seen = set()
     for i, item in enumerate(meta["surfaces"]):
         n, w, h = item["triangles"], item["width"], item["height"]
-        key = item["part"], item["slot"]
-        if (key in seen or any(type(x) is not int or x < 0 for x in (w, h, n))
+        key = item["surface_id"]
+        if (not re.fullmatch(r"[0-9]+:[0-9]+:[0-9]+", key) or key in seen
+                or any(type(x) is not int or x < 0 for x in (w, h, n))
                 or not n or not np.all(ids[count:count + n] == i) or item["alpha_offset"] != offset
-                or type(item["two_sided"]) is not bool or not 0 <= item["cutoff"] <= 1
+                or type(item["two_sided"]) is not bool or not 0 <= item["cutoff"] <= 2
                 or (item["alpha_mode"], bool(w), bool(h)) not in
                 (("OPAQUE", False, False), ("MASK", True, True))
-                or item["uv_set"] not in ("TEXCOORD_0", "TEXCOORD_1")):
+                or type(item["selected"]) is not bool
+                or (item["uv_set"] is not None and not re.fullmatch(r"TEXCOORD_[0-9]+", item["uv_set"]))):
             raise ValueError("Invalid guide surface")
         seen.add(key)
         count += n
         offset += w * h
     if count != len(ids) or offset != len(alpha):
         raise ValueError("Guide counts disagree")
-    return Scene(meta, meta["surfaces"], corners, ids, alpha)
+    return Scene(meta, meta["surfaces"], corners, ids, alpha, vertices, mask_uv)
 
 
 def _cameras(scene):
@@ -148,54 +162,212 @@ def publish_color(stage, report, pixels, original=None, *, normal=None):
         textures["maps"].append(dict(part=row["part"], slot=row["slot"], uv_set=row["uv_set"],
                                      semantic="normal", normal_space="OpenGL_+Y", color_space="linear",
                                      **_file(normal)))
-    (stage / "textures.json").write_text(json.dumps(textures, indent=2), encoding="utf8")
+    for item in textures["maps"]:
+        item.update({k: report[k] for k in ("scene_index", "surface_id", "material_index")})
+    return textures
 
 
-def bake(request: Path, output: Path):
+def _spec(request, allowed):
+    if isinstance(request, dict):
+        base, spec = Path.cwd(), dict(request)
+    else:
+        base, spec = request.parent.resolve(), json.loads(request.read_bytes())
+    if not isinstance(spec, dict) or spec.keys() - allowed:
+        raise ValueError("Unexpected request fields")
+    return base, spec
+
+
+def _reference(base, value, filename=None):
+    if isinstance(value, dict):
+        return dict(value)
+    path = base / value
+    if filename and path.is_dir():
+        path /= filename
+    return {"path": path.resolve()}
+
+
+def _original(base, spec):
+    if "blend" not in spec:
+        if "uv_layer" in spec:
+            raise ValueError("A source layer requires an original blend")
+        return {}
+    ref = _reference(base, spec["blend"])
+    _input(base, ref)
+    return dict(blend=base / ref["path"], blend_sha256=ref["sha256"], layer=spec.get("uv_layer"))
+
+
+def _inputs(base, spec, meta):
+    images = spec["images"]
+    if isinstance(images, list):
+        return [{k: _reference(base, v) if k in ("rgb", "mask") else v
+                 for k, v in row.items()} for row in images]
+    directory = Path(images)
+    rows = []
+    for view in meta["views"]:
+        key = view["camera"]["view_id"]
+        row = dict(view_id=key, source_license=spec["image_license"],
+                   rgb=_reference(base, directory / f"{key}.png"))
+        mask = directory / f"{key}_mask.png"
+        if (base / mask).exists():
+            row["mask"] = _reference(base, mask)
+        rows.append(row)
+    return rows
+
+
+def _report(scene, surface, projected, padding):
+    return dict(glb_sha256=scene.source["glb_sha256"], source_license=scene.source["source_license"],
+                scene_index=scene.source["scene_index"], surface_id=surface["surface_id"],
+                material_index=surface["material_index"], part=surface["part"], slot=surface["slot"],
+                uv_set=surface["uv_set"], observed=int((projected.weight > 0).sum()),
+                valid=int((projected.triangle >= 0).sum()), padding_px=padding)
+
+
+def _publish_projection(stage, scene, surface, projected, report, original):
+    if original:
+        report["blend_sha256"] = original["blend_sha256"]
+    try:
+        fixed = repair(scene, projected, surface, padding_px=report["padding_px"], **original)
+    except MissingEvidence as error:
+        report.update(missing=int(error.mask.sum()), mask=_png(stage / "missing.png", error.mask.astype("u1") * 255))
+        (stage / "report.json").write_text(json.dumps(report, indent=2), encoding="utf8")
+        raise
+    status = np.zeros_like(projected.linear_rgb, dtype=np.uint8)
+    status[projected.weight > 0] = (127, 202, 85)
+    status[fixed.filled] = (42, 160, 255)
+    status[fixed.padding] = (226, 117, 106)
+    pixels = _srgb(fixed.linear_rgb)
+    report.update(missing=0, filled=int(fixed.filled.sum()), padding=int(fixed.padding.sum()),
+                  coverage=_png(stage / "coverage.png", status),
+                  sheet=_png(stage / "sheet.png", _sheet(_srgb(projected.linear_rgb), pixels, status)))
+    return publish_color(stage, report, pixels)
+
+
+def _save_projection(stage, projected, report):
+    path = stage / "projection.npz"
+    np.savez(path, triangle=projected.triangle, weight=projected.weight, linear_rgb=projected.linear_rgb,
+             metadata=json.dumps(report, allow_nan=False))
+    report["projection"] = _file(path)
+
+
+def publish_batch(output, scene, selected, render, carry=None):
     if output.exists():
         raise FileExistsError(output)
-    raw = request.read_bytes()
-    spec = json.loads(raw)
-    if not isinstance(spec, dict) or set(spec) != {"views", "blend", "images", "part", "slot", "size", "padding_px"}:
-        raise ValueError("Expected single-slot BaseColor request")
-    base = request.parent
-    root = _path(base, spec["views"]).parent
-    meta = json.loads(_read(base, spec["views"]))
-    scene = _scene(root, meta)
-    part, slot = spec["part"], spec["slot"]
-    surface = next((s for s in scene.surfaces if (s["part"], s["slot"]) == (part, slot)), None)
-    if surface is None:
-        raise ValueError("Unknown part or slot")
-    observations = _observations(scene, root, spec["images"], base)
-    projected = project(scene, observations, part, slot, spec["size"])
-    observed = projected.weight > 0
-    report = dict(request_sha256=sha256(raw).hexdigest(), views_sha256=spec["views"]["sha256"],
-                  blend_sha256=spec["blend"]["sha256"], glb_sha256=meta["glb_sha256"],
-                  part=part, slot=slot, uv_set=surface["uv_set"], observed=int(observed.sum()),
-                  valid=int((projected.triangle >= 0).sum()), padding_px=spec["padding_px"],
-                  observations=[dict(view_id=row["view_id"], source_license=row["source_license"],
-                                     rgb_sha256=row["rgb"]["sha256"], mask_sha256=row.get("mask", {}).get("sha256"))
-                                for row in spec["images"]])
     output.parent.mkdir(parents=True, exist_ok=True)
+    maps = []
     with TemporaryDirectory(dir=output.parent) as scratch:
-        stage = Path(scratch) / "bake"
-        stage.mkdir()
-        try:
-            fixed = repair(scene, projected, part, slot, blend=_path(base, spec["blend"]),
-                           blend_sha256=spec["blend"]["sha256"], padding_px=spec["padding_px"])
-        except MissingEvidence as error:
-            report.update(missing=int(error.mask.sum()), mask=_png(stage / "missing.png", error.mask.astype("u1") * 255))
-            (stage / "report.json").write_text(json.dumps(report, indent=2), encoding="utf8")
-            stage.rename(output)
-            raise
-        status = np.zeros_like(projected.linear_rgb, dtype=np.uint8)
-        status[observed] = (127, 202, 85)
-        status[fixed.filled] = (42, 160, 255)
-        status[fixed.padding] = (226, 117, 106)
-        pixels = _srgb(fixed.linear_rgb)
-        report.update(missing=0, filled=int(fixed.filled.sum()), padding=int(fixed.padding.sum()),
-                      coverage=_png(stage / "coverage.png", status),
-                      sheet=_png(stage / "sheet.png", _sheet(_srgb(projected.linear_rgb), pixels, status)))
-        publish_color(stage, report, pixels)
-        stage.rename(output)
-    return report
+        root = Path(scratch) / "result"
+        for surface in selected:
+            stage = root if len(selected) == 1 else root / surface["surface_id"].replace(":", "-")
+            stage.mkdir(parents=True)
+            try:
+                report, doc = render(stage, surface)
+            except MissingEvidence:
+                stage.rename(output)
+                raise
+            if doc is None:
+                continue
+            ref = dict(doc["report"], path=(stage / "report.json").relative_to(root).as_posix())
+            for row in doc["maps"]:
+                maps.append(dict(row, path=(stage / row["path"]).relative_to(root).as_posix(), report=ref))
+        if not maps:
+            root.rename(output)
+            raise ValueError("No visible decal contribution")
+        if carry is not None:
+            carry(root, maps)
+        result = dict(schema="total.texture.set/1", glb_sha256=scene.source["glb_sha256"],
+                      source_license=scene.source["source_license"], maps=maps)
+        if len(selected) == 1:
+            result["report"] = maps[0]["report"]
+        (root / "textures.json").write_text(json.dumps(result, indent=2), encoding="utf8")
+        root.rename(output)
+        return report if len(selected) == 1 else result
+
+
+def resolve_guides(base, spec, map_uvs=None):
+    ref = _reference(base, spec["views"], "views.json")
+    root = (base / ref["path"]).parent
+    meta = json.loads(_input(base, ref))
+    scene = _scene(root, meta)
+    if "slot" in spec and "slots" in spec:
+        raise ValueError("Specify slots once")
+    selected = targets(scene.surfaces, slots=[spec["slot"]] if "slot" in spec else spec.get("slots"),
+                       surface_ids=spec.get("surface_ids"), part=spec.get("part"))
+    if "source_license" in spec and spec["source_license"] != meta["source_license"]:
+        raise ValueError("Mesh license disagrees with guides")
+    if "glb" in spec:
+        live = load_scene(base / spec["glb"], expected_sha256=meta["glb_sha256"], scene_index=meta["scene_index"],
+                          source_license=meta["source_license"], uv_set=meta["uv_set"],
+                          surface_ids=[s["surface_id"] for s in scene.surfaces if s["selected"]])
+        if ([{k: v for k, v in s.items() if k != "color_rgb"} for s in scene.surfaces] != live.surfaces
+                or not np.array_equal(scene.surface_ids, live.surface_ids)
+                or not np.array_equal(scene.corners, live.corners)
+                or not np.array_equal(scene.mask_uv, live.mask_uv)
+                or not np.array_equal(scene.alpha, live.alpha)
+                or not np.array_equal(scene.vertices, live.vertices)):
+            raise ValueError("GLB and guide geometry disagree")
+        scene = Scene(meta, scene.surfaces, scene.corners, scene.surface_ids, scene.alpha, scene.vertices,
+                      scene.mask_uv, live.model)
+        if map_uvs or ("uv_set" in spec and any(s["uv_set"] != spec["uv_set"] for s in selected)):
+            live = load_scene(base / spec["glb"], expected_sha256=meta["glb_sha256"], scene_index=meta["scene_index"],
+                              source_license=meta["source_license"], uv_set=spec.get("uv_set"), map_uvs=map_uvs,
+                              surface_ids=[s["surface_id"] for s in selected])
+            selected = targets(live.surfaces)
+            scene = Scene(meta, live.surfaces, live.corners, live.surface_ids, live.alpha, live.vertices, live.mask_uv, live.model)
+    elif "uv_set" in spec:
+        raise ValueError("A UV override requires a mesh")
+    return root, ref, scene, selected
+
+
+def bake(request: Path | dict, output: Path):
+    base, spec = _spec(request, {"glb", "views", "images", "image_license", "part", "slot", "slots",
+                                 "surface_ids", "uv_set", "size", "padding_px", "source_license",
+                                 "blend", "uv_layer", "save_projection"})
+    root, ref, scene, selected = resolve_guides(base, spec)
+    images = _inputs(base, spec, scene.source)
+    observations = list(_observations(scene, root, images, base))
+    original = _original(base, spec)
+
+    def render(stage, surface):
+        projected = project(scene, observations, surface, spec.get("size", 1024))
+        report = _report(scene, surface, projected, spec.get("padding_px", 3))
+        report.update(views_sha256=ref["sha256"], observations=[
+            dict(view_id=row["view_id"], source_license=row["source_license"],
+                 rgb_sha256=row["rgb"]["sha256"], mask_sha256=row.get("mask", {}).get("sha256"))
+            for row in images])
+        if spec.get("save_projection"):
+            _save_projection(stage, projected, report)
+        return report, _publish_projection(stage, scene, surface, projected, report, original)
+
+    return publish_batch(output, scene, selected, render)
+
+
+def repair_projection(request: Path | dict, output: Path):
+    base, spec = _spec(request, {"glb", "projection", "padding_px", "source_license", "blend", "uv_layer",
+                                 "slots", "surface_ids", "uv_set"})
+    ref = _reference(base, spec["projection"])
+    with np.load(BytesIO(_input(base, ref)), allow_pickle=False) as data:
+        info = json.loads(data["metadata"].item())
+        projected = Projection(data["triangle"], data["linear_rgb"], data["weight"])
+    if spec.get("source_license", info["source_license"]) != info["source_license"]:
+        raise ValueError("Mesh license disagrees with projection")
+    scene = load_scene(base / spec["glb"], source_license=info["source_license"],
+                       expected_sha256=info["glb_sha256"], scene_index=info["scene_index"],
+                       surface_ids=[info["surface_id"]], uv_set=info["uv_set"])
+    surface, = targets(scene.surfaces, slots=spec.get("slots"), surface_ids=spec.get("surface_ids"))
+    if spec.get("uv_set", surface["uv_set"]) != surface["uv_set"]:
+        raise ValueError("UV selection differs from projection")
+    report = _report(scene, surface, projected, spec.get("padding_px", info["padding_px"]))
+    if (projected.triangle.dtype != np.int32 or projected.triangle.ndim != 2
+            or projected.triangle.shape[0] != projected.triangle.shape[1]
+            or projected.linear_rgb.dtype != np.float32 or projected.weight.dtype != np.float32
+            or len(info["observations"]) != 10
+            or {r["view_id"] for r in info["observations"]} != {v.view_id for v in build_views(*scene.bounds, 64)}
+            or any(info[k] != surface[k] for k in ("material_index", "part", "slot", "uv_set"))):
+        raise ValueError("Invalid projection metadata")
+    for row in info["observations"]:
+        validate_license_gate(row["source_license"], scope="asset_source")
+    report.update(projection_sha256=ref["sha256"], observations=info["observations"])
+    def render(stage, target):
+        return report, _publish_projection(stage, scene, target, projected, report, _original(base, spec))
+
+    return publish_batch(output, scene, [surface], render)

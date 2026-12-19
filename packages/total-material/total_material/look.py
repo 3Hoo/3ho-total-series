@@ -22,20 +22,24 @@ def apply_look(inputs: MaterialInputs, overrides: list[dict]) -> MaterialInputs:
     if not isinstance(overrides, list):
         raise MaterialContractError("look overrides: expected an array")
 
-    targets = {(material.part, material.slot): material for material in inputs.slots}
+    targets = {material.key: material for material in inputs.slots}
     replacements = {}
     for index, row in enumerate(overrides):
         context = f"look override {index}"
         if not isinstance(row, dict):
             raise MaterialContractError(f"{context}: expected an object")
-        if row.keys() - {"part", "slot", "tint", "roughness_bias"}:
+        if row.keys() - {"part", "slot", "surface_id", "tint", "roughness_bias"}:
             raise MaterialContractError(f"{context}: unknown fields")
-        part = _name(row.get("part"), f"{context} part")
-        slot = _name(row.get("slot"), f"{context} slot")
-        key = part, slot
-        context = f"{part}/{slot} look override"
-        if key not in targets:
-            raise MaterialContractError(f"{context}: unknown part or slot")
+        if "surface_id" in row:
+            surface_id = _name(row["surface_id"], f"{context} surface")
+            matches = [key for key in targets if key[2] == surface_id
+                       and key[:2] == (row.get("part", key[0]), row.get("slot", key[1]))]
+        else:
+            pair = _name(row.get("part"), f"{context} part"), _name(row.get("slot"), f"{context} slot")
+            matches = [key for key in targets if key[:2] == pair]
+        if len(matches) != 1:
+            raise MaterialContractError(f"{context}: unknown or ambiguous surface")
+        key, = matches
         if key in replacements:
             raise MaterialContractError(f"{context}: duplicate target")
 
@@ -47,7 +51,7 @@ def apply_look(inputs: MaterialInputs, overrides: list[dict]) -> MaterialInputs:
                 raise MaterialContractError(f"{context} tint: expected an RGB array of length 3")
             changes["tint"] = tuple(_bounded_number(value, 0, 2, f"{context} tint") for value in tint)
         if "roughness_bias" in row:
-            if material.workflow != "pbr":
+            if material.workflow not in ("pbr", "trim"):
                 raise MaterialContractError(f"{context}: roughness_bias requires PBR")
             changes["roughness_bias"] = _bounded_number(row["roughness_bias"], -1, 1, f"{context} roughness_bias")
         if not changes:
@@ -55,7 +59,7 @@ def apply_look(inputs: MaterialInputs, overrides: list[dict]) -> MaterialInputs:
         replacements[key] = replace(material, **changes)
 
     return replace(inputs, slots=tuple(
-        replacements.get((material.part, material.slot), material) for material in inputs.slots
+        replacements.get(material.key, material) for material in inputs.slots
     ))
 
 
@@ -73,7 +77,7 @@ def material_recipe(inputs: MaterialInputs, *, namespace: str, azimuth: float) -
         raise MaterialContractError("azimuth: expected a finite angle in degrees")
 
     recipe = build_ue_recipe(inputs)
-    materials = {(material.part, material.slot): material for material in inputs.slots}
+    materials = {material.key: material for material in inputs.slots}
     masters = {}
     for master, instance in zip(recipe["masters"], recipe["instances"], strict=True):
         del master["name"]
@@ -84,13 +88,13 @@ def material_recipe(inputs: MaterialInputs, *, namespace: str, azimuth: float) -
             masters[signature] = {"name": _ue_name("M", master["workflow"], signature), **master}
 
         part, slot = instance["part"], instance["slot"]
-        material = materials[part, slot]
-        identity = namespace, inputs.asset_id, part, slot
+        material = materials[part, slot, instance["surface_id"]]
+        identity = namespace, inputs.asset_id, *material.key
         instance["name"] = _ue_name("MI", "_".join(identity), json.dumps(identity))
         instance["parent"] = masters[signature]["name"]
-        instance["vectors"] = {"BaseColorTint": list(material.tint)}
+        instance["vectors"]["BaseColorTint"] = list(material.tint)
         scalars = instance["scalars"]
-        if material.workflow == "pbr":
+        if material.workflow in ("pbr", "trim"):
             scalars["RoughnessBias"] = material.roughness_bias
         if "LightAzimuthDeg" in scalars:
             scalars["LightAzimuthDeg"] = material.light_azimuth(azimuth)

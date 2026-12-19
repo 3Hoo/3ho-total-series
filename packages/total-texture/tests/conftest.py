@@ -15,8 +15,8 @@ def target(request, tmp_path_factory):
     case, part = request.param
     folder = tmp_path_factory.mktemp(case)
     spec = request_for(case, folder)
-    scene = load_scene(folder / spec["glb"], spec["glb_sha256"], spec["source_license"],
-                       asset_sha256=spec["asset_sha256"], bindings_sha256=spec["bindings_sha256"])
+    scene = load_scene(folder / spec["glb"], source_license=spec["source_license"],
+                       expected_sha256=spec["glb_sha256"])
     sid = next(i for i, s in enumerate(scene.surfaces) if s["part"] == part)
     views = []
     for cam in build_views(*scene.bounds, 192):
@@ -25,4 +25,4 @@ def target(request, tmp_path_factory):
         rgb[:] = [252, 5, 10]
         rgb[(ids >= 0) & (scene.surface_ids[ids] == sid)] = [0, 101, 245]
         views.append(Observation(cam, ids, depth, rgb, ids >= 0))
-    return (scene, views, part, scene.surfaces[sid]["slot"])
+    return scene, views, part, scene.surfaces[sid]

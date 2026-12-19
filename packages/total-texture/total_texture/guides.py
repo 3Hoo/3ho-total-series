@@ -58,17 +58,26 @@ def _sheet(rows):
     return sheet
 
 
-def guides(request: Path, output: Path):
-    spec = json.loads(request.read_bytes())
-    size = spec["size"]
+def guides(request: Path | dict, output: Path):
+    direct = isinstance(request, dict)
+    spec = request if direct else json.loads(request.read_bytes())
+    if not isinstance(spec, dict) or spec.keys() - {
+        "glb", "glb_sha256", "size", "source_license", "slots", "surface_ids", "uv_set", "scene_index"
+    }:
+        raise ValueError("Unexpected guide fields")
+    size = spec.get("size", 512)
     if type(size) is not int or not 64 <= size <= 2048:
         raise ValueError("Guide size must be an integer between 64 and 2048")
-    if Path(spec["glb"]).anchor:
-        raise ValueError("Use a request-relative GLB path")
     if output.exists():
         raise FileExistsError(output)
-    scene = load_scene(request.parent / spec["glb"], spec["glb_sha256"], spec["source_license"],
-                       asset_sha256=spec["asset_sha256"], bindings_sha256=spec["bindings_sha256"])
+    mesh = Path(spec["glb"])
+    if not direct:
+        if mesh.anchor:
+            raise ValueError("Use a request-relative GLB path")
+        mesh = request.parent / mesh
+    scene = load_scene(mesh, expected_sha256=spec.get("glb_sha256"), source_license=spec["source_license"],
+                       slots=spec.get("slots"), surface_ids=spec.get("surface_ids"), uv_set=spec.get("uv_set"),
+                       scene_index=spec.get("scene_index"))
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as scratch:
         staging = Path(scratch) / "guides"
@@ -81,11 +90,10 @@ def guides(request: Path, output: Path):
 def _publish(scene, size, output):
     cameras = build_views(*scene.bounds, size)
     snapshot = output / "scene.npz"
-    np.savez(snapshot, corners=scene.corners, surface_ids=scene.surface_ids, alpha=scene.alpha)
-    palette = np.array([[(i * 67 + 7) % 180, 180, 241] for i in range(len(scene.surfaces))], np.uint8)
-    if len(palette) > 180:
-        raise ValueError("Color-ID palette exhausted")
-    palette = cv2.cvtColor(palette[None], cv2.COLOR_HSV2BGR)[0]
+    np.savez(snapshot, corners=scene.corners, surface_ids=scene.surface_ids, alpha=scene.alpha,
+             vertices=scene.vertices, mask_uv=scene.mask_uv)
+    colors = (np.arange(1, len(scene.surfaces) + 1, dtype=np.uint64) * 0x9E3779) % (1 << 24)
+    palette = ((colors[:, None] >> np.array([0, 8, 16], dtype=np.uint64)) & 255).astype(np.uint8)
     result = dict(schema="total.texture.views/1", **scene.source, scene=_file(snapshot),
                   surfaces=[dict(s, color_rgb=color[::-1].tolist()) for s, color in zip(scene.surfaces, palette)],
                   views=[])

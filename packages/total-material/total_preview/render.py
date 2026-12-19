@@ -8,11 +8,12 @@ import moderngl as gl
 import numpy as np
 
 from . import shaders
+from total_material._textures import SEMANTICS
 from total_material.scene import Scene
 
 AZIMUTHS = tuple(range(-135, 136, 45))
-_MODES = {"pbr": 0, "npr_body": 1, "npr_face": 2, "npr_unlit": 3}
-_MAPS = ("base_color", "normal", "orm", "face_sdf", "ilm", "ao")
+_MODES = {"pbr": 0, "trim": 0, "npr_body": 1, "npr_face": 2, "npr_unlit": 3}
+_MAPS = SEMANTICS
 
 
 @dataclass(frozen=True)
@@ -86,19 +87,22 @@ def _prepare(ctx, program, scene, maps):
     env = _studio(ctx)
     env.use(len(_MAPS))
     program["studio"] = len(_MAPS)
-    materials = {(s.part, s.slot): s for s in scene.materials.slots}
+    materials = {s.key: s for s in scene.materials.slots}
+    white = ctx.texture((1, 1), 4, bytes([255]*4))
+    neutral = ctx.texture((1, 1), 4, bytes((128, 128, 255, 255)))
     textures = {}
     draws = []
     for surface in scene.surfaces:
-        slot = materials[surface.part, surface.slot]
-        bound = []
+        slot = materials[surface.key]
+        bound = [neutral if key == "normal" else white for key in _MAPS]
         for ref in slot.textures:
             key = (ref.source, ref.path, ref.color_space)
             if key not in textures:
                 textures[key] = _upload(ctx, maps[key[:2]], ref.color_space == "sRGB")
-            bound.append((_MAPS.index(ref.semantic), textures[key]))
-        vao = ctx.vertex_array(program, [(ctx.buffer(surface.vertices), "3f 3f 2f", "position", "normal", "texcoord")],
-                               ctx.buffer(surface.indices))
+            bound[_MAPS.index(ref.semantic)] = textures[key]
+        attributes = ["position", "normal", *(f"attr_uv_{name}" for name in _MAPS)]
+        layout = "3f 3f" + " 2f" * len(_MAPS)
+        vao = ctx.vertex_array(program, [(ctx.buffer(surface.vertices), layout, *attributes)], ctx.buffer(surface.indices))
         draws.append((vao, slot, bound))
     return env, draws
 
@@ -115,11 +119,17 @@ def _tile(ctx, program, draws, bounds, face, view, size, npr):
         ctx.enable_only(gl.DEPTH_TEST if slot.two_sided else gl.DEPTH_TEST | gl.CULL_FACE)
         program["mode"] = _MODES[slot.workflow]
         program["cutoff"] = slot.alpha_cutoff or 0.0
-        program["strength"] = slot.normal_strength or 0.0
+        program["strength"] = slot.normal_strength if any(t.semantic == "normal" for t in slot.textures) else 0.
+        program["baseFactor"] = slot.base_factor
+        program["emissiveFactor"] = slot.emissive_factor
+        program["roughnessFactor"] = slot.roughness
+        program["metallicFactor"] = slot.metallic
+        program["aoStrength"] = slot.ao_strength
+        program["packedAO"] = slot.packed_ao
         program["tint"] = slot.tint
         program["roughnessBias"] = slot.roughness_bias
         program["green"] = -1.0 if any(t.normal_space == "DirectX_-Y" for t in slot.textures) else 1.0
-        for unit, texture in textures:
+        for unit, texture in enumerate(textures):
             texture.use(unit)
         vao.render()
     buf = ctx.fbo.read(viewport=(0, 0, w, h), components=4)
@@ -146,7 +156,7 @@ def _balance(tile):
 
 def render_sheet(scene: Scene, maps, *, yaw=-18.0, pitch=3.0, azimuth=38.0):
     face = scene.materials.glb_sha256 is not None and any(s.workflow == "npr_face" for s in scene.materials.slots)
-    npr = any(s.workflow != "pbr" for s in scene.materials.slots)
+    npr = any(s.workflow.startswith("npr_") for s in scene.materials.slots)
     views = [View("FULL", 0, 3, azimuth), View("DETAIL", yaw, pitch, azimuth, 1.5)]
     views += [View(f"LIGHT  {a:+d}", yaw, pitch, a) for a in AZIMUTHS]
     views.append(View("REVERSE", 180, 4, azimuth))
@@ -176,7 +186,7 @@ def render_sheet(scene: Scene, maps, *, yaw=-18.0, pitch=3.0, azimuth=38.0):
                                             if s.workflow == "npr_face"]
             records.append(record)
         delta = float(cv2.absdiff(lights[-90], lights[90]).mean())
-        if delta == 0:
+        if delta == 0 and any(s.workflow != "npr_unlit" for s in scene.materials.slots):
             raise ValueError("No light response")
         report = {"gpu": ctx.info["GL_RENDERER"], "driver": ctx.info["GL_VERSION"],
                   "views": records, "light_delta_rgb255": delta}

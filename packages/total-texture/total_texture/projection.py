@@ -26,19 +26,19 @@ class Projection:
     weight: np.ndarray
 
 
-def _target(scene, part, slot, size):
+def _target(scene, surface, size):
     if type(size) is not int or not 1 <= size <= 2048:
         raise ValueError("Invalid texture size")
-    matches = [i for i, s in enumerate(scene.surfaces) if (s["part"], s["slot"]) == (part, slot)]
-    if len(matches) != 1:
-        raise ValueError("Expected one matching part and slot")
-    indices = np.flatnonzero(scene.surface_ids == matches[0])
+    sid = scene.surfaces.index(surface)
+    if scene.surfaces[sid]["uv_set"] is None:
+        raise ValueError("Target has no UV coordinates")
+    indices = np.flatnonzero(scene.surface_ids == sid)
     uv = scene.corners[indices, :, 6:]
     if not len(uv) or uv.min() < 0 or uv.max() > 1:
         raise ValueError("Expected non-repeating atlas UV coordinates")
     sides, masks = _material_arrays(scene)
     local, _, bary = _raster(uv * size - 0.5, np.ones(uv.shape[:2]), size, scene.surface_ids[indices],
-                              np.ones_like(sides), uv, scene.alpha, masks, True)
+                              np.ones_like(sides), scene.mask_uv[indices], scene.alpha, masks, True)
     valid = local >= 0
     if not valid.any():
         raise ValueError("Target has no valid texels")
@@ -47,7 +47,7 @@ def _target(scene, part, slot, size):
 
 
 @njit(cache=True)
-def _visible(xy, z, corners, surface_ids, sides, masks, alpha, samples, distance, target, size, tolerance):
+def _visible(xy, z, mask_uv, surface_ids, sides, masks, alpha, samples, distance, target, size, tolerance):
     # Index subpixel samples, not guide pixels: a thin occluder can lie between pixel centres.
     tile = 8
     n = (size + tile - 1) // tile
@@ -98,7 +98,7 @@ def _visible(xy, z, corners, surface_ids, sides, masks, alpha, samples, distance
                 hit = a * z[t, 0] + b * z[t, 1] + c * z[t, 2]
                 if hit > distance[i] + tolerance or (hit >= distance[i] - tolerance and t > target[i]):
                     continue
-                if _alpha_pass(alpha, masks[sid], corners[t, :, 6:], a, b, c):
+                if _alpha_pass(alpha, masks[sid], mask_uv[t], a, b, c):
                     visible[i] = False
     return visible
 
@@ -146,8 +146,8 @@ def _samples(view, xy, target, projected, z):
     return rgb, valid
 
 
-def _surface(scene, part, slot, size):
-    owner, bary = _target(scene, part, slot, size)
+def _surface(scene, target_surface, size):
+    owner, bary = _target(scene, target_surface, size)
     valid = owner >= 0
     target = owner[valid]
     surface = np.einsum("ij,ijk->ik", bary[valid], scene.corners[target, :, :6])
@@ -167,14 +167,14 @@ def _visible_samples(scene, target, xyz, normals, cam):
     a, b = projected[:, 1] - projected[:, 0], projected[:, 2] - projected[:, 0]
     front = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0] < -1e-12
     ids = np.flatnonzero(front[target] & (cosine > 0))
-    visible = _visible(projected, z, scene.corners, scene.surface_ids, sides, masks, scene.alpha,
+    visible = _visible(projected, z, scene.mask_uv, scene.surface_ids, sides, masks, scene.alpha,
                        samples[ids], distance[ids], target[ids], cam.size, 1e-9 / cam.pixels_per_meter)
     ids = ids[visible]
     return ids, samples[ids], projected, z, cosine[ids]
 
 
-def project(scene: Scene, observations, part: str, slot: str, size: int) -> Projection:
-    owner, valid, target, xyz, normals, _ = _surface(scene, part, slot, size)
+def project(scene: Scene, observations, surface: dict, size: int) -> Projection:
+    owner, valid, target, xyz, normals, _ = _surface(scene, surface, size)
     accum = np.zeros_like(xyz)
     weight = np.zeros(len(target))
     seen = set()

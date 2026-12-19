@@ -1,0 +1,16 @@
+[package]
+name = "total-core-glb"
+version = "0.2.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "_glb"
+crate-type = ["cdylib"]
+
+[dependencies]
+bytemuck = "1"
+glam = "0.30"
+gltf = { version = "1.4.1", default-features = false, features = ["names", "utils", "extensions", "extras"] }
+pyo3 = { version = "0.27", features = ["abi3-py312"] }
+serde_json = "1"

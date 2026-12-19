@@ -1,36 +1,11 @@
-"""Normalize the standalone Prop, Head, and Body producer manifest pairs."""
+"""Resolve material declarations on immutable glTF surface identities."""
 
-from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
-import re
 
-from ._textures import (
-    OPENGL,
-    ORM_CHANNELS,
-    MaterialContractError,
-    TextureInput,
-    color_space,
-    normal_space,
-    override_texture,
-    relative_path,
-    sha256_digest,
-    validate_orm_channels,
-)
+from total_core import validate_license_gate
 
-
-@dataclass(frozen=True, slots=True)
-class SlotSpec:
-    """Authoritative named slot and available UV attributes for one part.
-
-    Use TEXCOORD_n, UV0, or the Head BakeUV alias for UV attributes. Non-skin Head slots may specify
-    texture_uv when their material uses UV0 instead of the BakeUV default.
-    """
-
-    part: str
-    slot: str
-    uv_sets: tuple[str, ...]
-    texture_uv: str | None = None
+from ._textures import SEMANTICS, MaterialContractError, TextureInput, read_set, surface_key, texture
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,13 +14,25 @@ class SlotMaterial:
     slot: str
     workflow: str
     textures: tuple[TextureInput, ...]
+    surface_id: str = ""
+    material_index: int | None = None
     two_sided: bool = False
     alpha_cutoff: float | None = None
     preserve_custom_normals: bool = False
-    normal_strength: float | None = None
-    tint: tuple[float, float, float] = (1.0, 1.0, 1.0)
-    roughness_bias: float = 0.0
-    face_yaw: float = 0.0
+    normal_strength: float = 1.0
+    tint: tuple[float, float, float] = (1., 1., 1.)
+    roughness_bias: float = 0.
+    face_yaw: float = 0.
+    base_factor: tuple[float, ...] = (1., 1., 1., 1.)
+    emissive_factor: tuple[float, ...] = (0., 0., 0.)
+    roughness: float = 1.
+    metallic: float = 1.
+    ao_strength: float = 1.
+    packed_ao: bool = False
+
+    @property
+    def key(self):
+        return self.part, self.slot, self.surface_id
 
     def light_azimuth(self, degrees: float) -> float:
         if self.workflow == "npr_face" and self.face_yaw:
@@ -58,246 +45,156 @@ class MaterialInputs:
     asset_id: str
     glb_sha256: str | None
     slots: tuple[SlotMaterial, ...]
+    scene_index: int = 0
+    source_license: str = ""
 
 
-_SCHEMAS = {
-    "total.prop.asset/1": ("total.prop.bindings/1", "prop"),
-    "total.head.asset_m7/1": ("total.head.bindings_m7/1", "head"),
-    "total.body.asset/1": ("total.body.bindings/1", "body"),
-}
-_PBR_MAPS = {"base_color": "BaseColor.png", "normal": "Normal.png", "orm": "ORM.png"}
-_BODY_NPR_MAPS = {
-    "base_color": "BaseColor.png", "normal": "Normal.png", "ao": "AO.png", "ilm": "ILM_Mask_Map.png",
-}
-_HEAD_PARTS = ("Skin", "Eye_L", "Eye_R", "Eyebrow_Eyelash", "Oral", "Hair")
-_CHANNELS = {
-    "orm": ORM_CHANNELS,
-    "face_sdf": (("R", "+X"), ("G", "-X")),
-}
-_UV0, _UV1 = "TEXCOORD_0", "TEXCOORD_1"
-
-
-def _object(value: object, context: str) -> Mapping:
-    if not isinstance(value, Mapping):
-        raise MaterialContractError(f"{context}: expected an object")
-    return value
-
-
-def _name(value: object, context: str) -> str:
-    if not isinstance(value, str) or not value.strip() or value != value.strip():
+def _name(value, context):
+    if not isinstance(value, str) or not value.strip():
         raise MaterialContractError(f"{context}: expected a nonempty name")
     return value
 
 
-def _uv(value: object, context: str, *, head: bool) -> str:
-    if value == "UV0":
-        return _UV0
-    if head and value == "BakeUV":
-        return _UV1
-    if isinstance(value, str) and re.fullmatch(r"TEXCOORD_(0|[1-9][0-9]*)", value):
-        return value
-    raise MaterialContractError(f"{context}: invalid UV set {value!r}")
+def _number(value, name, maximum=1):
+    if type(value) not in (int, float) or not 0 <= value <= maximum:
+        raise MaterialContractError(f"Invalid {name}")
+    return float(value)
 
 
-def _slot_material(kind: str, bindings: Mapping, textures: Mapping, asset_textures: Mapping | None,
-                   hashes: Mapping, spec: SlotSpec) -> SlotMaterial:
-    context = f"{spec.part}/{spec.slot}"
-    uv_set = _UV0
-    workflow = "pbr"
-    filenames = _PBR_MAPS
-    two_sided = False
-    alpha_cutoff = None
-    strength = 1.0
-    if kind == "head":
-        uv_set = _UV1
-        workflow = "npr_unlit"
-        strength = None
-        if spec.part not in _HEAD_PARTS:
-            raise MaterialContractError(f"{context}: unsupported Head part")
-        filenames = {"base_color": f"{spec.part}.png"}
-        if spec.part == "Skin":
-            workflow = "npr_face"
-            filenames.update(face_sdf="FaceSDF_Map.png", ilm="ILM_Mask_Map.png")
-        elif spec.texture_uv is not None:
-            uv_set = _uv(spec.texture_uv, context, head=True)
-            if uv_set not in (_UV0, _UV1):
-                raise MaterialContractError(f"{context}: Head uses UV0 or BakeUV")
-        if spec.part == "Eyebrow_Eyelash":
-            alpha_cutoff = 0.5
-        elif spec.part == "Hair":
-            two_sided = bindings["unreal_npr"]["hair_two_sided"]
-    elif kind == "body" and bindings["material_track"] == "npr_anime":
-        workflow = "npr_body"
-        filenames = _BODY_NPR_MAPS
-        strength = 0.35
-
-    if spec.texture_uv is not None and _uv(spec.texture_uv, context, head=kind == "head") != uv_set:
-        raise MaterialContractError(f"{context}: source material requires {uv_set}")
-    if isinstance(spec.uv_sets, str) or not isinstance(spec.uv_sets, (tuple, list)):
-        raise MaterialContractError(f"{context}: expected a sequence of UV attributes")
-    if uv_set not in {_uv(name, context, head=kind == "head") for name in spec.uv_sets}:
-        raise MaterialContractError(f"{context}: missing required UV set {uv_set}")
-
-    inputs = []
-    for semantic, filename in filenames.items():
-        if filename not in textures:
-            raise MaterialContractError(f"{context}: missing required map {filename}")
-        space = color_space(textures[filename], semantic, context)
-        if asset_textures is not None:
-            if filename not in asset_textures:
-                raise MaterialContractError(f"{context}: asset manifest is missing required map {filename}")
-            color_space(asset_textures[filename], semantic, f"{context} asset {filename}")
-        digest = sha256_digest(hashes[filename], f"{context} {filename}") if filename in hashes else None
-        normal = OPENGL if semantic == "normal" else None
-        inputs.append(TextureInput(semantic, uv_set, filename, space, "producer", digest, normal,
-                                   _CHANNELS.get(semantic, ())))
-    return SlotMaterial(spec.part, spec.slot, workflow, tuple(inputs), two_sided, alpha_cutoff,
-                        kind == "head", strength)
+def _factor(value, size):
+    if not isinstance(value, (tuple, list)) or len(value) != size:
+        raise MaterialContractError("Invalid material factor")
+    return tuple(_number(v, "color factor") for v in value)
 
 
-def _read_overrides(texture_set: Mapping, directory: str | Path | None, digest: str | None,
-                    slots: tuple[SlotMaterial, ...], *, head: bool) -> dict:
-    if texture_set.get("schema") != "total.texture.set/1":
-        raise MaterialContractError("expected texture set schema total.texture.set/1")
-    if not digest or sha256_digest(texture_set.get("glb_sha256"), "texture set glb_sha256") != digest:
-        raise MaterialContractError("texture set glb_sha256 must match the source GLB SHA-256")
-    rows = texture_set.get("maps")
-    if not isinstance(rows, list):
-        raise MaterialContractError("texture set maps must be an array")
-    if directory is None:
-        raise MaterialContractError("texture_set_dir must be the texture manifest's directory")
-    try:
-        root = Path(directory).resolve(strict=True)
-    except (OSError, RuntimeError) as error:
-        raise MaterialContractError("cannot resolve texture_set_dir") from error
-    if not root.is_dir():
-        raise MaterialContractError("texture_set_dir must be a directory")
-
-    targets = {(slot.part, slot.slot): {tex.semantic: tex for tex in slot.textures} for slot in slots}
-    replacements = {}
-    hashes: dict[Path, str] = {}
-    for row in rows:
-        row = _object(row, "texture set map")
-        part = _name(row.get("part"), "texture set part")
-        slot = _name(row.get("slot"), f"{part} texture set slot")
-        semantic = _name(row.get("semantic"), f"{part}/{slot} texture set semantic")
-        context = f"{part}/{slot} ({semantic})"
-        key = part, slot, semantic
-        if (part, slot) not in targets:
-            raise MaterialContractError(f"{context}: unknown part or slot")
-        original = targets[(part, slot)].get(semantic)
-        if original is None:
-            raise MaterialContractError(f"{context}: semantic is outside the slot map contract")
-        if semantic in ("face_sdf", "ilm"):
-            raise MaterialContractError(f"{context}: producer-authored map must be preserved")
-        if _uv(row.get("uv_set"), context, head=head) != original.uv_set:
-            raise MaterialContractError(f"{context}: expected map UV set {original.uv_set}")
-        if key in replacements:
-            raise MaterialContractError(f"{context}: duplicate texture override")
-        replacements[key] = override_texture(row, original, root, hashes, context)
-    return replacements
+def _embedded(material):
+    pbr = material.get("pbrMetallicRoughness", {})
+    return {k: v for k, v in (
+        ("base_color", pbr.get("baseColorTexture")),
+        ("normal", material.get("normalTexture")),
+        ("orm", pbr.get("metallicRoughnessTexture")),
+        ("ao", material.get("occlusionTexture")),
+        ("emissive", material.get("emissiveTexture")),
+    ) if v is not None}
 
 
-def normalize_materials(
-    asset: Mapping,
-    bindings: Mapping,
-    slots: Iterable[SlotSpec],
-    *,
-    glb_sha256: str | None = None,
-    texture_set: Mapping | None = None,
-    texture_set_dir: str | Path | None = None,
-) -> MaterialInputs:
-    """Return validated, ordered material inputs from decoded producer manifests.
+def _resolve(model, surface, declaration, staged, root, license_id, map_license, blobs):
+    index = surface.material_index
+    mat = model.materials[index] if index is not None else {}
+    key = surface_key(surface)
+    pbr = mat.get("pbrMetallicRoughness", {})
+    if mat.get("alphaMode") == "BLEND":
+        raise MaterialContractError("Translucent surfaces require a blend workflow")
+    unlit = "KHR_materials_unlit" in mat.get("extensions", {})
+    params = dict(workflow="npr_unlit" if unlit else "pbr", two_sided=mat.get("doubleSided", False),
+                  alpha_cutoff=mat.get("alphaCutoff", .5) if mat.get("alphaMode") == "MASK" else None,
+                  preserve_custom_normals=surface.normals is not None,
+                  normal_strength=mat.get("normalTexture", {}).get("scale", 1.),
+                  roughness=pbr.get("roughnessFactor", 1.), metallic=pbr.get("metallicFactor", 1.),
+                  ao_strength=mat.get("occlusionTexture", {}).get("strength", 1.),
+                  base_factor=pbr.get("baseColorFactor", [1.] * 4),
+                  emissive_factor=mat.get("emissiveFactor", [0.] * 3))
+    entries = {k: ("glb", ref) for k, ref in _embedded(mat).items()}
+    default_uv = None
+    factors = set()
+    for origin, layer in declaration:
+        if not isinstance(layer, dict) or layer.keys() - (params.keys() | {"textures", "uv_set"}):
+            raise MaterialContractError(f"Invalid {origin} material declaration")
+        if "uv_set" in layer:
+            default_uv = layer["uv_set"]
+            if default_uv not in surface.uv_sets:
+                raise MaterialContractError(f"{key}: missing {default_uv}")
+        factors.update(layer.keys() & params.keys())
+        for name in layer.keys() & params.keys():
+            params[name] = layer[name]
+        textures = layer.get("textures", {})
+        if not isinstance(textures, dict):
+            raise MaterialContractError("Expected a texture dictionary")
+        for semantic, value in textures.items():
+            if semantic not in SEMANTICS:
+                raise MaterialContractError(f"Unknown map {semantic}")
+            if value is None:
+                entries.pop(semantic, None)
+            else:
+                entries[semantic] = origin, value
+                if semantic == "base_color" and "base_factor" not in factors:
+                    params["base_factor"] = [1., 1., 1., params["base_factor"][3]]
+                if semantic == "emissive" and "emissive_factor" not in factors:
+                    params["emissive_factor"] = [1.] * 3
+                if semantic == "orm":
+                    if "ao" not in textures and entries.get("ao", (None,))[0] == "glb":
+                        entries.pop("ao")
+                    for field in ("roughness", "metallic"):
+                        if field not in factors:
+                            params[field] = 1.
+    workflow = params["workflow"]
+    if workflow not in ("pbr", "trim", "npr_body", "npr_face", "npr_unlit"):
+        raise MaterialContractError("Unknown workflow")
+    required = {"npr_face": {"face_sdf", "ilm"}, "npr_body": {"ilm"}}.get(workflow, set())
+    if required - entries.keys():
+        raise MaterialContractError(f"Missing maps for {workflow}: {sorted(required - entries.keys())}")
+    for field in ("two_sided", "preserve_custom_normals"):
+        if type(params[field]) is not bool:
+            raise MaterialContractError(f"Invalid {field}")
+    if "alpha_mask" in entries and params["alpha_cutoff"] is None:
+        params["alpha_cutoff"] = .5
+    if params["alpha_cutoff"] is not None:
+        params["alpha_cutoff"] = _number(params["alpha_cutoff"], "alpha_cutoff")
+    for field in ("roughness", "metallic", "ao_strength", "normal_strength"):
+        params[field] = _number(params[field], field, 100 if field == "normal_strength" else 1)
+    params["base_factor"] = _factor(params["base_factor"], 4)
+    params["emissive_factor"] = _factor(params["emissive_factor"], 3)
+    maps = []
+    for semantic in SEMANTICS:
+        if semantic not in entries:
+            continue
+        origin, value = entries[semantic]
+        if origin == "glb":
+            if value.get("extensions"):
+                raise MaterialContractError("Unsupported texture transform")
+            ref = {}
+            uv = f"TEXCOORD_{value.get('texCoord', 0)}"
+            data = model.images[model.textures[value["index"]]["source"]]
+            licenses = [license_id]
+        elif origin == "stage3":
+            ref, data, licenses = staged[semantic]
+            uv = ref["uv_set"]
+        else:
+            ref = value if isinstance(value, dict) else {"path": value}
+            uv = ref.get("uv_set", default_uv or "TEXCOORD_0")
+            licenses = [ref.get("source_license", map_license)]
+            validate_license_gate(licenses[0], scope="asset_source")
+            data = (root / ref["path"]).read_bytes()
+        if uv not in surface.uv_sets:
+            raise MaterialContractError(f"{key}: missing {uv} for {semantic}")
+        maps.append(texture(semantic, ref, uv, origin, licenses, data, blobs))
+    packed = "orm" in entries and entries["orm"][0] != "glb" and "ao" not in entries
+    return SlotMaterial(surface.node_name or key, mat.get("name") or f"material:{index}",
+                        textures=tuple(maps), surface_id=key, material_index=index, packed_ao=packed, **params)
 
-    Supply all renderable part/slot pairs. An explicit GLB digest, when available,
-    must agree with the asset manifest. Overrides require either digest and use
-    manifest-relative paths. Map semantics are the TextureInput.semantic values.
-    FaceSDF and ILM remain producer-authored. PBR uses packed ORM for AO,
-    roughness, and metallic. Producer maps are metadata references and override
-    files are hash-checked.
-    """
-    asset = _object(asset, "asset")
-    bindings = _object(bindings, "bindings")
-    schema = _name(asset.get("schema"), "asset schema")
-    if schema not in _SCHEMAS:
-        raise MaterialContractError(f"unsupported asset schema {schema!r}")
-    bindings_schema, kind = _SCHEMAS[schema]
-    if bindings.get("schema") != bindings_schema:
-        raise MaterialContractError(f"expected bindings schema {bindings_schema}")
-    asset_id = _name(asset.get("case_id"), "asset case_id")
 
-    parts = asset.get("parts")
-    if not isinstance(parts, list) or not parts:
-        raise MaterialContractError("asset parts must be a nonempty array")
-    names = [_name(_object(part, "asset part").get("name") if kind == "prop" else part, "asset part")
-             for part in parts]
-    if len(set(names)) != len(names):
-        raise MaterialContractError("duplicate asset part")
-    by_key = {}
-    for spec in slots:
-        if not isinstance(spec, SlotSpec):
-            raise MaterialContractError("expected SlotSpec entries")
-        part = _name(spec.part, "slot part")
-        slot = _name(spec.slot, f"{part} slot")
-        if part not in names or (part, slot) in by_key:
-            raise MaterialContractError(f"{part}/{slot}: unknown part or duplicate slot")
-        by_key[part, slot] = spec
-    missing = set(names) - {part for part, _ in by_key}
-    if missing:
-        raise MaterialContractError(f"missing slots for asset parts: {', '.join(sorted(missing))}")
-
-    hashes = _object(asset.get("sha256", {}), "asset sha256")
-    declared_digest = hashes.get("head.glb") if kind == "head" else asset.get("glb_sha256")
-    if declared_digest is not None:
-        declared_digest = sha256_digest(declared_digest, "asset GLB SHA-256")
-    digest = declared_digest
-    if glb_sha256 is not None:
-        digest = sha256_digest(glb_sha256, "source GLB SHA-256")
-        if declared_digest is not None and digest != declared_digest:
-            raise MaterialContractError("source GLB SHA-256 conflicts with asset manifest")
-
-    contexts = ", ".join(f"{part}/{slot}" for part, slot in sorted(by_key))
-    textures = _object(bindings.get("textures"), f"{contexts} textures")
-    asset_textures = _object(asset["textures"], f"{contexts} asset textures") if "textures" in asset else None
-    for path in textures:
-        relative_path(path, f"{contexts} textures")
-    if kind == "prop":
-        if (asset.get("profile") != bindings.get("profile")
-                or bindings.get("material_model") != "Substrate_PBR_MetalRough"):
-            raise MaterialContractError(f"{contexts}: conflicting Prop profile or PBR metadata")
-        validate_orm_channels(bindings.get("orm_channels"), f"{contexts} Prop bindings orm_channels")
-        if "UV0" not in _object(bindings.get("uv"), contexts):
-            raise MaterialContractError(f"{contexts}: Prop bindings must declare UV0")
-    elif kind == "body":
-        track = bindings.get("material_track")
-        if track not in ("npr_anime", "pbr_realistic") or asset.get("material_track") != track:
-            raise MaterialContractError(f"{contexts}: unsupported or conflicting Body material_track")
-        for name, manifest in (("asset", asset), ("bindings", bindings)):
-            if "orm_channels" in manifest:
-                validate_orm_channels(manifest["orm_channels"], f"{contexts} Body {name} orm_channels")
-    else:
-        npr = _object(bindings.get("unreal_npr"), contexts)
-        if (bindings.get("materials") != "KHR_materials_unlit" or npr.get("shading_model") != "MSM_Unlit"
-                or npr.get("recompute_normals") is not False
-                or any(npr.get(f"{name}_srgb") is not False or npr.get(f"{name}_compression") != "TC_Masks"
-                       for name in ("sdf", "ilm"))
-                or ("Hair" in names and not isinstance(npr.get("hair_two_sided"), bool))):
-            raise MaterialContractError(f"{contexts}: conflicting Head NPR settings")
-        if _object(bindings.get("uv"), contexts).get("BakeUV") != _UV1:
-            raise MaterialContractError(f"{contexts}: Head bindings must declare BakeUV as {_UV1}")
-    if kind == "prop" or (kind == "body" and "normal_space" in bindings):
-        if normal_space(bindings.get("normal_space"), contexts) != OPENGL:
-            raise MaterialContractError(f"{contexts}: producer normal maps must use {OPENGL}")
-
-    materials = tuple(_slot_material(kind, bindings, textures, asset_textures, hashes, spec)
-                      for _, spec in sorted(by_key.items()))
+def normalize_materials(model, *, asset_id, source_license=None, spec=None, root=Path("."), texture_set=None):
+    spec = {} if spec is None else spec
+    if not isinstance(spec, dict) or spec.keys() - {"defaults", "slots", "surfaces", "map_license"}:
+        raise MaterialContractError("Invalid material spec")
+    by_slot, by_surface = spec.get("slots", {}), spec.get("surfaces", {})
+    if not isinstance(by_slot, dict) or not isinstance(by_surface, dict):
+        raise MaterialContractError("Expected slot and surface dictionaries")
+    slots = {model.select(slots=[name])[0].material_index: layer for name, layer in by_slot.items()}
+    if by_surface.keys() - {surface_key(s) for s in model.surfaces}:
+        raise MaterialContractError("Unknown surface")
+    stage, digest = {}, None
     if texture_set is not None:
-        overrides = _read_overrides(_object(texture_set, "texture set"), texture_set_dir, digest,
-                                    materials, head=kind == "head")
-        materials = tuple(replace(material, textures=tuple(
-            overrides.get((material.part, material.slot, texture.semantic), texture)
-            for texture in material.textures
-        )) for material in materials)
-    elif texture_set_dir is not None:
-        raise MaterialContractError("texture_set_dir requires a texture_set")
-    return MaterialInputs(asset_id, digest, materials)
+        stage, license_id, digest = read_set(Path(texture_set), model)
+        if source_license is not None and license_id != source_license:
+            raise MaterialContractError("Conflicting GLB licenses")
+        source_license = license_id
+    validate_license_gate(source_license, scope="asset_source")
+    materials, blobs = [], {}
+    for surface in model.surfaces:
+        key = surface_key(surface)
+        maps = stage.get(key, {})
+        layers = [("defaults", spec.get("defaults", {})), ("slot", slots.get(surface.material_index, {})),
+                  ("stage3", {"textures": maps}), ("surface", by_surface.get(key, {}))]
+        materials.append(_resolve(model, surface, layers, maps, root, source_license, spec.get("map_license"), blobs))
+    return MaterialInputs(asset_id, model.sha256, tuple(materials), model.scene_index, source_license), blobs, digest

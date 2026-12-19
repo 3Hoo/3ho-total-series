@@ -5,15 +5,14 @@ import re
 
 import pytest
 
-from test_scene import bundle
+from test_scene import scene_for
 from total_material import MaterialContractError, MaterialInputs, SlotMaterial, build_ue_recipe
 from total_material.look import apply_look, material_recipe
-from total_material.scene import load_scene
 
 
 @pytest.fixture(scope="module")
 def chest():
-    return load_scene(*bundle("prop", "jrpg_chest")).materials
+    return scene_for("prop", "jrpg_chest").materials
 
 
 def test_look_is_local_to_the_target_and_preserves_source(chest):
@@ -54,12 +53,12 @@ def test_look_is_local_to_the_target_and_preserves_source(chest):
             assert (instance["part"], instance["slot"]) == (legacy["part"], legacy["slot"])
             selected = (instance["part"], instance["slot"]) == (target.part, target.slot)
             assert instance["scalars"] == dict(legacy["scalars"], RoughnessBias=bias if selected else 0)
-            assert instance["vectors"] == {"BaseColorTint": expected_tint if selected else [1, 1, 1]}
+            assert instance["vectors"]["BaseColorTint"] == (expected_tint if selected else [1, 1, 1])
     assert len(names) == len(set(names))
 
 
 def test_npr_face_azimuth_and_tint_use_existing_texture_bindings():
-    source = load_scene(*bundle("head", "styleb_2eye")).materials
+    source = scene_for("head", "styleb_2eye").materials
     skin = next(slot for slot in source.slots if slot.workflow == "npr_face")
     inputs = apply_look(source, [{"part": skin.part, "slot": skin.slot, "tint": [1, 0.75, 0.5]}])
     recipe = material_recipe(inputs, namespace="assembly", azimuth=-75.5)

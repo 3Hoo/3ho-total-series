@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .definition import load_definition, publish, relative, view_settings
+from .definition import load_definition, publish, request_data, view_settings
 from .look import apply_look, material_recipe
 from .materials import MaterialInputs, _name
 from .scene import Scene
@@ -41,8 +41,7 @@ def _place(surface, prefix, basis, translation):
 def calibrate(request_file: Path, out: Path):
     if out.exists():
         raise FileExistsError(out)
-    raw = request_file.read_bytes()
-    spec = json.loads(raw)
+    root, spec = request_data(request_file)
     if not isinstance(spec, dict) or set(spec) - {"assembly_id", "placements", "yaw", "pitch", "azimuth"}:
         raise ValueError("Unexpected assembly fields")
     assembly = _name(spec["assembly_id"], "assembly_id")
@@ -61,15 +60,16 @@ def calibrate(request_file: Path, out: Path):
             raise ValueError(f"Duplicate placement: {key}")
         used.add(key.casefold())
         ref = row["material"]
-        path = relative(request_file.parent, ref["path"])
-        digest = ref["sha256"]
-        if not isinstance(digest, str):
-            raise ValueError("Expected material SHA-256")
-        if (path, digest) not in definitions:
-            scene, textures = load_definition(path, digest)
-            definitions[path, digest] = scene
+        if isinstance(ref, str):
+            ref = {"path": ref}
+        path = (root / ref["path"]).resolve(strict=True)
+        if path not in definitions:
+            scene, textures, digest, _ = load_definition(path, ref.get("sha256"))
+            definitions[path] = scene, digest
             blobs.update(textures)
-        scene = definitions[path, digest]
+        scene, digest = definitions[path]
+        if ref.get("sha256", digest) != digest:
+            raise ValueError("Material SHA-256 mismatch")
         look = apply_look(scene.materials, row.get("overrides", []))
         basis, translation = _placement(row["transform"])
         azimuth = view["azimuth"]
@@ -89,7 +89,8 @@ def calibrate(request_file: Path, out: Path):
         for instance in recipe["instances"]:
             instances.append(dict(instance, placement=key))
         records.append(dict(id=key, material_sha256=digest, asset_id=look.asset_id,
-                            glb_sha256=look.glb_sha256, transform=row["transform"],
+                            glb_sha256=look.glb_sha256, scene_index=look.scene_index, source_license=look.source_license,
+                            transform=row["transform"],
                             overrides=row.get("overrides", [])))
         prefix = f"{len(key)}:{key}:"
         surfaces.extend(_place(s, prefix, basis, translation) for s in scene.surfaces)
@@ -97,6 +98,6 @@ def calibrate(request_file: Path, out: Path):
     combined = Scene(tuple(surfaces), MaterialInputs(assembly, None, tuple(slots)))
     recipe = dict(schema="total.material.assembly/1", assembly_id=assembly,
                   placements=records, masters=list(masters.values()), instances=instances)
-    handoff = dict(schema="total.material.handoff/1", assembly_id=assembly, request_sha256=sha256(raw).hexdigest(),
+    handoff = dict(schema="total.material.handoff/1", assembly_id=assembly, request_sha256=sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest(),
                    view=view, placements=records)
     return publish(out, combined, blobs, view, recipe, "handoff.json", handoff)

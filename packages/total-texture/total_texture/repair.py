@@ -30,18 +30,25 @@ class MissingEvidence(ValueError):
         super().__init__(f"No surface observations for {np.count_nonzero(mask)} texels")
 
 
-def producer_geometry(path, digest, part, layer, corners, *, dihedrals=False, ao_size=0, tangents=False):
-    raw = Path(path).read_bytes()
-    if sha256(raw).hexdigest() != digest:
-        raise ValueError("Producer blend SHA-256 mismatch")
+def producer_geometry(path, digest, part, layer, corners, *, vertices=None, dihedrals=False, ao_size=0, tangents=False):
     with TemporaryDirectory() as directory:
         folder = Path(directory)
-        (folder / "source.blend").write_bytes(raw)
+        if path is not None:
+            raw = Path(path).read_bytes()
+            if sha256(raw).hexdigest() != digest:
+                raise ValueError("Original blend SHA-256 mismatch")
+            if not part:
+                raise ValueError("Expected an object name for original topology")
+            (folder / "source.blend").write_bytes(raw)
+        elif vertices is not None:
+            np.save(folder / "vertices.npy", vertices)
+        else:
+            raise ValueError("Missing source topology")
         np.save(folder / "corners.npy", corners)
         result = subprocess.run(
             [resolve_blender_bin(), "-b", "--factory-startup", "--disable-autoexec",
              "--python-exit-code", "1", "--python", Path(__file__).with_name("_topology.py"),
-             "--", directory, part, layer, str(int(dihedrals)), str(ao_size), str(int(tangents))],
+             "--", directory, part or "", str(layer), str(int(dihedrals)), str(ao_size), str(int(tangents))],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180,
         )
         if result.returncode:
@@ -113,10 +120,10 @@ def _interpolate(graph, nodes, bary, observed, rgb):
     return np.clip(result, 0, 1), missing
 
 
-def repair(scene, projection: Projection, part, slot, *, blend, blend_sha256, padding_px=3) -> Repaired:
+def repair(scene, projection: Projection, surface, *, blend=None, blend_sha256=None, layer=None, padding_px=3) -> Repaired:
     if type(padding_px) is not int or not 2 <= padding_px <= 4:
         raise ValueError("Expected 2 to 4 pixels of padding")
-    owner, bary = _target(scene, part, slot, len(projection.triangle))
+    owner, bary = _target(scene, surface, len(projection.triangle))
     if not np.array_equal(owner, projection.triangle):
         raise ValueError("Projection does not match target UV ownership")
     valid = owner >= 0
@@ -126,13 +133,16 @@ def repair(scene, projection: Projection, part, slot, *, blend, blend_sha256, pa
             or not np.isfinite(rgb).all() or rgb.min() < 0 or rgb.max() > 1):
         raise ValueError("Invalid projection values")
     sid = int(scene.surface_ids[owner[valid][0]])
-    surface = scene.surfaces[sid]
     if surface["alpha_mode"] != "OPAQUE":
         raise ValueError("Surface repair requires an opaque target")
     indices = np.flatnonzero(scene.surface_ids == sid)
     corners = scene.corners[indices]
-    layer = {"TEXCOORD_0": "UV0", "TEXCOORD_1": "BakeUV"}[surface["uv_set"]]
-    vertices = producer_geometry(blend, blend_sha256, part, layer, corners)["vertices"]
+    if blend is None:
+        vertices = scene.vertices[indices]
+    else:
+        if layer is None:
+            layer = surface["uv_set"]
+        vertices = producer_geometry(blend, blend_sha256, surface["part"], layer, corners)["vertices"]
     nodes, graph = _graph(vertices, corners[..., :3])
     local = np.searchsorted(indices, owner[valid])
     values, missing = _interpolate(graph, nodes[local], bary[valid], weight[valid] > 0, rgb[valid])

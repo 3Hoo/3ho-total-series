@@ -44,11 +44,8 @@ def request_for(case, tmp_path):
     assert hashlib.sha256(glb.read_bytes()).hexdigest() == digest
     bundle = tmp_path / "input"
     bundle.mkdir()
-    for name in (glb.name, "asset.json", "bindings.json"):
-        shutil.copyfile(folder / name, bundle / name)
-    return dict(glb=f"input/{glb.name}", glb_sha256=digest, source_license=license_id, size=192,
-                asset_sha256=hashlib.sha256((bundle / "asset.json").read_bytes()).hexdigest(),
-                bindings_sha256=hashlib.sha256((bundle / "bindings.json").read_bytes()).hexdigest())
+    shutil.copyfile(glb, bundle / glb.name)
+    return dict(glb=f"input/{glb.name}", glb_sha256=digest, source_license=license_id, size=192)
 
 
 def checked(folder, ref):
@@ -126,7 +123,8 @@ def verify(folder):
     assert len(m["views"]) == len({v["camera"]["view_id"] for v in m["views"]}) == 10
     assert cv2.imread(str(checked(folder, m["sheet"]))).size > 0
     with np.load(checked(folder, m["scene"]), allow_pickle=False) as data:
-        scene = Scene({}, m["surfaces"], data["corners"], data["surface_ids"], data["alpha"])
+        scene = Scene({}, m["surfaces"], data["corners"], data["surface_ids"], data["alpha"],
+                      data["vertices"], data["mask_uv"])
     assert all(item["two_sided"] for item in scene.surfaces)
     assert np.all(scene.alpha >= 128)
     palette = np.asarray([s["color_rgb"] for s in scene.surfaces], np.uint8)
@@ -195,8 +193,8 @@ def test_installed_guides(tmp_path, case):
 
 
 @pytest.mark.parametrize("override", [
-    {"source_license": "NC"}, {"source_license": "MIT"}, {"size": True},
-    {"glb_sha256": "0" * 64}, {"asset_sha256": "0" * 64}, {"bindings_sha256": "0" * 64}, {"size": 1},
+    {"source_license": "NC"}, {"source_license": "unknown"}, {"size": True},
+    {"glb_sha256": "0" * 64}, {"uv_set": "TEXCOORD_7"}, {"slots": ["unknown"]}, {"size": 1},
 ])
 def test_invalid_request_never_publishes(tmp_path, override):
     request = tmp_path / "guide.json"
