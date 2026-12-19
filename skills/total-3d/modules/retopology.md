@@ -1,35 +1,52 @@
 # Retopology Recipes (`TA-Modeler`)
 
-API/ComfyUI로 생성한 하이폴리(삼각형 수십만~수백만)를 게임용 쿼드 로우폴리로 바꿀 때의 방식 선택과, 에이전트가 스트로크로 리토폴로지하는 방법론이다. `stroke_retopo`는 UV 심 지정과 언랩까지 한다(2장 B의 10). 다른 방식의 결과는 리토폴로지 뒤에 따로 언랩하고, 베이크는 [baking-pbr.md](baking-pbr.md)를 따른다.
+Stage 1 하이폴리(`.glb`/`.obj`/`.blend`/`.fbx`)를 게임용 쿼드 로우·미드폴리로 변환할 때의 **`total-retopo`(OpenClare `GPL-3.0` 프로세스 격리 CLI + Blender 헤드리스)** 라우팅과, VLM 가이드 정제·수동 `stroke_retopo` 후보정 지침이다.
+
+- `total-retopo` 패키지와 CLI 사용: `packages/total-retopo/` (`retopo_asset`, `total-retopo run`)
+- `stroke_retopo`를 쓰지 않는 파츠는 Stage 3([baking-pbr.md](baking-pbr.md)) 전 `xatlas` UV 언랩·패킹을 기본으로 사용한다(AI 고밀도 메시에 Blender `smart_project` 금지).
 
 ---
 
-## 0. AI 생성 메시 사전 위생 & UV 기본 규칙 (실측 가드레일)
-- **내부 잔여 시트 & 법선 일관성 정리**: AI 3D(`3d-gen-trellis2-mv` 또는 `3d-gen-pixal3d-mv`) 메시에는 보이지 않는 내부 이중 쉘과 뒤집힌 면(winding inconsistency)이 섞이는 경우가 많다. 리토포·베이크 전에 외부 카메라 레이 가시성으로 내부 잔여 면을 정리하고 `recalculate_outside`로 법선 방향을 통일해 AO 흑화·노멀 스페클·`qa_check` 에러를 예방한다.
-- **`SQuadGen` 단일 쉘 가드레일**: `SQuadGen`은 단일 깨끗한 쉘에서만 안정적이며, 이중 레이어(치마+카디건 융합 등) 입력에서는 실패한다. 파츠를 먼저 분리하거나 단일 쉘 정리 후 실행한다.
-- **AI Decimated 메시 UV는 `smart_project` 금지 → `xatlas` 기본화**: 수만 트라이 AI 메시에 Blender `smart_project`를 쓰면 아일랜드가 수천 개로 파편화돼 UltraTex·베이크 품질이 무너진다. 수동 심/`stroke_retopo`를 쓰지 않는 AI 파츠는 **`xatlas` UV 언랩·패킹**을 기본으로 사용한다.
+## 0. AI 생성 메시 사전 위생 & OpenClare 실측 가드레일
+
+- **사전 위생 (`total_retopo.hygiene.run_hygiene`)**: 용접(`weld_dist=1e-4`), 미세 부유 파편 제거(`min_comp_ratio=0.005`), 삼각화, 삼각형 상한 캡(`cap_tris=100000`), 법선 통일을 선행한다.
+- **`--symmetry x` 타임아웃 폴백 규칙**: OpenClare의 `--symmetry x`는 완전히 대칭인 정준 헤드/유기체에서는 고품질을 내지만, 오픈 경계나 비대칭 AI 삼각형(`body`, `head_ai`, `cloth`)에서는 X=0 반쪽 절단이 양자화 병목(`>150~240s`)을 유발할 수 있다. 따라서 **기본값은 미대칭(`symmetry=None`)**으로 두고, 대칭 적용 시 반드시 타임아웃 후 미대칭 자동 폴백(`fallback_nosym_on_timeout=True`)을 켠다.
+- **`--method integer-grid`는 `Guides`를 무시함 (중요)**: OpenClare 내부 `IntegerGrid` 체인은 `--curves`, `--density`, `--groups`, `--poles`를 일체 읽지 않고 버린다. 가이드 커브·밀도·세그먼트 그룹을 쓸 때는 반드시 기본 `quad-layout` 체인(`method=None`)으로 실행하고, stdout에서 `the integer-grid chain did the job` / `guides 0 edges` / `faces across a border > 0` 여부를 자동 검수한다.
+- **이중 셸 `thin_shell` (`cloth`/망토/깃발/나뭇잎) 표준 해법**: AI가 생성한 극박 이중 셸에 `--density`·`--quads-around`를 억지로 걸어도 안/겉 겹침 때문에 테두리(카라·밑단)가 톱니처럼 손실된다. 반드시 **`extract_outer_shell`(방사 법선·상단 필터 + ear 제거) → OpenClare `organic` → 필요 시 Blender `Solidify(use_even_offset=False)`** 순으로 처리한다. (`use_even_offset=True`는 예각 트임에서 스파이크를 유발하므로 금지한다.)
+- **오픈 소켓 접합 (`socket_collar`, 기본 `N=16` 정점)**: 목·팔꿈치 등 `owner/mate` 오픈 링은 OpenClare 출력(`M`정점) 후 `adapt_socket_collar`로 `0.0mm` 오차·100% 쿼드 접합한다. 원시 경계 정점 수 `M > 2*N`이면 목 부근 `--density`를 낮추거나 `smooth_next_ring` 1링 완화로 접힘을 방지한다.
+- **Seam / Hard Edge 지정과 폴백**: `--curves`에 `closed`/`free`/`sharp`를 지정하면 `--creases-out`으로 하드 엣지를 넘길 수 있고, `--groups`를 주면 결과 `<stem>.groups`가 출력된다. 단 오픈 예각 팁이 많아 `quad-layout`이 `integer-grid`로 폴백한 경우(`guides 0 edges` 또는 `faces across a border > 0`), 리토포 후 Blender `Mark Seam` / `Mark Sharp` 또는 `xatlas`로 후처리한다.
 
 ---
 
-## 1. 방식 라우팅
+## 1. 파츠 7종 → 기하 프로파일 5종 라우팅 매트릭스
 
-| 대상 | 방식 | 근거 |
-| :--- | :--- | :--- |
-| 단순하고 깨끗한 단일 파츠(소품, 하드서피스 블록, 단순 유기체) | **SQuadGen** — `total-comfy`의 [3d-retopo-squadgen](../../total-comfy/workflows/3d-retopo-squadgen.md) | 자동. 레이아웃이 단순한 형상에서만 안정적이다 |
-| 엣지 플로우를 지정해야 하는 메시(변형되는 캐릭터의 관절·얼굴, SQuadGen이 실패한 형상) | **`stroke_retopo` 확장** (아래 2장) | 에이전트가 스트로크로 루프를 지정하고 사람이 후보정한다 |
-| 배경 소품, LOD, 실루엣만 중요한 메시 | `blender-retopology-uv`의 `quadriflow` / `decimate` / `planar` | 엣지 플로우가 중요하지 않다 |
-| 편집 가능한 쿼드 초안이 필요한 닫힌 단일 파츠 | **AutoRemesher 1.2.0 (선택·로컬)** — [검증 러너·실행법](https://github.com/3Hoo/3ho-blender-extensions/blob/main/experiments/auto-retopo/prod_routes/README.md#3-선택-루트--닫힌-파츠의-빠른-쿼드-초안-run_autoremesherpy) | Rock 07: 목표 1,500 → 1,128 올쿼드. 고정 경계·변형 루프에는 쓰지 않는다 |
-
-- SQuadGen 결과(`*_quad.ply`)는 입력 좌표를 그대로 쓴다. **GLB에서 만든 PLY는 `bpy.ops.wm.ply_import(filepath=..., forward_axis="NEGATIVE_Z", up_axis="Y")`로 가져와야 원본과 겹친다.**
-- SQuadGen의 쿼드 수를 예산에 맞추는 방법은 [SQuadGen § 삼각형 수 맞추기](../../total-comfy/workflows/3d-retopo-squadgen.md#삼각형-수-맞추기)를 따른다.
-- **AutoRemesher:** 단일 닫힌 메시의 지오메트리 초안만 만든다. 기존 UV·리그·재질을 이전하지 않으며 날카로운 모서리·크리즈 보존을 보장하지 않는다. 목·소매처럼 의도된 개구부, 고정 포트, 이음매, 얼굴·관절 루프가 있으면 `stroke_retopo`나 검증된 베이스 피팅을 우선한다. 실제 면 수와 실루엣을 검수하고, 정적 파츠에서 원형 보존이 우선이면 같은 삼각형 예산의 Collapse와 비교한다.
-- 어느 방식이든 결과를 하이폴리와 겹쳐 실루엣·관절 루프를 확인한 뒤 언랩한다.
+| 파츠 유형 (3D 파이프라인) | `total-retopo` 프로파일 | 기본 설정 / 핵심 후처리 | 주의 / 폴백 |
+| :--- | :--- | :--- | :--- |
+| **`head` (정준 / AI 헤드)** | `deform_socket` | OpenClare `animation` (+ 눈/입 VLM 가이드, 목 `--density` 하향) + `socket_collar(min_z, 16v)` | 비대칭 AI 헤드는 `symmetry=None` 기본 (`symmetry="x"` 시 타임아웃 폴백) |
+| **`body/arm/leg` (바디·관절)** | `deform_socket` | OpenClare `animation` 또는 `organic` (미대칭 기본, 관절 굴곡 루프) + `socket_collar(max_z, 16v)` | VLM 관절 루프가 폴백되면 `preset="organic"` 또는 `stroke_retopo` 후보정 |
+| **`cloth` / 망토·리본·깃발·잎** | `thin_shell` | `extract_outer_shell` → OpenClare `organic` → 게임 양면 머티리얼 또는 `Solidify(even=False)` | 이중 셸 직접 리토포(`--density`만 의존) 지양 |
+| **`prop/hard` (기계·차량·소품)** | `hard_surface` | `hygiene`(용접+소컴포넌트 정리) → OpenClare `hard-surface --crease-angle 30` | 다중 셸 겹침이 심하면 사전 파츠 분리 |
+| **`prop/organic`** | `organic_hybrid` | OpenClare `organic` (완전 대칭 폐곡면만 선택 `--symmetry x`) | 단순 폐곡면은 빠르게 수렴 |
+| **`prop/hybrid` (AI 다중 복합)** | `organic_hybrid` | **`organic` 프리셋** 사용 | `hard-surface` 프리셋은 얇은 망토/소파츠 탈락(`boxed`) 위험 높음 |
+| **`arch/env` (건축·배경 원경)** | `static_lod` | **Blender `Collapse Decimate`** (`1~2초`, 실루엣 `H<0.01` 보존) | 서브디비전/근접 하드서피스 Hero만 `hard_surface` |
 
 ---
 
-## 2. `stroke_retopo` — 스트로크로 쿼드 패치 만들기
+## 2. Artist-Level VLM 가이드 정제 루프 (`total_retopo.guides`)
 
-하이폴리 표면 위에 스트로크를 그으면, 스트로크가 만나는 곳과 날카롭게 꺾이는 곳이 코너가 되고, 닫힌 영역(코너 2~6개)이 쿼드 패치로 채워진다. 패치 경계의 분할 수만 정하면 내부 특이점은 자동으로 들어간다. 정점을 하나씩 놓지 않는다.
+자동 1-shot 결과가 변형 품질(눈·입 동심 루프, 어깨·팔꿈치·사타구니·무릎 굴곡 링, 목 칼라 밀도)을 만족하지 못할 때만 VLM 가이드 루프를 기동한다:
+1. **렌더 확인**: 정면/3/4/관절 확대 와이어프레임 시트(`wire_render`)를 생성해 VLM으로 눈·입·관절 흐름과 폴(3/5-valence) 위치를 점검한다.
+2. **가이드 투영 (`project_surface_guides`, `write_density_file`)**:
+   - 얼굴: `eye_L`, `eye_R`, `mouth`, `face_mask` (`ray_ellipse`, `closed=True`), `jawline` (`free=True`) + 눈/입/코 가중치 `1.0`, 목 하단(`socket` 경계) 가중치 테이퍼(`0.0~0.25`)로 목 경계 정점 과밀 억제.
+   - 관절: 어깨·사타구니(`free=True`), 팔꿈치·손목·무릎·발목(`slice_loop`, `closed=True`) + 관절 부위 `--density` `0.90~0.95`.
+   - `curves`가 예각/복잡 토폴로지로 `locked` 실패·타임아웃 시 `free=True`로 재투영한다.
+3. **정량 + 시각 게이트**: `openclare measure --json` (`quad_pct == 100%` 또는 `>= 99.5%`, `inverted_faces == 0`, `non_manifold_edges == 0`, `spirals` 최소화)과 2차 와이어프레임 확대 검수를 통과하면 Stage 3(UV/텍스처)로 인계한다.
+
+---
+
+## 3. Blender 뷰포트 수동 후보정 — `stroke_retopo` (선택)
+
+OpenClare + VLM 가이드 이후에도 특정 얼굴 패치나 극점 위치를 사람이 뷰포트에서 직접 다듬거나 수동 심을 그어야 할 때만 사용한다.
 
 ### A. 설치
 소스는 비공개 저장소 [3Hoo/3ho-blender-extensions](https://github.com/3Hoo/3ho-blender-extensions)의 `stroke_retopo/`에 있다(로컬 클론 `<BLENDER_EXTENSIONS_DIR>`).
