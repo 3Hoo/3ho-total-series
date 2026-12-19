@@ -175,7 +175,7 @@
 <!-- task:T8:start -->
 ### T8: TotalMotion 2단계 — 동작 제작·보정
 상태: in-progress
-- 현재 실행: [크리처 도약·착지](../total-motion/tasks/T13.md). MoCapAnything V2는 [인간형](../total-motion/tasks/T11.md)과 [사족보행](../total-motion/tasks/T12.md) 실증 실패로 제외한다.
+- 실증: [크리처 도약·착지](../total-motion/tasks/T13.md)는 사용자 검수를 통과했다. 다음은 하체 재사용·상체 연기·장비 구속이다. MoCapAnything V2는 [인간형](../total-motion/tasks/T11.md)과 [사족보행](../total-motion/tasks/T12.md) 실증 실패로 제외한다.
 - 목표: AC-07 (모션 제작)
 - 범위: 특수·과격 동작과 크리처는 VLM 키잉·Control Rig·시뮬레이션을 조합한다. 재사용·직접 키잉·기계 구속·Kimodo·실사 RGBMoCap은 구간별로 선택한다. VideoGen은 목표·참고 영상 제작에 독립적으로 쓴다.
 - 수락: 영상 기반 직접 키잉을 추출기 없이 검증한다. 특수·과격 동작과 크리처는 키잉만 한 결과, 절차 제어를 더한 결과, 시뮬레이션까지 적용한 결과를 비교한다. 별도로 실사 추출, VLM 스트립 비평과 보정, 전 프레임 충돌 0건, 접지·루프·이벤트 보존을 대조한다.

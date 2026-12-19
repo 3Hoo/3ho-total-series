@@ -18,7 +18,7 @@
 - ✅ [T11 TotalMaterial](../total-material/handoff.md) — 슬롯별 룩·조립·Canvas 인계
 - 🔄 [T12 TotalMotion 1단계](../total-motion/handoff.md) — UE 실측 완료, 별도 GEM-X 입력 미확보
 - ⏳ T4 의상·장구류 — 신체 결합과 물리 본
-- 🔄 [T8 TotalMotion 2단계](../total-motion/handoff.md) ← 지금 여기: 크리처의 VLM 키잉·Control Rig·시뮬레이션
+- 🔄 [T8 TotalMotion 2단계](../total-motion/handoff.md) ← 지금 여기: 하체 재사용·상체 키잉·기계 구속
 - ⏳ [T15 TotalMotion 3단계](../total-motion/handoff.md) — 게임 내 클립·절차 조합과 성능 검증
 - ⏳ [T16 TotalCore 렌더링 비용 분석](implementation-spec.md#t16-totalcore-렌더링-비용-분석) — 정점 분리 원인과 UE 빌드 비용 대조
 - ⏳ [T17 TotalRig](implementation-spec.md#t17-totalrig-리깅과-변형-품질) — 기존 리그·SkinTokens·직접 리깅과 검수 4
@@ -28,7 +28,7 @@
 - 💭 T9 픽셀·See-Through 통합
 
 ## 다음 행동
-MoCapAnything은 [인간형](../total-motion/tasks/T11.md)·[사족보행](../total-motion/tasks/T12.md) 개념 검증 실패로 종료했다. [크리처 도약·착지](../total-motion/tasks/T13.md)에서 키잉·발 제어·보조 운동을 단계별로 대조한다. 1단계 GEM-X는 승인된 기존 동작 대기 중이다. 가슴·광배 스키닝과 B 리그의 골반 교정은 T17 대상이다.
+MoCapAnything은 [인간형](../total-motion/tasks/T11.md)·[사족보행](../total-motion/tasks/T12.md) 개념 검증 실패로 종료했다. [크리처 도약·착지](../total-motion/tasks/T13.md)는 연출 검수를 통과했다. 다음은 기존 보행과 상체 연기·장비 동작의 결합이다. 1단계 GEM-X는 승인된 기존 동작 대기 중이다. 가슴·광배 스키닝과 B 리그의 골반 교정은 T17 대상이다.
 
 ## 사용자 결정 대기
 모션 1단계의 현재 필수 검수는 없다. 별도 학습 실행과 [상용화 질문](functional-spec.md)(UltraTex·실사 모캡·See-Through)은 해당 분기 전에 결정한다.
