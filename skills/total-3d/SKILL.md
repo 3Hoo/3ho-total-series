@@ -31,16 +31,22 @@ description: 유저의 요청(텍스트 아이디어~완성 컨셉)으로부터 
 4. **조립 또는 절차적 구성 (`Assemble` vs `Geometry Nodes / Unreal PCG`) → 검수 2**:
    - 일반 에셋은 소켓(`0.0 mm` 드리프트, `clash_check.py` 0건) 기준 조립, 건축·환경·모듈러 에셋은 Blender Geometry Nodes 또는 Unreal PCG 그래프로 구성한다. 두 경로 모두 `total-material calibrate`로 검수 1의 재질을 유지한 채 배치별 색·거칠기를 조정한 후 **검수 2**로 전체 룩을 확정한다.
 5. **단일 엔진 임포트 (`UEImport`) → 검수 3**:
-   - **검수 2**의 `handoff.json`과 `bindings.json`을 기준으로 Unreal Engine(5.9+ / UE6 대응)에 1회 일괄 임포트하여 `M_`/`MI_` 머티리얼·마스크의 `sRGB=False`/`TC_Masks`·소켓·충돌체(`UBX_`/`UCX_`/`PHYS_`)를 확정하고 **검수 3** 통과.
+   - **검수 2**의 `handoff.json`과 `recipe.json`을 기준으로 Unreal Engine(5.9+ / UE6 대응)에 1회 일괄 임포트하여 `M_`/`MI_` 머티리얼·마스크의 `sRGB=False`/`TC_Masks`·소켓·충돌체(`UBX_`/`UCX_`/`PHYS_`)를 확정하고 **검수 3** 통과.
 6. **애니메이션 분기 (`Animation Needed?`)**:
    - **리깅 (`Rigging`) → 검수 4**:
-     - `Total*` 절차적 리그(`TotalHead` 18채널, `TotalBody` **UE5 표준 54본 유지 + `SOMA-X`/`GEM-X` 양방향 `IKRig`/`IKRetargeter` 프로파일 기본 내장**), `SkinTokens`(인간형 `ue5` / 비인간형 `articulated`), 또는 사람/에이전트 직접 리깅.
-   - **모션 생성 라우팅 → 검수 5**:
-     - *절차적 애니메이션*: UE `Modular Control Rig` (`RigVM`), `Motion Matching` (`Pose Search`).
-     - *크리처/동물 또는 모캡 불가 과격·판타지 동작*: 리깅 모델 Unlit/3-4 Rest 렌더 → AI 액션 영상 생성(`MinimaxH3` 로컬 / `Higgsfield` API, `F2F` / `R2V` — 로컬/API 선택) → `BiRefNet` → `MoCapAnything V2` (`front="0,0,1"`).
-     - *실사 모션캡처 영상 보유(또는 촬영)*: `RGBMoCap`(상용 경로는 `GEM-X`/`SOMA-X` 라이선스 게이트 준수).
-     - *일반 Locomotion / 키프레임·인비트위닝*: **`NVIDIA MotionBricks`**(최우선 도입, `Apache-2.0` 코드 + 상용 허용 `SOMA` 가중치, 평가 전용 `BONES` 샘플 제외) 및 **`NVIDIA Kimodo`**(`Kimodo-SOMA-RP-v1.1`).
-   - **마무리 (`Finalize`)**: VLM 스트립 비평 + `clash_check.py` 0건 + **검수 5** 통과 후 `UAF`, `M_`/`MI_`, `DA_`/Prefab 패키징 완료.
+     - 기존 적격 리그를 우선 사용한다. 직접 리깅하거나 필요하면 SkinTokens(인간형 `ue5` / 비인간형 `articulated`)를 검토한다. 54본 ↔ SOMA-X/GEM-X 양방향 IK는 인간형 인계 목표이지 모든 리그의 전제 조건이 아니다.
+   - **동작 제작과 게임 조합 → 검수 5** ([제작·검수 지침](modules/rigging-and-uaf.md)):
+     - **지원 CLI**: 승인된 GLB 동작 가져오기(`total-motion import-glb`), 클립·출처 검사(`validate`), 게임 설정 파일 인계(`handoff`), 월드 자세 평가(`fk`)·사지 목표 제어(`ik`)·양방향 본 대응표(`map`)와 동명·동일 부모 계층의 체형 간 전환(`retarget`)을 제공한다.
+     - **SOMA 교환**: `to-soma`로 77본에 투영하고, 편집한 결과는 `from-soma`로 역변환한다. `restore-soma`는 `to-soma --preserve`로 잔차를 보존한 미편집 쌍에만 사용한다. 파생본 승인과 원래 계층·시간축 검사를 생략하지 않는다.
+     - **포즈 연결**: 고정 루트·골반 이동의 적격 클립은 `total-motion inbetween`으로 두 키포즈 사이를 실생성한다. `--plant-feet`은 양 끝의 발목·발가락 자세가 같고 양발을 계속 고정할 때만 쓴다. 예측 접지와 실제 스킨의 교차·미끄러짐을 따로 검사한다. 검수를 통과하지 않은 후보는 인계하지 않는다.
+     - **전신 검사**: 승인 클립과 같은 리그의 GLB로 `total-motion audit --clip clip.json --mesh body.glb --rules rules.json --catalog approved.json --out inspection`을 실행한다. `rules.json`에 실제 지지 구간과 게임 이동량을 지정하고 발바닥 이동·스킨 교차·루프 경계를 확인한다. 종료 코드가 0이 아니거나 보고서의 `passed`가 참이 아니면 인계하지 않는다.
+     - **제약**: 이동 루트와 그 직계 자식인 골반(`--anchor`)을 구분한다. 이름 대응이나 모델 실행 진단을 SOMA 전신 리타겟으로 간주하지 않는다. 파생 클립은 별도 승인 후 사용한다. 아래는 제작 기준이며 자동 연동은 계획 단계다.
+     - 구간·본 영역별로 기존 동작 재사용, 직접 키잉, 기계 구속을 조합한다. 포즈 연결은 MotionBricks, 텍스트·경로 초안은 Kimodo 후보이며 사용권과 구현 상태를 먼저 확인한다.
+     - **VideoGen 목표·참고**: 인간형을 포함한 모든 트랙에서 사람·에이전트가 영상을 보고 직접 키를 잡을 수 있다. 자동 추적·매팅·모캡은 필요 없다.
+     - **특수·과격 동작과 크리처**: VLM 키잉으로 주요 자세와 접촉 시각을 정하고 Control Rig로 접지·관절을 제어한다. 꼬리·장비 반동은 시뮬레이션으로 보완한다. 커스텀 리그 제작에 MoCapAnything을 사용하지 않는다.
+     - **실사 추출**: 권리와 백엔드가 승인된 RGBMoCap만 검토한다. MotionBricks의 공식 SOMA 로컬 추론 예외는 다른 모델에 적용하지 않는다.
+     - 클립을 보정·검수한 뒤 UE에서 클립 선택과 실시간 반응을 조합한다. Motion Matching(Pose Search)은 기존 동작 검색이다. 게임에서 최종 포즈·이동·전환·이벤트·성능을 확인한다.
+   - **마무리 (`Finalize`)**: 스트립·관통 검증과 **검수 5** 통과 후 UAF, 재질, 데이터 에셋·프리팹을 패키징한다.
 
 ---
 
@@ -61,7 +67,7 @@ description: 유저의 요청(텍스트 아이디어~완성 컨셉)으로부터 
 
 | 단계 | 경로 | 담당 범위 |
 | :--- | :--- | :--- |
-| 로컬 ComfyUI 워크플로 | **[../total-comfy/SKILL.md](../total-comfy/SKILL.md)** (`image-edit-*`, `3d-gen-*`, `3d-refine-*`, `3d-retopo-squadgen`, `3d-texture-ultratex`, `3d-rig-skintokens`, `3d-animate-mocapanything`, `video-gen-minimaxh3`) | 중립 포즈·Lineless 6뷰, AI 하이폴리, SQuadGen, UltraTex, SkinTokens, MoCapAnything V2, 로컬 I2V |
+| 로컬 ComfyUI 워크플로 | **[../total-comfy/SKILL.md](../total-comfy/SKILL.md)** (`image-edit-*`, `3d-gen-*`, `3d-refine-*`, `3d-retopo-squadgen`, `3d-texture-ultratex`, `3d-rig-skintokens`, `video-gen-minimaxh3`) | 중립 포즈·Lineless 6뷰, AI 하이폴리, SQuadGen, UltraTex, SkinTokens, 로컬 I2V |
 | 공용 검수 · 환경 탐지 | **[../shared/review_sheet.py](../shared/review_sheet.py)** · **[../shared/probe_env.py](../shared/probe_env.py)** · **[scripts/clash_check.py](scripts/clash_check.py)** | Pre-VLM 맵/클립 Sanity, 진단 시트·스트립 조판, 전 프레임 BVHTree Clash 검사 |
 | 로컬 Total 스테이지 패키지 | `packages/total-core`, `packages/total-texture`, `packages/total-material` *(후속 `total-retopo`, `total-motion`)* | 무마스터 올쿼드 리토포(`port-quadloom`), Stage 3 전사·그래디언트·데칼, Stage 4 경량 UE 프리뷰·룩 보정·`M_`/`MI_` 레시피 |
 | 선택 외부 Blender 스킬 | `$env:AGENT_SKILLS_DIR/blender-skills/<skill>/SKILL.md` (`blender-hardsurface-modeling`, `blender-retopology-uv`, `blender-pbr-materials`, `blender-stylized-npr`, `blender-texture-baking`, `blender-geometry-nodes`, `blender-character-rigging`, `blender-animation`, `blender-asset-qa`, `blender-game-optimization`, `blender-export-pipelines`), `blender-ucupaint-texturing/SKILL.md` | 모디파이어 스택, PBR/NPR 셰이더, Cycles 베이크, GN, QA, 익스포트 |

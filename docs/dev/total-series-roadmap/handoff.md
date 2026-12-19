@@ -1,34 +1,34 @@
 # Total 시리즈 — 제작 허브와 전체 마일스톤
 
-> 상태: in-progress | 최종 갱신: 2026-12-17
-> [기획](functional-spec.md) · [구현 계획·정리 기준](implementation-spec.md) · [3D 흐름도와 실행 카드](3d-pipeline-flow.md)
+> 상태: in-progress | 최종 갱신: 2026-12-19
+> [기획](functional-spec.md) · [구현·최종 문서 인계](implementation-spec.md) · [3D 흐름과 실행 카드](3d-pipeline-flow.md)
 
 ## 목표
-상용 게임용 에셋을 로컬에서 제작하고 Unreal Canvas에서 검수한다. 매체별 라우터가 제작 경로를 고르고, 각 Total 전문 모듈은 공용 코어 위에서 필요한 공정만 실행하도록 설계한다. 같은 공정 안에서 도구를 바꿀 수 있어야 한다.
+새 게임 에셋에 필요한 공정만 선택하고, 중간 결과를 교체·수정해 Unreal Canvas에서 검수한다. 부위별 실증은 기술 근거이며 범용 제작 경로의 완료 증거는 아니다.
 
 ## 진행 지도
-**전체 마일스톤 14개** · 완료 7 / 진행 0 / 예정 3 / 승인 대기 1 / 후보 3. 번호는 작업 순서가 아니다.
+17개 · 완료 7 / 진행 2 / 예정 4 / 승인 대기 1 / 후보 3. 아래는 통합 마일스톤이며 기능별 작업 번호와 구분한다.
 
-| 단계 | 마일스톤 | 상태 · 남은 일 |
-|---|---|---|
-| 기반 | [T1 공용 코어](tasks/T1.md) · [T2 소품](tasks/T2.md) · [T5 두상](tasks/T5.md) · [T3 신체](tasks/T3.md) · [T10 제작 허브](tasks/T10.md) | ✅ 완료 |
-| Wave 1 | [T11 TotalMaterial](../total-material/handoff.md) | 🔄 **우선 정리**: 내부 프리뷰·레시피 엔진 완료, 로더/계약에서 레거시 Head/Prop/Body 강결합 제거 필요 (임의 무텍스처·멀티슬롯 GLB 1급 지원) |
-| Wave 1 | [T14 TotalTexture](../total-texture/handoff.md) | 🔄 **우선 정리**: 내부 역투영·그래디언트·데칼 코어 완료, 로더에서 `asset.json`/`bindings.json`·Head/Prop 스키마 의존 제거 필요 |
-| Wave 1 | [T12 TotalMotion 1단계](../total-motion/handoff.md) | ⏳ **다음**: `packages/total-motion/` (스테이지 패키지) — 공통 클립·출처 → 키포즈 생성 → 양방향 IK → 충돌·UE 재생 |
-| Wave 2 | T4 의상·장구류 · [T8 TotalMotion 2단계](../total-motion/handoff.md) | ⏳ 신체 결합·물리 본 / 영상 모캡·보정 |
-| 별도 | T6 구조선·패치·소켓 예측 학습 | 🚧 원격 GPU 세션 승인 필요 |
-| Wave 3 | T7 환경·절차 배치 → T13 전신 통합 쇼케이스 | 💭 후보. 의상·모션·재질·전사 검증 후 |
-| 별도 | T9 픽셀·See-Through 통합 | 💭 후보. 상용 사용권 확인 필요 |
-
-각 모듈의 T 번호는 이 표와 별개다. [의존 관계·완료 근거·최종 문서 인계](implementation-spec.md)를 참조한다.
-
-## 아키텍처 전환 (`2026-12-17`)
-- **스테이지 중심 `packages/` 단일화**: `packages/total-core`, `packages/total-texture`, `packages/total-material`, 후속 `packages/total-retopo`, `packages/total-motion` 구조로 고정 ([20261217-stage-centric-packages-and-legacy-model-archive.md](../../decisions/20261217-stage-centric-packages-and-legacy-model-archive.md)).
-- **레거시 `models/total-{head,body,prop}` Tier 3 격리**: `research/legacy-models/`로 이동(읽기 전용 아카이브). `packages/` 코어·CLI는 `total.head`/`total.prop`/`total.body` 스키마·파츠명 화이트리스트·`asset.json`/`bindings.json` 필수 의존 없이 **임의의 표준 GLB(무텍스처·멀티슬롯 포함)** 를 1급 입력으로 받아야 한다(`AGENTS.md` 불변식 5).
+- ✅ [T1 공용 기하·소켓](tasks/T1.md)
+- ✅ [T2 소품 실증](tasks/T2.md)
+- ✅ [T5 두상 실증](tasks/T5.md)
+- ✅ [T3 신체·전신 조립 실증](tasks/T3.md)
+- ✅ [T10 제작 허브 통합](tasks/T10.md)
+- ✅ [T14 TotalTexture](../total-texture/handoff.md) — 단독 GLB 가이드·전사·합성
+- ✅ [T11 TotalMaterial](../total-material/handoff.md) — 슬롯별 룩·조립·Canvas 인계
+- 🔄 [T12 TotalMotion 1단계](../total-motion/handoff.md) — UE 실측 완료, 별도 GEM-X 입력 미확보
+- ⏳ T4 의상·장구류 — 신체 결합과 물리 본
+- 🔄 [T8 TotalMotion 2단계](../total-motion/handoff.md) ← 지금 여기: 크리처의 VLM 키잉·Control Rig·시뮬레이션
+- ⏳ [T15 TotalMotion 3단계](../total-motion/handoff.md) — 게임 내 클립·절차 조합과 성능 검증
+- ⏳ [T16 TotalCore 렌더링 비용 분석](implementation-spec.md#t16-totalcore-렌더링-비용-분석) — 정점 분리 원인과 UE 빌드 비용 대조
+- ⏳ [T17 TotalRig](implementation-spec.md#t17-totalrig-리깅과-변형-품질) — 기존 리그·SkinTokens·직접 리깅과 검수 4
+- 🚧 T6 구조선·패치·소켓 예측 학습 — 원격 GPU 승인 대기
+- 💭 T7 환경·절차 배치
+- 💭 T13 전신 통합 쇼케이스
+- 💭 T9 픽셀·See-Through 통합
 
 ## 다음 행동
-1. **우선 리팩터링 (`T11` + `T14`)**: `packages/total-texture`와 `packages/total-material`의 로더·계약·CLI에서 `research/legacy-models` 번들 강결합(`_SCHEMAS`, `_HEAD_PARTS`, `asset.json`/`bindings.json` 필수, `baseColorTexture`·단일 프리미티브 제한)을 걷어내고 임의 무텍스처·멀티슬롯 GLB E2E 테스트로 검증한다.
-2. 이어서 [T12 `packages/total-motion` Phase 1](../total-motion/handoff.md) (`MotionBricks` + UE5 54본 ↔ `SOMA-X`/`GEM-X` 양방향 IK Rig)을 구현한다.
+MoCapAnything은 [인간형](../total-motion/tasks/T11.md)·[사족보행](../total-motion/tasks/T12.md) 개념 검증 실패로 종료했다. [크리처 도약·착지](../total-motion/tasks/T13.md)에서 키잉·발 제어·보조 운동을 단계별로 대조한다. 1단계 GEM-X는 승인된 기존 동작 대기 중이다. 가슴·광배 스키닝과 B 리그의 골반 교정은 T17 대상이다.
 
 ## 사용자 결정 대기
-Wave 1의 설계 결정은 없음. 후속 [상용화 질문](functional-spec.md): UltraTex 생성 분기를 허용할까? 실사 모캡을 상용 출고에 포함할까? See-Through를 채택할까?
+모션 1단계의 현재 필수 검수는 없다. 별도 학습 실행과 [상용화 질문](functional-spec.md)(UltraTex·실사 모캡·See-Through)은 해당 분기 전에 결정한다.

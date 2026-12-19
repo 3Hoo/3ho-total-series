@@ -1,38 +1,29 @@
 # TotalMaterial — 구현 보고서
 
-> 상태: done | 최종 갱신: 2026-12-17 | [기획](functional-spec.md) · [로드맵 T11](../total-series-roadmap/implementation-spec.md)
+> 상태: done | 최종 갱신: 2026-12-18 | [기획](functional-spec.md) · [로드맵 T11](../total-series-roadmap/implementation-spec.md)
 
 ## 접근
 Stage 4에서 재사용할 파츠 재질을 만들고, 조립·PCG는 고정된 정의와 배치 정보를 제공한다. 동일한 유효 재질로 자동 시트와 UEImport 레시피를 생성한다. 검수 1은 파츠, 검수 2는 조립본, 검수 3은 게임 엔진 결과에만 유효하다.
 
 ## 기준 코드 지도
-- [Prop](../../../research/legacy-models/total-prop/showcase/jrpg_chest/bindings.json): 파츠 6개가 한 슬롯을 공유한다. UV0, OpenGL +Y, ORM(R=AO, G=Roughness, B=Metallic)을 보존한다.
-- [Head](../../../research/legacy-models/total-head/showcase/styleb_2eye/bindings.json): 피부 BakeUV와 별도 눈·구강·헤어, FaceSDF와 ILM을 유지한다.
-- [Body](../../../research/legacy-models/total-body/total_body/rig_skin.py): PBR과 NPR의 노멀 강도·맵 구성이 다르다.
-- [TotalTexture](../total-texture/implementation-spec.md): `total.texture.set/1`은 GLB 해시와 파츠·슬롯·용도를 기준으로 교체한다. UV는 일치 조건이다. 색공간 불일치, 중복, 잘못된 ORM 선언과 맵 해시를 거부한다.
+[장면](../../../packages/total-material/total_material/scene.py)은 [공용 GLB 로더](../../../packages/total-core/total_core/glb_io.py)의 표면을 읽는다. [재질](../../../packages/total-material/total_material/materials.py)은 내장 맵이 없는 경우에도 상수로 시작할 수 있다. 정의를 다시 열 때 원본 메시와 유효 재질을 대조한다.
 
-## 실제로 건드린 곳
+## 변경 대상
 | 모듈 | 소유 범위 |
 |---|---|
-| [재질 API](../../../packages/total-material/total_material/materials.py) · [장면](../../../packages/total-material/total_material/scene.py) | 번들 정규화, 기본 자세, 파츠·슬롯·UV 검증 |
+| [재질 API](../../../packages/total-material/total_material/materials.py) · [장면](../../../packages/total-material/total_material/scene.py) | GLB 표면 정규화, 기본 자세, 파츠·슬롯·UV 검증 |
 | [재질 라이브러리와 보정](../../../packages/total-material/total_material/look.py) | PBR·얼굴 NPR·신체 NPR·Unlit 구조별 마스터, 인스턴스별 설정 |
-| [파츠 발행](../../../packages/total-material/total_material/definition.py) · [조립](../../../packages/total-material/total_material/assembly.py) | 검수본과 스냅숏, 배치별 변환과 유효 설정, UE 인계 |
+| [파츠 발행](../../../packages/total-material/total_material/definition.py) · [조립](../../../packages/total-material/total_material/assembly.py) | 검수본·GLB 참조·중복 제거한 맵, 배치별 변환과 유효 설정, UE 인계 |
 | [자동 시트](../../../packages/total-material/total_preview/render.py) · [셰이더](../../../packages/total-material/total_preview/shaders.py) | GGX·환경광·ACES 또는 Standard NPR, FaceSDF·ILM·아웃라인, 조명 스윕 |
 | [CLI](../../../packages/total-material/total_material/cli.py) · [테스트](../../../packages/total-material/tests/) | 독립 실행, 실물·회귀 검증 |
 
-### 실행 계약
-전용 가상 환경에 `uv pip install -e packages/total-material pytest`로 설치한다. 요청 경로는 요청 문서 기준 상대 경로이며 출력은 항상 새 버전이다.
-
-1. **검수 1**: `total-material define --request part.json --out part-v1`. 요청은 `glb`, 선택적 `texture_set`·`settings`와 뷰 설정이다. GLB 옆의 생산자 매니페스트를 읽는다. `material.json`은 `total.material.definition/1`로, 같은 버전의 `source/`와 `textures/`, `bindings.json`(재질 레시피), `report.json`, `sheet.png`와 함께 보관한다.
-2. **검수 2**: `total-material calibrate --request assembly.json --out look-v1`. 요청은 `assembly_id`, `placements[]`와 뷰 설정이다. 배치마다 `id`, `material: {path, sha256}`(정의 파일), `transform`(정준 미터 좌표의 4×4 행렬, 열벡터에 곱함), 선택적 `overrides`가 필요하다. 양의 행렬식만 허용하고 얼굴은 상단 +Z를 유지해야 한다. 조립본의 `handoff.json`은 `total.material.handoff/1`, `bindings.json`은 `total.material.assembly/1`이다. 원본 기하의 조립·소켓·간섭 판정은 조립자가 맡는다.
-3. **검수 3**: UEImport가 인계 파일과 레시피 해시를 확인하고 조립자가 제공한 기하에 적용한다. 동일한 셰이딩·블렌드·컷오프·양면·커스텀 노멀 정책은 마스터를 공유한다. 배치·파츠·슬롯별 인스턴스를 분리한다. BaseColor만 sRGB이며 노멀은 UE에서 필요한 경우에만 녹색을 반전한다. 실제 UE 에셋 생성과 엔진 승인 자동화는 이 패키지에 포함하지 않는다.
-
-`settings`와 `overrides`는 각각 `[{"part":"Lid","slot":"M_TotalProp_PBR","tint":[1.3,0.8,0.5],"roughness_bias":0.1}]` 형태다. `tint`는 선형 RGB 배율(성분별 0~2), `roughness_bias`는 PBR 거칠기 가산값(−1~1)이다. 지정한 필드만 파츠 기본값을 대체한다. 뷰는 선택적 `yaw`, `pitch`, `azimuth`(도)로 지정한다. 전체·회전·확대와 카메라를 고정한 −135°~135°의 7방위 조명 비교를 분리한다.
-
-**호환**: `total-preview render --request preview.json --out stage4-v1`과 `total.preview.bindings/1`은 기존 자동 시트 소비자용이다. 새 정의 입력은 `define`으로 만든다. [Canvas CLI 템플릿](../../../skills/total-board/canvas/stage_cli_node.py)에는 주 산출물과 시트를 런타임 절대 경로로 분리해 전달한다. [검수 규약](../../../skills/total-3d/modules/unreal-canvas-stages.md)에 따라 같은 버전을 묶는다.
+### 범용 실행 계약
+- Python 3.12 이상과 공용 코어를 사용한다. `total-material define`과 `total-preview render`는 GLB 단독 또는 Stage 3 폴더·목록·개별 맵을 받는다. 직접 플래그와 `--request`는 같은 경로를 쓰며 입력 해시를 자동 계산한다.
+- 기본 및 슬롯별 `workflow`: pbr, npr_unlit, npr_face, npr_body, trim. `base_color`, `normal`, `orm`, `face_sdf`, `ilm`, `emissive`, `alpha_mask`와 `two_sided`, `alpha_cutoff`, `uv_set`을 명시할 수 있다. 표면 ID·UV·색공간·해시 불일치를 거부한다.
+- `material.json`과 시트로 검수 1을 진행한다. `total-material calibrate`는 배치별 변환·보정만 적용한다. 보정된 시트와 `recipe.json`은 동일한 마스터·인스턴스 설정에서 나온다. 검수 2 이후 UEImport가 실제 재질을 적용한다. 별도 구형 명령 분기나 원본 전체 복제를 요구하지 않는다.
 
 ## 건드리지 않을 곳 (경계)
-원본 번들, 공용 코어, 엔진 소스를 바꾸지 않는다. 별도 뷰어를 만들지 않는다. 외부 전문 모듈을 import하지 않는다. 원본의 엔진 승인 상태를 계승하지 않는다.
+원본 에셋과 엔진 소스를 바꾸지 않는다. 별도 뷰어를 만들지 않는다. 외부 전문 모듈을 import하지 않는다. 원본의 엔진 승인 상태를 계승하지 않는다.
 
 ## 리스크 / 롤백
 동일 경로 덮어쓰기, 누락·중복·해시 불일치가 있으면 새 버전을 연결하지 않는다. 원래 파츠 재질과 마지막 정상 조립본을 유지한다. Canvas 네이티브 GLB에는 커스텀 NPR과 배치용 보정이 자동 적용되지 않는다.
@@ -92,15 +83,49 @@ Stage 4에서 재사용할 파츠 재질을 만들고, 조립·PCG는 고정된 
 - plan: [T5 실앱 실패 전파](tasks/T5.md)
 <!-- task:T5:end -->
 
+<!-- task:T6:start -->
+### T6: 선언형 슬롯 재질·외부 맵
+상태: done (범용화 90ba351)
+- 목표: AC-13 (범용 GLB 인계) · AC-10 (재질·조립 룩)
+- 범위·수락: scene·materials·definition에서 공용 표면을 읽고 기본값과 슬롯별 선언을 합친다. 내장값·전사 목록·개별 맵을 검증하고 임의 이름과 같은 이름 충돌, 다중 UV를 대조한다.
+- 선행: [TotalTexture T10 공용 GLB 로더](../total-texture/tasks/T10.md) · 사람 확인 필요: 아니오 · [실행 계약](tasks/T6.md)
+<!-- task:T6:end -->
+
+<!-- task:T7:start -->
+### T7: 프리뷰·조립 보정·레시피
+상태: done (범용화 90ba351)
+- 목표: AC-13 (범용 GLB 인계) · AC-10 (재질·조립 룩)
+- 범위·수락: look·recipe·assembly·render·shaders와 CLI를 같은 유효 재질로 연결한다. 5개 워크플로, 발광·알파, 단독 렌더, 반복 배치 격리, 레시피 일치와 시간 예산을 측정한다.
+- 선행: T6 선언형 슬롯 재질 · 사람 확인 필요: 아니오 · [실행 계약](tasks/T7.md)
+<!-- task:T7:end -->
+
+<!-- task:T8:start -->
+### T8: 범용 통합 검수·정적 가드
+상태: done (범용화 90ba351)
+- 목표: AC-13 (범용 GLB 인계) · AC-10 (재질·조립 룩)
+- 범위·수락: 세 패키지를 --with-editable로 설치해 전체 회귀와 금지어·개인 경로 감사를 수행한다. 공용 실물에서 가이드부터 배치 보정까지와 전사 생략 경로를 검증한다. Canvas 정상·실패 및 시트 품질은 별도로 대조한다.
+- 선행: T7 프리뷰·조립 보정과 [TotalTexture T12 그래디언트·데칼·재질 인계](../total-texture/implementation-spec.md) · 사람 확인 필요: 아니오 · [실행 계약](tasks/T8.md)
+<!-- task:T8:end -->
+
 ## 결정 사항
+### 공통 입력과 재질 우선순위
+- **Status**: accepted · T6 선언형 슬롯 재질
+- **Context**: 두 단계의 파서와 이름별 자동 추론은 재수출·동명 슬롯에서 다른 표면을 가리킬 수 있다.
+- **Decision**: [공용 표면 계약](../total-texture/implementation-spec.md)을 사용한다. GLB 내장 맵·상수, 명시한 기본 설정, 슬롯별 설정, 전사 맵, 명시적 표면별 교체 순으로 적용한다. 최종 배치 보정은 조립본에만 둔다.
+- **Consequences**: 기존 번들 호환 분기는 두지 않는다. 명시한 참조가 깨졌을 때 내장 맵으로 조용히 대체하지 않는다. 프리뷰와 레시피는 같은 정의를 사용해야 한다.
+
 ### 재질 소유권과 조립 보정
 - **Status**: accepted
 - **Context**: 프리뷰가 재질 정의를 소유하면 자동 시트와 임포터의 설정이 분기하고, 공유 파츠의 수정이 다른 배치로 유출될 수 있다.
 - **Decision**: Codex의 정의 해시·배치별 보정과 Claude의 구조별 마스터 공유를 채택했다. Gemini 대조를 거쳐 한 배포판 안에서 재질과 렌더 백엔드를 분리한다. 검증기 복제, Canvas만의 설정 저장, 원본 덮어쓰기는 배제한다.
-- **Consequences**: 스냅숏 저장 비용이 들지만 생산자 폴더 없이 재검증할 수 있다. Canvas는 감독·비교 공간이고 자동 시트는 검수 증거다. UE 실검증을 대신하지 않는다.
+- **Consequences**: 소스가 바뀌면 다시 정의해야 한다. 맵은 해시별로 한 번 보관하며 GLB는 기본적으로 상대 경로로 참조한다. Canvas는 감독·비교 공간이고 자동 시트는 검수 증거다. UE 실검증을 대신하지 않는다.
 
 ## As-built
+[T6 선언형 재질](tasks/T6.md)과 [T7 프리뷰·조립](tasks/T7.md)은 동일한 공용 장면을 사용한다. [T8 범용 통합 검수](tasks/T8.md)에서 AC-13 (범용 GLB 인계)과 AC-10 (재질·조립 룩)을 검증했다. 모듈 CLI 30회 모두 1초 미만이었다. Windows 임시 실행 파일 최초 기동은 2초를 넘길 수 있다. 실제 게임용 검수 3은 별도다.
+
+다음은 초기 기술 실증의 범위다.
+
 [T1](tasks/T1.md)~[T3](tasks/T3.md)는 자동 시트 기준선이다. [T4](tasks/T4.md)는 파츠 재사용·배치별 보정과 Canvas 분할 이미지 카드 대조를 통과했다. Canvas Script에서 직접 실행한 10개 렌더 영역은 CLI 기준본과 일치했다. [T5](tasks/T5.md)에서 두 실패 경로와 정상본 보존을 검증했다. AC-10: met. 실제 UEImport와 검수 3은 별도다.
 
 ### 최종 문서 인계
-기준 `7178f48`, T1~T4 구현 `fa135c4`, T5 실앱 검증 결과를 함께 반영한다. 별도 뷰어 대신 Canvas와 자동 시트를 결합했고 기존 프리뷰 명령을 유지했다. OQ-04는 해소됐다. 필수 2초 미만은 30회 모두 통과했고 1초 미만 최적화 목표는 28회 통과했다.
+범용 경로는 기준 `1f9e3b6` 이후 T6~T8 변경(`90ba351`)과 공용 코어·전사 변경을 함께 인계한다. 초기 기준 `7178f48`, T1~T4 구현 `fa135c4`, T5 실앱 검증 결과를 함께 반영한다. 별도 뷰어 대신 Canvas와 자동 시트를 결합했고 기존 프리뷰 명령을 유지했다. 초기 T4 배치 보정 실증에서는 30회 중 28회가 1초 미만이었다. 현재 범용 경로의 성능은 [T8 모듈 CLI 실측](tasks/T8.md)을 기준으로 한다.

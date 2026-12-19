@@ -1,15 +1,15 @@
 # 3ho-total-series — 전체 마일스톤 구현 계획
 
-> 상태: in-progress | 최종 갱신: 2026-12-17 | 기획: [functional-spec.md](functional-spec.md) · E2E 흐름도: [3d-pipeline-flow.md](3d-pipeline-flow.md)
+> 상태: in-progress | 최종 갱신: 2026-12-18 | 기획: [functional-spec.md](functional-spec.md) · E2E 흐름도: [3d-pipeline-flow.md](3d-pipeline-flow.md)
 
 ## 접근
-[전체 진행 지도](handoff.md)는 시리즈 통합과 의존 관계를 관리한다. Wave 1의 개발 순서는 파츠 재질·조립 룩 → 전사·합성 → 모션 1단계다. 제작 순서와 다른 이유는 기존 번들로 Stage 4를 먼저 검증해 Stage 3의 비교 기준을 확보하기 위해서다.
+[전체 진행 지도](handoff.md)는 시리즈 통합과 의존 관계를 관리한다. Wave 1은 [공용 GLB 로더](../total-texture/tasks/T10.md) → Stage 3 전사와 Stage 4 직접 입력 → 통합 검수 → 모션 1단계 순이다. T14 전사와 T11 재질은 하나의 범용 인계 검증을 공유한다.
 
 ### Total의 구조와 책임
 | 계층 | 책임 |
 |---|---|
 | 제작과 검수 | `total-3d`가 파츠 프로파일을 정해 하나의 제작 흐름에서 방법을 고른다. `total-board`와 Unreal Canvas는 버전·비교·사람 검수를 연결한다. |
-| 공용 코어와 스테이지 패키지 | TotalCore는 좌표·소켓·경로를 공유한다. Stage별 범용 패키지(`packages/total-retopo`, `total-texture`, `total-material`, `total-motion`)는 특정 부위 스키마가 아니라 임의 GLB + 선언적 파츠 프로파일(`head`/`body`/`cloth`/`prop`/`env`)로 동작한다. (기존 `total-{head,body,prop}`은 `research/legacy-models/` Tier 3로 격리) |
+| 공용 코어와 스테이지 패키지 | TotalCore는 좌표·소켓·경로를 공유한다. Stage별 범용 패키지(`packages/total-retopo`, `total-texture`, `total-material`, `total-motion`)는 특정 부위 스키마가 아니라 임의 GLB와 선택적 선언형 프로파일로 동작한다. (기존 `total-{head,body,prop}`은 `research/legacy-models/` Tier 3로 격리) |
 | 교체 가능한 방법과 실행 도구 | QuadLoom·Cycles·ModernGL·MotionBricks 등은 개별 방법이다. Blender·Unreal·ComfyUI와 선택 API를 직접 사용할 수도 있다. |
 
 목표는 독립 CLI·API를 조합하는 E2E 프리셋이다. 예를 들어 기존 GLB와 맵을 바로 프리뷰하거나 같은 GLB에 데칼만 합성한 뒤 다시 프리뷰한다. 컨셉부터 검수까지의 분기와 생략 조건은 [실행 카드](3d-pipeline-flow.md)를 따른다.
@@ -47,9 +47,10 @@
 ## 건드릴 곳 (Wave 1)
 | 작업 | 신규 소유 경로 | 검증 기준 |
 |---|---|---|
+| [공통 입력](../total-texture/tasks/T10.md) | `packages/total-core/` | AC-13: GLB 단독·다중 표면·좌표·UV |
 | [T11 파츠 재질·조립 룩](../total-material/handoff.md) | `packages/total-material/` | AC-10: 실물 멀티라이트 시트·UE 레시피·Canvas |
 | [T14 Stage 3 전사](../total-texture/handoff.md) | `packages/total-texture/` | AC-04·12: 맵 품질·가림·심·데칼과 프리뷰 인계 |
-| [T12 모션 Phase 1](../total-motion/handoff.md) | `packages/total-motion/` | AC-11 및 AC-07의 Phase 1: 실생성·양방향 IK·관통·UE 재생 |
+| [T12 모션 1단계](../total-motion/handoff.md) | `packages/total-motion/` | AC-11 생성·양방향 IK·관통·UE 재생과 제어 데이터 전달 |
 
 ### T10 허브 통합 변경 범위 (완료)
 | 파일/모듈 | 무엇을 | 왜 |
@@ -65,7 +66,7 @@
 - `research/` 선행 연구 및 `research/legacy-models/` Tier 3 아카이브(스냅샷·쇼케이스 바이너리 포함). Wave 1은 원본 파일을 수정하지 않으며, `packages/` 코어에 레거시 스키마를 재결합하지 않는다.
 
 ## 리스크 / 롤백
-모듈 사이에서 해시·파츠·슬롯·좌표·시간축이 어긋나면 다음 공정으로 보내지 않는다. 원본과 이전 승인 버전을 보존하고 실패한 버전만 격리한다. 공용 코어나 기존 일괄 CLI 변경은 Wave 1 범위 밖이다.
+모듈 사이에서 해시·파츠·슬롯·좌표·시간축이 어긋나면 다음 공정으로 보내지 않는다. 원본과 이전 승인 버전을 보존하고 실패한 버전만 격리한다. 공용 로더와 스테이지 CLI는 변경 대상이다. 아카이브의 일괄 CLI는 수정하지 않는다.
 
 ## 검증 계획
 - Wave 1: 아래 마일스톤의 기능별 검증 계획과 As-built를 대조한다. 개별 테스트 통과를 에디터·Canvas 실증으로 간주하지 않는다. Blender·UE 라이브 검증은 순차 실행한다.
@@ -139,27 +140,29 @@
 
 <!-- task:T11:start -->
 ### T11: TotalMaterial — 파츠 재질 정의와 조립 룩 보정
-상태: done
+상태: done (범용화 90ba351)
+- 공동 수락: AC-13 (범용 GLB 인계). 선택한 외부 맵과 슬롯별 재질이 프리뷰부터 조립 레시피까지 일치해야 한다.
 - 선행: T10 허브 통합. [기능 진행 지도](../total-material/handoff.md) · [구현·검증 계획](../total-material/implementation-spec.md)
 - 통합 수락: AC-10 (재질): Prop·Head·Body 파츠 시트와 레시피 2초 미만, 원본 불변·배치 격리, Canvas 대조. 정상 실행 및 [실앱 실패 전파](../total-material/tasks/T5.md) 통과.
 <!-- task:T11:end -->
 
 <!-- task:T14:start -->
 ### T14: TotalTexture — Stage 3 멀티뷰 전사·합성
-상태: done
+상태: done (범용화 90ba351)
+- 공동 수락: AC-13 (범용 GLB 인계). 무텍스처 실물에서 슬롯·UV를 선택해 전사·복원·그래디언트·데칼을 검증한다.
 - 선행: T10 허브 통합. [기능 진행 지도](../total-texture/handoff.md) · [구현·검증 계획](../total-texture/implementation-spec.md)
 - 통합 수락: AC-12 (전사·합성)·AC-04 (맵 품질): Head·Prop에서 심·가림 결함 0건과 Stage 4 인계.
 <!-- task:T14:end -->
 
 <!-- task:T12:start -->
-### T12: TotalMotion Phase 1 — 키포즈 생성과 양방향 리타겟
-상태: pending
+### T12: TotalMotion 1단계 — 키포즈 생성과 양방향 리타겟
+상태: in-progress
 - 선행: T10 허브 통합과 T3 전신 조립. [기능 진행 지도](../total-motion/handoff.md) · [구현·검증 계획](../total-motion/implementation-spec.md)
-- 통합 수락: AC-11 (생성·양방향 IK): 실제 SOMA 생성, 54본 왕복·충돌 0건과 UE 5.9 재생. AC-07 (모션 통합)은 Phase 2까지 별도 판정.
+- 통합 수락: AC-11 (생성·양방향 IK). 기존 GLB 재사용과 실제 SOMA 생성, 54본 왕복·충돌 0건, UE 5.9 재생과 게임 제어 데이터 전달을 확인한다. 제작과 런타임 조합은 별도 판정한다.
 <!-- task:T12:end -->
 
 <!-- task:T4:start -->
-### T4: `models/total-cloth` — 열린 재단선(Hem) & 양면 두께 심 의상·장구류
+### T4: 의상 프로파일 — 열린 재단선(Hem) & 양면 두께 심 의상·장구류
 상태: pending
 - 목표: AC-01, AC-03, AC-05
 - 범위: 변형 의상(`soft_garment`) 및 강체 장구(`rigid_armor_acc`) 2모드 — 열린 재단선 띠 + 양면 분리 심 + `port-quadloom` 주름 정렬 올쿼드 + 바디 스킨 전달 및 2차 물리 본 체인
@@ -170,15 +173,46 @@
 <!-- task:T4:end -->
 
 <!-- task:T8:start -->
-### T8: `models/total-motion` Phase 2 — `Kimodo` · AI Video→`MoCapAnything V2` · `RGBMoCap` · VLM 모션 비평 루프
-상태: pending
-- 목표: AC-07
-- 범위: `NVIDIA Kimodo`(`Kimodo-SOMA-RP-v1.1`), 비인간형/과격 동작 영상 구동(`MinimaxH3` 로컬 / `Higgsfield` API 선택 → `BiRefNet` → MIT `MoCapAnything V2`), 실사 모캡 `toyxyz RGBMoCap`(상용 허용 `GEM-X`/`SOMA-X` 게이트, OQ-02 해소), VLM 스트립(`review_sheet.py --strip`)·`animation-12-law` 모션 비평·보정 루프 + 헤드리스 Blender `Foot-lock`/스무딩/루프 Slerp + UE `Modular Control Rig`/`UAF`
-- acceptance: 전 트랙 모션 `clash_check.py` `0`건, 접지 미끄러짐 억제, 루프 연속성 통과
-- 선행: T12
-- 사람 확인 필요: OQ-02 확정 시
-- plan: [TotalMotion 구현 계획](../total-motion/implementation-spec.md) (Phase 2 착수 시 구체화)
+### T8: TotalMotion 2단계 — 동작 제작·보정
+상태: in-progress
+- 현재 실행: [크리처 도약·착지](../total-motion/tasks/T13.md). MoCapAnything V2는 [인간형](../total-motion/tasks/T11.md)과 [사족보행](../total-motion/tasks/T12.md) 실증 실패로 제외한다.
+- 목표: AC-07 (모션 제작)
+- 범위: 특수·과격 동작과 크리처는 VLM 키잉·Control Rig·시뮬레이션을 조합한다. 재사용·직접 키잉·기계 구속·Kimodo·실사 RGBMoCap은 구간별로 선택한다. VideoGen은 목표·참고 영상 제작에 독립적으로 쓴다.
+- 수락: 영상 기반 직접 키잉을 추출기 없이 검증한다. 특수·과격 동작과 크리처는 키잉만 한 결과, 절차 제어를 더한 결과, 시뮬레이션까지 적용한 결과를 비교한다. 별도로 실사 추출, VLM 스트립 비평과 보정, 전 프레임 충돌 0건, 접지·루프·이벤트 보존을 대조한다.
+- 선행: T12 모션 기반. 사람 확인 필요: OQ-02 실사 상용 백엔드와 경로별 사용권.
+- plan: [TotalMotion 구현 계획](../total-motion/implementation-spec.md)
 <!-- task:T8:end -->
+
+<!-- task:T15:start -->
+### T15: TotalMotion 3단계 — 게임 애니메이션 통합
+상태: pending
+- 목표: AC-14 (게임 조합)
+- 범위: Unreal UAF·Chooser·Pose Search, 레이어 마스크·가산·덮어쓰기, Mover와 루트 이동·워핑, Control Rig·물리를 연결한다.
+- 수락: UE 실플레이에서 단독·혼합·보정 해제 결과, 전환·이벤트·접지·관통, 이중 이동 방지, 애니메이션 시간과 메모리 예산을 확인한다.
+- 선행: T12 모션 기반과 T8 제작 결과. 사람 확인 필요: 대상 기기·부하·성능 예산 확정.
+- plan: [TotalMotion 구현 계획](../total-motion/implementation-spec.md)
+<!-- task:T15:end -->
+
+<!-- task:T16:start -->
+### T16: TotalCore 렌더링 비용 분석
+상태: pending
+- 목표: 삼각형 수만으로 최적화를 판정하지 않는다. 편집 정점, 파일 정점, 렌더링 속성 조합 수와 UE 빌드 후 정점을 구분한다.
+- 범위: 정적·스켈레탈 메시의 LOD별 삼각형 수, UV·노멀·접선·색상·스킨 가중치에 따른 정점 분리, 본 영향 수, 재질·섹션 수와 예상 드로 콜, 정점·인덱스 버퍼 예상 메모리. 원위상 정보가 없으면 원본 정점 수를 추정하지 않는다.
+- 수락: 같은 적격 실물·LOD·셰이딩·빌드 설정에서 GLB와 FBX를 비교한다. 속성 추가 순서와 허용 오차를 명시하고 추정치와 UE 실측치(정점 수·버퍼 크기·드로 콜)의 차이를 설명한다. 최적화 전후 외형과 변형 품질을 함께 검수한다.
+- 기준 사례: Moss Crown은 편집 정점 9,900개, 위치+UV 12,138개, 노멀 포함 52,276개(GLB)·52,110개(FBX)였다. Blender의 속성별 고유 조합 수이지 UE 실측치가 아니다.
+- 선행: 공용 기하 입력과 적격 실물. T12 모션 기반의 선행 조건이 아니다. GLB·FBX 변환은 Blender를 사용하며 별도 네이티브 FBX 파서는 실측 필요성이 있을 때만 재검토한다.
+- 계획: 착수 시 구현 범위와 검증용 UE 프로젝트를 확정한다.
+<!-- task:T16:end -->
+
+<!-- task:T17:start -->
+### T17: TotalRig 리깅과 변형 품질
+상태: pending
+- 목표: [검수 4](3d-pipeline-flow.md)에서 골격·웨이트·변형 품질을 판정한다. TotalMotion의 클립과 FK·IK 검증으로 스키닝 품질을 대신하지 않는다.
+- 범위: 독립 `packages/total-rig` 후보. 기존 적격 리그를 우선 재사용한다. 골격 피팅과 스키닝을 구분하고 SkinTokens 초벌, 직접 제작, 문제 영역 부분 교정을 비교한다. 도구·가중치별 사용권과 실제 지원 조합을 먼저 확인한다.
+- 수락: 같은 실물과 ROM으로 가슴·광배의 팔 가중치 누출, 관절 중심, 부피·표면 늘어남, 관통과 파츠 심을 교정 전후 비교한다. 정상 근육 변화까지 억제하지 않는다. 웨이트로 부족한 경우만 보정 셰이프를 평가한다.
+- 첫 사례: [TotalMotion 체형 전환](../total-motion/tasks/T5.md)에서 두 원본 리그 모두 팔을 들면 몸통이 부푼다. 동일 체형의 원본과 전환 결과를 대조한다. 몸통 형상은 사람이 판정한다. B 리그의 골반·허벅지는 [69개 렌더 정점의 교정 실험](../total-motion/tasks/T6.md)에서 교차가 없어졌지만 기존 ROM의 표면 변위가 최대 24.24 mm여서 변형 품질을 별도로 평가한다.
+- 계획: 착수 시 기능 명세와 실행 작업을 구체화한다. T12를 중단하거나 기존 리그를 덮어쓰지 않는다.
+<!-- task:T17:end -->
 
 <!-- task:T6:start -->
 ### T6: `Total` 시리즈 3D 구조선·패치·소켓 예측 신경망 학습 (원격 GPU)
@@ -192,7 +226,7 @@
 <!-- task:T6:end -->
 
 ### 후속 후보 마일스톤 (`T7`, `T9`, `T13`, 착수 시 상세 task 구체화)
-Wave 3 통합 후보 경로는 `models/total-env/`와 `showcase/`다. 재질·전사(T11·T14)와 의상·모션(T4·T8) 검증을 선행한다.
+Wave 3은 스테이지 패키지에 환경 프로파일을 적용한다. 재질·전사(T11·T14)와 의상·모션(T4·T8) 검증을 선행한다.
 - **T7 (`TotalEnv` · 비인간형/특수 헤어 · `VecShape` 정준 각도 정합)**: 건축 모듈러·Trim/Tileable·식생·Blender GN/Unreal PCG·다중 LOD 환경 파이프라인(`TotalEnv`), 동물/털/이형 헤어 확장, `VecShape`(`MIT`) 단안 정준 각도(yaw/pitch/roll) 정합 해결 후 Stage 1 옵션 편입.
 - **T9 (`total-pixel` & `See-Through` 통합)**: `MOSS`/`Krea2` 초안, `See-Through` 23+ 레이어 분해(OQ-03 라이선스 실사), `Aseprite` × `Pixel Composer` `FrameSet` 교환 + `Node_3D_Camera` C3(`total-3d` 소품 픽셀화 브리지) + `bake_hd2d_bundle`.
 - **T13 (`Total` 시리즈 전 모듈 × Unreal Canvas E2E 마스터 쇼케이스)**: `TotalHead + TotalBody + TotalCloth + TotalProp + TotalMaterial + TotalMotion` 전신 결합 Unreal Canvas 감독 워크플로 → Unreal 5.9/UE6 최종 쇼케이스.
@@ -203,13 +237,13 @@ Wave 3 통합 후보 경로는 `models/total-env/`와 `showcase/`다. 재질·�
 - **Status**: accepted · 목표 구조. 최종 문서 인계는 아래 As-built 참조.
 - **Context**: [Body](../../../research/legacy-models/total-body/total_body/pipeline.py)와 [Prop](../../../research/legacy-models/total-prop/total_prop/pipeline.py)은 여러 공정을 한 번에 실행한다. 프리뷰나 모션을 단일 생성기 안에 두면 이미 만든 입력에도 앞 공정을 강제한다.
 - **Decision**: 라우터가 경로를 고르고 각 모듈은 분야별 기능을 독립적으로 제공한다. 기본 프리셋도 공정별 입력과 산출물을 사용한다. 전문 모듈마다 GUI나 모든 외부 도구의 래퍼를 만들지 않는다.
-- **Consequences**: 기존 번들의 Stage 4 단독 실행과 생성기 없는 영상 리타겟이 목표다. 대신 파일 버전·좌표·실척·입력 해시를 대조해야 한다. 기존 일괄 CLI 분리는 후속 검토한다.
+- **Consequences**: 외부 GLB의 Stage 4 단독 실행과 생성기 없는 영상 리타겟이 목표다. 대신 파일 버전·좌표·실척·입력 해시를 대조해야 한다. 기존 일괄 CLI 분리는 후속 검토한다.
 
 ### Wave 1 파일 계약과 검증 경계
 - **Status**: proposed · [성능 측정·가중치 예외·왕복 보존](functional-spec.md)은 확정, 기술 설계는 실행 검증 전
 - **Context**: 두 독립 설계는 별도 CLI·슬롯별 바인딩·선언형 리타겟 프로파일에 수렴했다. 렌더 폴백과 모션 실행 환경은 달랐다. 기존 Head·Prop·Body는 UV와 맵 구성이 다르고, MotionBricks의 30관절은 54본 전체를 표현하지 못한다.
 - **Decision**: ModernGL 단일 측정 경로, 가이드와 베이크를 분리한 Stage 3, FP32 ONNX Runtime 어댑터와 UE 프로파일 빌더를 제안한다. 같은 렌더 기준을 유지하려고 EEVEE 자동 대체를 제외하고, 외부 데모 환경 대신 [공식 ONNX 경계](https://github.com/NVlabs/motionbricks/blob/main/docs/onnx_inference.md)를 사용한다. 입력 계보와 해시를 확인하며 파일명 차단만으로 출처를 판정하지 않는다. 세 모듈은 서로 import하지 않고 디스크로 연결한다.
-- **Consequences**: 기존 번들로 프리뷰부터 독립 검증할 수 있다. 대신 OpenGL 지원, Stage 3→4 계약 회귀, 모델의 경계 프레임·끝점 보정 재현, 실제 UE 리타겟 재생 검증이 필요하다. 공용 코어·타 모듈 수정은 별도 검토한다.
+- **Consequences**: 외부 GLB로 프리뷰부터 독립 검증할 수 있다. 대신 OpenGL 지원, Stage 3→4 계약 회귀, 모델의 경계 프레임·끝점 보정 재현, 실제 UE 리타겟 재생 검증이 필요하다. 공용 코어는 두 단계가 공유하고 상호 의존하지 않는다.
 
 ### 3ho-total-series E2E 프로덕션 허브 통합 및 Unreal Canvas 무상태 감독 UX (`2026-12-16`)
 - **Status**: accepted *(전역 ADR 배출: [20261216-e2e-pipeline-hub-and-unreal-canvas-ux.md](../../decisions/20261216-e2e-pipeline-hub-and-unreal-canvas-ux.md))*
@@ -230,7 +264,11 @@ Wave 3 통합 후보 경로는 `models/total-env/`와 `showcase/`다. 재질·�
 - **Consequences**: 해상도가 다른 헤드·바디·의상이 단일 소켓 규약으로 강체 결합된다.
 
 ## As-built
-- **Wave 1**: T11의 [재질](../total-material/tasks/T1.md)·[장면](../total-material/tasks/T2.md)·[시트 발행](../total-material/tasks/T3.md)은 로컬 검증과 독립 리뷰를 통과했다. [T4 파츠 정의·배치 보정](../total-material/tasks/T4.md)의 Canvas 직접 실행·10뷰 대조와 [T5 실앱 실패 전파](../total-material/tasks/T5.md)를 통과해 AC-10을 충족했다. 실제 게임 임포트는 미검증이다. T14는 [카메라](../total-texture/tasks/T1.md)·[가이드](../total-texture/tasks/T2.md)·[역투영](../total-texture/tasks/T3.md)을 검증하고 [심 복원](../total-texture/tasks/T4.md)·[BaseColor 인계](../total-texture/tasks/T5.md)를 실물로 대조했다. [기하 그래디언트](../total-texture/tasks/T6.md)와 [색상 데칼](../total-texture/tasks/T7.md)은 실물 3종에서 검증했다. [데칼 노멀](../total-texture/tasks/T8.md)과 [심·가림·얼굴 맵](../total-texture/tasks/T9.md)까지 검증해 AC-04·12를 충족했다. T12는 대기 중이다.
+- **Wave 1 범용 경로**: [TotalTexture T10 공용 GLB 로더](../total-texture/tasks/T10.md)는 실물과 코어 회귀 검증을 통과했다. [T8 범용 통합 검수](../total-material/tasks/T8.md)에서 AC-13 (범용 GLB 인계)을 충족했다. Stage 4 시간 기준은 Python 모듈 CLI에서 검증했다. Windows 임시 실행 파일은 첫 기동이 느릴 수 있다. [아키텍처 결정](../../decisions/20261217-stage-centric-packages-and-legacy-model-archive.md)에 따라 아카이브에서 적격 원본 기하만 복사하고 비교한다. [범용 인계 검수](../total-material/tasks/T8.md)와 새 컨셉 제작 실증은 구별한다.
+- **Moss Crown 실증**: Unreal Canvas의 `Moss Crown | Sky-facing moss · cliff study`에서 절차적 하이폴리 → Blender 감면(477,540 → 19,800삼각형) → UV → 이끼·맨바위 각 10뷰 전사 → 하늘 노출로 합성 → 2K PBR → 검수 1까지 확인했다. 절차적 조형은 허용 경로다. 유효 텍셀 2,351,167개 중 2,328,942개 직접 관측, 22,225개 복원, 미복원 0개. 최종 GLB(`ac25cd47d19d` 접두사)의 이끼 마스크 494,283개 지점에서 위쪽 차폐 0건. 이미지 생성·TRELLIS, 게임 임포트와 충돌 정밀도는 이 실증에 포함하지 않는다.
+- **Wave 1 재질 실증**: T11의 [재질](../total-material/tasks/T1.md)·[장면](../total-material/tasks/T2.md)·[시트 발행](../total-material/tasks/T3.md)은 로컬 검증과 독립 리뷰를 통과했다. [T4 파츠 정의·배치 보정](../total-material/tasks/T4.md)의 Canvas 직접 실행·10뷰 대조와 [T5 실앱 실패 전파](../total-material/tasks/T5.md)를 통과해 AC-10을 충족했다. 실제 게임 임포트는 미검증이다.
+- **Wave 1 텍스처 실증**: T14는 [카메라](../total-texture/tasks/T1.md)·[가이드](../total-texture/tasks/T2.md)·[역투영](../total-texture/tasks/T3.md)을 검증하고 [심 복원](../total-texture/tasks/T4.md)·[BaseColor 인계](../total-texture/tasks/T5.md)를 실물로 대조했다. [기하 그래디언트](../total-texture/tasks/T6.md)와 [색상 데칼](../total-texture/tasks/T7.md)은 실물 3종에서 검증했다. [데칼 노멀](../total-texture/tasks/T8.md)과 [심·가림·얼굴 맵](../total-texture/tasks/T9.md)까지 검증해 AC-04·12를 충족했다.
+- **Wave 1 모션**: [T12 모션 1단계](../total-motion/handoff.md)는 [기존 클립과 출처 검사](../total-motion/tasks/T1.md), [게임 설정 파일 인계](../total-motion/tasks/T2.md), [GLB 모션 입력](../total-motion/tasks/T3.md), [FK·사지 IK와 본 대응](../total-motion/tasks/T4.md), [체형 간 리타겟](../total-motion/tasks/T5.md), [SOMA 전신 포즈 연결](../total-motion/tasks/T6.md), [77본 교환과 미편집 복원](../total-motion/tasks/T7.md)을 다룬다. 걷기는 검수 통과, 해머는 기능만 수락했다. [전신 검사](../total-motion/tasks/T8.md)와 UE 걷기 재생·곡선·이벤트 저장을 확인했다. [실제 이벤트 호출과 워핑](../total-motion/tasks/T9.md), [54본·77본 UE 왕복](../total-motion/tasks/T10.md)을 보행에서 실측했다. B 원본 스킨의 골반 교차는 T17에서 다룬다. 독립 GEM-X 예측 입력은 미확보다.
 - **`T1` (`packages/total-core`) & `T2` (`models/total-prop`) 완료 (커밋 `d2229fd`)**: 공용 코어 및 `TotalProp` CC0 3종 검증 완료.
 - **`T5` (`TotalHead` 졸업 마감) 완료 (커밋 `2c4ad46`)**: 18채널 표정 + 3모드 분리 `Hair` + 단일 CLI + UE 5.9 D3D12+MCP 4종 케이스 `13/13` 게이트 `verified`.
 - **`T3` (`models/total-body` & 가변 짝수 소켓) 완료 (커밋 `652aca0`)**: 5종 쇼케이스 전원 PASS, UE 5.9 D3D12+MCP 3종 `verified`, `cargo test` `426/426`, 통합 4패키지 `pytest` `284/284`, 14차 `interrogate` PASS.
@@ -238,5 +276,5 @@ Wave 3 통합 후보 경로는 `models/total-env/`와 `showcase/`다. 재질·�
 
 ### 최종 문서 인계
 - Wave 1 기준점 `7178f48`부터 각 기능의 실행 태스크·As-built·실제 커밋·미커밋 범위·수용 기준별 증거와 제한을 모은다. 마지막 커밋만으로 전체 작업을 판단하지 않는다.
-- README와 제작 스킬에는 검증한 프리셋과 단독 호출법만 반영한다. 학습 자료에는 세 계층, 파츠별 공정 교체, Stage 3→4 파일 교환, 카드 7의 모션 분기와 공통 검수를 그린다. 목표와 현재 실행 가능한 경로를 구분한다.
+- README와 제작 스킬에는 검증한 프리셋과 단독 호출법만 반영한다. 학습 자료에는 세 계층, 파츠별 공정 교체, Stage 3→4 파일 교환, 카드 7의 구간별 제작·영상 활용·게임 조합과 각 검수를 그린다. 목표와 현재 실행 가능한 경로를 구분한다.
 - 전역 ADR에는 리포 전체에 적용되는 모듈 경계와 대안·비용을 남긴다. 링크·인덱스와 실제 학습 화면·다이어그램을 검수한다.

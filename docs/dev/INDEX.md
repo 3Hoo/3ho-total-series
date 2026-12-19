@@ -1,4 +1,4 @@
-- [total-series-roadmap](total-series-roadmap/handoff.md) Total 시리즈 전체 마일스톤·제작 흐름·통합 수용 기준 — status: in-progress
-- [total-material](total-material/handoff.md) TotalMaterial: Stage 4 범용 재질·조립 룩 보정·UE 인계 — status: in-progress
-- [total-texture](total-texture/handoff.md) TotalTexture: Stage 3 범용 멀티뷰 전사·그래디언트·데칼 — status: in-progress
-- [total-motion](total-motion/handoff.md) TotalMotion: 모션 생성·추출과 양방향 리타겟 — status: planned
+- [total-series-roadmap](total-series-roadmap/handoff.md) — 전체 마일스톤·제작 흐름·통합 수용 기준 — status: in-progress
+- [total-texture](total-texture/handoff.md) — 공용 GLB 로더·Stage 3 멀티뷰 전사·그래디언트·데칼 — status: done
+- [total-material](total-material/handoff.md) — Stage 4 슬롯별 재질·조립 룩·Stage 3 연동 검수 — status: done
+- [total-motion](total-motion/handoff.md) — 동작 제작·양방향 리타겟과 게임 내 조합 — status: in-progress

@@ -10,7 +10,7 @@ Read the linked contract before running a workflow. The file name describes the 
 | Mesh → quad layout | [SQuadGen](workflows/3d-retopo-squadgen.md), for clean single-part meshes; no UVs |
 | UV'd mesh + reference → PBR textures | [UltraTex](workflows/3d-texture-ultratex.md), ten-view bake; `auto` / `sheet` / `premade` |
 | Mesh → skeleton and skinning | [SkinTokens](workflows/3d-rig-skintokens.md) |
-| Video + rigged mesh → motion | [MoCapAnything V2](workflows/3d-animate-mocapanything.md) |
+| Research only, not for production: video + rigged mesh → motion | [MoCapAnything V2](workflows/3d-animate-mocapanything.md) |
 | Text → image | [MOSS](workflows/text-to-image-moss.md) · [Krea2](workflows/text-to-image-krea2.md) |
 | Character references → new image | [MOSS SnapRef](workflows/ref-to-image-moss-snapref.md) |
 | Image → edited image | [Qwen](workflows/image-edit-qwen.md) · [P-H3](workflows/image-edit-ph3.md) |

@@ -1,21 +1,27 @@
-# TotalMaterial — 파츠 재질과 조립 룩
+# TotalMaterial — Stage 4 재질과 조립 룩
 
-> 상태: done | 최종 갱신: 2026-12-17
-> [기획](functional-spec.md) · [구현](implementation-spec.md) · [로드맵 T11](../total-series-roadmap/handoff.md)
+> 상태: done | 최종 갱신: 2026-12-18
+> [기획](functional-spec.md) · [구현](implementation-spec.md) · [로드맵 T11 TotalMaterial](../total-series-roadmap/handoff.md)
 
 ## 목표
-파츠의 재질은 Stage 4에서 확정하고, 조립·PCG의 배치별 보정은 원본과 분리한다. Canvas에서 검수하고 게임용 승인은 UEImport 이후에 한다.
+외부 GLB만으로도 재질을 정의하고, 전사한 맵이나 외부 맵을 원하는 슬롯에 적용한다. 조립본 보정은 재사용하는 원본에 영향을 주지 않는다.
 
 ## 진행 지도
-[로드맵 T11](../total-series-roadmap/handoff.md) · AC-10 통과.
+T1~T5는 초기 기술 검증이다. T6~T8은 범용 GLB와 검수 도구를 연결한 결과다.
 
-- ✅ [T1 재질 입력·레시피](tasks/T1.md) → [T2 GLB·장면](tasks/T2.md)
-- ✅ [T3 자동 검수 시트](tasks/T3.md) → [T4 파츠 재사용·조립 룩](tasks/T4.md)
-- ✅ [T5 Canvas 실패 전파](tasks/T5.md) — 요청 오류·주 산출물 누락 모두 성공 버전 미발행.
-- ⏳ 별도 UEImport: 게임용 재질 생성·라이팅 검수. T11의 완료 조건과 구분한다.
+- ✅ [T1 재질 입력·레시피](tasks/T1.md)
+- ✅ [T2 기본 장면](tasks/T2.md)
+- ✅ [T3 멀티라이트 시트](tasks/T3.md)
+- ✅ [T4 파츠 재사용·배치 보정](tasks/T4.md)
+- ✅ [T5 Canvas 실패 전파](tasks/T5.md)
+- ✅ 공통 선행: [TotalTexture T10 공용 GLB 로더](../total-texture/tasks/T10.md)
+- ✅ [T6 선언형 슬롯 재질·외부 맵](tasks/T6.md)
+- ✅ [T7 프리뷰·조립 보정·레시피](tasks/T7.md)
+- ✅ [T8 범용 통합 검수·정적 가드](tasks/T8.md) — 모듈 CLI 30회·Canvas 정상 및 실패 검증
+- ⏳ 별도 UEImport — 실제 게임 재질 생성·조명 검수
 
 ## 다음 행동
-조립본의 인계 파일과 검수 시트를 UEImport에 전달한다. 엔진 승인은 실제 게임 조명에서 별도로 판정한다.
+검수한 조립본과 재질 레시피를 UEImport에서 실제 게임 조명으로 확인한다. Windows 임시 실행 파일의 첫 기동 지연을 피하려면 모듈 CLI를 사용한다.
 
 ## 사용자 결정 대기
 없음.

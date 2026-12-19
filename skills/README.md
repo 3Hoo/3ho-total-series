@@ -9,7 +9,7 @@
 | 경로 | 스킬명 / 역할 | 핵심 범위 |
 | :--- | :--- | :--- |
 | [total-board/SKILL.md](total-board/SKILL.md) | `total-board` | 매체 공통 Unreal Canvas(단독 `.exe` + MCP) 제작 관리: 자료 출처 → 제작 계보 → 버전별 검수 → 게임 적용·인계, 공용 내장 Script 템플릿(`total-board/canvas/`) |
-| [total-3d/SKILL.md](total-3d/SKILL.md) | `total-3d` | 컨셉 → 파츠 분할/조립·PCG 계획 → Stage 1~4(하이폴리·리토포·`BakeForge`·경량 프리뷰) → `UEImport` → 리깅·모션(`MotionBricks`·`Kimodo`·`MoCapAnything V2`·`RGBMoCap`) → 검수1~5 |
+| [total-3d/SKILL.md](total-3d/SKILL.md) | `total-3d` | 컨셉 → 파츠 분할/조립·PCG 계획 → Stage 1~4(하이폴리·리토포·`BakeForge`·경량 프리뷰) → `UEImport` → 리깅·모션(`MotionBricks`·`Kimodo`·VLM 키잉·`Control Rig`·시뮬레이션·`RGBMoCap`) → 검수1~5 |
 | [total-pixel/SKILL.md](total-pixel/SKILL.md) | `total-pixel` | ComfyUI(`pixel-art-moss`) × Aseprite × Pixel Composer(내장 `pixel-composer/` 가이드·레퍼런스 포함) 3도구 `FrameSet` 기반 HD-2D·클래식 픽셀아트 |
 | [total-vfx/SKILL.md](total-vfx/SKILL.md) | `total-vfx` | Unreal Engine Niagara / Substrate / Sequencer 게임 VFX 파이프라인 |
 | [total-comfy/SKILL.md](total-comfy/SKILL.md) | `total-comfy` | 로컬 ComfyUI 번들 워크플로 카탈로그(`samples.md`), `run_workflow.py`, 위성 커스텀 노드 자동 설치(`nodes.txt`) |

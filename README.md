@@ -12,9 +12,9 @@
 | 경로 | 구분 | 역할 및 현재 상태 |
 |---|---|---|
 | [skills/](skills/README.md) | 프로덕션 스킬 | [total-board](skills/total-board/SKILL.md)(매체 공통 제작·검수·게임 적용 관리 및 Unreal Canvas 내장 Script 템플릿 `total-board/canvas/`), `total-3d`, `total-pixel`(내장 `pixel-composer/`), `total-vfx`, `total-comfy`, 공용 검수(`shared/`) |
-| [packages/total-core](packages/total-core/README.md) | 공용 코어 (Tier 1) | 정준 좌표·가역 `[-1, 1]³` 정규화, 가변 짝수 소켓(`N >= 8`), `total_core.paths`, Safe Rust `port-quadloom`, `blender_voxel`, `K ∈ {3, 4}` LSCM UV |
-| `packages/total-texture` | Stage 3 텍스처 (Tier 1) | 가이드 렌더·멀티뷰 역투영·기하 그래디언트·심 횡단 데칼 *(범용 GLB 계약 전환 중)* |
-| `packages/total-material` | Stage 4 재질·프리뷰 (Tier 1) | 경량 UE 동등 프리뷰(`total_preview`)·파츠 재질·조립 룩 보정·`M_`/`MI_` 레시피 *(범용 GLB 계약 전환 중)* |
+| [packages/total-core](packages/total-core/README.md) | 공용 코어 (Tier 1) | Rust GLB 로더·정준 좌표·가역 `[-1, 1]³` 정규화, 가변 짝수 소켓(`N >= 8`), `total_core.paths`, Safe Rust `port-quadloom`, `blender_voxel`, `K ∈ {3, 4}` LSCM UV |
+| `packages/total-texture` | Stage 3 텍스처 (Tier 1) | GLB 가이드·표면별 역투영과 복원·기하 그래디언트·색상 및 노멀 데칼 |
+| `packages/total-material` | Stage 4 재질·프리뷰 (Tier 1) | 슬롯·표면별 재질, 경량 프리뷰, 배치별 룩 보정, `M_`/`MI_` 레시피 |
 | [research/legacy-models](research/legacy-models/README.md) | 레거시 아카이브 (Tier 3) | 초기 부위별 UE 5.9 검증 아카이브(`total-head`, `total-prop`, `total-body`) — 읽기 전용 |
 | `research/` | 선행 탐색 (Tier 3) | 선행 탐색 기록 (`character-topo`, `face-head`, `rig-graph-head`) |
 
@@ -34,16 +34,14 @@
 
 1. **공용 패키지 설치, Safe Rust `port-quadloom` 빌드, 에이전트 스킬 링크(선택):**
    ```powershell
-   python -m pip install -e packages/total-core --no-deps
-   python -m pip install -e packages/total-texture --no-deps
-   python -m pip install -e packages/total-material --no-deps
+   python -m pip install -e packages/total-core -e packages/total-texture -e packages/total-material
+   python -m pip install pytest trimesh open3d
    cargo build --release --manifest-path packages/total-core/vendor/port_quadloom/Cargo.toml -p quadloom-cli
    pwsh scripts/link_skills.ps1 -TargetSkillsDir "<YOUR_AGENT_SKILLS_DIR>"
    ```
 
 2. **전 모듈·스킬 통합 테스트 실행:**
    ```powershell
-   cargo test --manifest-path packages/total-core/vendor/port_quadloom/Cargo.toml
    python -m pytest -q packages/total-core/tests packages/total-texture/tests packages/total-material/tests
    python -m pytest -q skills/shared/test_probe_env.py skills/shared/test_review_sheet.py skills/total-3d/scripts/test_scripts.py skills/total-comfy/test_run_workflow.py skills/total-comfy/test_describe_workflow.py skills/total-comfy/test_install_nodes.py skills/total-comfy/test_install_models.py
    ```
@@ -51,6 +49,22 @@
 3. **위성 런타임 플러그인 설치:**
    - ComfyUI 커스텀 노드(`3Hoo/3HoComfyCustomNodes`, `nodes.txt` 자동 설치): `pwsh skills/total-comfy/install_nodes.ps1 -ComfyUI "<COMFYUI_DIR>"`
    - Blender 대화형 뷰포트 리토포(선택): `3Hoo/3ho-blender-extensions`
+
+## GLB에서 검수 시트까지
+
+권리가 확인된 단독 GLB를 사용합니다. 예시는 CC0 에셋 전용이며, 실제 출처에 맞는 사용권을 선언합니다. 무텍스처 메시도 재질 단계부터 바로 열 수 있습니다.
+
+```powershell
+total-preview render --mesh part.glb --source-license CC0-1.0 --out bare
+total-texture guides --mesh part.glb --source-license CC0-1.0 --out guides
+total-texture bake --mesh part.glb --guides guides --images observations --image-license CC0-1.0 --out painted
+total-material define --mesh part.glb --textures painted --out material
+total-preview render --material material --out check
+```
+
+- 전사에는 비반복 UV와 가이드에 정렬된 관측 PNG 10장(`<view_id>.png`)이 필요합니다. `--slot`·`--surface`·`--uv-set`으로 대상을 좁힙니다. 복원 근거가 없어 `textures.json`이 발행되지 않으면 진단 마스크를 확인합니다.
+- 외부 맵과 셰이더 설정은 `--spec`으로 지정합니다. [조립·인계](docs/dev/total-material/implementation-spec.md)는 검수한 정의와 원본 GLB가 필요합니다. 프리뷰가 실제 엔진 승인을 대신하지 않습니다.
+- [공용 코어](packages/total-core/README.md)는 설치 때 Rust 확장을 빌드합니다. Windows에서는 MSVC 도구가 필요합니다. Windows 일회용 콘솔의 첫 기동이 지연되거나 Canvas의 내장 Python과 충돌하면 설치한 환경에서 `python -I -m total_material.cli`로 실행합니다.
 
 ## 운영 불변식
 

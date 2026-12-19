@@ -15,7 +15,7 @@ config:
   layout: elk
 ---
 flowchart TB
-  시작(((시작))) --> 컨셉유무{컨셉이 있는가}
+  시작((시작)) --> 컨셉유무{컨셉이 있는가}
   컨셉유무 -->|YES| 파츠분할["Step 0: Look-Ahead 파츠·부품 분할<br>Stage 1~4 + Rig 역산 결정 + 조립/GN·PCG 계획<br>(LP_export / HP_bake_only / GN_PCG_instance)"]
   컨셉유무 -->|NO| NoConceptGroup
   subgraph NoConceptGroup["컨셉 확정 (로컬 ComfyUI vs API 선택)"]
@@ -99,28 +99,30 @@ flowchart TB
   리깅 --> 검수4{"검수4 (Auto + Human 토글)<br>Auto: 인씬 ROM·clash_check·리타겟 오차 · Human: 포즈/표정 미감"}
   피드백반영4["피드백 반영"] --> 검수4
   검수4 -->|NO| 피드백반영4
-  검수4 -->|YES| ProcAnim{절차적 애니메이션?}
-
-  ProcAnim -->|YES| procanim["ControlRig (RigVM) / MotionMatching (Pose Search)"]
-  ProcAnim -->|NO| 크리쳐{크리쳐·비인간형 또는<br>과격/판타지 동작인가?}
-  크리쳐 -->|YES| video
-  subgraph video["AI 액션 영상 기반 모션 추출"]
-    direction LR
-    method["Unlit/3-4 Rest 렌더 -> 액션 영상 생성<br>(MinimaxH3 로컬 / Higgsfield API · F2F · R2V)"] --> biref["BiRefNet 배경 제거"] --> mocapany["MoCapAnything V2"]
-  end
-  크리쳐 -->|NO| 모션캡쳐{모캡용 실사 영상 보유?}
-  모션캡쳐 -->|YES| rgbmocap["RGBMoCap (상용 GEM-X/SOMA-X 게이트)"]
-  모션캡쳐 -->|NO| loco{직접 촬영 필요한가?}
-  loco -->|YES| film["비디오 촬영"] --> rgbmocap
-  loco -->|NO| nvidia["NVIDIA MotionBricks (키프레임/인비트위닝 최우선) / NVIDIA Kimodo"]
-
-  procanim --> 모션보정
-  video --> 모션보정
-  rgbmocap --> 모션보정
-  nvidia --> 모션보정
-  모션보정["공통 모션 보정 (VLM 스트립 · animation-12-law · Foot-lock · 루프 Slerp)"] --> 검수5{"검수5 (Auto + Human 토글)<br>Auto: 관통 0 · UE 이동/회전량 검증 · Human: 무게감/리듬 미감"}
-  피드백반영5["피드백 반영"] --> 검수5
-  검수5 -->|NO| 피드백반영5
+  검수4 -->|YES| motionPlan["구간·레이어별 계획: 사용권·리그·타이밍 확인, 복수 선택"]
+  motionPlan --> reuseMotion["기존 클립 재사용·리타겟"]
+  motionPlan --> keyMotion["사람·에이전트 직접 키잉"]
+  motionPlan --> genMotion["키포즈 연결: MotionBricks / 텍스트·경로: Kimodo"]
+  motionPlan --> footage["보유·촬영 영상"]
+  motionPlan --> vidGen["VideoGen: 목표 동작·연출 영상 제작"]
+  vidGen -->|목표 또는 참고| refMotion["포즈·타이밍·궤적 분석, 추출 불필요"]
+  footage -->|목표 또는 참고| refMotion
+  refMotion --> keyMotion
+  footage -->|실사 연기 추출| rgbmocap["RGBMoCap: 상용 경로 승인 필요"]
+  motionPlan -->|특수·과격 동작 또는 크리처| creatureKeys["VLM 키잉: 실루엣·타이밍·궤적"]
+  refMotion --> creatureKeys
+  creatureKeys --> rigControl["Control Rig: 접지·관절 제약"]
+  rigControl --> secondary["시뮬레이션: 지연·반동"]
+  reuseMotion --> clipReview
+  keyMotion --> clipReview
+  genMotion --> clipReview
+  rgbmocap --> clipReview
+  secondary --> clipReview
+  clipReview["클립 보정·검수: 접지·루프·이벤트·연출"] --> runtimeMix
+  motionPlan --> procMotion["실시간 규칙: 기계 구속·지형·시선·반응"]
+  procMotion --> runtimeMix
+  runtimeMix["UE 조합: 클립 선택·레이어·루트 이동·워핑·Control Rig·물리"] --> 검수5{"검수5 (Auto + Human 토글)<br>Auto: 게임 전환·접지·관통·성능 / Human: 무게감·리듬"}
+  검수5 -->|NO| 피드백반영5["실패 구간·레이어만 수정"] --> motionPlan
   검수5 -->|YES| 마무리["마무리 Finalize (UAF · M_/MI_ · DA_/Prefab · total-board 납품 연결)"]
 ```
 
@@ -191,20 +193,31 @@ flowchart TB
 - **`검수 2`**: `Auto`(전체·접합부 확대·회전/스윕 검증) → `Human`(조립 전체 조화·밀도 미감).
 
 ### [카드 5] 단일 `UEImport` → `검수 3`
-- 검수 2에서 채택한 `handoff.json`과 `bindings.json`의 `M_`·`MI_` 레시피로 UE 5.9+/UE6 1회 일괄 임포트. BaseColor는 sRGB, 마스크는 `sRGB=False`·`TC_Masks`·DirectX `-Y`·`UBX_`/`UCX_`/`PHYS_`·소켓 확정.
+- 검수 2에서 채택한 `handoff.json`과 `recipe.json`의 `M_`·`MI_` 레시피로 UE 5.9+/UE6 1회 일괄 임포트. BaseColor와 발광은 sRGB, 마스크는 `sRGB=False`·`TC_Masks`, 노멀은 DirectX `-Y`로 설정한다. 충돌체(`UBX_`/`UCX_`/`PHYS_`)와 소켓은 별도로 확인한다.
 - **`검수 3`**: `Auto`(UE 실렌더 vs 검수 2 승인본 및 Stage 4 기준 대조, cm BBox, 텍스처 설정, 충돌체) → `Human`(실제 UE 라이팅 룩뎁 미감).
 
 ### [카드 6] 리깅 (`Rigging`) → `검수 4`
-- **Pre-ready Bone (인간형 1순위)**: **UE5 표준 54본 유지 + `SOMA-X`/`GEM-X` 양방향 `IKRig`/`IKRetargeter` 기본 내장**.
+- **인간형 인계 목표**: UE5 표준 54본 유지 + `SOMA-X`/`GEM-X` 양방향 `IKRig`/`IKRetargeter` 프로파일. 다른 리그의 입력 조건은 아니다.
 - **`SkinTokens`**: 일반 캐릭터·크리처 초벌(`ue5` / `articulated`).
 - **직접 리깅**: 메카 실린더/힌지(단일 `root` 본), 얼굴 18ch 표정, 특수 기믹(원본 `.blend` 인씬 ROM 검증).
 - **`검수 4`**: `Auto`(극단 포즈·표정·실린더 확대 스트립, `clash_check.py` `0`, 리타겟 왕복 오차) → `Human`(관절/표정 미감).
 
-### [카드 7] 모션 생성 · 보정 → `검수 5` → `마무리`
-1. **모션 라우팅 (첫 `YES` 선택)**:
-   - 절차적 충분 → **`ControlRig (RigVM)` / `MotionMatching`**
-   - 크리처·동물 또는 과격·판타지 동작 → Unlit/3-4 Rest 렌더 → **`MinimaxH3` 로컬 / `Higgsfield` API (`F2F`/`R2V`)** → `BiRefNet` → **`MoCapAnything V2`**
-   - 실사 모캡 영상 보유(또는 촬영) → **`RGBMoCap`** (`GEM-X`/`SOMA-X` 상용 게이트)
-   - 일반 Locomotion / 키프레임·인비트위닝 → **`NVIDIA MotionBricks` (최우선 도입)** / **`NVIDIA Kimodo`**
-2. **공통 보정 & `검수 5`**: `review_sheet.py --strip` + `animation-12-law` VLM 보정 루프 → `Foot-lock`·스무딩·루프 Slerp → `Auto`(관통 `0`, UE 이동/회전량 검증) → `Human`(무게감·리듬 미감).
-3. **마무리**: `UAF`, `M_`/`MI_`, `DA_`/얇은 Prefab Shell 패키징 후 [total-board](../../../skills/total-board/SKILL.md)에 납품 버전·UE 경로·실제 사용 지점·실행 검증 근거 연결.
+### [카드 7] 동작 제작 · 게임 조합 → 검수 5 → 마무리
+**목표 흐름**이다. 도구가 목록에 있어도 실행·상용 승인을 뜻하지 않는다. [현재 구현 범위](../total-motion/handoff.md)를 확인한다.
+
+1. **동작을 나눈다.** 구간·본 영역별로 고정할 포즈와 이벤트, 게임 중 달라질 목표를 정한다. 사용권·출처·리그 호환성을 확인한 뒤 아래 방법을 조합한다. 맞는 기존 클립이 있으면 재사용·리타겟하고 부족한 구간만 만든다.
+
+| 필요한 결과 | 제작 방법 | 선택 기준 |
+|---|---|---|
+| 정확한 타격·연기·기계 궤적 | 사람·에이전트 직접 키잉, 규칙 기반 구동 | 키포즈·타격 시각·피벗은 고정한다. 영상은 선택 사항이다. |
+| 정해진 포즈 사이 연결 | MotionBricks | 모델이 예측한 길이를 그대로 확정하지 않고 이벤트와 대조한다. |
+| 설명·이동 경로에서 인간형 초안 | Kimodo | 포즈가 부족하고 스타일·동선 후보가 필요할 때 사용한다. |
+| 실사 배우의 연기 추출 | 촬영 또는 보유 영상 → RGBMoCap | 촬영·출연·추출 권리와 상용 백엔드 승인 후에만 쓴다. |
+| 특수·과격 동작과 크리처 | VLM 키잉 → Control Rig 절차 제어 → 보조 시뮬레이션 | 접촉 시각·루트 궤적은 키로 고정한다. [영상 추출 실증 실패](../total-motion/tasks/T12.md)로 MoCapAnything은 쓰지 않는다. |
+
+2. **영상의 용도를 정한다.** 기존 영상을 쓰거나 VideoGen으로 제작한다. 생성에는 사용이 허용된 로컬 모델이나 사전 승인된 외부 API만 쓴다.
+   - **목표·참고**: 인간형·크리처·메카 등 모두 가능하다. 사람이나 에이전트가 목표 포즈·실루엣·무게중심·리듬을 읽고 Blender/Sequencer에서 직접 키를 잡는다. 목표 영상은 같은 시점의 결과 스트립과 지정한 순간을 대조한다. 참고 영상은 채택한 연출 요소만 비교한다. 매팅·모캡·자동 추적은 필요 없다.
+   - **추출 입력**: 실사 RGBMoCap은 촬영·추출 권리와 백엔드 승인을 모두 확인한다. 부적격 결과를 클립으로 넘기지 않는다. 다른 용도로 전환하려면 그 용도의 사용권을 확인한다.
+3. **게임에서 조합한다.** 베이크한 클립과 실시간 규칙을 독립적으로 선택한다. 예: 이동 클립 + 상체 공격 + 반동 + 지면 IK. 클립만 또는 절차만으로 충분하면 나머지는 생략한다. Pose Search는 기존 클립 선택용이지 생성기가 아니다.
+4. **검수 5**: 클립은 스트립·동작 원칙·접지·루프를 확인한다. 게임은 최종 포즈에서 관통 0건, 이동·회전, 전환·이벤트·성능을 확인한다. 사람은 타격감·무게감·리듬을 본다. [TotalMotion 수용 기준](../total-motion/functional-spec.md)에 따라 구분한다.
+5. **마무리**: UAF, 재질, 데이터 에셋·프리팹을 패키징하고 [total-board](../../../skills/total-board/SKILL.md)에 납품 버전·UE 경로·실제 사용 지점·검증 근거를 연결한다.

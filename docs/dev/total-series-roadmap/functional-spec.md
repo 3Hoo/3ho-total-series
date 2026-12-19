@@ -11,7 +11,7 @@
 - **경로 선택**: [3D 전체 흐름도와 실행 카드](3d-pipeline-flow.md)에 따라 컨셉과 파츠별 기준 이미지를 확정한다. 제작 전에 조립 방식·변형·반복 배치를 고려해 파츠를 나눈다. 기본 프리셋으로 일괄 실행하거나 기존 결과를 받아 필요한 공정만 재실행할 수 있어야 한다.
 - **파츠 제작과 검수 1**: 한 제작 흐름 안에서 형상 생성 → 게임용 위상·UV → [텍스처 전사·합성](../total-texture/functional-spec.md) → [파츠 재질 정의와 검수](../total-material/functional-spec.md)를 선택 실행한다. 검수 1로 파츠별 재질 기준을 정하고 동일 버전의 정의와 시트를 보존한다.
 - **조립과 검수 2·3**: 조립·절차 배치에서 접합과 간섭을 검사하고 파츠 검수본을 바꾸지 않고 배치별로 전체 룩을 확정한다. 한 번의 게임 임포트 후 재질·라이팅·충돌체를 검증한다.
-- **애니메이션과 검수 4·5**: 필요한 에셋은 리깅 후 변형을 확인한다. [모션 생성·추출과 리타겟](../total-motion/functional-spec.md)은 동작과 입력에 맞춰 선택하고 실제 게임에서 움직임·접지·관통을 검수한다. 최종 버전과 게임 적용 위치를 연결한다.
+- **애니메이션과 검수 4·5**: 리깅 후 변형을 확인한다. [동작 제작과 게임 조합](../total-motion/functional-spec.md)은 구간별로 설계한다. 사람·에이전트가 생성 영상을 보며 직접 키잉할 수 있고, 자동 추출은 별도 선택이다. 게임에서 미리 만든 클립과 실시간 반응을 조합해 검수한다.
 - **감독**: Unreal Canvas에서 각 검수의 자동 비교와 사람 승인을 독립적으로 켜고 끈다. 둘 다 켜면 기준 이미지 대비 전체·확대·회전 비교와 수정 후 사람이 미감을 승인한다. 검수 생략은 승인이 아니다.
 - **픽셀·2D**: 레이어와 프레임을 도구 간에 전달하며 원래 픽셀 경계와 게임에서의 표시 품질을 유지한다.
 
@@ -22,12 +22,16 @@
 - **AC-04 (PBR/NPR 베이킹 & 품질 게이트)**: PBR은 `review_sheet.py --check-pbr-maps`, NPR은 `FaceSDF_Map` 단조성 위반 `0`건 및 가림 오염 `0`건 통과. (검증: `review_sheet.py` CLI exit 0 및 좌우 스윕·가림 검사)
 - **AC-05 (가동 무충돌 & 2단 라운드트립)**: `.blend`/`.glb` 전 프레임 `clash_check.py --step 1` 신규 충돌 `0`건, 단일 `root`, `scale == (1, 1, 1)`. UE 라이브 검증 전 `engine_status="pending"`. (검증: `clash_check.py` + 라운드트립 테스트)
 - **AC-06 (`TotalHead` 18채널·3모드 `Hair`·단일 CLI & UE 5.9 마감)**: 단일 CLI(`allow_meshlib=False`)로 18채널 표정과 3모드 분리 `Hair` 출고 및 UE 5.9 (`$env:UE_ROOT`) D3D12/MCP `engine_status="verified"` 달성. (검증: E2E + UE 5.9 실렌더 & MCP)
-- **AC-07 (`TotalMotion` 모션 통합 게이트)**: `MotionBricks`, `Kimodo`, `SkinTokens` + I2V + `MoCapAnything V2`, `RGBMoCap`(상용 허용) 및 VLM 조정 루프가 전 프레임 `clash_check.py` `0`건·접지 안정성·루프 연속성 충족. (검증: 모션 스트립 + `clash_check.py` + `loop_check.py`)
+- **AC-07 (TotalMotion 모션 제작)**: 클립 재사용·직접 키잉·MotionBricks·Kimodo와 VLM 보정을 검증한다. 목표·참고 영상을 보며 직접 키잉하는 경로는 추출기 없이 검증한다. 특수·과격 동작과 크리처는 VLM 키잉·Control Rig 절차 제어·보조 시뮬레이션을 단계별로 비교한다. 상용 허용 RGBMoCap은 별도로 검증한다. 리그가 필요할 때만 SkinTokens를 사용한다. 경로별·복합 동작의 스트립을 비교하고 전 프레임 충돌 0건, 접지 안정성·지정 루프 연속성·이벤트 보존을 확인한다.
 - **AC-08 (`total-pixel` HD-2D & 라이선스/품질 하한)**: `FrameSet`·`check_hd2d`·`--resample nearest` 통과, 3D 기본 도형 대역 전면 금지, 전 상용 경로 `MIT / Apache-2.0 / BSD / CC0 / 프로세스 격리 GPL-3.0` 충족(유일한 가중치 예외는 OQ-05의 MotionBricks SOMA 로컬 추론). (검증: 라이선스 감사 + `check_hd2d`)
 - **AC-09 (단일 허브 스킬 통합 · Unreal Canvas 템플릿 · 개인 경로 `0`건)**: `skills/{total-board, total-3d, total-pixel, total-vfx, total-comfy, shared}`가 본 리포에 통합되고 Unreal Canvas 내장 Script 노드 템플릿 3종과 `scripts/link_skills.ps1`/`.sh`가 동작하며, 전체 추적 코드·테스트·쇼케이스 JSON·문서에서 개인 절대/상대 경로가 `0`건이다. (검증: 정규식 전수 감사 `0`건 + `check_links.py` `OK` + 전 모듈/스킬 `pytest` PASS)
 - **AC-10 (파츠 재질과 조립 룩)**: [재질 수용 기준](../total-material/functional-spec.md)에 따라 에디터 없이 PBR·NPR 파츠 시트와 UE 레시피를 2초 미만에 만들고 Canvas에 표시한다. 조립용 보정은 원본·다른 배치에 영향을 주지 않아야 한다.
-- **AC-11 (`NVIDIA MotionBricks` & UE5 54본 ↔ `SOMA-X`/`GEM-X` 양방향 IK Rig 기본 내장)**: 상용 클린 `MotionBricks` 키프레임·인비트위닝 CLI가 `SOMA-X` 모션을 생성하고 기본 내장 양방향 `IKRig`/`IKRetargeter` 프로파일로 `TotalBody` UE5 54본 스켈레톤에 무충돌 적용된다. (검증: `MotionBricks` 라이선스 게이트 + 리타겟 라운드트립 + `clash_check.py` `0`건)
+- **AC-11 (`NVIDIA MotionBricks` & UE5 54본 ↔ `SOMA-X`/`GEM-X` 양방향 IK Rig 기본 내장)**: 상용 클린 `MotionBricks` 키프레임·인비트위닝 CLI가 `SOMA-X` 모션을 생성하고 기본 내장 양방향 `IKRig`/`IKRetargeter` 프로파일로 `TotalBody` UE5 54본 스켈레톤에 무충돌 적용된다. 기존 GLB 재사용과 UE의 이동·곡선·이벤트·워프 구간 전달도 검증한다. (검증: `MotionBricks` 라이선스 게이트 + 리타겟 라운드트립 + `clash_check.py` `0`건)
 - **AC-12 (Stage 3 전사·그래디언트·데칼)**: 상용 사용권이 확인된 멀티뷰 이미지와 데칼을 원본 UV에 입히고 기하 맵 기반 그래디언트와 합성한다. FLUX.2 Klein 없이 재현하고 [전사 수용 기준](../total-texture/functional-spec.md)에 따라 Head·Prop의 심·가림·블리드를 검사한다.
+
+- **AC-13 (범용 GLB 인계)**: 사용권이 확인된 실물의 사본에서 부속 문서와 내장 이미지를 제외한다. 임의 이름의 여러 노드·메시·슬롯, 한 메시의 여러 프리미티브와 복수 UV를 유지한 채 가이드 → 전사·복원 → 그래디언트 → 데칼 → 재질 정의 → 프리뷰 → 배치 보정 → 레시피까지 연결한다. 전사를 생략한 직접 입력, 대상 외 보존, 사용자 해시 입력 없는 재실행도 확인한다. 생산자 스키마 의존과 개인 경로는 0건이어야 한다.
+
+- **AC-14 (TotalMotion 게임 조합)**: [3단계 게임 조합 기준](../total-motion/functional-spec.md)에 따라 UE 실플레이에서 클립 단독·절차 단독·혼합의 전환과 보정 해제를 검증한다. 이중 이동·포즈 튐·이벤트 누락·중복·신규 관통 0건과 대상별 시간·메모리 예산 준수를 확인한다.
 
 ## 범위 밖 (Non-goals)
 - **NG-01 (외부 유료 SaaS 필수 의존)**: 유료 클라우드 API를 프로덕션 필수 경로로 강제하지 않는다(선택 API 커넥터는 사용자 정책에 따른 옵트인).
@@ -43,13 +47,15 @@
 
 ## 미해결 질문
 - **OQ-01 (`UltraTex` 상용 생성 라이선스 경계)**: `UltraTex` `FLUX.2 Klein base 9B` 생성 분기의 별도 상용 허가 확보 여부 vs `BakeForge` Cycles/`premade` 전용 기본 유지 (open, 사용자 확인, 의존: 상용 자동 텍스처링 범위).
-- **OQ-02 (`RGBMoCap` 상용 백엔드 범위)**: 실사 추출에 `GEM-X`/`SOMA-X`를 채택할지, 실사 상용 출고를 보류하고 별도 키포즈 생성 경로만 운용할지 (open, 사용자 확인, 의존: `T8 TotalMotion` Phase 2).
+- **OQ-02 (`RGBMoCap` 상용 백엔드 범위)**: 실사 추출에 `GEM-X`/`SOMA-X`를 채택할지, 실사 추출을 보류하고 VLM 키잉·절차 제어 등 비추출 경로를 운용할지 (open, 사용자 확인, 의존: `T8 TotalMotion` 2단계).
 - **OQ-03 (`See-Through` 가중치 라이선스 및 `total-pixel` C1 연계)**: `See-Through` 모델 약관 실사 후 정식 편입 여부 (open, 조사 후 사용자 확인, 의존: `T9 total-pixel`).
 - **OQ-04 (프리뷰 측정)**: resolved · 1024px 시트 한 벌을 새 CLI 시작부터 파일 저장·종료까지 측정한다. 2초 미만 필수, 1초 미만 최적화 목표다.
 - **OQ-05 (MotionBricks 가중치 예외)**: resolved · [NVIDIA의 모델 사용 조건](https://github.com/NVlabs/motionbricks#license)을 준수하고 출처와 해시를 검증한 공식 SOMA 가중치의 로컬 추론에만 예외를 둔다. 훈련·가중치 재배포·다른 모델에는 적용하지 않는다. BONES 평가 샘플과 그 파생 클립은 제외한다.
 - **OQ-06 (왕복 보존)**: resolved · 공통 체인의 오차를 측정하고, 직접 표현할 수 없는 원본 채널·잔차는 별도 파일로 보존한다. 30관절 클립 단독이 아닌 원본과 대응하는 번들 단위로 복원한다.
 
 ## 변경 이력
+- 2026-12-18: 모션 제작과 런타임 조합을 분리하고 VideoGen의 목표·참고 영상 용도를 추가했다. 게임 통합은 AC-14 (게임 조합)로 별도 검증한다.
+- 2026-12-18: AC-13 (범용 GLB 인계)을 추가했다. 부위별 실증과 범용 경로의 수락을 구분한다.
 - `2026-12-17`: Stage 4의 파츠 재질, 조립별 룩, 검수 3의 엔진 승인을 분리했다.
 - `2026-12-16`: 도메인 전문 모듈·교체 가능한 방법·Stage별 독립 실행을 공통 설계 원칙으로 확정했다. 기존 일괄 CLI의 전면 분리는 Wave 1에 포함하지 않는다.
 - `2026-12-16` (E2E 허브 통합 & 파이프라인 재정렬): 사용자 최신 E2E `3d-pipeline` 흐름, 독립 실행 Unreal Canvas (MCP) 무상태 Script 노드 감독 UX 및 이중 토글 검수 게이트(`검수1~5`), `skills/{total-board, total-3d, total-pixel, total-vfx, total-comfy, shared}` 단일 허브 통합, Stage 4 오픈소스 경량 프리뷰어(`packages/total-preview`), `NVIDIA MotionBricks` 최우선 도입 + UE5 54본 ↔ `SOMA-X`/`GEM-X` 양방향 IK Rig 기본 내장, `VecShape` 정준 각도 게이트, `BakeForge` 공정 정의, 전 리포 무개인경로 이식성(`AC-09~11`, `NG-04`)을 정식 반영.
