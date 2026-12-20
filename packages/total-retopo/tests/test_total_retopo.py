@@ -67,6 +67,17 @@ def test_integer_grid_with_guides_rejected(tmp_path: Path):
             openclare_bin=fake_exe,
         )
 
+    cf = tmp_path / "cf.txt"
+    cf.write_text("1 0 0 1\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="integer-grid"):
+        remesh_openclare(
+            in_obj,
+            tmp_path / "out.obj",
+            method="integer-grid",
+            cross_field_path=cf,
+            openclare_bin=fake_exe,
+        )
+
 
 def test_parse_openclare_stdout():
     sample = """

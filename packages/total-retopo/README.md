@@ -20,3 +20,28 @@ Works on arbitrary `.glb` / `.gltf` / `.obj` meshes without any part-specific sc
 
 - `OPENCLARE_BIN`: Path to compiled `openclare` / `openclare.exe` binary (fallback checks `PATH`, `<repo>/.local/openclare/target/release/openclare[.exe]`, and `<repo>/.cache/local/...`).
 - `BLENDER_BIN` / `BLENDER_EXE`: Resolved via `total_core.paths.resolve_blender_bin()`.
+
+## Neural Cross-Field & Remote HF Training (`total_retopo.neural`)
+
+- [`total_retopo/neural/features.py`](total_retopo/neural/features.py): Normal-aware kNN graph, 4-RoSy rotation-invariant encoding, and `--cross-field` / `--density` exporters.
+- [`total_retopo/neural/model.py`](total_retopo/neural/model.py): `UnifiedRetopoNet` (`lite` and `pro_6000ada` presets, optional DINOv2 projection).
+- [`total_retopo/neural/hf_dataset.py`](total_retopo/neural/hf_dataset.py): Commercial-safe license gate (`CC0`, `MIT`, `Apache-2.0`, `BSD-2/3-Clause`) and compact `.npz` shard curation/streaming via `3Ho/total-retopo-cc0-v1`.
+- [`total_retopo/neural/train_remote.py`](total_retopo/neural/train_remote.py) & [`README_REMOTE_TRAIN.md`](total_retopo/neural/README_REMOTE_TRAIN.md): Remote RTX 6000 Ada (48GB) `bf16` training loop with HF checkpoint resume/upload (`3Ho/total-retopo-net-v1`).
+
+## Applying the OpenClare `--cross-field` Patch (GPL-3.0 Isolated Build)
+
+To reproduce the `--cross-field <FILE>` input flag inside the isolated `.local/openclare` clone:
+
+```bash
+git -C .local/openclare apply <repo>/packages/total-retopo/patches/openclare-crossfield.patch
+cargo build --manifest-path .local/openclare/Cargo.toml --release --bin openclare
+```
+
+## Current Verification Status (Verified vs. Unverified)
+
+- **Verified**:
+  - 3-domain (`organic`, `hard-surface`, `thin-shell`) local PoC (`UnifiedRetopoNet` -> OpenClare `--cross-field` + `--density`), reducing poles and surface error against baseline curvature fields on synthetic/unseen head, beveled hard-surface, and thin-shell cloaks.
+  - HuggingFace Hub dataset/checkpoint round-trip (`3Ho/total-retopo-cc0-v1`, `3Ho/total-retopo-net-v1`).
+  - Unit tests for `ring_operators.py`, `semantic_strokes.py`, `openclare_bridge.py`, and `total_retopo.neural`.
+- **Unverified**:
+  - **Facial concentric loops (eye/mouth rings) and articulated joint C/D-loops (knees/elbows/shoulders)** are NOT yet proven end-to-end on real meshes via neural cross-field alone. The local PoC organic corpus covered only 3 base heads with zero full-body/joint meshes, and 4-RoSy cross-field + density guidance alone does not enforce closed concentric rings or explicit 3/5-pole placement without paired `--curves` / `--poles` constraints or explicit ring operators.

@@ -1,0 +1,234 @@
+diff --git a/crates/openclare-cli/src/main.rs b/crates/openclare-cli/src/main.rs
+index 28efb1e..03e009b 100644
+--- a/crates/openclare-cli/src/main.rs
++++ b/crates/openclare-cli/src/main.rs
+@@ -59,6 +59,7 @@ OPTIONS (remesh):
+                                  limit-surface, the surface a Catmull-Clark subdivision of the mesh converges to
+     --density <FILE>             painted density: one weight per input vertex, one per line, from 0 (least dense) to 1 (most)
+     --density-contrast <F>       how many times denser a weight of 1 is than a weight of 0 (default 4)
++    --cross-field <FILE>         external cross-field guide: 'dx dy dz weight' per input vertex, overriding curvature directions
+     --curves <FILE>              guide curves, lines for the quad mesh to have edges along: one point per line
+                                  as x y z; a blank line starts another curve; a line saying closed closes one,
+                                  a line saying sharp makes the edges along one hard edges of the result, a line
+diff --git a/crates/openclare-cli/src/remesh.rs b/crates/openclare-cli/src/remesh.rs
+index f9ea352..205ae49 100644
+--- a/crates/openclare-cli/src/remesh.rs
++++ b/crates/openclare-cli/src/remesh.rs
+@@ -79,6 +79,7 @@ struct Options {
+     paths: Vec<String>,
+     save_config: Option<String>,
+     density: Option<String>,
++    cross_field: Option<String>,
+     curves: Option<String>,
+     groups: Option<String>,
+     poles: Option<String>,
+@@ -106,6 +107,7 @@ impl Options {
+             paths: Vec::new(),
+             save_config: None,
+             density: None,
++            cross_field: None,
+             curves: None,
+             groups: None,
+             poles: None,
+@@ -165,6 +167,7 @@ impl Options {
+         match option {
+             "--save-config" => Some(&mut self.save_config),
+             "--density" => Some(&mut self.density),
++            "--cross-field" => Some(&mut self.cross_field),
+             "--curves" => Some(&mut self.curves),
+             "--groups" => Some(&mut self.groups),
+             "--poles" => Some(&mut self.poles),
+@@ -253,6 +256,7 @@ fn read_input(path: &str, config: &RemeshConfig) -> Result<TriMesh, String> {
+ /// What the files named next to the mesh hold.
+ struct GuideFiles {
+     density: Option<Vec<f64>>,
++    cross_field: Option<Vec<(openclare::math::Vec3, f64)>>,
+     curves: Vec<GuideCurve>,
+     groups: Option<Vec<u32>>,
+     poles: Vec<ImposedPole>,
+@@ -264,6 +268,10 @@ impl GuideFiles {
+         if let Some(values) = &density {
+             println!("density  {} painted weights, contrast {}", values.len(), options.config.density_contrast);
+         }
++        let cross_field = options.cross_field.as_deref().map(read_cross_field).transpose()?;
++        if let Some(values) = &cross_field {
++            println!("field    {} external cross-field vectors", values.len());
++        }
+         let curves = match &options.curves {
+             Some(path) => {
+                 let curves = read_curves(&read_text(path)?).map_err(|e| format!("{path}: {e}"))?;
+@@ -285,12 +293,13 @@ impl GuideFiles {
+             }
+             None => Vec::new(),
+         };
+-        Ok(GuideFiles { density, curves, groups, poles })
++        Ok(GuideFiles { density, cross_field, curves, groups, poles })
+     }
+ 
+     fn guides(&self) -> Guides<'_> {
+         Guides {
+             density: self.density.as_deref(),
++            cross_field: self.cross_field.as_deref(),
+             curves: &self.curves,
+             groups: self.groups.as_deref(),
+             lines: &[],
+@@ -308,6 +317,29 @@ fn read_density(path: &str) -> Result<Vec<f64>, String> {
+     read_values(path, "--density")
+ }
+ 
++fn read_cross_field(path: &str) -> Result<Vec<(openclare::math::Vec3, f64)>, String> {
++    let text = read_text(path)?;
++    let lines = text.lines().enumerate().filter(|(_, l)| {
++        let t = l.trim();
++        !t.is_empty() && !t.starts_with('#')
++    });
++    lines
++        .map(|(number, line)| {
++            let nums: Vec<f64> = line
++                .split_whitespace()
++                .map(str::parse)
++                .collect::<Result<_, _>>()
++                .map_err(|_| format!("{path}: line {}: '{line}' is not dx dy dz weight", number + 1))?;
++            match nums[..] {
++                [dx, dy, dz, w] if dx.is_finite() && dy.is_finite() && dz.is_finite() && w.is_finite() => {
++                    Ok((openclare::math::Vec3::new(dx, dy, dz), w))
++                }
++                _ => Err(format!("{path}: line {}: expected 4 floats 'dx dy dz weight'", number + 1)),
++            }
++        })
++        .collect()
++}
++
+ fn read_groups(path: &str) -> Result<Vec<u32>, String> {
+     read_values(path, "--groups")
+ }
+diff --git a/crates/openclare/src/remesher/mod.rs b/crates/openclare/src/remesher/mod.rs
+index 913e99e..a53407e 100644
+--- a/crates/openclare/src/remesher/mod.rs
++++ b/crates/openclare/src/remesher/mod.rs
+@@ -65,6 +65,8 @@ pub struct Guides<'a> {
+     /// Poles placed by the user: the quad mesh has an irregular vertex of
+     /// that valence there, and places the others it needs freely.
+     pub poles: &'a [ImposedPole],
++    /// Optional external 4-RoSy cross-field direction + confidence per input vertex.
++    pub cross_field: Option<&'a [(Vec3, f64)]>,
+ }
+ 
+ /// A pole the user placed: a point on the input and the valence the vertex
+diff --git a/crates/openclare/src/remesher/pieces.rs b/crates/openclare/src/remesher/pieces.rs
+index 8407343..28e7d3c 100644
+--- a/crates/openclare/src/remesher/pieces.rs
++++ b/crates/openclare/src/remesher/pieces.rs
+@@ -210,7 +210,14 @@ impl Stitching<'_> {
+         let (piece, origin) = &self.pieces[index];
+         let density: Option<Vec<f64>> =
+             self.guides.density.map(|density| origin.iter().map(|&v| density[v as usize]).collect());
+-        let guides = Guides { density: density.as_deref(), curves: &self.curves[index].0, ..*self.guides };
++        let cross_field: Option<Vec<(Vec3, f64)>> =
++            self.guides.cross_field.map(|cf| origin.iter().map(|&v| cf[v as usize]).collect());
++        let guides = Guides {
++            density: density.as_deref(),
++            cross_field: cross_field.as_deref(),
++            curves: &self.curves[index].0,
++            ..*self.guides
++        };
+         let config = self.asked.config_of(self.config, share);
+         let chain = self.chain;
+         let mut least = chain.least_for(piece, self.asked.area);
+diff --git a/crates/openclare/src/remesher/quad_layout.rs b/crates/openclare/src/remesher/quad_layout.rs
+index 665bf94..c046c1a 100644
+--- a/crates/openclare/src/remesher/quad_layout.rs
++++ b/crates/openclare/src/remesher/quad_layout.rs
+@@ -64,11 +64,13 @@ impl Remesher for QuadLayout {
+         };
+         expect("weights painted", guides.density.map(<[f64]>::len), input.positions.len(), "vertices")?;
+         expect("groups", guides.groups.map(<[u32]>::len), input.triangles.len(), "triangles")?;
++        expect("cross-field vectors", guides.cross_field.map(<[(Vec3, f64)]>::len), input.positions.len(), "vertices")?;
+ 
+         // Borders torn apart are stitched first: the pieces are those of the
+         // surface, not of the way it was written down.
+         let mended = input.stitched();
+         let (stitched, density) = mended_density(input, mended.as_ref(), guides.density);
++        let cross_field = mended_cross_field(mended.as_ref(), guides.cross_field);
+         let groups = match &mended {
+             Some(mended) => guides
+                 .groups
+@@ -79,7 +81,13 @@ impl Remesher for QuadLayout {
+         if let Some(groups) = &groups {
+             lines.extend(group_borders(stitched, groups));
+         }
+-        let guides = &Guides { density: density.as_deref(), lines: &lines, groups: None, ..*guides };
++        let guides = &Guides {
++            density: density.as_deref(),
++            cross_field: cross_field.as_deref(),
++            lines: &lines,
++            groups: None,
++            ..*guides
++        };
+         let (mesh, mut report) = self.remesh_stitched(stitched, guides, config, recorder)?;
+         if let Some(mended) = &mended {
+             (report.welded_vertices, report.edges_taken_apart) = (mended.welded, mended.taken_apart);
+@@ -125,7 +133,7 @@ impl Remesher for QuadLayout {
+         let (surface, density) = mended_density(input, stitched.mended.as_ref(), guides.density);
+         let mended = &stitched.mended;
+         let was = |v: u32| mended.as_ref().map_or(v, |mended| mended.vertex_was[v as usize]);
+-        let guides = &Guides { density: density.as_deref(), groups: None, ..*guides };
++        let guides = &Guides { density: density.as_deref(), groups: None, cross_field: None, ..*guides };
+         // As `fields` sizes the quads of a piece, then as preprocessing
+         // finds its hard edges.
+         let piece_edges =
+@@ -184,3 +192,14 @@ fn mended_density<'a>(
+         None => (input, density.map(<[f64]>::to_vec)),
+     }
+ }
++
++fn mended_cross_field(
++    mended: Option<&crate::mesh::Mended>,
++    cross_field: Option<&[(Vec3, f64)]>,
++) -> Option<Vec<(Vec3, f64)>> {
++    match (mended, cross_field) {
++        (Some(mended), Some(cf)) => Some(mended.vertex_was.iter().map(|&v| cf[v as usize]).collect()),
++        (None, Some(cf)) => Some(cf.to_vec()),
++        (_, None) => None,
++    }
++}
+diff --git a/crates/openclare/src/remesher/sizes.rs b/crates/openclare/src/remesher/sizes.rs
+index 2dd7121..80b79fb 100644
+--- a/crates/openclare/src/remesher/sizes.rs
++++ b/crates/openclare/src/remesher/sizes.rs
+@@ -404,6 +404,35 @@ pub(super) fn fields(
+     if let Some(guides) = guides {
+         work.imposed = imposed_on(&work, guides.poles, 2.0 * edge_length);
+         report.poles_imposed += work.imposed.len();
++        if let Some(cf) = guides.cross_field {
++            if cf.len() != input.positions.len() {
++                return Err(Error::InvalidParams(format!(
++                    "{} cross-field vectors for {} vertices",
++                    cf.len(),
++                    input.positions.len()
++                )));
++            }
++            let surface = Bvh::build(input);
++            for (vi, &pos) in work.mesh.positions.iter().enumerate() {
++                if let Some(hit) = surface.closest_point(pos) {
++                    let tri = input.triangles[hit.triangle as usize];
++                    let best_v = *tri
++                        .iter()
++                        .min_by(|&&a, &&b| {
++                            input.positions[a as usize]
++                                .distance_squared(hit.point)
++                                .total_cmp(&input.positions[b as usize].distance_squared(hit.point))
++                        })
++                        .unwrap();
++                    let (dir, conf) = cf[best_v as usize];
++                    let len2 = dir.length_squared();
++                    if conf > 0.0 && len2 > 1e-12 {
++                        work.curvature.dir1[vi] = dir / len2.sqrt();
++                        work.confidence[vi] = conf.clamp(0.0, 1.0);
++                    }
++                }
++            }
++        }
+     }
+ 
+     recorder.begin("cross field")?;

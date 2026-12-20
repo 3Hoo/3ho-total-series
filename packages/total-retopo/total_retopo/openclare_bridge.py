@@ -86,6 +86,8 @@ def remesh_openclare(
     density_contrast: float | None = None,
     groups_path: str | Path | None = None,
     poles_path: str | Path | None = None,
+    cross_field_path: str | Path | None = None,
+    alignment: float | None = None,
     creases_out_path: str | Path | None = None,
     quads_around: int | None = None,
     adaptivity: float | None = None,
@@ -102,10 +104,12 @@ def remesh_openclare(
     if not exe.is_file():
         raise FileNotFoundError(f"OpenClare binary not found at {exe}; set OPENCLARE_BIN")
 
-    has_guides = any(p is not None for p in (curves_path, density_path, groups_path, poles_path))
+    has_guides = any(
+        p is not None for p in (curves_path, density_path, groups_path, poles_path, cross_field_path)
+    )
     if method == "integer-grid" and has_guides and not allow_guides_with_integer_grid:
         raise ValueError(
-            "OpenClare `--method integer-grid` discards `--curves`, `--density`, `--groups`, and `--poles`. "
+            "OpenClare `--method integer-grid` discards `--curves`, `--density`, `--groups`, `--poles`, and `--cross-field`. "
             "Use default `quad-layout` (method=None) when passing guides."
         )
 
@@ -131,6 +135,10 @@ def remesh_openclare(
             cmd.extend(["--groups", str(groups_path)])
         if poles_path is not None:
             cmd.extend(["--poles", str(poles_path)])
+        if cross_field_path is not None:
+            cmd.extend(["--cross-field", str(cross_field_path)])
+        if alignment is not None:
+            cmd.extend(["--alignment", str(alignment)])
         if creases_out_path is not None:
             Path(creases_out_path).parent.mkdir(parents=True, exist_ok=True)
             cmd.extend(["--creases-out", str(creases_out_path)])
