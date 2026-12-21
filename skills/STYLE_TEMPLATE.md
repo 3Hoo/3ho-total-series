@@ -1,12 +1,14 @@
 # [Style Profile] `<style_id>` — <Game / Project Name> Art Direction & Formula Reference
 
+> **기본 위치 안내**: 프로젝트 단위 아트 스타일과 세션 이어가기는 **각 게임 프로젝트 리포 루트의 `ART.md`**([ART_TEMPLATE.md](ART_TEMPLATE.md))를 기본으로 사용합니다. 이 문서는 패널 번호별 셰이더/수치 매핑 등 세부 6블록 스타일 명세가 필요할 때 참고하는 확장 템플릿입니다.
+
 - **Target Pipeline**: `total-vfx` | `total-3d` | `total-pixel`
 - **Compiled Visual Reference Sheet (Agents read this single image to inspect `#01..#N`)**:
-  `<style_id>/compiled_sheet.jpg`
+  `<project_root>/art/style/<style_id>/compiled_sheet.jpg`
 - **Auto-Compile Command (run whenever new loose images are added to `<style_id>/raw/`)**:
   ```powershell
   uv run --no-project --with numpy --with pillow python skills/shared/compile_style_sheet.py `
-    --style-dir <path_to_references/style/<style_id>>
+    --style-dir <project_root>/art/style/<style_id>
   ```
 
 ---

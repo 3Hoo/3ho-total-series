@@ -1,7 +1,7 @@
 # Track: Mecha & Vehicle (`mecha-vehicle`)
 
 대형 다파츠 메카, 로봇, 차량, 유압/다관절 기계 조립체(및 캐릭터의 기계 의수/외골격 파츠) 제작 전용 완결 플레이북이다.
-- **자율성 정책**: **Blockout 1회 HITL 후 자율 완주** — `assembly/blockout.blend`의 전체 비례·접합 소켓·유압 ROM 극단 검증 확인 후 파츠별 제작·베이킹·리깅·익스포트까지 자율 완주. *(단독 파츠/자율 지시 시 생략 가능.)*
+- **자율성 정책**: **Blockout 1회 확인 후 자율 완주 권장** — `assembly/blockout.blend`의 전체 비례·접합 소켓·유압 ROM 극단 검증 확인 후 파츠별 제작·베이킹·리깅·익스포트까지 자율 완주. *(단독 파츠/자율 지시 시 생략 가능.)*
 - **Pre-VLM Sanity 프로파일**: `--profile pbr-prop` (Normal + AO + Roughness + BaseColor 필수).
 - **필수 모듈**: [reference-pack.md](../modules/reference-pack.md), [direct-modeling-hygiene.md](../modules/direct-modeling-hygiene.md), [kinematic-clearance.md](../modules/kinematic-clearance.md), [baking-pbr.md](../modules/baking-pbr.md), [rigging-and-uaf.md](../modules/rigging-and-uaf.md), [verification-gate.md](../modules/verification-gate.md), [unreal-lookdev-and-export.md](../modules/unreal-lookdev-and-export.md).
 
@@ -17,7 +17,7 @@
 
 ## 2. Phase 1 → 4 선형 체크리스트
 
-### Phase 1. 레퍼런스 & Master Blockout (**HITL Checkpoint 1**)
+### Phase 1. 레퍼런스 & Master Blockout *(권장 확인 1)*
 1. 대형 메카/차량은 6뷰 턴어라운드 + 핵심 기구(고관절·무릎 피스톤·서스펜션) 스튜디오 그레이 클로즈업으로 구조를 해석한다(2D AI가 같은 기구에서 2회 이상 오류를 내면 즉시 Blender 3D 블록아웃에서 물리 개연성으로 직접 해결).
 2. `assembly/blockout.blend` 구축 + 유압 ROM 불변식 코드 검증 + `Cam_Ref` 비례 렌더.
 3. *(HITL 1)* 전체 비례·기구 구조·파츠 분할표 확인.
@@ -26,8 +26,8 @@
 1. **거리 비례 `LP_export` / `HP_bake_only` 분리**: 거대 메카 기준 `30~50mm` 미만 볼트·리벳·용접 비드·패널 그루브는 `HP_bake_only`에 분리해 트라이 예산을 실루엣·두께·클레비스에 집중한다.
 2. **`Boolean → Bevel` 위생**: 모디파이어 전 `scale=(1,1,1)`, `Boolean`을 `Bevel`보다 먼저 배치, `Solidify(material_offset=1)`로 외장 도장/내부 프레임 재질 분리.
 3. **로컬 원점 `(0,0,0)` 개별 베이킹**: 조립 상태에서 베이크하면 인접 장갑 간 케이지 크로스토크가 생기므로 반드시 파츠별 로컬 원점에서 `bake_maps.py` 실행(`BaseColor`, `Normal`, `AO`, `Curvature`, `ORM` + 도장용 `ClearCoat`).
-4. **시각 비평 루프**:
-   - `review_sheet.py --check-pbr-maps --profile pbr-prop` 통과 → `compare_pass1.png` (`--grayscale --grid`)로 `L1~L3` 결함 ≥ 3건 도출 → Pass 2 일괄 배치 수정 → `qa_check.py --profile game` + `mesh_stats.py` (예: 45k~80k tris).
+4. **시각 점검 루프 (권장)**:
+   - 필요 시 `review_sheet.py --check-pbr-maps --profile pbr-prop` → `compare_pass1.png` (`--grayscale --grid`)로 `L1~L3` 이슈를 묶어 수정 → `qa_check.py --profile game` + `mesh_stats.py` (예: 45k~80k tris).
 
 ### Phase 3. 강체 리깅, 인씬 ROM & 전 프레임 Clash 검증
 1. 단일 `root` 본 하위 기계 계층별 `100% Rigid` 바인딩 + 유압 피스톤 양방향 `DAMPED_TRACK`(`_aim` 헬퍼 본) + 유연 호스/케이블만 스무스스텝 웨이트.

@@ -1,10 +1,10 @@
-# 3D 파츠별 제작 단계와 검수
+# 3D 파츠별 제작 단계와 검수 (선택 Unreal Canvas 보드)
 
-자료 수집, 버전 추적, 재개와 게임 적용은 [total-board](../../total-board/SKILL.md)를 따른다. 이 문서는 3D 파츠별로 무엇을 분리하고 어느 결과를 검수할지 정한다.
+기본 세션 연속성과 프로젝트 스타일은 프로젝트 루트의 `ART.md`에서 관리합니다. 다중 후보 비교나 파츠별 버전 시각 보드가 필요할 때만 [total-board](../../total-board/SKILL.md)(Unreal Canvas)를 보조 도구로 활용합니다. 이 문서는 Canvas에서 3D 파츠별 노드를 배치할 때 무엇을 분리하고 어느 결과를 연결할지 정리한 참고 가이드입니다.
 
 ## 단계 배치
 
-파츠마다 `Stage 1 Highpoly → Stage 2 Retopo → Stage 3 Texture/BakeForge → Stage 4 파츠 재질 정의`를 개별 노드로 둔다. 여러 파츠가 합쳐지는 지점에서 실제 사용한 파츠별 버전을 확인한다.
+파츠마다 `S1 Highpoly → S2 Retopo → S3 Texture/BakeForge → S4 파츠 재질 정의`를 개별 노드로 둔다. 여러 파츠가 합쳐지는 지점에서 실제 사용한 파츠별 버전을 확인한다.
 
 | 검수 지점 | 대상 |
 | --- | --- |

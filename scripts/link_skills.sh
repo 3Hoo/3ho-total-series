@@ -45,6 +45,7 @@ link_one "total-3d" "${SOURCE_SKILLS}/total-3d"
 link_one "total-pixel" "${SOURCE_SKILLS}/total-pixel"
 link_one "total-vfx" "${SOURCE_SKILLS}/total-vfx"
 link_one "total-comfy" "${SOURCE_SKILLS}/total-comfy"
+link_one "total-scout" "${SOURCE_SKILLS}/total-scout"
 
 if [ "${LEGACY}" -eq 1 ]; then
   link_one "comfyui-workflows" "${SOURCE_SKILLS}/total-comfy"

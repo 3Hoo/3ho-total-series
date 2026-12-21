@@ -30,11 +30,12 @@
 
 ## 리포지토리 구조 및 탐색 등급 (Tier 1 / Tier 3)
 - **Tier 1 — 현행 프로덕션 스킬 · 공용 코어 · 솔버 모듈 (적극 개발·검증 대상)**:
-  - `skills/`: 매체 공통 제작 이력·검수·게임 적용 관리(`total-board`, 공용 Unreal Canvas 무상태 내장 Script 노드 템플릿 `skills/total-board/canvas/`), 1계층 매체 라우터 및 워크플로 스킬(`total-3d`, `total-pixel`[내장 `pixel-composer/` 포함], `total-vfx`, `total-comfy`), 공용 검수·환경 탐지 스크립트(`skills/shared/`). 개인 에이전트 연결은 `scripts/link_skills.ps1` / `scripts/link_skills.sh`로 수행한다.
-  - `packages/`: **스테이지 중심 범용 솔버 패키지** (전 에셋·임의 표준 GLB 대상 — 특정 모델 스키마 비의존):
+  - `skills/`: **메인 파이프라인 스킬(`total-3d`, `total-pixel`[내장 `pixel-composer/` 포함])** 과 공용 규약(`COMMON.md`, 프로젝트 루트 `ART.md` 템플릿 `ART_TEMPLATE.md`), 교체 가능한 지원·특화 스킬(`total-comfy`, 선택 시각화 보드 `total-board`[내장 `canvas/`], `total-vfx`, `total-scout`, `animation-12-law`, `blender-ucupaint-texturing`), 선택 보조 스크립트(`shared/`). 각 메인 스킬은 **`skills/<skill>/README.md`(파이프라인 Mermaid 정본 + 단계별 모듈 목록)와 `SKILL.md`(실행 흐름 + 모듈 목록)를 항상 양방향 싱크**한다. 프로젝트별 아트 스타일과 세션 연속성은 이 리포가 아니라 각 게임 프로젝트 리포 루트의 `ART.md`에서 관리한다. 개인 에이전트 연결은 `scripts/link_skills.ps1` / `scripts/link_skills.sh`로 수행한다.
+  - `packages/`: **스테이지 중심 범용 솔버 패키지** (전 에셋·임의 표준 GLB 대상 — 특정 모델 스키마 비의존, 각각 독립 교체 가능):
     - `packages/total-core/`: 모듈 간 공용 정준 좌표계, 가변 짝수 `owner/mate` 접합 소켓(`neck` `N >= 8` 기본 `16v`, `scalp`, `SOCKET_*`), 무개인경로 해석기(`total_core/paths.py`), Rust GLB 로더·FK·IK, 범용 기하·UV 처리.
+    - `packages/total-retopo/`: Stage 2 형상별 리토포·감면(OpenClare 프로세스 격리·Blender 5개 프로파일, VLM 가이드, 소켓 칼라).
     - `packages/total-texture/`·`packages/total-material/`: Stage 3 범용 가이드·역투영·그래디언트·데칼·합성, Stage 4 범용 파츠 재질 정의·경량 UE 동등 프리뷰(`total_preview`)·조립/PCG 룩 보정과 UE 레시피 인계.
-    - `packages/total-retopo/`·`packages/total-motion/`: Stage 2 형상별 리토포·감면, 클립·출처 검증·리타겟·포즈 연결·게임 인계. 특정 부위 스키마에 의존하지 않는다.
+    - `packages/total-motion/`: Stage 8 클립·출처 검증·FK/IK·리타겟·SOMA 교환·인비트위닝·스킨/접지 점검·게임 인계. 특정 부위 스키마에 의존하지 않는다.
 - **Tier 3 — 읽기 전용 선행 연구 · 레거시 부위별 아카이브 및 런타임 산출물 (임의 탐색·수정·스키마 결합 금지)**:
   - `research/legacy-models/{total-head,total-body,total-prop}/`: 초기 부위별 E2E 검증 아카이브다. 핵심 기법(`FaceSDF`, `BakeForge`, UE5 54본·18채널 표정, `ue59_verify`, 순수 `.glb` 픽스처)을 스테이지 `packages/`로 선별 이식할 때만 읽기 전용으로 참고하며, `packages/` 코어나 CLI가 이곳을 `import`하거나 `total.head`/`total.prop`/`total.body` `asset.json`·`bindings.json` 스키마에 결합되어서는 안 된다.
   - `research/{character-topo,face-head,rig-graph-head}/`: 초기 아키텍처 탐색 및 공개 데이터셋 실사 기록이다. 과거 근거 대조가 필요할 때만 읽기 전용으로 열람하며 신규 기능을 추가하지 않는다.

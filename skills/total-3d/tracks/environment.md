@@ -1,7 +1,7 @@
 # Track: Environment & Modular Architecture (`environment`)
 
 배경, 건축 모듈러 키트, 트림 시트·타일링 표면, 식생(Foliage), 지형·PCG 배치 에셋 전용 완결 플레이북이다.
-- **자율성 정책**: **2회 HITL 체크포인트 후 자율 양산** — ① 그레이박스·그리드 스냅·플레이어 동선 스케일 승인 → ② 대표 Trim Sheet & Master Material 1종 룩뎁 승인 → 이후 모듈 바리에이션·식생·PCG 배치는 자율 완주. *(유저가 자율 완주를 명시하면 체크포인트 생략 가능.)*
+- **자율성 정책**: **그레이박스·대표 Trim 2회 확인 후 자율 양산 권장** — ① 그레이박스·그리드 스냅·플레이어 동선 스케일 → ② 대표 Trim Sheet & Master Material 1종 룩뎁 → 이후 모듈 바리에이션·식생·PCG 배치는 자율 완주. *(자율 완주 요청 시 생략 가능.)*
 - **Pre-VLM Sanity 프로파일**: `--profile env-trim` (타일링 Normal + Roughness + BaseColor 검증; 고유 AO 미사용 시 오탐 방지).
 - **필수 모듈**: [direct-modeling-hygiene.md](../modules/direct-modeling-hygiene.md), [baking-pbr.md](../modules/baking-pbr.md), [verification-gate.md](../modules/verification-gate.md), [unreal-lookdev-and-export.md](../modules/unreal-lookdev-and-export.md).
 
@@ -19,12 +19,12 @@
 
 ## 2. Phase 1 → 4 선형 체크리스트
 
-### Phase 1. 그리드 스펙 & 그레이박스 블록아웃 (**HITL Checkpoint 1**)
+### Phase 1. 그리드 스펙 & 그레이박스 블록아웃 *(권장 확인 1)*
 1. 플레이어 캡슐 스케일(기본 높이 `1.8m`, 반경 `0.35m`, 문폭 `≥ 1.2m`, 천장고 `≥ 3.0m`)과 그리드 단위를 확정한다.
 2. 단순 매스로 모듈 키트 목록(`Wall_4m`, `Corner_Out`, `Arch_4m`, `Floor_4x4`, `Pillar` 등)을 `assembly/greybox.blend`에 조립해 **조립 정합·실루엣·플레이어 통과 유격**을 렌더한다.
 3. *(HITL 1)* 그리드·비례·모듈 구성을 확인받는다.
 
-### Phase 2. 대표 Trim Sheet / Tileable 룩뎁 (**HITL Checkpoint 2**)
+### Phase 2. 대표 Trim Sheet / Tileable 룩뎁 *(권장 확인 2)*
 1. **Trim Sheet 제작**: `Bevel`·`Solidify` Apply 후 트림 UV 밴드 매핑([baking-pbr.md](../modules/baking-pbr.md) §2).
 2. **Pre-VLM Sanity**:
    ```powershell

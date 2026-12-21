@@ -31,10 +31,10 @@
 2. **UV & Cycles 2K PBR 베이크**:
    - 비중첩 `[0, 1]` `UV0` 패킹(모디파이어 Apply 후 언랩, `materials.clear()` 호출 금지).
    - `blender-pbr-materials` (`scripts/build_pbr_material.py`) 또는 Poly Haven CC0 기반 3층 스케일(Macro/Medium/Micro) 소스 재질 → `blender-texture-baking/scripts/bake_maps.py`로 로컬 원점 베이크(`BaseColor`, `Normal`, `AO`, `Curvature`, `ORM`, `Non-Color` `image.save()` 보호).
-3. **시각 비평 루프 (순서 엄수 — [verification-gate.md](../modules/verification-gate.md))**:
-   - ① `shared/review_sheet.py --check-pbr-maps --profile pbr-prop --normal ... --orm ... --basecolor ...` (PASS 필수)
-   - ② `shared/review_sheet.py --pair ... --grayscale --grid --max-width 1024 --out review/compare_pass1.png`
-   - ③ `L1~L3` 결함 최소 3건 Delta Tuple 작성 → **Pass 2 일괄 배치 수정** → `compare_pass2.png` 검증(Blocker 잔존 시에만 Pass 3, Pass 4 금지).
+3. **시각 점검 루프 (권장 — [verification-gate.md](../modules/verification-gate.md))**:
+   - ① 선택 맵 Sanity: `shared/review_sheet.py --check-pbr-maps --profile pbr-prop --normal ... --orm ... --basecolor ...`
+   - ② 비교 시트: `shared/review_sheet.py --pair ... --grayscale --grid --max-width 1024 --out review/compare_pass1.png`
+   - ③ 눈에 띄는 `L1~L3` 이슈를 묶어 일괄 수정하고 재비교합니다(같은 결함 2회 정체 시 상위 레이어로 승격).
    - ④ `L4` 수치 QA: `qa_check.py --profile game` + `mesh_stats.py` + `scale == (1,1,1)` 확인.
 
 ### Phase 3. 리깅 & 애니메이션 (`moving_prop` / 가동 `item_weapon` 한정)

@@ -1,9 +1,9 @@
 # Track: Anime / Stylized NPR Character (`character-anime`)
 
 젠레스 존 제로(ZZZ)·호요버스급 스타일라이즈드 애니메 캐릭터(인간형 및 퍼리/수인 포함) 제작 전용 완결 플레이북이다.
-- **자율성 정책**: **엄격한 HITL 협업 기본** — ZZZ급 품질은 1~2mm 단위의 3/4 얼굴 실루엣, SDF 그림자 곡선, 앞머리 리듬, 의상 레이어 경계에서 결정된다.
-  - **필수 HITL 체크포인트 4회**: ① Step 0 파츠-트랙 분해표 & 베이스 템플릿 선택 → ② 헤드·헤어·의상 분리 실루엣(정면·3/4·측면) 승인 → ③ 360° 라이트 Face SDF + ILM/Ramp/Outline 룩뎁 승인 → ④ 표정·앞머리 스텐실·스커트/헤어/꼬리 2차 물리 검증.
-  - *(유저가 명시적으로 벤치마크/프로토타입 자율 완주를 요청한 경우에만 체크포인트를 자체 시각 비평으로 대체해 끝까지 완주한다.)*
+- **자율성 정책**: **주요 분기점 확인 권장** — ZZZ급 품질은 1~2mm 단위의 3/4 얼굴 실루엣, SDF 그림자 곡선, 앞머리 리듬, 의상 레이어 경계에서 결정됩니다.
+  - **권장 확인 시점 4회**: ① `Split` 파츠 분할 & 베이스 템플릿 선택 → ② 헤드·헤어·의상 분리 실루엣(정면·3/4·측면) → ③ 360° 라이트 Face SDF + ILM/Ramp/Outline 룩뎁 → ④ 표정·앞머리 스텐실·스커트/헤어/꼬리 2차 물리 검증.
+  - *(자율 완주 요청 시 자체 시각 점검으로 대체해 완주합니다.)*
 - **Pre-VLM Sanity 프로파일**: `--profile char-anime` (BaseColor 필수, Normal·AO·ORM 선택 — 얼굴 Custom Normal+SDF 오탐 방지; `--ilm`, `--sdf` 선택 검증 지원).
 - **필수 모듈**: [shading-npr-anime.md](../modules/shading-npr-anime.md), [reference-pack.md](../modules/reference-pack.md), [retopology.md](../modules/retopology.md), [rigging-and-uaf.md](../modules/rigging-and-uaf.md), [verification-gate.md](../modules/verification-gate.md), [unreal-lookdev-and-export.md](../modules/unreal-lookdev-and-export.md).
 
@@ -28,12 +28,12 @@
 
 ## 2. Phase 1 → 4 선형 체크리스트
 
-### Phase 1. Step 0 파츠-트랙 분해표 & Lineless 레퍼런스 (**HITL Checkpoint 1**)
+### Phase 1. Step 0 파츠-트랙 분해표 & Lineless 레퍼런스 *(권장 확인 1)*
 1. 파츠 분해표 작성: ① 베이스(인간형/퍼리) 선택, ② 통합·숨김 면 삭제 부위(통바지·부츠 등), ③ 분리 오픈 쉘(스커트·오프숄더 카디건·망토), ④ 독립/위임 파츠(꼬리·포니테일·안경→`prop-item`, 메카 팔→`mecha-vehicle`), ⑤ 머티리얼 슬롯(`Face`, `Hair`, `Body_Cloth`, `Glass/Gem`).
 2. 중립 A-포즈(팔 35~45° 하향, 꼬리·안경·음료컵·말풍선 제거) + **Lineless Flat Albedo** 직교 뷰 준비.
 3. *(HITL 1)* 파츠 분해표 및 시트 승인.
 
-### Phase 2. 조형, 파츠 분리 리토포 & UV (**HITL Checkpoint 2**)
+### Phase 2. 조형, 파츠 분리 리토포 & UV *(권장 확인 2)*
 1. **헤드 & 바디**: 템플릿 변형 또는 클린 이너 바디(`3d-gen-trellis2-mv` 또는 `3d-gen-pixal3d-mv` 시 내부 잔여 시트/뒤집힌 법선 정리 필수) → 눈·입 동심원 루프 및 3/4 앵글 코·볼·턱 실루엣 정밀 정리.
 2. **의상 오픈 쉘 & 헤어 리본**:
    - 구조형 의상(플리츠 스커트·벨트·리본)은 이너 바디 기준으로 직접 모델링 + `Solidify` + **직사각 UV**(체크무늬·스트라이프 100% 선명).
@@ -42,7 +42,7 @@
 3. **UV 전략**: `Face` 대칭 고밀도, `Hair` 수직 직선화, `Cloth` 체크/망사 직사각 전개, AI 파츠는 `smart_project` 금지 → **`xatlas`** 사용.
 4. *(HITL 2)* 정면·3/4·측면 클레이 + 와이어 실루엣 및 파츠 분리 경계 확인.
 
-### Phase 3. NPR 셰이딩, 룩뎁 & 시각 비평 (**HITL Checkpoint 3**)
+### Phase 3. NPR 셰이딩, 룩뎁 & 시각 점검 *(권장 확인 3)*
 1. [shading-npr-anime.md](../modules/shading-npr-anime.md) 및 `blender-stylized-npr/scripts/toon_setup.py` 적용:
    - 얼굴 `Data Transfer` 타원체 `Custom Normal` + `Face SDF` 맵(또는 2-band 클린 섀도우).
    - `BaseColor` + `ILM` + `1D Shadow Ramp` + **뷰 변환 `Standard`** (`AgX`/`Filmic` 회피).
@@ -58,7 +58,7 @@
    - *(HITL 3)* 3/4 얼굴 가독성, 360° 얼굴 그림자, 아웃라인 끊김/과두께, 체크·망사 선명도 승인.
    - `L4` QA: `qa_check.py --profile game` + `mesh_stats.py` (≤ 35k~50k tris, 슬롯 ≤ 5).
 
-### Phase 4. 리깅, 표정·2차 물리, 익스포트 (**HITL Checkpoint 4**)
+### Phase 4. 리깅, 표정·2차 물리, 익스포트 *(권장 확인 4)*
 1. **스켈레톤**: 단일 `root` + 휴머노이드(`rig_check.py --profile unreal`) + **스커트 4~8본 링**, 카디건/자락·헤어·포니테일·귀·꼬리 보조 본 체인 + 허벅지/골반 충돌 캡슐.
 2. **표정 & 스텐실**: 눈/입 2D 스타일 표정 블렌드셰이프(깜빡임·미소·놀람·>< 눈 등) + 앞머리 너머 눈썹 Stencil Mask 확인.
 3. **인씬 Stress Pose & 루프 검증**: 팔 올리기(`arms_up`)·다리 들기(`leg_lift`)·목 회전 렌더로 **카디건↔치마 끌림 0, 허벅지↔스커트 관통 0** 확인 *(HITL 4)* → `clash_check.py` 전 프레임 `0` → `bake_action.py` + `loop_check.py`.

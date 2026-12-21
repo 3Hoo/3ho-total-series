@@ -1,74 +1,105 @@
 ---
 name: total-3d
-description: 유저의 요청(텍스트 아이디어~완성 컨셉)으로부터 상용 게임·애니메이션용 3D 에셋(두상·신체·의상·소품·배경·메카)의 파츠 분할·조립/절차적 생성 계획, Stage 1~4 파츠 제작, 경량 머티리얼 프리뷰, 조립/PCG, UE 임포트, 리깅·모션 및 검수 게이트(검수1~5)까지 엔드투엔드로 오케스트레이션하는 3D 라우터 스킬.
+description: 확정된 컨셉 아트(또는 중간 3D 산출물)로부터 게임·애니메이션용 3D 에셋(캐릭터·소품·배경·메카)의 파츠 분할, 형상·위상/UV·텍스처·재질·조립/PCG·UE 임포트·리깅·모션까지 모듈 조합으로 진행하는 3D 메인 파이프라인 스킬.
 ---
 
-# 공통 규약 및 진입점
-- 공용 용어, 실행 자율성, 공용 시각 비평 루프(`L1→L4`, Max 3 Pass), UE 5.8→UE6 폴더 구조, 재사용 규칙: **[COMMON.md](../COMMON.md)**
-- 공용 원자 모듈 인덱스: **[modules/INDEX.md](modules/INDEX.md)** | 재사용 베이스·템플릿: **[samples/INDEX.md](samples/INDEX.md)**
-- 제작·재개 시 [total-board](../total-board/SKILL.md)를 읽고 파츠별 입력과 검수본을 해당 에셋의 작업 영역에 연결한다. 단계 구성과 검수1~5는 [3D 스테이지 규약](modules/unreal-canvas-stages.md)을 따른다.
-- 산출물 경로: `$env:ASSET_PATH/{asset}/` (기본 `~/.game-assets/{asset}/`) 하위에 `concept/`, `parts/`, `assembly/`, `textures/`, `rig/`, `anim/`, `export/`, `review/`를 두고 결과 파일 자체를 단일 진실로 관리한다(강제 상태 머신 `asset_graph.json` 금지).
+# Total 3D (`total-3d`)
 
----
+> **파이프라인 Mermaid 정본(SSOT) & 양방향 싱크**
+> 전체 흐름도와 하위 상세 다이어그램은 **[README.md](README.md)**에 있습니다. 이 `SKILL.md`는 `README.md`의 단계 ID(`ART → Concept → Split → S1 → S2 → S3 → S4 → Assemble → Engine → Rig → Motion → Done`)를 그대로 따라 진행하며, 단계나 모듈/레시피 목록을 바꿀 때는 **`README.md`와 `SKILL.md`를 항상 함께 갱신**합니다.
 
-# 전체 E2E 3D 파이프라인 구조 (Stateless Stage Flow)
-> **절대 규칙**: 이 문서는 라우터 전용이며 개별 파츠의 저수준 제작 절차를 복제하지 않는다. **Step 0에서 파츠 분할·조립/PCG 계획과 담당 트랙(`tracks/*.md`)을 확정하고 해당 트랙을 `read`하기 전까지 Blender·ComfyUI·Unreal 제작을 시작하지 않는다.**
-> **Unreal Canvas 시각화 원칙**: 파츠 제작(`Stage 1~4`)을 단일 복합 노드로 묶지 않고 **스테이지별 개별 노드**로 펼쳐 배치하며, 각 검수 게이트(`검수1~5`)는 **`Auto Review (reviewer-agent)`** 와 **`Human Review`** 를 독립 토글로 제어한다(두 토글 동시 ON 지원: 자동 검수 통과 후 사람 최종 승인).
-
-1. **컨셉 확정 (`Concept Check`)**:
-   - 컨셉 있음 → 즉시 파츠 분할·조립/절차적 계획으로 진입.
-   - 컨셉 없음 → 컨셉 논의 후 레퍼런스/컨셉 시트 생성(`MOSS`, `Krea2`, `SnapRef`, `nanobanana3` — Unreal Canvas 커넥터 또는 `total-comfy`에서 **로컬 ComfyUI vs 클라우드 API 선택** 가능).
-2. **Step 0 — 파츠 분할 + 조립/구성 계획 (`Part Split & Assembly/PCG Plan`)**:
-   - 실척(`m`, `+Z` 상단 / `-Y` 정면 / `+X` 해부학적 좌측 / `Z=0` 접지), 카메라 거리, 목표 스타일(PBR vs 아니메 NPR), 총 삼각형·슬롯 예산을 고정한다.
-   - **파츠 종류 매핑**: `head`(`TotalHead`), `body/arm/leg`(`TotalBody`), `cloth`(`TotalCloth`), `accessory/prop`(`TotalProp` → `hard` / `organic` / `hybrid`), `environment/architecture`(`TotalEnv`).
-   - 파츠별 **① 담당 트랙**, **② 결합 방식**(소켓 강체 접합 vs 두께 오픈 쉘 vs 독립 소켓 파츠 vs 절차적 PCG/GN), **③ `owner`/`mate` 소켓(`neck` 가변 짝수 `N >= 8` [기본 `16v`], `scalp`, `SOCKET_*`)**, **④ 검수 토글 정책**을 확정한다.
-3. **파츠별 4단 제작 (`Per-Part Stage 1 → Stage 4`, 스테이지별 독립 노드)**:
-   - **Stage 1 (`Highpoly / Splat / Code`)**: 3D 생성 AI(`TRELLIS.2 MV` 우선, `Pixal3D MV`, `Direct3D-V3 1.1` 정제; `VecShape`는 `MIT` 라이선스이나 단안 정준 각도 정합 해결 전까지 기본 라우팅 보류) 또는 Blender 직접/절차적 코드 모델링.
-   - **Stage 2 (리토포·최적화)**: [형상별 제작 지침](modules/retopology.md)에 따라 `total-retopo`의 변형·소켓, 얇은 셸, 하드서피스, 유기·혼합 프로파일은 격리된 OpenClare CLI로, 정적 LOD는 Blender Decimate로 처리한다. 게임 메시 직출 시에도 UV·소켓·변형 품질을 확인한다.
-   - **Stage 3 (`Texture & BakeForge`)**: `BakeForge` 공정(High→Mid/Low 파츠 격리 Cycles / `LODTailor-Bake-Forger` 맵 베이킹), `UltraTex`(`FLUX.2 Klein` 생성 분기는 상용 허가 게이트), NPR `FaceSDF`+`ILM`, 멀티뷰 텍스처 전사(`nanobanana3`, `Krea2`, `MOSS` — 로컬/API 선택).
-   - **Stage 4 (파츠별 머티리얼)**: `total-material define`으로 파츠 재질과 `M_`/`MI_` 레시피를 고정한다. Canvas에서 네이티브 모델과 자동 시트를 대조한다. [검수·버전 규약](modules/unreal-canvas-stages.md)을 따른다.
-   - **검수 1 (`Per-Part Review Gate`)**: 자동(`review_sheet.py` + `reviewer-agent`) / 사람 검수 토글에 따라 통과 또는 피드백 반영 루프. 모든 파츠가 완료될 때까지 파츠별 Stage 1~4 반복.
-4. **조립 또는 절차적 구성 (`Assemble` vs `Geometry Nodes / Unreal PCG`) → 검수 2**:
-   - 일반 에셋은 소켓(`0.0 mm` 드리프트, `clash_check.py` 0건) 기준 조립, 건축·환경·모듈러 에셋은 Blender Geometry Nodes 또는 Unreal PCG 그래프로 구성한다. 두 경로 모두 `total-material calibrate`로 검수 1의 재질을 유지한 채 배치별 색·거칠기를 조정한 후 **검수 2**로 전체 룩을 확정한다.
-5. **단일 엔진 임포트 (`UEImport`) → 검수 3**:
-   - **검수 2**의 `handoff.json`과 `recipe.json`을 기준으로 Unreal Engine(5.9+ / UE6 대응)에 1회 일괄 임포트하여 `M_`/`MI_` 머티리얼·마스크의 `sRGB=False`/`TC_Masks`·소켓·충돌체(`UBX_`/`UCX_`/`PHYS_`)를 확정하고 **검수 3** 통과.
-6. **애니메이션 분기 (`Animation Needed?`)**:
-   - **리깅 (`Rigging`) → 검수 4**:
-     - 기존 적격 리그를 우선 사용한다. 직접 리깅하거나 필요하면 SkinTokens(인간형 `ue5` / 비인간형 `articulated`)를 검토한다. 54본 ↔ SOMA-X/GEM-X 양방향 IK는 인간형 인계 목표이지 모든 리그의 전제 조건이 아니다.
-   - **동작 제작과 게임 조합 → 검수 5** ([제작·검수 지침](modules/rigging-and-uaf.md)):
-     - **지원 CLI**: 승인된 GLB 동작 가져오기(`total-motion import-glb`), 클립·출처 검사(`validate`), 게임 설정 파일 인계(`handoff`), 월드 자세 평가(`fk`)·사지 목표 제어(`ik`)·양방향 본 대응표(`map`)와 동명·동일 부모 계층의 체형 간 전환(`retarget`)을 제공한다.
-     - **SOMA 교환**: `to-soma`로 77본에 투영하고, 편집한 결과는 `from-soma`로 역변환한다. `restore-soma`는 `to-soma --preserve`로 잔차를 보존한 미편집 쌍에만 사용한다. 파생본 승인과 원래 계층·시간축 검사를 생략하지 않는다.
-     - **포즈 연결**: 고정 루트·골반 이동의 적격 클립은 `total-motion inbetween`으로 두 키포즈 사이를 실생성한다. `--plant-feet`은 양 끝의 발목·발가락 자세가 같고 양발을 계속 고정할 때만 쓴다. 예측 접지와 실제 스킨의 교차·미끄러짐을 따로 검사한다. 검수를 통과하지 않은 후보는 인계하지 않는다.
-     - **전신 검사**: 승인 클립과 같은 리그의 GLB로 `total-motion audit --clip clip.json --mesh body.glb --rules rules.json --catalog approved.json --out inspection`을 실행한다. `rules.json`에 실제 지지 구간과 게임 이동량을 지정하고 발바닥 이동·스킨 교차·루프 경계를 확인한다. 종료 코드가 0이 아니거나 보고서의 `passed`가 참이 아니면 인계하지 않는다.
-     - **제약**: 이동 루트와 그 직계 자식인 골반(`--anchor`)을 구분한다. 이름 대응이나 모델 실행 진단을 SOMA 전신 리타겟으로 간주하지 않는다. 파생 클립은 별도 승인 후 사용한다. 아래는 제작 기준이며 자동 연동은 계획 단계다.
-     - 구간·본 영역별로 기존 동작 재사용, 직접 키잉, 기계 구속을 조합한다. 포즈 연결은 MotionBricks, 텍스트·경로 초안은 Kimodo 후보이며 사용권과 구현 상태를 먼저 확인한다. 연출 기준은 원본에 둔다. 리타겟 후 관통은 체형·본 대응을 점검한 뒤 접촉 구간만 고친다. [Kimodo 편집·재생성](../../docs/dev/total-motion/tasks/T19.md)에서는 동작과 제약을 따로 대조하고 원본을 덮어쓰지 않는다.
-     - **VideoGen 목표·참고**: 인간형을 포함한 모든 트랙에서 사람·에이전트가 영상을 보고 직접 키를 잡을 수 있다. 자동 추적·매팅·모캡은 필요 없다.
-     - **특수·과격 동작과 크리처**: VLM 키잉으로 주요 자세와 접촉 시각을 정하고 Control Rig로 접지·관절을 제어한다. 꼬리·장비 반동은 시뮬레이션으로 보완한다. 커스텀 리그 제작에 MoCapAnything을 사용하지 않는다.
-     - **실사 추출**: 권리와 백엔드가 승인된 RGBMoCap만 검토한다. MotionBricks의 공식 SOMA 로컬 추론 예외는 다른 모델에 적용하지 않는다.
-     - 클립을 보정·검수한 뒤 UE에서 클립 선택과 실시간 반응을 조합한다. Motion Matching(Pose Search)은 기존 동작 검색이다. 게임에서 최종 포즈·이동·전환·이벤트·성능을 확인한다.
-   - **마무리 (`Finalize`)**: 스트립·관통 검증과 **검수 5** 통과 후 UAF, 재질, 데이터 에셋·프리팹을 패키징한다.
+- 공용 규약(`ART.md`, 공용 진입점, 유연한 점검 원칙, 모듈 관리, UE 폴더 구조, 재사용 규칙): **[COMMON.md](../COMMON.md)**
+- 스킬 내 원자 레시피 목록: **[modules/INDEX.md](modules/INDEX.md)** | 재사용 베이스·샘플: **[samples/INDEX.md](samples/INDEX.md)**
+- 선택 시각화 보드(다중 후보·파츠 버전 비교가 필요할 때): **[total-board](../total-board/SKILL.md)** · [unreal-canvas-stages.md](modules/unreal-canvas-stages.md)
+- 중간 산출물 경로: 프로젝트 내부 경로 또는 `$env:ASSET_PATH/{asset}/` 하위에 결과 파일 자체를 보관하며, 강제 상태 머신(`asset_graph.json`)은 만들지 않습니다.
 
 ---
 
-# Step 0 도메인 트랙 분류표 (`tracks/*.md` 필수 로드)
+## 파이프라인 실행 흐름 (`README.md` 단계 ID와 1:1 싱크)
 
-| 트랙 파일 | 적용 대상 | 기본 검수 정책 (`검수1~5` 토글 기본값) | Sanity 프로파일 |
+### `ART` · 프로젝트 컨텍스트 로드
+- 프로젝트 리포 루트의 `ART.md`를 먼저 읽어 아트 방향, 팔레트·명도 위계, 카메라·스케일 기준, 기존 에셋 결정과 진행 중인 작업 메모를 파악합니다. 없으면 [ART_TEMPLATE.md](../ART_TEMPLATE.md)를 바탕으로 짧게 초안을 제안합니다.
+
+### `Concept` · [공용 진입점] 컨셉 확정
+- [COMMON.md §0](../COMMON.md#0-세션-연속성artmd-및-공용-진입점-concept)에 따라 **컨셉 논의 → 실제 게임 모습 기준의 컨셉 아트**를 확보합니다.
+- 이미 확정된 컨셉 아트나 외부 하이폴리·게임 GLB·리그 같은 중간 산출물이 있으면 [README.md §3](README.md#3-보유-자료별-중간-진입)을 참고해 해당 단계로 바로 진입합니다.
+
+### `Split` · Step 0 · 파츠 분할 & 제작 계획
+- 실척(`m`, Blender 정준 좌표 `+Z` 상단 / `-Y` 정면 / `+X` 해부학적 좌측 / `Z=0` 접지), 카메라 거리, 스타일(PBR vs 아니메 NPR), 대략적 예산을 잡습니다.
+- **분할 기준(필요한 것만 분리)**:
+  - 표정·관절·강체 구동·물리가 다른 파츠 → 독립 메시 + `owner/mate` 소켓(`neck` 짝수 `N >= 8`, 기본 `16v`, `SOCKET_*`)
+  - 셰이더·블렌드 모드가 다른 부위 → 머티리얼 슬롯 분리(`Opaque`/`Masked`/`Translucent`/`FaceSDF`)
+  - 반복 배치/교체 부품 → 마스터 1~3종(`GN`/`PCG` 인스턴스)
+  - 실루엣에 영향 없는 미세 요철 → 베이크 전용 원본(`HP_bake_only`) 또는 데칼/트림
+  - AI 생성 시 뭉개지거나 내부가 붙는 얇은/복합 구조 → 선분리 또는 직접 모델링
+- 도메인별 노하우가 필요하면 아래 `tracks/*.md` 플레이북을 골라 참고합니다.
+
+### `S1` · Stage 1 · 형상 (Shape)
+- 치수·대칭·구동부·구조형 파츠는 Blender 직접/절차 모델링을, 유기적 실루엣은 `total-comfy`의 3D 생성/정제 워크플로 또는 혼합 방식을 선택합니다.
+- 산출물: 실척·축·피벗이 정리된 하이폴리/원본 메시(`.blend` 또는 `.glb`).
+
+### `S2` · Stage 2 · 위상 · UV (Retopo & UV)
+- 변형·얇은 셸·하드서피스·유기/혼합·정적 LOD 프로파일에 따라 [`total-retopo`](../../packages/total-retopo/README.md)(OpenClare 프로세스 격리 + Blender) 또는 `total-comfy` `3d-retopo-squadgen`, 직접 리토포, Blender Decimate를 선택합니다. 게임 메시 직출이면 건너뜁니다.
+- UV는 `total-core` LSCM, `xatlas`, 또는 심 기반 수동 언랩으로 전개·패킹하고 슬롯·소켓을 확인합니다. 수동 보정이 필요하면 선택 `stroke_retopo` 애드온을 쓸 수 있습니다.
+
+### `S3` · Stage 3 · 텍스처 · 표면 (Texture)
+- 정렬된 멀티뷰 전사·복원·그래디언트·데칼은 [`total-texture`](../../packages/total-texture/README.md)로, High→Low 노멀·AO·Curvature 베이크는 Cycles(`baking-pbr.md`)로, 레이어 페인팅은 `blender-ucupaint-texturing`으로 조합합니다.
+- NPR 캐릭터는 `FaceSDF`, `ILM`, `1D Ramp` 구성을 검토합니다([shading-npr-anime.md](modules/shading-npr-anime.md)). 기존 맵이 있거나 무텍스처 프리뷰만 볼 때는 건너뜁니다.
+
+### `S4` · Stage 4 · 재질 · 프리뷰 (Material)
+- [`total-material`](../../packages/total-material/README.md)(`define` / `preview`)과 `total-preview` CLI로 파츠별 `material.json`, `recipe.json`, 경량 프리뷰 시트를 확인합니다.
+- 실루엣 → 명도/재질 가독성 → 기술 위생 순으로 기준 컨셉 아트와 대조하고, 문제가 있는 단계(`S1`~`S4`)로만 돌아가 국소 수정합니다.
+
+### `Assemble` · Stage 5 · 조립 · 절차 배치 (Assemble / PCG)
+- 일반 에셋은 `owner/mate` 소켓과 간섭 확인(필요 시 `scripts/clash_check.py`)으로 조립하고, 환경·반복 구조는 Blender Geometry Nodes 또는 Unreal PCG로 구성합니다.
+- `total-material calibrate`로 파츠 원본을 유지한 채 배치별 색·거칠기 톤을 맞추어 `handoff.json`과 `recipe.json`을 정리합니다.
+
+### `Engine` · Stage 6 · 엔진 임포트 (Engine Import)
+- 조립본과 레시피를 기준으로 Unreal Engine(5.9+ / UE6 대응)에 메시·재질(`M_`/`MI_`, 데이터 맵 `sRGB=False`·`TC_Masks`, DirectX `-Y` 노멀)·소켓·충돌체(`UBX_`/`UCX_`/`PHYS_`)를 임포트합니다.
+- 정적 에셋은 실제 엔진 라이팅·카메라에서 확인한 뒤 `Done`으로 이동합니다.
+
+### `Rig` · Stage 7 · 리깅 (Rigging · 가동 시)
+- 기존 적격 리그가 있으면 우선 재사용합니다. 없으면 직접 리깅(강체/기계·표정·특수 기믹) 또는 초벌 AI 리그(`3d-rig-skintokens`)를 검토합니다.
+- 극단 포즈·관절 변형·장비 간섭을 확인하고 필요하면 `S2` 위상이나 웨이트를 수정합니다.
+
+### `Motion` · Stage 8 · 모션 · 게임 조합 (Motion · 가동 시)
+- 구간·본 영역별로 기존 클립 재사용, 직접 키잉(영상 참고 포함), 허용 범위 내 초안 생성(MotionBricks / Kimodo — 로컬 추론 예외 조건 확인)을 조합합니다.
+- GLB 가져오기·검증·FK/IK·리타겟·SOMA 교환·인비트위닝·스킨/접지 점검·인계에는 [`total-motion`](../../packages/total-motion/README.md) CLI를 활용합니다.
+- Unreal에서는 클립 재생, `UAF`, `Chooser`, `Pose Search`, 실시간 IK/Control Rig/물리를 필요에 맞게 조합해 실플레이 기준으로 확인합니다.
+
+### `Done` · 납품 & `ART.md` 갱신
+- 채택한 버전·엔진 경로·남은 한계(미검증 구간 포함)를 정리하고, 프로젝트 루트 `ART.md`의 에셋 작업 이력 표를 간결히 갱신합니다. (Canvas 보드를 썼다면 해당 보드에도 채택본을 연결합니다.)
+
+---
+
+## 단계별 레시피 · `packages` · 워크플로 목록 (교체 가능한 모듈 풀)
+
+> 특정 모델명이나 도구 구현을 본문 규칙에 묶지 않기 위한 슬롯 목록입니다. 신기술 교체·패치·삭제 시 해당 모듈과 **[README.md](README.md)의 표**를 함께 갱신합니다.
+
+| 단계 ID | `packages/*` | 스킬 내 레시피 (`modules/` · `tracks/`) | ComfyUI 워크플로 (`../total-comfy/workflows/`) | 선택 외부 스킬 / 보조 도구 |
+| :--- | :--- | :--- | :--- | :--- |
+| `Concept` | — | [reference-pack.md](modules/reference-pack.md) | `text-to-image-moss`, `text-to-image-krea2`, `ref-to-image-moss-snapref`, `image-edit-qwen`, `image-edit-ph3`, `image-split-multiview-2x2` | API 이미지 생성(선택), `ART.md` |
+| `Split` | `total-core` | [tracks/*.md](tracks/prop-item.md), [reference-pack.md](modules/reference-pack.md), [kinematic-clearance.md](modules/kinematic-clearance.md) | — | `ART.md` |
+| `S1` | `total-core` | [direct-modeling-hygiene.md](modules/direct-modeling-hygiene.md) | `3d-gen-trellis2`, `3d-gen-trellis2-mv`, `3d-gen-pixal3d`, `3d-gen-pixal3d-mv`, `3d-gen-vecshape`, `3d-refine-direct3d-v3`, `3d-refine-direct3d-v3-mv`, `3d-refine-hi3d`, `3d-hair-hairdeck` | `$env:AGENT_SKILLS_DIR/blender-skills/*` (`blender-hardsurface-modeling`, `blender-geometry-nodes`), Poly Haven CC0 |
+| `S2` | `total-core`, [`total-retopo`](../../packages/total-retopo/README.md) | [retopology.md](modules/retopology.md) | `3d-retopo-squadgen` | `blender-retopology-uv`, `blender-game-optimization`, 선택 `stroke_retopo` 애드온 |
+| `S3` | `total-core`, [`total-texture`](../../packages/total-texture/README.md) | [baking-pbr.md](modules/baking-pbr.md), [shading-npr-anime.md](modules/shading-npr-anime.md) | `3d-texture-ultratex` *(상용 생성 허가 확인)* | [`../blender-ucupaint-texturing`](../blender-ucupaint-texturing/SKILL.md), `blender-pbr-materials`, `blender-stylized-npr`, `blender-texture-baking` |
+| `S4` | `total-core`, [`total-material`](../../packages/total-material/README.md) | [shading-npr-anime.md](modules/shading-npr-anime.md), [unreal-lookdev-and-export.md](modules/unreal-lookdev-and-export.md) | — | `total-preview` CLI |
+| `Assemble` | `total-core`, [`total-material`](../../packages/total-material/README.md) | [kinematic-clearance.md](modules/kinematic-clearance.md), [verification-gate.md](modules/verification-gate.md) | — | `blender-geometry-nodes`, [scripts/clash_check.py](scripts/clash_check.py) |
+| `Engine` | [`total-material`](../../packages/total-material/README.md) | [unreal-lookdev-and-export.md](modules/unreal-lookdev-and-export.md), [verification-gate.md](modules/verification-gate.md) | — | `$env:AGENT_SKILLS_DIR/unreal-skills/unreal-mcp`, `ue5-but-ue6-like`, `blender-export-pipelines`, [`../total-vfx`](../total-vfx/SKILL.md) |
+| `Rig` | `total-core` | [rigging-and-uaf.md](modules/rigging-and-uaf.md), [kinematic-clearance.md](modules/kinematic-clearance.md) | `3d-rig-skintokens` | `blender-character-rigging`, `unreal-mcp` (Control Rig) |
+| `Motion` | `total-core`, [`total-motion`](../../packages/total-motion/README.md) | [rigging-and-uaf.md](modules/rigging-and-uaf.md) | `video-gen-minimaxh3`, `video-postprocess` *(목표·참고 영상용)* | [`../animation-12-law`](../animation-12-law/SKILL.md), `blender-animation`, MotionBricks / Kimodo *(허용 예외 범위)* |
+| 선택 보조 | — | [unreal-canvas-stages.md](modules/unreal-canvas-stages.md), [verification-gate.md](modules/verification-gate.md), [viewport-timelapse.md](modules/viewport-timelapse.md) | `system-clear-memory` | [`../total-board`](../total-board/SKILL.md), [`../shared/review_sheet.py`](../shared/review_sheet.py), [`../shared/probe_env.py`](../shared/probe_env.py), [scripts/side_by_side.py](scripts/side_by_side.py) |
+
+---
+
+## 도메인 트랙 플레이북 (필요 시 참고)
+
+| 트랙 파일 | 적용 대상 | 권장 확인 시점 | 참고 Sanity 프로파일 |
 | :--- | :--- | :--- | :--- |
-| **[tracks/prop-item.md](tracks/prop-item.md)** | 정적 소품, 아이템·무기(`SOCKET_*`), 단순 가동 프롭(상자·문·레버) | `Auto=ON, Human=OFF` (최종 검수만 선택 ON) | `pbr-prop` |
-| **[tracks/environment.md](tracks/environment.md)** | 배경, 건축 모듈러 키트, Trim/Tileable, 식생, GN/PCG | `Auto=ON`, 그레이박스·대표 Trim·PCG 단계 `Human=ON` | `env-trim` |
-| **[tracks/character-realistic.md](tracks/character-realistic.md)** | 실사/반실사 휴머노이드 캐릭터, 크리처·몬스터 | `Auto=ON + Human=ON` (스컬프→Stage 4 룩뎁→Stress Pose) | `char-realistic` |
-| **[tracks/character-anime.md](tracks/character-anime.md)** | ZZZ급 아니메·퍼리 NPR 캐릭터 (`TotalHead`+`TotalBody`+`TotalCloth`) | `Auto=ON + Human=ON` (분해표→헤드/실루엣→SDF/룩뎁→표정/모션) | `char-anime` |
-| **[tracks/mecha-vehicle.md](tracks/mecha-vehicle.md)** | 대형 다파츠 메카, 로봇, 차량, 유압/다관절 기계 조립체 | Blockout `Human=ON`, 이후 `Auto=ON` | `pbr-prop` |
+| **[tracks/prop-item.md](tracks/prop-item.md)** | 정적 소품, 아이템·무기(`SOCKET_*`), 단순 가동 프롭 | 자율 완주 기본(초기 컨셉만 확인) | `pbr-prop` |
+| **[tracks/environment.md](tracks/environment.md)** | 배경, 건축 모듈러 키트, Trim/Tileable, 식생, GN/PCG | 그레이박스·대표 Trim 룩뎁 | `env-trim` |
+| **[tracks/character-realistic.md](tracks/character-realistic.md)** | 실사/반실사 휴머노이드, 크리처·몬스터 | 분할·실루엣·룩뎁·Stress Pose | `char-realistic` |
+| **[tracks/character-anime.md](tracks/character-anime.md)** | 아니메·퍼리 NPR 캐릭터 | 분할·실루엣·SDF/룩뎁·표정/모션 | `char-anime` |
+| **[tracks/mecha-vehicle.md](tracks/mecha-vehicle.md)** | 대형 다파츠 메카, 로봇, 차량, 유압 기계 | Blockout·ROM 극단 확인 | `pbr-prop` |
 
----
-
-# 내장 및 선택 외부 스킬 위임 (중복 구현 금지)
-> 리포 내 공용 스킬(`skills/total-*`, `skills/shared/`)은 상대 경로로 참조한다. 선택 외부 서드파티 스킬(`blender-skills`, `unreal-skills`, `animation-12-law`, `ue5-but-ue6-like`)은 `$env:AGENT_SKILLS_DIR` 아래에 링크된 경우 직접 경로로 읽어 사용한다.
-
-| 단계 | 경로 | 담당 범위 |
-| :--- | :--- | :--- |
-| 로컬 ComfyUI 워크플로 | **[../total-comfy/SKILL.md](../total-comfy/SKILL.md)** (`image-edit-*`, `3d-gen-*`, `3d-refine-*`, `3d-retopo-squadgen`, `3d-texture-ultratex`, `3d-rig-skintokens`, `video-gen-minimaxh3`) | 중립 포즈·Lineless 6뷰, AI 하이폴리, SQuadGen, UltraTex, SkinTokens, 로컬 I2V |
-| 공용 검수 · 환경 탐지 | **[../shared/review_sheet.py](../shared/review_sheet.py)** · **[../shared/probe_env.py](../shared/probe_env.py)** · **[scripts/clash_check.py](scripts/clash_check.py)** | Pre-VLM 맵/클립 Sanity, 진단 시트·스트립 조판, 전 프레임 BVHTree Clash 검사 |
-| 로컬 Total 스테이지 패키지 | `packages/total-core`, `packages/total-retopo`, `packages/total-texture`, `packages/total-material`, `packages/total-motion` | 공용 GLB·기하, 리토포, 표면 전사·합성, 재질 프리뷰·조립 룩, 클립·리타겟·전신 검증 |
-| 선택 외부 Blender 스킬 | `$env:AGENT_SKILLS_DIR/blender-skills/<skill>/SKILL.md` (`blender-hardsurface-modeling`, `blender-retopology-uv`, `blender-pbr-materials`, `blender-stylized-npr`, `blender-texture-baking`, `blender-geometry-nodes`, `blender-character-rigging`, `blender-animation`, `blender-asset-qa`, `blender-game-optimization`, `blender-export-pipelines`), `blender-ucupaint-texturing/SKILL.md` | 모디파이어 스택, PBR/NPR 셰이더, Cycles 베이크, GN, QA, 익스포트 |
-| 선택 외부 Unreal·모션 스킬 | `$env:AGENT_SKILLS_DIR/unreal-skills/unreal-mcp/SKILL.md`, `ue5-but-ue6-like/SKILL.md`, `animation-12-law/SKILL.md` | `Substrate`, `Modular Control Rig`, `UAF`, `DA_`/Prefab 조립, 12원칙 모션 비평 |
+*(리포 내 스킬은 상대 경로로, 선택 외부 서드파티 스킬 `blender-skills` / `unreal-skills` / `ue5-but-ue6-like`는 `$env:AGENT_SKILLS_DIR` 아래에 연결된 경우 직접 경로로 읽어 사용합니다.)*

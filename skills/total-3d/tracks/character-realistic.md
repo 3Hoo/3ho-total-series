@@ -1,7 +1,7 @@
 # Track: Realistic Character & Creature (`character-realistic`)
 
 실사·반실사 PBR 휴머노이드 캐릭터 및 크리처·몬스터 제작 전용 완결 플레이북이다.
-- **자율성 정책**: **단계별 HITL 게이트** — ① Step 0 파츠-트랙 분해표 & 중립 A/T-포즈 시트 → ② 실루엣·해부학 하이폴리/리토포 승인 → ③ 중립 HDRI 피부·눈·헤어 룩뎁 승인 → ④ Stress Pose 리깅 검증. *(유저가 명시적으로 완전 자율을 요청하면 게이트를 자체 시각 비평으로 대체해 완주.)*
+- **자율성 정책**: **주요 분기점 확인 권장** — ① `Split` 파츠 분할 & 중립 A/T-포즈 시트 → ② 실루엣·해부학 하이폴리/리토포 → ③ 중립 HDRI 피부·눈·헤어 룩뎁 → ④ Stress Pose 리깅 검증. *(자율 완주 요청 시 자체 점검으로 대체해 완주.)*
 - **Pre-VLM Sanity 프로파일**: `--profile char-realistic` (Normal + AO + Roughness + BaseColor + 선택 `--thickness` SSS 두께 맵).
 - **필수 모듈**: [reference-pack.md](../modules/reference-pack.md), [retopology.md](../modules/retopology.md), [baking-pbr.md](../modules/baking-pbr.md), [kinematic-clearance.md](../modules/kinematic-clearance.md), [rigging-and-uaf.md](../modules/rigging-and-uaf.md), [verification-gate.md](../modules/verification-gate.md), [unreal-lookdev-and-export.md](../modules/unreal-lookdev-and-export.md).
 
@@ -20,12 +20,12 @@
 
 ## 2. Phase 1 → 4 선형 체크리스트
 
-### Phase 1. 파츠 분해표 & 중립 A/T-포즈 레퍼런스 (**HITL Checkpoint 1**)
+### Phase 1. 파츠 분해표 & 중립 A/T-포즈 레퍼런스 *(권장 확인 1)*
 1. 동적 컨셉이면 **중립 A-포즈(팔 30~45° 하향, 손가락 벌림, 대칭 `X=0`)**로 정규화한다.
 2. **시트 분리 원칙**: AI 3D(`3d-gen-trellis2-mv` 또는 `3d-gen-pixal3d-mv`) 및 `UltraTex`용 6뷰 시트는 **디라이팅(그림자·하이라이트 제거, lineless flat albedo)**으로 생성하고, **꼬리·망토·날개·긴 무기처럼 정면 BBox를 왜곡하는 돌출 파츠는 6뷰 바디 시트에서 제외**해 독립 파츠로 제작한다.
 3. *(HITL 1)* 파츠-트랙 분해표와 중립 시트를 확인받는다.
 
-### Phase 2. 하이폴리, 리토포/UV & 심화 PBR (**HITL Checkpoint 2~3**)
+### Phase 2. 하이폴리, 리토포/UV & 심화 PBR *(권장 확인 2~3)*
 1. **메시 생성 & 리토포**:
    - 유기체/크리처는 검증된 베이스 메시 변형(SMPL-X / `samples/`) 또는 ComfyUI `3d-gen-trellis2-mv` 또는 `3d-gen-pixal3d-mv` → **내부 잔여 시트 제거 + 법선 일관성 정리** 후 리토포([retopology.md](../modules/retopology.md)).
    - 관절(어깨·팔꿈치·무릎·손가락) 3~4루프, 얼굴 눈·입 동심원 루프(FACS 52+ 대응) 확보. `SQuadGen`은 단일 쉘 파츠에만 쓰고, 변형 핵심 부위는 `stroke_retopo` 또는 수동 루프 보정.
@@ -37,9 +37,9 @@
    - Pass 1→2 시각 비평(`--grayscale --grid`): 중립 HDRI 아래 피부 톤·언캐니 밸리·눈 반사·이종 파츠(AI 텍스처 vs Blender 강체 파츠) 명도/Roughness 캘리브레이션 → *(HITL 3)* 룩뎁 승인.
    - `L4` QA: `qa_check.py --profile game` + `mesh_stats.py` (35k~80k tris 예산).
 
-### Phase 3. 리깅, Stress Pose & 애니메이션 (**HITL Checkpoint 4**)
+### Phase 3. 리깅, Stress Pose & 애니메이션 *(권장 확인 4)*
 1. **휴머노이드**: `blender-character-rigging` (`rigify_build.py` → `bind_mesh.py` → 강체 장신구 `100% Rigid` 양자화 → `rig_check.py --profile unreal` 마네킹 본·단일 `root` 확인).
-2. **크리처**: 다족/비인간형 전용 본 체인 + 모션은 `video-gen-minimaxh3` `"Read, not Tracked"` 리듬 독해([rigging-and-animation.md](../modules/rigging-and-uaf.md)).
+2. **크리처**: 다족/비인간형 전용 본 체인 + 모션은 `video-gen-minimaxh3` `"Read, not Tracked"` 리듬 독해([rigging-and-uaf.md](../modules/rigging-and-uaf.md)).
 3. **인씬 검증**: `stress_poses.py`(팔 들기, 쪼그리기, 다리 들기, 목 회전) 렌더 스트립으로 겨드랑이·사타구니·의상 관통 확인 *(HITL 4)* → `clash_check.py` 전 프레임 `0` → `bake_action.py` + `loop_check.py`.
 
 ### Phase 4. UE 익스포트 & 라운드트립

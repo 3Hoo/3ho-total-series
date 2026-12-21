@@ -28,6 +28,7 @@ $LinkMap = [ordered]@{
     "total-pixel" = Join-Path $SourceSkills "total-pixel"
     "total-vfx"   = Join-Path $SourceSkills "total-vfx"
     "total-comfy" = Join-Path $SourceSkills "total-comfy"
+    "total-scout" = Join-Path $SourceSkills "total-scout"
 }
 
 if ($IncludeLegacyAliases) {

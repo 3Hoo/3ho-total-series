@@ -1,8 +1,8 @@
 # Verification, Visual Critique Loop & Unreal Export Gates
 
-[COMMON.md §0](../../COMMON.md#0-실행-자율성완주-vs-hitl-및-자체-시각-비평-루프)의 공용 시각 비평 루프(`L1→L4`, Max 3 Pass, 2%/2px 무시선, 2-Strike 승격)를 3D 에셋에 적용하는 **3D Domain Critique Card** 및 UE 5.8→UE6 익스포트 검증 규약이다.
+[COMMON.md §1](../../COMMON.md#1-유연한-작업-및-시각-점검-원칙-강제-체커-지양)의 시각 점검 위계(`L1→L4`, 2-Strike 레이어 승격)를 3D 에셋에 적용할 때 참고하는 체크리스트와 UE 5.8→UE6 익스포트 가이드입니다.
 
-> **순서 엄수**: 수치 QA(`qa_check.py`)를 먼저 돌려 "PASS" 프라이밍에 빠진 채 플라스틱·비례 붕괴 결과물을 통과시키지 않는다. 반드시 **Pre-VLM 맵 Sanity(트랙 프로파일 지정) → `L1~L3` 시각 비평 & Pass 2 일괄 수정 → `L4` 수치 QA & 익스포트** 순서를 따른다.
+> **권장 점검 순서**: 수치 QA(`qa_check.py`) 결과만으로 실루엣·재질 문제를 덮지 않도록, 필요 시 **맵 Sanity 점검(선택) → `L1~L3` 시각 확인 & 일괄 수정 → `L4` 수치 QA & 익스포트** 순으로 살펴보는 것을 권장합니다. 강제 통과 의례나 최소 결함 개수는 요구하지 않습니다.
 
 ---
 
@@ -20,9 +20,9 @@
 
 ---
 
-## 2. 실행 절차 (Pass 1 → Pass 2 일괄 배치 수정 → Pass 3 조건부)
+## 2. 권장 점검 흐름 및 보조 스크립트 레퍼런스
 
-### A. Pre-VLM 맵 Sanity (0.2초 자동 차단 · 트랙별 프로파일 지정)
+### A. Pre-VLM 맵 Sanity (선택 보조 · 트랙별 프로파일 지정)
 ```powershell
 # prop-item / mecha-vehicle (기본 pbr-prop)
 uv run --no-project --with pillow --with numpy python "skills/shared/review_sheet.py" `
@@ -44,10 +44,9 @@ uv run --no-project --with pillow --with numpy python "skills/shared/review_shee
   --pair "Front:concept/ref_front.png:review/pass1_front.png" `
   --grayscale --grid --max-width 1024 --out review/compare_pass1.png
 ```
-- 출력 픽셀 사실만 근거로(코드 의도 인용 금지) **`L1~L3`에서 최소 3건**을 Delta Tuple로 적는다:
+- 출력 픽셀 사실만 근거로 `L1~L3`에서 눈에 띄는 개선 포인트를 아래 형식으로 정리해 한 번에 수정하면 효율적입니다:
   `[L1~L4] [위치/프레임] Observed: <픽셀 사실> | Target: <레퍼런스/스펙 사실> | Root Fix: <원인 수정>`
-- **Pass 2 (필수 배치 수정)**: 도출된 모든 `L1~L3` 결함을 1회 리빌드로 일괄 수정(직접 모델링은 비례·두께·누락 기구·`HP_bake_only`·재질 톤 보강, AI 파츠는 실루엣 보정/재시드) → `compare_pass2.png` 재생성으로 해소 확인.
-- **Pass 3 (조건부)**: Pass 2 후에도 Blocker가 남았을 때만 1회 추가. 동일 결함 2회 정체 시 파라미터 조정을 멈추고 상위 레이어(셰이더→베이크→메시 구조→툴 전환)로 승격한다.
+- **배치 수정**: 확인된 `L1~L3` 이슈를 한 번의 리빌드로 묶어 수정한 뒤 다시 비교합니다. 같은 문제가 2회 연속 개선되지 않으면 파라미터 미세조정을 멈추고 상위 레이어(셰이더→베이크→메시 구조→툴 전환)로 승격합니다.
 
 ### C. `L4` 수치 QA (외부 스킬 직접 호출)
 1. `$env:AGENT_SKILLS_DIR/blender-skills/blender-asset-qa/scripts/qa_check.py -- --objects <오브젝트들> --profile game` → 치명 `errors` 수정(가동 링 3mm 유격 등 의도된 경고만 사유 명시).

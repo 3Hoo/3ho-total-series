@@ -11,12 +11,12 @@
 
 | 경로 | 구분 | 역할 및 현재 상태 |
 |---|---|---|
-| [skills/](skills/README.md) | 프로덕션 스킬 | [total-board](skills/total-board/SKILL.md)(매체 공통 제작·검수·게임 적용 관리 및 Unreal Canvas 내장 Script 템플릿 `total-board/canvas/`), `total-3d`, `total-pixel`(내장 `pixel-composer/`), `total-vfx`, `total-comfy`, 공용 검수(`shared/`) |
+| [skills/](skills/README.md) | 프로덕션 스킬 | 메인 파이프라인([total-3d](skills/total-3d/README.md), [total-pixel](skills/total-pixel/README.md)), 공용 규약·템플릿([COMMON.md](skills/COMMON.md), [ART_TEMPLATE.md](skills/ART_TEMPLATE.md)), 지원·특화 스킬(`total-comfy`, `total-board`, `total-vfx`, `total-scout`, `animation-12-law`, `blender-ucupaint-texturing`, `shared/`) |
 | [packages/total-core](packages/total-core/README.md) | 공용 코어 (Tier 1) | Rust GLB 로더·FK·IK, 정준 좌표, 소켓, 기하·UV 처리 |
 | [packages/total-retopo](packages/total-retopo/README.md) | Stage 2 리토포 (Tier 1) | 형상별 OpenClare 리토포와 Blender 정적 LOD 감면 |
-| `packages/total-texture` | Stage 3 텍스처 (Tier 1) | GLB 가이드·표면별 역투영과 복원·기하 그래디언트·색상 및 노멀 데칼 |
-| `packages/total-material` | Stage 4 재질·프리뷰 (Tier 1) | 슬롯·표면별 재질, 경량 프리뷰, 배치별 룩 보정, `M_`/`MI_` 레시피 |
-| [packages/total-motion](docs/dev/total-motion/handoff.md) | 동작 제작 (Tier 1) | 클립 출처·리타겟·포즈 연결·스킨 검사·게임 설정 인계 |
+| [packages/total-texture](packages/total-texture/README.md) | Stage 3 텍스처 (Tier 1) | GLB 가이드·표면별 역투영과 복원·기하 그래디언트·색상 및 노멀 데칼 |
+| [packages/total-material](packages/total-material/README.md) | Stage 4 재질·프리뷰 (Tier 1) | 슬롯·표면별 재질, 경량 프리뷰(`total-preview`), 배치별 룩 보정, `M_`/`MI_` 레시피 |
+| [packages/total-motion](packages/total-motion/README.md) | Stage 8 모션 (Tier 1) | 클립 출처·리타겟·포즈 연결·스킨 검사·게임 설정 인계 ([설계](docs/dev/total-motion/handoff.md)) |
 | [research/legacy-models](research/legacy-models/README.md) | 레거시 아카이브 (Tier 3) | 초기 부위별 UE 5.9 검증 아카이브(`total-head`, `total-prop`, `total-body`) — 읽기 전용 |
 | `research/` | 선행 탐색 (Tier 3) | 선행 탐색 기록 (`character-topo`, `face-head`, `rig-graph-head`) |
 

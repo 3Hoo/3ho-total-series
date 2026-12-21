@@ -1,27 +1,41 @@
 # Total 3D · 컨셉에서 게임 적용까지
 
-[전체 마일스톤](handoff.md) · [수용 기준](functional-spec.md) · [구현 범위](implementation-spec.md) · [제작 라우터](../../../skills/total-3d/SKILL.md) · [Canvas 운영](../../../skills/total-board/SKILL.md)
+> **정본(SSOT) 안내**: 3D 파이프라인 Mermaid 정본과 단계별 교체 가능 모듈 목록은 **[skills/total-3d/README.md](../../../skills/total-3d/README.md)**입니다. 이 문서는 개발 로드맵의 검증 현황, 모션 상세 흐름, 단계별 실행 카드를 함께 관리합니다. 최상위 흐름 Mermaid의 단계 ID는 `skills/total-3d/README.md`와 항상 싱크합니다.
 
-**Unreal Canvas에서 후보를 고르고, 전문 도구에서 편집하고, 실제 게임에서 결과를 확인한다.** 새 컨셉은 처음부터, 외부 에셋은 부족한 공정부터 시작한다. 검수에 실패하면 원인이 있는 파츠·표면·동작 구간만 다시 만든다.
+[전체 마일스톤](handoff.md) · [수용 기준](functional-spec.md) · [구현 범위](implementation-spec.md) · [Mermaid 정본](../../../skills/total-3d/README.md) · [제작 라우터](../../../skills/total-3d/SKILL.md) · [Canvas 보드(선택)](../../../skills/total-board/SKILL.md)
 
-**권장 작업 화면**: 에이전트 채팅에서 목표와 수정 범위를 정한다. 메인 도구는 작업에 맞춰 Blender·Unreal Editor·Kimodo UI로 바꾼다. Unreal Canvas는 같은 에셋의 입력·버전·비교·승인·게임 적용을 추적한다. 세 화면은 역할 구분이며 하드웨어 요구 사항은 아니다.
+새 컨셉은 공용 진입점(`Concept`)부터, 외부 에셋은 부족한 공정부터 시작합니다. 문제가 생기면 원인이 있는 단계의 파츠·표면·동작 구간만 국소 수정합니다.
+
+**권장 작업 화면**: 에이전트 채팅에서 목표와 수정 범위를 정한다. 메인 도구는 작업에 맞춰 Blender·Unreal Editor·Kimodo UI로 바꾼다. 기본 세션 연속성과 아트 기준은 프로젝트 루트의 `ART.md`에서 관리하고, 다중 후보·버전 보드가 필요할 때 Unreal Canvas를 선택적으로 활용한다.
 
 ## 1. 전체 흐름
 
-**실선은 제작·인계, 점선은 수정 경로**다. 녹색은 검수, 주황색은 수정, 파란색은 연동·검증이 남은 구간이다. 화살표가 자동화를 뜻하지는 않는다. 제작만 요청한 경우에는 해당 단계에서 검수한 원본·프리뷰·근거를 인계한다.
+실선은 제작·분기, 점선은 원인 단계로 돌아가는 국소 수정 경로입니다. 단계 ID(`ART → Concept → Split → S1..S4 → Assemble → Engine → Rig → Motion → Done`)는 [skills/total-3d/README.md](../../../skills/total-3d/README.md)와 동일합니다.
 
 ```mermaid
 flowchart TB
-  start["Unreal Canvas · 요청과 원본 등록<br/>출처 · 용도별 권리 · 품질 · 예산"] --> plan["Step 0 · 컨셉과 파츠 분할<br/>조립 · 재질 · 구동 방식부터 결정"]
-  plan --> one["파츠별 Stage 1~4 → 검수 1<br/>형상 → 위상·UV → 텍스처 → 재질"]
-  one --> two["소켓 조립 또는 절차 배치 → 검수 2<br/>접합 · 전체 룩과 배치"]
-  two --> three["UE 임포트 → 검수 3<br/>실척 · 재질 · 충돌체"]
-  three -->|가동| four["기존 리그 확인 또는 리깅 → 검수 4<br/>실제 스킨과 관절 변형"]
-  four --> five["동작 제작과 게임 조합 → 검수 5<br/>클립 · 실시간 규칙 · 최종 포즈"]
-  three -->|정적| finish["게임 적용 확인 · 납품<br/>채택본 ↔ UE 사용 지점 ↔ 실행 근거"]
-  five --> finish
-  classDef gate fill:#d6f6ee,stroke:#167462,color:#10493e
-  class one,two,three,four,five gate
+  ART["ART · 프로젝트 루트 ART.md 로드<br/>스타일 · 기존 에셋 · 작업 메모"] --> Concept["Concept · [공용 진입점] 컨셉 확정<br/>컨셉 논의 → 실게임 기준 컨셉 아트 완성"]
+  Concept --> Split["Split · Step 0 · 파츠 분할 & 제작 계획<br/>3D 파츠 분리 · 소켓 · 슬롯 · 접근법 결정"]
+  Split --> S1["S1 · Stage 1 · 형상 (Shape)<br/>Blender 직접/절차 조형 · AI 3D · 외부 메시"]
+  ExtHigh["외부 하이폴리"] -.-> S2
+  ExtGLB["외부 게임용 GLB"] -.-> S3
+  ExtGLB -.-> S4
+  ExtRig["기존 리그 · 클립"] -.-> Rig
+  S1 --> S2["S2 · Stage 2 · 위상 · UV (Retopo & UV)<br/>total-retopo · Blender · xatlas/LSCM"]
+  S1 -->|게임 메시 직출| S3
+  S2 --> S3["S3 · Stage 3 · 텍스처 · 표면 (Texture)<br/>total-texture · Cycles 베이크 · 페인팅"]
+  S2 -->|기존 맵 또는 무텍스처| S4
+  S3 --> S4["S4 · Stage 4 · 재질 · 프리뷰 (Material)<br/>total-material · 경량 프리뷰 · 레시피"]
+  S4 --> Assemble["Assemble · Stage 5 · 조립 · 절차 배치 (Assemble / PCG)<br/>소켓 조립 · GN/PCG · 룩 보정"]
+  Assemble --> Engine["Engine · Stage 6 · 엔진 임포트 (Engine Import)<br/>UE 메시 · 재질 · 충돌체 · 소켓"]
+  Engine -->|정적| Done["Done · 납품 & ART.md 갱신<br/>실게임 확인 · 채택본 기록"]
+  Engine -->|가동| Rig["Rig · Stage 7 · 리깅 (Rigging · 가동 시)<br/>기존 리그 · 직접 리깅 · 초벌 AI 리그"]
+  Rig --> Motion["Motion · Stage 8 · 모션 · 게임 조합 (Motion · 가동 시)<br/>재사용 · 직접 키잉 · total-motion · UAF/Chooser"]
+  Motion --> Done
+  S4 -.->|형상/위상/표면 국소 수정| S1
+  Assemble -.->|파츠 룩/접합 수정| S4
+  Engine -.->|재질/충돌 설정 수정| Assemble
+  Motion -.->|변형/웨이트 수정| Rig
 ```
 
 ### 보유한 자료에 따라 시작점 선택
