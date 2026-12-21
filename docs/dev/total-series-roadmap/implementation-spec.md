@@ -1,6 +1,6 @@
 # 3ho-total-series — 전체 마일스톤 구현 계획
 
-> 상태: in-progress | 최종 갱신: 2026-12-18 | 기획: [functional-spec.md](functional-spec.md) · E2E 흐름도: [3d-pipeline-flow.md](3d-pipeline-flow.md)
+> 상태: in-progress | 최종 갱신: 2026-12-21 | 기획: [functional-spec.md](functional-spec.md) · E2E 흐름도: [3d-pipeline-flow.md](3d-pipeline-flow.md)
 
 ## 접근
 [전체 진행 지도](handoff.md)는 시리즈 통합과 의존 관계를 관리한다. Wave 1은 [공용 GLB 로더](../total-texture/tasks/T10.md) → Stage 3 전사와 Stage 4 직접 입력 → 통합 검수 → 모션 1단계 순이다. T14 전사와 T11 재질은 하나의 범용 인계 검증을 공유한다.
@@ -10,12 +10,12 @@
 |---|---|
 | 제작과 검수 | `total-3d`가 파츠 프로파일을 정해 하나의 제작 흐름에서 방법을 고른다. `total-board`와 Unreal Canvas는 버전·비교·사람 검수를 연결한다. |
 | 공용 코어와 스테이지 패키지 | TotalCore는 좌표·소켓·경로를 공유한다. Stage별 범용 패키지(`packages/total-retopo`, `total-texture`, `total-material`, `total-motion`)는 특정 부위 스키마가 아니라 임의 GLB와 선택적 선언형 프로파일로 동작한다. (기존 `total-{head,body,prop}`은 `research/legacy-models/` Tier 3로 격리) |
-| 교체 가능한 방법과 실행 도구 | QuadLoom·Cycles·ModernGL·MotionBricks 등은 개별 방법이다. Blender·Unreal·ComfyUI와 선택 API를 직접 사용할 수도 있다. |
+| 교체 가능한 방법과 실행 도구 | OpenClare·Cycles·ModernGL·MotionBricks 등은 개별 방법이다. Blender·Unreal·ComfyUI와 선택 API를 직접 사용할 수도 있다. |
 
 목표는 독립 CLI·API를 조합하는 E2E 프리셋이다. 예를 들어 기존 GLB와 맵을 바로 프리뷰하거나 같은 GLB에 데칼만 합성한 뒤 다시 프리뷰한다. 컨셉부터 검수까지의 분기와 생략 조건은 [실행 카드](3d-pipeline-flow.md)를 따른다.
 
 ## 기준 코드 지도
-- 공용 코어 및 무경로 해석기: `packages/total-core/total_core/{__init__,paths,sockets,port_quad,geometry,uv_unwrap}.py` + `packages/total-core/vendor/port_quadloom/` (`426` Rust 테스트).
+- 공용 코어와 경로 해석: [TotalCore](../../../packages/total-core/README.md)의 GLB 로더·기하·소켓·UV·FK·IK와 `total_core.paths`. Stage 2는 [TotalRetopo](../../../packages/total-retopo/README.md)에서 처리한다.
 - 내장 프로덕션 스킬 허브: `skills/{README.md,COMMON.md,STYLE_TEMPLATE.md}`, `skills/shared/{probe_env,review_sheet,compile_style_sheet}.py`, `skills/total-board/{SKILL.md,canvas/}`, `skills/total-3d/{SKILL.md,tracks/,modules/,scripts/clash_check.py}`, `skills/total-pixel/{SKILL.md,pixel-composer/}`, `skills/total-vfx/`, `skills/total-comfy/{SKILL.md,samples.md,run_workflow.py,nodes.txt,models.txt,workflows/}`.
 - 에이전트 스킬 링크 스크립트: `scripts/{link_skills.ps1,link_skills.sh}`.
 - 초기 부위별 검증 아카이브 (Tier 3 `research/legacy-models/`, 읽기 전용):
@@ -30,7 +30,7 @@
 #### 1. High / Mid-Poly 지오메트리 생성 (`total-3d` Geometry Core)
 - **Stage 0–1 (하이폴리 형상 복원)**: `SAM 3 + P-H3` 2-Pass 디라이팅 직교 시트 → `TRELLIS.2 MV` / `Pixal3D MV` → 프로세스 격리 `blender_voxel`(기본, `MeshLib`은 `allow_meshlib=True` 옵트인 게이트) → `Direct3D-V3 1.1` 풀 캐스케이드(`512→1024→1536`).
 - **Stage 2 (무마스터 미드폴리 리토폴로지)**:
-  - *히어로·가동 모듈(`TotalHead` · `TotalBody` · `TotalCloth` · 히어로 `TotalProp`)*: 마스터 위상 재사용 `0%`, 절차적 쿼드 띠(가변 N-눈/M-입 동심 띠, 가변 짝수 `N >= 8` [기본 `16v`] 목·관절 거싯 링, 양면 두께 분리 심, 2열 크리즈 베벨) + Safe Rust `port-quadloom` `100%` 올쿼드 용접(`max_port_drift < 1e-9`).
+  - *히어로·가동 파츠*: 마스터 위상 재사용 없이 얼굴·관절 루프와 소켓, 두께 심, 크리즈를 정한다. 분리 실행한 OpenClare의 결과는 올쿼드·소켓·변형 기준을 별도로 검사하고 필요시 직접 보정한다.
   - *정적 배경·LOD 트랙*: 헤드리스 Blender `Planar + Collapse Decimate` 다중 LOD.
   - *3D 구조선 예측 신경망 (Teacher 증류)*: 게이트 통과 산출물을 Teacher로 경량 3D 구조선·소켓 예측기(`~0.2s`) 학습.
 
@@ -165,7 +165,7 @@
 ### T4: 의상 프로파일 — 열린 재단선(Hem) & 양면 두께 심 의상·장구류
 상태: pending
 - 목표: AC-01, AC-03, AC-05
-- 범위: 변형 의상(`soft_garment`) 및 강체 장구(`rigid_armor_acc`) 2모드 — 열린 재단선 띠 + 양면 분리 심 + `port-quadloom` 주름 정렬 올쿼드 + 바디 스킨 전달 및 2차 물리 본 체인
+- 범위: 변형 의상(`soft_garment`) 및 강체 장구(`rigid_armor_acc`) 2모드 — 열린 재단선 띠 + 양면 분리 심 + 주름 방향에 맞춘 올쿼드 + 바디 스킨 전달 및 2차 물리 본 체인
 - acceptance: 양면 두께 자기교차 0건, 바디 결합 포즈 관통 0건, `quad_fraction = 1.0`
 - 선행: T1, T3
 - 사람 확인 필요: 아니오
@@ -175,7 +175,7 @@
 <!-- task:T8:start -->
 ### T8: TotalMotion 2단계 — 동작 제작·보정
 상태: in-progress
-- 실증: [크리처 도약·착지](../total-motion/tasks/T13.md)는 사용자 검수를 통과했다. 다음은 하체 재사용·상체 연기·장비 구속이다. MoCapAnything V2는 [인간형](../total-motion/tasks/T11.md)과 [사족보행](../total-motion/tasks/T12.md) 실증 실패로 제외한다.
+- 실증: [크리처 도약·착지](../total-motion/tasks/T13.md)는 사용자 검수를 통과했다. [보행 중 통신 버튼 조작](../total-motion/tasks/T14.md)은 보행 재사용·손가락 연출을 검수했다. [Kimodo 편집 왕복](../total-motion/tasks/T19.md)은 실제 동작과 편집 제약을 구분한다. MoCapAnything V2는 [인간형](../total-motion/tasks/T11.md)과 [사족보행](../total-motion/tasks/T12.md) 실증 실패로 제외한다.
 - 목표: AC-07 (모션 제작)
 - 범위: 특수·과격 동작과 크리처는 VLM 키잉·Control Rig·시뮬레이션을 조합한다. 재사용·직접 키잉·기계 구속·Kimodo·실사 RGBMoCap은 구간별로 선택한다. VideoGen은 목표·참고 영상 제작에 독립적으로 쓴다.
 - 수락: 영상 기반 직접 키잉을 추출기 없이 검증한다. 특수·과격 동작과 크리처는 키잉만 한 결과, 절차 제어를 더한 결과, 시뮬레이션까지 적용한 결과를 비교한다. 별도로 실사 추출, VLM 스트립 비평과 보정, 전 프레임 충돌 0건, 접지·루프·이벤트 보존을 대조한다.

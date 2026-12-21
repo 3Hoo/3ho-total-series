@@ -2,7 +2,7 @@
 
 상용 게임(ZZZ급 아니메 NPR 및 스타일라이즈드 PBR, Unreal Engine 5.9+ 1차 기준) 투입을 위한 엔드투엔드 에셋 제작 스킬(`skills/total-*`)과 모듈러 3D 기하·베이킹·리깅 솔버 모노레포입니다. 독립 실행 **Unreal Canvas (MCP)** 내장 Script 노드로 스테이지별 진행과 이중 토글 검수(`Auto` + `Human`)를 감독하며 소켓 단위로 조립 가능한 에셋 번들을 출고합니다.
 
-전체 파이프라인 구조는 [시리즈 학습 청사진](docs/learn/index.html)에서, 핵심 설계 결정은 [아키텍처 결정 기록](docs/decisions/INDEX.md)에서 확인합니다. 검증된 초기 부위별 아카이브는 [TotalHead](research/legacy-models/total-head/showcase/README.md), [TotalProp](research/legacy-models/total-prop/showcase/README.md), [TotalBody](research/legacy-models/total-body/showcase/README.md)에 보존되어 있으며, 전체 마일스톤과 다음 작업은 [개발 Handoff 인덱스](docs/dev/INDEX.md)에서 관리합니다.
+[제작 흐름과 실행 카드](docs/dev/total-series-roadmap/3d-pipeline-flow.md)에서 시작할 공정을 선택합니다. 전체 구조는 [시리즈 학습 청사진](docs/learn/index.html)에서, 핵심 설계 결정은 [아키텍처 결정 기록](docs/decisions/INDEX.md)에서 확인합니다. 검증된 초기 부위별 아카이브는 [TotalHead](research/legacy-models/total-head/showcase/README.md), [TotalProp](research/legacy-models/total-prop/showcase/README.md), [TotalBody](research/legacy-models/total-body/showcase/README.md)에 보존되어 있으며, 전체 마일스톤과 다음 작업은 [개발 Handoff 인덱스](docs/dev/INDEX.md)에서 관리합니다.
 
 ![TotalHead Zero-Master Proof Sheet](research/legacy-models/total-head/showcase/m7_zero_master_proof_sheet.png)
 *Unreal Engine 5.9 D3D12 라이브 검증을 통과한 18채널 표정 · 3모드 분리 `Hair` · 100% 올쿼드 두상 증명 시트 ([상세 아카이브 보기](research/legacy-models/total-head/showcase/README.md)).*
@@ -12,9 +12,11 @@
 | 경로 | 구분 | 역할 및 현재 상태 |
 |---|---|---|
 | [skills/](skills/README.md) | 프로덕션 스킬 | [total-board](skills/total-board/SKILL.md)(매체 공통 제작·검수·게임 적용 관리 및 Unreal Canvas 내장 Script 템플릿 `total-board/canvas/`), `total-3d`, `total-pixel`(내장 `pixel-composer/`), `total-vfx`, `total-comfy`, 공용 검수(`shared/`) |
-| [packages/total-core](packages/total-core/README.md) | 공용 코어 (Tier 1) | Rust GLB 로더·정준 좌표·가역 `[-1, 1]³` 정규화, 가변 짝수 소켓(`N >= 8`), `total_core.paths`, Safe Rust `port-quadloom`, `blender_voxel`, `K ∈ {3, 4}` LSCM UV |
+| [packages/total-core](packages/total-core/README.md) | 공용 코어 (Tier 1) | Rust GLB 로더·FK·IK, 정준 좌표, 소켓, 기하·UV 처리 |
+| [packages/total-retopo](packages/total-retopo/README.md) | Stage 2 리토포 (Tier 1) | 형상별 OpenClare 리토포와 Blender 정적 LOD 감면 |
 | `packages/total-texture` | Stage 3 텍스처 (Tier 1) | GLB 가이드·표면별 역투영과 복원·기하 그래디언트·색상 및 노멀 데칼 |
 | `packages/total-material` | Stage 4 재질·프리뷰 (Tier 1) | 슬롯·표면별 재질, 경량 프리뷰, 배치별 룩 보정, `M_`/`MI_` 레시피 |
+| [packages/total-motion](docs/dev/total-motion/handoff.md) | 동작 제작 (Tier 1) | 클립 출처·리타겟·포즈 연결·스킨 검사·게임 설정 인계 |
 | [research/legacy-models](research/legacy-models/README.md) | 레거시 아카이브 (Tier 3) | 초기 부위별 UE 5.9 검증 아카이브(`total-head`, `total-prop`, `total-body`) — 읽기 전용 |
 | `research/` | 선행 탐색 (Tier 3) | 선행 탐색 기록 (`character-topo`, `face-head`, `rig-graph-head`) |
 
@@ -32,15 +34,14 @@
 
 ## 빠른 실행 및 검증
 
-1. **공용 패키지 설치, Safe Rust `port-quadloom` 빌드, 에이전트 스킬 링크(선택):**
+1. **공용 코어·텍스처·재질 설치와 에이전트 스킬 링크(선택):**
    ```powershell
    python -m pip install -e packages/total-core -e packages/total-texture -e packages/total-material
    python -m pip install pytest trimesh open3d
-   cargo build --release --manifest-path packages/total-core/vendor/port_quadloom/Cargo.toml -p quadloom-cli
    pwsh scripts/link_skills.ps1 -TargetSkillsDir "<YOUR_AGENT_SKILLS_DIR>"
    ```
 
-2. **전 모듈·스킬 통합 테스트 실행:**
+2. **코어·텍스처·재질 및 공용 스킬 테스트 실행:**
    ```powershell
    python -m pytest -q packages/total-core/tests packages/total-texture/tests packages/total-material/tests
    python -m pytest -q skills/shared/test_probe_env.py skills/shared/test_review_sheet.py skills/total-3d/scripts/test_scripts.py skills/total-comfy/test_run_workflow.py skills/total-comfy/test_describe_workflow.py skills/total-comfy/test_install_nodes.py skills/total-comfy/test_install_models.py
@@ -69,4 +70,4 @@ total-preview render --material material --out check
 ## 운영 불변식
 
 - **소켓 및 파츠 분리**: 정준 좌표(`+Z` 위, `-Y` 정면, `+X` 좌측)와 명시적 `owner/mate` 소켓(가변 짝수 `neck` `N >= 8`, `scalp`, `SOCKET_*`)을 준수하며 분리 파츠를 단일 메시로 병합하지 않습니다.
-- **품질 · 라이선스 · 무경로 방어선**: 기본 도형 변형 대역 메시를 3D 검증에 사용하지 않으며, 상용 허용 라이선스(`MIT`/`Apache-2.0`/`BSD`/`CC0`/격리 `GPL-3.0`)와 무개인경로 이식성 규칙을 강제합니다.
+- **품질 · 라이선스 · 무경로 방어선**: 기본 도형 변형 대역 메시를 3D 검증에 사용하지 않으며, 상용 허용 라이선스(`MIT`/`Apache-2.0`/`BSD`/`CC0`/격리 `GPL-3.0`)와 무개인경로 이식성 규칙을 강제합니다. [모션 가중치 예외](docs/dev/total-motion/functional-spec.md)는 지정한 모델의 로컬 추론에 한정합니다.

@@ -23,7 +23,7 @@
 - **AC-05 (가동 무충돌 & 2단 라운드트립)**: `.blend`/`.glb` 전 프레임 `clash_check.py --step 1` 신규 충돌 `0`건, 단일 `root`, `scale == (1, 1, 1)`. UE 라이브 검증 전 `engine_status="pending"`. (검증: `clash_check.py` + 라운드트립 테스트)
 - **AC-06 (`TotalHead` 18채널·3모드 `Hair`·단일 CLI & UE 5.9 마감)**: 단일 CLI(`allow_meshlib=False`)로 18채널 표정과 3모드 분리 `Hair` 출고 및 UE 5.9 (`$env:UE_ROOT`) D3D12/MCP `engine_status="verified"` 달성. (검증: E2E + UE 5.9 실렌더 & MCP)
 - **AC-07 (TotalMotion 모션 제작)**: 클립 재사용·직접 키잉·MotionBricks·Kimodo와 VLM 보정을 검증한다. 목표·참고 영상을 보며 직접 키잉하는 경로는 추출기 없이 검증한다. 특수·과격 동작과 크리처는 VLM 키잉·Control Rig 절차 제어·보조 시뮬레이션을 단계별로 비교한다. 상용 허용 RGBMoCap은 별도로 검증한다. 리그가 필요할 때만 SkinTokens를 사용한다. 경로별·복합 동작의 스트립을 비교하고 전 프레임 충돌 0건, 접지 안정성·지정 루프 연속성·이벤트 보존을 확인한다.
-- **AC-08 (`total-pixel` HD-2D & 라이선스/품질 하한)**: `FrameSet`·`check_hd2d`·`--resample nearest` 통과, 3D 기본 도형 대역 전면 금지, 전 상용 경로 `MIT / Apache-2.0 / BSD / CC0 / 프로세스 격리 GPL-3.0` 충족(유일한 가중치 예외는 OQ-05의 MotionBricks SOMA 로컬 추론). (검증: 라이선스 감사 + `check_hd2d`)
+- **AC-08 (`total-pixel` HD-2D & 라이선스/품질 하한)**: `FrameSet`·`check_hd2d`·`--resample nearest` 통과, 3D 기본 도형 대역 전면 금지, 전 상용 경로 `MIT / Apache-2.0 / BSD / CC0 / 프로세스 격리 GPL-3.0` 충족(가중치 예외는 OQ-05·OQ-07에 명시한 로컬 추론만 허용). (검증: 라이선스 감사 + `check_hd2d`)
 - **AC-09 (단일 허브 스킬 통합 · Unreal Canvas 템플릿 · 개인 경로 `0`건)**: `skills/{total-board, total-3d, total-pixel, total-vfx, total-comfy, shared}`가 본 리포에 통합되고 Unreal Canvas 내장 Script 노드 템플릿 3종과 `scripts/link_skills.ps1`/`.sh`가 동작하며, 전체 추적 코드·테스트·쇼케이스 JSON·문서에서 개인 절대/상대 경로가 `0`건이다. (검증: 정규식 전수 감사 `0`건 + `check_links.py` `OK` + 전 모듈/스킬 `pytest` PASS)
 - **AC-10 (파츠 재질과 조립 룩)**: [재질 수용 기준](../total-material/functional-spec.md)에 따라 에디터 없이 PBR·NPR 파츠 시트와 UE 레시피를 2초 미만에 만들고 Canvas에 표시한다. 조립용 보정은 원본·다른 배치에 영향을 주지 않아야 한다.
 - **AC-11 (`NVIDIA MotionBricks` & UE5 54본 ↔ `SOMA-X`/`GEM-X` 양방향 IK Rig 기본 내장)**: 상용 클린 `MotionBricks` 키프레임·인비트위닝 CLI가 `SOMA-X` 모션을 생성하고 기본 내장 양방향 `IKRig`/`IKRetargeter` 프로파일로 `TotalBody` UE5 54본 스켈레톤에 무충돌 적용된다. 기존 GLB 재사용과 UE의 이동·곡선·이벤트·워프 구간 전달도 검증한다. (검증: `MotionBricks` 라이선스 게이트 + 리타겟 라운드트립 + `clash_check.py` `0`건)
@@ -52,8 +52,10 @@
 - **OQ-04 (프리뷰 측정)**: resolved · 1024px 시트 한 벌을 새 CLI 시작부터 파일 저장·종료까지 측정한다. 2초 미만 필수, 1초 미만 최적화 목표다.
 - **OQ-05 (MotionBricks 가중치 예외)**: resolved · [NVIDIA의 모델 사용 조건](https://github.com/NVlabs/motionbricks#license)을 준수하고 출처와 해시를 검증한 공식 SOMA 가중치의 로컬 추론에만 예외를 둔다. 훈련·가중치 재배포·다른 모델에는 적용하지 않는다. BONES 평가 샘플과 그 파생 클립은 제외한다.
 - **OQ-06 (왕복 보존)**: resolved · 공통 체인의 오차를 측정하고, 직접 표현할 수 없는 원본 채널·잔차는 별도 파일로 보존한다. 30관절 클립 단독이 아닌 원본과 대응하는 번들 단위로 복원한다.
+- **OQ-07 (Kimodo 로컬 추론)**: resolved · [공식 Kimodo-SOMA-RP-v1.2와 기본 LLM2Vec 인코더의 Meta-Llama-3-8B-Instruct](../total-motion/tasks/T15.md)에 로컬 추론 예외를 허용한다. 약관 준수·접근 승인·출처와 해시 확인은 필수다. 학습·재배포·제3자 변환본·BONES 평가 샘플과 파생 동작은 제외한다.
 
 ## 변경 이력
+- 2026-12-20: Kimodo와 Llama 3의 로컬 추론 예외(OQ-07)를 확정했다. MotionBricks 예외(OQ-05)는 그대로 유지한다.
 - 2026-12-18: 모션 제작과 런타임 조합을 분리하고 VideoGen의 목표·참고 영상 용도를 추가했다. 게임 통합은 AC-14 (게임 조합)로 별도 검증한다.
 - 2026-12-18: AC-13 (범용 GLB 인계)을 추가했다. 부위별 실증과 범용 경로의 수락을 구분한다.
 - `2026-12-17`: Stage 4의 파츠 재질, 조립별 룩, 검수 3의 엔진 승인을 분리했다.

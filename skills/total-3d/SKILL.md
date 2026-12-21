@@ -24,7 +24,7 @@ description: 유저의 요청(텍스트 아이디어~완성 컨셉)으로부터 
    - 파츠별 **① 담당 트랙**, **② 결합 방식**(소켓 강체 접합 vs 두께 오픈 쉘 vs 독립 소켓 파츠 vs 절차적 PCG/GN), **③ `owner`/`mate` 소켓(`neck` 가변 짝수 `N >= 8` [기본 `16v`], `scalp`, `SOCKET_*`)**, **④ 검수 토글 정책**을 확정한다.
 3. **파츠별 4단 제작 (`Per-Part Stage 1 → Stage 4`, 스테이지별 독립 노드)**:
    - **Stage 1 (`Highpoly / Splat / Code`)**: 3D 생성 AI(`TRELLIS.2 MV` 우선, `Pixal3D MV`, `Direct3D-V3 1.1` 정제; `VecShape`는 `MIT` 라이선스이나 단안 정준 각도 정합 해결 전까지 기본 라우팅 보류) 또는 Blender 직접/절차적 코드 모델링.
-   - **Stage 2 (`Retopology / Optimization`)**: 히어로·가동 파츠는 무마스터 절차적 쿼드 띠 + Safe Rust `port-quadloom`(`TotalHead`/`TotalBody`/`TotalCloth`/`TotalProp`), 단순 닫힌 파츠는 `AutoRemesher`/`SQuadGen`, 정적 소품·LOD는 단계별 `Decimate` *(대화형 수동 보정은 선택 위성 애드온 `3Hoo/3ho-blender-extensions` 사용)*.
+   - **Stage 2 (리토포·최적화)**: [형상별 제작 지침](modules/retopology.md)에 따라 `total-retopo`의 변형·소켓, 얇은 셸, 하드서피스, 유기·혼합 프로파일은 격리된 OpenClare CLI로, 정적 LOD는 Blender Decimate로 처리한다. 게임 메시 직출 시에도 UV·소켓·변형 품질을 확인한다.
    - **Stage 3 (`Texture & BakeForge`)**: `BakeForge` 공정(High→Mid/Low 파츠 격리 Cycles / `LODTailor-Bake-Forger` 맵 베이킹), `UltraTex`(`FLUX.2 Klein` 생성 분기는 상용 허가 게이트), NPR `FaceSDF`+`ILM`, 멀티뷰 텍스처 전사(`nanobanana3`, `Krea2`, `MOSS` — 로컬/API 선택).
    - **Stage 4 (파츠별 머티리얼)**: `total-material define`으로 파츠 재질과 `M_`/`MI_` 레시피를 고정한다. Canvas에서 네이티브 모델과 자동 시트를 대조한다. [검수·버전 규약](modules/unreal-canvas-stages.md)을 따른다.
    - **검수 1 (`Per-Part Review Gate`)**: 자동(`review_sheet.py` + `reviewer-agent`) / 사람 검수 토글에 따라 통과 또는 피드백 반영 루프. 모든 파츠가 완료될 때까지 파츠별 Stage 1~4 반복.
@@ -41,7 +41,7 @@ description: 유저의 요청(텍스트 아이디어~완성 컨셉)으로부터 
      - **포즈 연결**: 고정 루트·골반 이동의 적격 클립은 `total-motion inbetween`으로 두 키포즈 사이를 실생성한다. `--plant-feet`은 양 끝의 발목·발가락 자세가 같고 양발을 계속 고정할 때만 쓴다. 예측 접지와 실제 스킨의 교차·미끄러짐을 따로 검사한다. 검수를 통과하지 않은 후보는 인계하지 않는다.
      - **전신 검사**: 승인 클립과 같은 리그의 GLB로 `total-motion audit --clip clip.json --mesh body.glb --rules rules.json --catalog approved.json --out inspection`을 실행한다. `rules.json`에 실제 지지 구간과 게임 이동량을 지정하고 발바닥 이동·스킨 교차·루프 경계를 확인한다. 종료 코드가 0이 아니거나 보고서의 `passed`가 참이 아니면 인계하지 않는다.
      - **제약**: 이동 루트와 그 직계 자식인 골반(`--anchor`)을 구분한다. 이름 대응이나 모델 실행 진단을 SOMA 전신 리타겟으로 간주하지 않는다. 파생 클립은 별도 승인 후 사용한다. 아래는 제작 기준이며 자동 연동은 계획 단계다.
-     - 구간·본 영역별로 기존 동작 재사용, 직접 키잉, 기계 구속을 조합한다. 포즈 연결은 MotionBricks, 텍스트·경로 초안은 Kimodo 후보이며 사용권과 구현 상태를 먼저 확인한다.
+     - 구간·본 영역별로 기존 동작 재사용, 직접 키잉, 기계 구속을 조합한다. 포즈 연결은 MotionBricks, 텍스트·경로 초안은 Kimodo 후보이며 사용권과 구현 상태를 먼저 확인한다. 연출 기준은 원본에 둔다. 리타겟 후 관통은 체형·본 대응을 점검한 뒤 접촉 구간만 고친다. [Kimodo 편집·재생성](../../docs/dev/total-motion/tasks/T19.md)에서는 동작과 제약을 따로 대조하고 원본을 덮어쓰지 않는다.
      - **VideoGen 목표·참고**: 인간형을 포함한 모든 트랙에서 사람·에이전트가 영상을 보고 직접 키를 잡을 수 있다. 자동 추적·매팅·모캡은 필요 없다.
      - **특수·과격 동작과 크리처**: VLM 키잉으로 주요 자세와 접촉 시각을 정하고 Control Rig로 접지·관절을 제어한다. 꼬리·장비 반동은 시뮬레이션으로 보완한다. 커스텀 리그 제작에 MoCapAnything을 사용하지 않는다.
      - **실사 추출**: 권리와 백엔드가 승인된 RGBMoCap만 검토한다. MotionBricks의 공식 SOMA 로컬 추론 예외는 다른 모델에 적용하지 않는다.
@@ -69,6 +69,6 @@ description: 유저의 요청(텍스트 아이디어~완성 컨셉)으로부터 
 | :--- | :--- | :--- |
 | 로컬 ComfyUI 워크플로 | **[../total-comfy/SKILL.md](../total-comfy/SKILL.md)** (`image-edit-*`, `3d-gen-*`, `3d-refine-*`, `3d-retopo-squadgen`, `3d-texture-ultratex`, `3d-rig-skintokens`, `video-gen-minimaxh3`) | 중립 포즈·Lineless 6뷰, AI 하이폴리, SQuadGen, UltraTex, SkinTokens, 로컬 I2V |
 | 공용 검수 · 환경 탐지 | **[../shared/review_sheet.py](../shared/review_sheet.py)** · **[../shared/probe_env.py](../shared/probe_env.py)** · **[scripts/clash_check.py](scripts/clash_check.py)** | Pre-VLM 맵/클립 Sanity, 진단 시트·스트립 조판, 전 프레임 BVHTree Clash 검사 |
-| 로컬 Total 스테이지 패키지 | `packages/total-core`, `packages/total-texture`, `packages/total-material` *(후속 `total-retopo`, `total-motion`)* | 무마스터 올쿼드 리토포(`port-quadloom`), Stage 3 전사·그래디언트·데칼, Stage 4 경량 UE 프리뷰·룩 보정·`M_`/`MI_` 레시피 |
+| 로컬 Total 스테이지 패키지 | `packages/total-core`, `packages/total-retopo`, `packages/total-texture`, `packages/total-material`, `packages/total-motion` | 공용 GLB·기하, 리토포, 표면 전사·합성, 재질 프리뷰·조립 룩, 클립·리타겟·전신 검증 |
 | 선택 외부 Blender 스킬 | `$env:AGENT_SKILLS_DIR/blender-skills/<skill>/SKILL.md` (`blender-hardsurface-modeling`, `blender-retopology-uv`, `blender-pbr-materials`, `blender-stylized-npr`, `blender-texture-baking`, `blender-geometry-nodes`, `blender-character-rigging`, `blender-animation`, `blender-asset-qa`, `blender-game-optimization`, `blender-export-pipelines`), `blender-ucupaint-texturing/SKILL.md` | 모디파이어 스택, PBR/NPR 셰이더, Cycles 베이크, GN, QA, 익스포트 |
 | 선택 외부 Unreal·모션 스킬 | `$env:AGENT_SKILLS_DIR/unreal-skills/unreal-mcp/SKILL.md`, `ue5-but-ue6-like/SKILL.md`, `animation-12-law/SKILL.md` | `Substrate`, `Modular Control Rig`, `UAF`, `DA_`/Prefab 조립, 12원칙 모션 비평 |

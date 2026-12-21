@@ -1,223 +1,270 @@
-# `Total` 3D E2E 프로덕션 파이프라인 전체 흐름도 & 실행 카드
+# Total 3D · 컨셉에서 게임 적용까지
 
-> 상위 문서: [handoff.md](handoff.md) · [functional-spec.md](functional-spec.md) · [implementation-spec.md](implementation-spec.md)
-> 감독 UX: [total-board SKILL.md](../../../skills/total-board/SKILL.md) · [3D 라우터 SKILL.md](../../../skills/total-3d/SKILL.md)
+[전체 마일스톤](handoff.md) · [수용 기준](functional-spec.md) · [구현 범위](implementation-spec.md) · [제작 라우터](../../../skills/total-3d/SKILL.md) · [Canvas 운영](../../../skills/total-board/SKILL.md)
 
-이 문서는 사람과 에이전트가 동일한 기준으로 E2E 3D 에셋을 분할·제작·검수·조립·리깅·애니메이팅하기 위한 **정식 전체 흐름도**와 **7장 실행 카드**다.
+**Unreal Canvas에서 후보를 고르고, 전문 도구에서 편집하고, 실제 게임에서 결과를 확인한다.** 새 컨셉은 처음부터, 외부 에셋은 부족한 공정부터 시작한다. 검수에 실패하면 원인이 있는 파츠·표면·동작 구간만 다시 만든다.
 
----
+**권장 작업 화면**: 에이전트 채팅에서 목표와 수정 범위를 정한다. 메인 도구는 작업에 맞춰 Blender·Unreal Editor·Kimodo UI로 바꾼다. Unreal Canvas는 같은 에셋의 입력·버전·비교·승인·게임 적용을 추적한다. 세 화면은 역할 구분이며 하드웨어 요구 사항은 아니다.
 
-## 1. 정식 E2E 3D 파이프라인 Mermaid 흐름도
+## 1. 전체 흐름
+
+**실선은 제작·인계, 점선은 수정 경로**다. 녹색은 검수, 주황색은 수정, 파란색은 연동·검증이 남은 구간이다. 화살표가 자동화를 뜻하지는 않는다. 제작만 요청한 경우에는 해당 단계에서 검수한 원본·프리뷰·근거를 인계한다.
 
 ```mermaid
----
-config:
-  layout: elk
----
 flowchart TB
-  시작((시작)) --> 컨셉유무{컨셉이 있는가}
-  컨셉유무 -->|YES| 파츠분할["Step 0: Look-Ahead 파츠·부품 분할<br>Stage 1~4 + Rig 역산 결정 + 조립/GN·PCG 계획<br>(LP_export / HP_bake_only / GN_PCG_instance)"]
-  컨셉유무 -->|NO| NoConceptGroup
-  subgraph NoConceptGroup["컨셉 확정 (로컬 ComfyUI vs API 선택)"]
-    direction LR
-    논의["컨셉 · 스타일 · 예산 논의"] --> 컨셉생성["컨셉 / 레퍼런스 시트 생성<br>(MOSS, Krea2, SnapRef, Nano Banana 3)"]
-  end
-  NoConceptGroup --> 파츠분할
-
-  파츠분할 --> 파츠단독레퍼["파츠별 단독 Detailed Single/Multiview 이미지 생성<br>(생성 입력 겸 검수1 비교 정답지)"]
-  파츠단독레퍼 --> 파츠별생성
-
-  subgraph 파츠별생성["파츠/부품별 단일 Stage 1~4 파이프라인 (프로파일 기반 · 스테이지별 독립 노드)"]
-    direction LR
-    subgraph 파츠프로파일["파츠 종류 및 프로파일 (Stage 2/3/Rig 프리셋)"]
-      direction TB
-      head["head (TotalHead · 표정/안구/구강/Scalp)"]
-      body["body/arm/leg (TotalBody · 관절 거싯/54본)"]
-      cloth["cloth (TotalCloth · Hem/두께 심)"]
-      prop["accessory/prop (TotalProp · SOCKET_*)"]
-      env["arch/env (TotalEnv · 모듈/그리드)"]
-      hard["hardsurface"]
-      organic["organic"]
-      hybrid["hybrid/semi-organic"]
-      prop --> hard
-      prop --> organic
-      prop --> hybrid
-    end
-    subgraph 1차생성["Stage 1: Highpoly / Code (Splat 제외)"]
-      gen["3D Gen AI (TRELLIS.2 MV 우선, Pixal3D MV, Direct3D-V3 정제)"]
-      code["by blender (치수/대칭/기계/건축/안구·속눈썹/HP_bake_only)"]
-    end
-    subgraph 2차생성["Stage 2: Retopology / Optimization"]
-      skip["코드 직출 (게임용 쿼드+UV 완료 부품)"]
-      vlm["QuadLoom + 프로파일 (head/body/cloth/hero_hard)"]
-      autoremesher["AutoRemesher / SQuadGen (단순 단일 쉘)"]
-      decimate["Decimate (원경 소품 / LOD1~3 / Nanite)"]
-    end
-    subgraph 3차생성["Stage 3: Texture (PBR vs Stylized/NPR 분기)"]
-      bake["BakeForge (High->Mid/Low Normal·AO·Curvature·Position)"]
-      ultratex["Realistic/PBR: UltraTex (sheet 우선) / 멀티뷰 전사"]
-      stylized["Stylized/NPR: 그래디언트(AO·Curv·Z Color Ramp) + 절차적 +<br>2D 데칼(Depth/Normal 포함) 투영 베이크 +<br>멀티뷰 전사 (Nano Banana 3 / P-H3 / Krea2 / MOSS)"]
-      sdf["얼굴/캐릭터 NPR 추가: FaceSDF + ILM + Custom Normal"]
-      trim["건축/반복 부품: Trim / Tileable UV 매핑"]
-    end
-    subgraph 4차생성["Stage 4: 파츠 재질 정의"]
-      mat["TotalMaterial define: 파츠 재질·마스터/인스턴스 레시피<br>Canvas 모델 + 자동 비교 시트"]
-    end
-    1차생성 --> 2차생성
-    2차생성 --> 3차생성
-    3차생성 --> 4차생성
-  end
-
-  파츠별생성 --> 검수1{"검수1 (Auto + Human 토글)<br>Auto: 기준 이미지 vs 전체/확대/회전 비교<br>Human: 최종 미감"}
-  피드백반영1["피드백 반영 (Auto 자체 루프 Max 3 Pass / Human 수정)"] --> 검수1
-  검수1 -->|NO| 피드백반영1
-  검수1 -->|YES| 전부완성{모든 파츠·부품 완료?}
-  전부완성 -->|NO| 파츠별생성
-  전부완성 -->|YES| 절차적{절차적 배치/생성용인가?}
-
-  절차적 -->|NO| assemble["소켓 조립 Assemble (0.0mm 정합 · clash_check)"]
-  절차적 -->|YES| procedural["Geometry Nodes 또는 Unreal PCG 그래프 구성 (마스터 인스턴스 배치)"]
-  assemble --> calibrate["TotalMaterial calibrate<br>파츠 원본 유지 · 배치별 룩 보정"]
-  procedural --> calibrate
-  calibrate --> 검수2{"검수2 (Auto + Human 토글)<br>Auto: 전체/접합/회전/스윕 · Human: 조화 미감"}
-  피드백반영2["배치·보정 수정"] --> calibrate
-  검수2 -->|NO| 피드백반영2
-  검수2 -->|YES| UEImport["단일 UEImport (UE 5.9+/UE6 · 조립 레시피 기반 M_/MI_ · 맵별 색공간 · UBX_/PHYS_)"]
-
-  UEImport --> 검수3{"검수3 (Auto + Human 토글)<br>Auto: 실척/압축/검수 2 승인본 대조 · Human: UE 라이팅 미감"}
-  피드백반영3["피드백 반영"] --> 검수3
-  검수3 -->|NO| 피드백반영3
-  검수3 -->|YES| 애니메이션{Animation 필요 여부}
-
-  애니메이션 -->|NO| 마무리
-  애니메이션 -->|YES| 리깅
-  subgraph 리깅["리깅 (UE5 54본 호환성 우선)"]
-    pre["Pre-ready Bone (인간형): UE5 표준 54본 유지 +<br>SOMA-X / GEM-X 양방향 IK Rig 기본 내장"]
-    skintoken["SkinTokens (일반 캐릭터/크리처 초벌 ue5/articulated)"]
-    직접["직접 리깅 (메카 실린더/힌지 · 얼굴 18ch 표정 · 특수 기믹)"]
-  end
-  리깅 --> 검수4{"검수4 (Auto + Human 토글)<br>Auto: 인씬 ROM·clash_check·리타겟 오차 · Human: 포즈/표정 미감"}
-  피드백반영4["피드백 반영"] --> 검수4
-  검수4 -->|NO| 피드백반영4
-  검수4 -->|YES| motionPlan["구간·레이어별 계획: 사용권·리그·타이밍 확인, 복수 선택"]
-  motionPlan --> reuseMotion["기존 클립 재사용·리타겟"]
-  motionPlan --> keyMotion["사람·에이전트 직접 키잉"]
-  motionPlan --> genMotion["키포즈 연결: MotionBricks / 텍스트·경로: Kimodo"]
-  motionPlan --> footage["보유·촬영 영상"]
-  motionPlan --> vidGen["VideoGen: 목표 동작·연출 영상 제작"]
-  vidGen -->|목표 또는 참고| refMotion["포즈·타이밍·궤적 분석, 추출 불필요"]
-  footage -->|목표 또는 참고| refMotion
-  refMotion --> keyMotion
-  footage -->|실사 연기 추출| rgbmocap["RGBMoCap: 상용 경로 승인 필요"]
-  motionPlan -->|특수·과격 동작 또는 크리처| creatureKeys["VLM 키잉: 실루엣·타이밍·궤적"]
-  refMotion --> creatureKeys
-  creatureKeys --> rigControl["Control Rig: 접지·관절 제약"]
-  rigControl --> secondary["시뮬레이션: 지연·반동"]
-  reuseMotion --> clipReview
-  keyMotion --> clipReview
-  genMotion --> clipReview
-  rgbmocap --> clipReview
-  secondary --> clipReview
-  clipReview["클립 보정·검수: 접지·루프·이벤트·연출"] --> runtimeMix
-  motionPlan --> procMotion["실시간 규칙: 기계 구속·지형·시선·반응"]
-  procMotion --> runtimeMix
-  runtimeMix["UE 조합: 클립 선택·레이어·루트 이동·워핑·Control Rig·물리"] --> 검수5{"검수5 (Auto + Human 토글)<br>Auto: 게임 전환·접지·관통·성능 / Human: 무게감·리듬"}
-  검수5 -->|NO| 피드백반영5["실패 구간·레이어만 수정"] --> motionPlan
-  검수5 -->|YES| 마무리["마무리 Finalize (UAF · M_/MI_ · DA_/Prefab · total-board 납품 연결)"]
+  start["Unreal Canvas · 요청과 원본 등록<br/>출처 · 용도별 권리 · 품질 · 예산"] --> plan["Step 0 · 컨셉과 파츠 분할<br/>조립 · 재질 · 구동 방식부터 결정"]
+  plan --> one["파츠별 Stage 1~4 → 검수 1<br/>형상 → 위상·UV → 텍스처 → 재질"]
+  one --> two["소켓 조립 또는 절차 배치 → 검수 2<br/>접합 · 전체 룩과 배치"]
+  two --> three["UE 임포트 → 검수 3<br/>실척 · 재질 · 충돌체"]
+  three -->|가동| four["기존 리그 확인 또는 리깅 → 검수 4<br/>실제 스킨과 관절 변형"]
+  four --> five["동작 제작과 게임 조합 → 검수 5<br/>클립 · 실시간 규칙 · 최종 포즈"]
+  three -->|정적| finish["게임 적용 확인 · 납품<br/>채택본 ↔ UE 사용 지점 ↔ 실행 근거"]
+  five --> finish
+  classDef gate fill:#d6f6ee,stroke:#167462,color:#10493e
+  class one,two,three,four,five gate
 ```
 
----
+### 보유한 자료에 따라 시작점 선택
 
-## 2. 실행 핵심 원칙 3가지
+| 어떤 입력이 있나? | 어디서 시작하나? | 무엇을 확인하나? |
+|---|---|---|
+| 아이디어·컨셉 시트 | 컨셉을 확정하고 Step 0에서 분할 | 카메라 거리, 실척, 스타일, 삼각형·슬롯 예산 |
+| 외부 하이폴리 | Stage 2 | 분리할 파츠, 변형 부위, 베이크용 원본 |
+| 게임용 GLB와 UV | Stage 3 또는 맵이 있으면 Stage 4 | 노드·슬롯·표면·맵별 UV, 가림과 재질 경계 |
+| 채택한 파츠·조립본 | 조립 또는 UE 임포트 | 채택한 버전과 배치·레시피의 일치 |
+| 기존 리그·클립 | 리그 검증 또는 검증된 리그의 동작 제작 | 기준 자세·스케일·본 대응·이동 루트·동작 사용권 |
 
-1. **단일 파이프라인 + 프로파일 구조**: `TotalHead`·`TotalBody`·`TotalCloth`·`TotalProp`는 별개 파이프라인이 아니라 **하나의 Stage 1~4 파이프라인** 위에 꽂히는 **파츠 프로파일(`Stage 2/3/Rig` 프리셋)** 이다.
-2. **Look-Ahead 파츠 분할 + 단독 기준 이미지**: Stage 1을 시작하기 전에 `Stage 3(셰이더/텍스처)`·`Stage 4(블렌드 모드)`·`Rig(표정/관절/물리)`까지 역산해 파츠·부품을 분리하고, 분리 직후 파츠마다 **단독 Detailed Single/Multiview 이미지**를 만든다(생성 입력 겸 `검수 1` 비교 정답지).
-3. **`검수 1~5` 역할 분담**:
-   - **`Auto Review` (에이전트 전담)**: 기준 이미지·스펙 대비 **전체 / 확대(클로즈업) / 회전(멀티앵글·스트립)** 비교를 수행해 수정 피드백을 만들고, 기술·정합 결함이 해소될 때까지 자체 루프(Max 3 Pass)를 완료한다.
-   - **`Human Review` (사람 전담)**: 기술 결함이 걸러진 결과만 받아 **최종 미감(인상·실루엣 매력·톤·움직임의 멋)** 을 판단하고 승인한다.
+**중간 진입은 재제작을 생략하는 것**이다. 입력 적합성과 해당 납품 범위의 필수 검사는 생략하지 않는다. 게임 적용 시 정적 에셋은 검수 1~3, 가동 에셋은 검수 1~5가 기준이다. 기존 승인본은 입력과 사용 조건이 일치하는 범위에서 재사용한다. 원본은 보존하고 입력 해시와 재현 설정은 자동 기록한다. 용도에 맞는 권리가 없으면 해당 분기를 열지 않는다.
 
----
+**검수 1~5에 공통으로 적용한다.** Canvas에서 자동 검수와 사람 검수를 독립 설정한다. 둘 다 켜면 자동 검수 후 사람이 해당 버전을 승인한다. 자동 수정은 최대 3회다. 필수 기술 검사 실패나 승인 대기를 통과로 기록하지 않는다. 실패한 결과는 마지막 정상본을 대체하지 않는다.
 
-## 3. 단계별 실행 카드 (카드 1 ~ 카드 7)
+수정 요청에는 **대상 버전·원본 시각·바꿀 부분·유지할 부분**을 남긴다. 수정본과 이전 결과를 같은 카메라와 속도로 비교한다. 변경된 입력에 의존하는 결과만 다시 검수하며 이전 승인을 새 버전에 승계하지 않는다.
+
+## 2. 파츠 제작과 검수 1
+
+```mermaid
+flowchart TB
+  concept["컨셉·레퍼런스 확보<br/>보유 자료 또는 로컬 생성·승인 API"] --> split["Step 0 · 파츠 분할과 단독 기준 이미지<br/>게임 메시 / 베이크 전용 / 반복 마스터"]
+  split --> s1["Stage 1 · 형상<br/>Blender / 이미지 기반 3D / 혼합"]
+  s1 --> s2["Stage 2 · TotalRetopo<br/>변형 · 얇은 셸 · 기계 · 유기체 · 정적 LOD"]
+  ext["외부 하이폴리 · 입력 검사"] --> s2
+  gameMesh["외부 게임용 GLB · 입력 검사"] --> mesh
+  s2 --> mesh["Stage 2 마감 · 게임 메시<br/>UV 전개·패킹 · 슬롯과 소켓 확인"]
+  s1 -->|게임 메시 직출| mesh
+  mesh -->|표면 제작| s3["Stage 3 · TotalTexture<br/>정렬 뷰 전사·복원 / 그래디언트 / 데칼"]
+  high["베이크용 하이폴리"] --> maps["게임 메시에 노멀 · AO 베이크"]
+  mesh -->|베이크 시| maps
+  maps --> s3
+  mesh -->|기존 맵 또는 무텍스처| s4["Stage 4 · TotalMaterial<br/>재질 정의 · 프리뷰 · 레시피"]
+  s3 -->|선택 표면 · textures.json| s4
+  s4 --> check["검수 1 · 기준 이미지와 모델·시트 대조"]
+  check -->|채택| next["파츠별 채택본 → 조립"]
+  check -.->|수정| revise["형상 1 / 위상·UV 2 / 표면 3 / 재질 4<br/>해당 공정부터 영향받는 결과만 갱신"]
+  classDef gate fill:#d6f6ee,stroke:#167462,color:#10493e
+  classDef fix fill:#fff0dc,stroke:#ac6420,color:#733b10
+  revise -.->|영향받은 결과 재검수| check
+  class check gate
+  class revise fix
+```
+
+- **교환 기준**: 단계 간에는 표준 GLB, 편집 원본은 `.blend`로 보존한다. 부위 이름이나 특정 생산자의 부속 문서를 요구하지 않는다. GLB만으로 소실된 쿼드·심 연결은 추정하지 않는다.
+- **도구 경계**: 사람·에이전트가 Canvas에서 Stage 1~4를 각각 독립 노드로 다룬다. Python API·CLI는 공정을 조합하고, 공용 GLB 로더·기하 연산은 TotalCore, 전문 연산은 해당 도구가 맡는다. Blender·OpenClare는 별도 프로세스로 실행한다.
+
+## 3. 조립에서 리그까지 · 검수 2~4
+
+```mermaid
+flowchart TB
+  parts["검수 1 채택본 · 파츠별 material.json"] --> assembly["일반 조립<br/>소켓 · 접합부 · 간섭"]
+  parts --> repeat["반복 배치<br/>Geometry Nodes / Unreal PCG"]
+  assembly --> look["TotalMaterial calibrate<br/>원본 유지 · 배치별 색과 거칠기 보정"]
+  repeat --> look
+  look --> g2["검수 2 · 조립 시트와 배치 확인"]
+  g2 -.->|불일치| tune["접합·배치 또는 룩 수정"]
+  tune --> look
+  g2 -->|handoff.json + recipe.json| engine["UEImport · 메시 · 재질 · 충돌 · 소켓"]
+  engine --> g3["검수 3 · UE 실렌더와 채택본 대조"]
+  g3 -.->|엔진 설정 오류| engine
+  g3 -->|정적| done["게임 내 배치 확인 → 납품"]
+  g3 -->|가동| rig["기존 리그 우선 · 없으면 직접 제작 또는 초벌"]
+  rig --> g4["검수 4 · 가동 범위 · 웨이트 · 표정 · 리타겟"]
+  g4 -.->|변형 결함| rig
+  g4 -->|통과| next["동작 제작용 타깃 리그"]
+  classDef gate fill:#d6f6ee,stroke:#167462,color:#10493e
+  classDef fix fill:#fff0dc,stroke:#ac6420,color:#733b10
+  classDef pending fill:#e1ebff,stroke:#3866aa,color:#163964
+  class tune fix
+  class engine pending
+  class g2,g3,g4 gate
+```
+
+## 4. TotalMotion · 무엇을 만들고 무엇을 재사용할까?
+
+한 클립 전체에 한 가지 방법을 강제하지 않는다. 예를 들어 **보행은 재사용하고, 상체와 손가락은 직접 키잉하고, 경사면 접지는 게임에서 계산**한다.
+
+```mermaid
+flowchart TB
+  intent["구간·본 영역별 계획<br/>루트 이동 주체 · 접촉 · 이벤트 · 가변 목표"]
+  intent --> base["기존 클립 우선<br/>재사용 · 리타겟"]
+  intent --> draft["인간형 초안<br/>Kimodo · 문장과 경로"]
+  intent --> keys["키포즈·참고 영상·실사<br/>직접 제작 또는 추출"]
+  keys --> clip["클립 후보 · 구간과 레이어 결합"]
+  base --> clip
+  draft --> clip
+  clip --> fit["타깃 리그에 적용<br/>원본 리듬 보존 · 접지와 관통 국소 보정"]
+  fit --> qa["검수 5 · 클립 확인<br/>실제 스킨 · 장비 · 루프 · 이벤트 · 연출"]
+  qa -.->|실패 구간만 수정| fit
+  qa -->|승인 클립| game["UE 게임 조합 → 검수 5 실플레이"]
+  intent -->|클립과 독립| rule["실시간 규칙<br/>지형 · 시선 · 반동"]
+  rule --> game
+  classDef gate fill:#d6f6ee,stroke:#167462,color:#10493e
+  classDef pending fill:#e1ebff,stroke:#3866aa,color:#163964
+  class qa gate
+  class game pending
+```
+
+### 직접 키잉과 영상 활용
+
+```mermaid
+flowchart TB
+  idea["동작 의도 · 키포즈 · 타이밍"] -->|영상 없이| key["사람 또는 에이전트 직접 키잉<br/>Blender · Sequencer"]
+  idea -->|목표 영상 제작| gen["VideoGen · 허용된 모델 또는 승인 API"]
+  gen --> ref["목표·참고 영상<br/>실루엣 · 무게중심 · 리듬 · 궤적"]
+  video["촬영·보유 영상 · 권리 확인"] -->|참고| ref
+  ref -->|추출 없이| key
+  video -->|실사 추출 승인 시| rgb["RGBMoCap<br/>상용 경로 승인 대기"]
+  key -->|크리처·과격 동작| creature["VLM 키잉 → Control Rig<br/>접지 · 제약 · 반동 시뮬레이션"]
+  key -->|포즈 사이 연결| bridge["MotionBricks<br/>길이와 이벤트 시각 재확인"]
+  key -->|정밀 동작| clip["클립 후보 → 타깃 리그 적용"]
+  creature --> clip
+  bridge --> clip
+  rgb --> clip
+  classDef pending fill:#e1ebff,stroke:#3866aa,color:#163964
+  class rgb,gen pending
+```
+
+목표 영상은 지정한 시점의 스트립과 대조하고, 참고 영상은 채택한 연출 요소만 비교한다. 실사 추출은 촬영·출연·추출 권리와 백엔드 승인이 모두 필요하다. [크리처 영상 추출 실증](../total-motion/tasks/T12.md)에서 탈락한 MoCapAnything은 제외한다. [MotionBricks 포즈 연결](../total-motion/tasks/T6.md)은 현재 고정 루트 등 입력 조건을 만족하는 구간에만 쓴다.
+
+### Kimodo · 직접 편집과 일괄 생성
+
+```mermaid
+flowchart TB
+  board["Canvas · 동작 요청<br/>속도 · 경로 · 시점 · 고정할 접촉"]
+  board -->|아티스트| ui["공식 로컬 웹 UI · 편집 실증<br/>구간 프롬프트 · FK 키포즈 · 손발 · 경로"]
+  board -->|에이전트| batch["Python 일괄 생성 · 실험 검증<br/>동작 유형 × 조건 × 시드"]
+  ui --> save["작업본 보존<br/>모션 NPZ · 제약 JSON · 설정"]
+  batch --> save
+  save -.->|선택 후보 다시 편집| ui
+  save --> source["SOMA 원본 확인<br/>리듬 · 실루엣 · 동선 · 예측 접촉"]
+  source --> target["TotalMotion · 변환과 타깃 스킨 검사<br/>루트 분리 · 체형 차이 · 손발과 장비"]
+  target --> compare["Canvas · 같은 시점과 속도로 비교<br/>원본 / 리타겟 직후 / 국소 보정본"]
+  compare -.->|연출 수정| ui
+  compare -.->|변환·접촉 오류| target
+  compare -->|기술 검사와 연출 승인| accepted["승인 클립 → UE 인계"]
+  classDef pending fill:#e1ebff,stroke:#3866aa,color:#163964
+  classDef gate fill:#d6f6ee,stroke:#167462,color:#10493e
+  class accepted pending
+  class compare gate
+```
+
+- **편집**: [공식 UI](https://research.nvidia.com/labs/sil/projects/kimodo/docs/interactive_demo/index.html)에서 제약을 바꾸고 다시 생성한다. [Save Example](https://research.nvidia.com/labs/sil/projects/kimodo/docs/interactive_demo/export_results.html)으로 모션·제약·설정을 묶는다. 방향·손끝 제약은 원본과 따로 대조한다. 바깥 구간까지 그대로 보존해야 하면 Blender·Sequencer에서 필요한 키만 수정하고 전후를 대조한다.
+- **변환**: Kimodo의 NPZ는 편집용이지 UE나 공통 클립에 그대로 넣는 형식이 아니다. 좌표·기준 자세·시간축·루트·발 접촉을 확인하고 변환한다. 타깃에서 손이 몸을 뚫으면 체형과 본 대응부터 점검한다. 양팔을 일괄적으로 벌리지 않는다.
+- **사용 범위**: [가중치 사용 예외](../total-motion/functional-spec.md)는 공식 MotionBricks SOMA, Kimodo-SOMA-RP-v1.2와 지정 Llama 3 인코더의 로컬 추론에 한정한다. 학습·가중치 재배포·BONES 평가 샘플 및 파생 동작은 제외한다. 게임에는 생성 모델을 넣지 않는다.
+
+## 5. 게임 조합과 검수 5
+
+```mermaid
+flowchart TB
+  clips["승인 클립 · 접촉 · 이벤트 · 워프 구간"] --> direct["지정 클립 재생<br/>연기 · 공격 · 상호작용"]
+  clips --> db["이동 후보 → Pose Search DB<br/>출발 · 정지 · 회전 · 속도 전환"]
+  db --> search["Motion Matching<br/>현재 포즈와 목표 궤적으로 검색"]
+  direct --> mix["UAF · Chooser<br/>상황별 선택 · 본 마스크 · 가중치"]
+  search --> mix
+  mix --> root["이동 주체는 구간당 하나<br/>Mover 또는 클립 루트 · 필요 구간만 워핑"]
+  proc["실시간 규칙 · 지형과 대상"] --> finalPose["최종 포즈<br/>필요한 IK · Control Rig · 물리만 적용"]
+  root --> finalPose
+  finalPose --> g5["검수 5 · 실플레이<br/>전환 · 접지 · 관통 · 이벤트 · 비용 · 리듬"]
+  g5 -.->|실패| fix["원인별 수정<br/>클립 / 검색·레이어 / 이동·워프 / 리그"]
+  g5 -->|통과| ship["에셋·설정 패키징<br/>Canvas에 UE 사용 지점과 검증 근거 연결"]
+  classDef gate fill:#d6f6ee,stroke:#167462,color:#10493e
+  classDef fixup fill:#fff0dc,stroke:#ac6420,color:#733b10
+  fix -.->|수정 반영 후 재실행| g5
+  classDef pending fill:#e1ebff,stroke:#3866aa,color:#163964
+  class db,search,mix pending
+  class g5 gate
+  class fix fixup
+```
+
+**게임 조합은 목표 설계다.** Unreal Animation Framework(UAF)는 동작을 조합하고, Chooser는 상황에 맞는 후보를 고른다. Pose Search는 기존 클립을 검색한다. 클립 단독·절차 단독·혼합을 같은 조건으로 대조하고, 보정 가중치가 0일 때 원래 자세로 돌아오는지 확인한다. 임포트 성공과 실제 게임 검증은 구분한다.
+
+## 6. 검증 범위
+
+| 구간 | 확인한 범위 | 아직 확인할 것 |
+|---|---|---|
+| 형상 → 검수 1 | [Moss Crown](implementation-spec.md) · 절차 조형 → 477,540개에서 19,800개로 삼각형 감면 → UV → 이끼·암석 각 10뷰 전사 → 2K PBR | 이 사례의 UE 임포트와 충돌 정밀도, 가동 파츠의 위상 품질 |
+| 파츠 → 조립 룩 | [단독 GLB와 복수 표면·UV](../total-material/tasks/T8.md), [Canvas 실패 차단](../total-material/tasks/T5.md) | 조립 레시피에서 UE 실재질까지의 범용 자동 적용 |
+| 리그와 엔진 | 별도 보행 1종의 [UE 이벤트·루트·워핑](../total-motion/tasks/T9.md), [54본 ↔ SOMA 77본 양방향 IK](../total-motion/tasks/T10.md) | 승인된 별도 GEM-X 입력, 범용 리깅과 변형 품질 |
+| 직접 키잉 | [크리처 도약](../total-motion/tasks/T13.md)과 [보행 중 손가락 조작](../total-motion/tasks/T14.md) 연출 검수 통과 | 목표 영상 기반 키잉과 상용 실사 추출 |
+| Kimodo | [경로·포즈 생성](../total-motion/tasks/T16.md), [이동 80개 중 경로 지정 40개 → 관절 선별 32개 → 타깃 검사 통과 후진 1개](../total-motion/tasks/T17.md), [팔 동작 비교](../total-motion/tasks/T18.md), [공식 UI 저장·재로드와 Canvas 비교](../total-motion/tasks/T19.md) | 방향·손끝 제약 보존, UI 자동 연결, 원본 보존형 보정과 접지, UE 자동 인계 |
+| 게임 조합 | 개별 클립 재생과 일부 엔진 기능 | [모션 매칭 DB·실플레이 전환과 성능](../total-motion/functional-spec.md) |
+
+## 7. 단계별 실행 카드
 
 ### [카드 1] Look-Ahead 파츠·부품 분할 체크리스트 (`Stage 1~4 + Rig` 역산)
-> 아래 5개 질문 중 하나라도 `YES`면 Stage 1 전에 별도 파츠/부품으로 분리하고 단독 기준 이미지를 확보한다.
+> Stage 1 전에 아래 질문으로 분리 단위를 정한다. 독립 파츠는 단독 기준 이미지를 확보하고, 표면만 다르면 슬롯이나 베이크 입력으로 분리한다.
 
 | # | 분할 질문 (역산 대상) | `YES`일 때의 처리 | 대표 예시 |
 | :---: | :--- | :--- | :--- |
 | **1** | **표정·관절·강체 구동·물리**가 다른가? (`Rig`) | 독립 메시 + `owner/mate` 소켓 지정 | 두상 외피 vs 안구·눈썹·속눈썹·구강·헤어 / 메카 실린더·외판 |
 | **2** | **셰이더·블렌드 모드**가 다른가? (`Stage 4`) | 머티리얼 경계 분리 (`Opaque`/`Masked`/`Translucent`/`FaceSDF`) | 각막(반사), 속눈썹(알파), 피부(`FaceSDF`), 유리창 |
 | **3** | **반복 배치(GN/PCG) 또는 교체** 부품인가? (`Assemble/PCG`) | 마스터 부품 1~3종만 제작 (`GN_PCG_instance` / `SOCKET_*`) | 지붕 기와·벽돌, 기둥, 창틀, 볼트·너트, 전깃줄, 방열핀 |
-| **4** | **실루엣 영향 없이 표면 요철만** 주는가? (`Stage 3`) | 게임 메시에서 제외 → **`HP_bake_only`**(베이크 후 폐기) 또는 `Decal/Trim` | 작은 볼트·리벳, 기판 패턴, 얕은 방열 홈 |
-| **5** | 통짜 AI 생성 시 **뭉개지거나 내부가 붙는가?** (`Stage 1`) | AI 입력 전 선분리하거나 **`by blender` 코드 모델링**으로 전환 | 가는 전깃줄, 속 빈 실루엣, 겹친 외판, 안구·치아 |
+| **4** | **실루엣 영향 없이 표면 요철만** 주는가? (`Stage 3`) | **`HP_bake_only`**(원본 보존·게임 메시에서 제외) 또는 `Decal/Trim` | 작은 볼트·리벳, 기판 패턴, 얕은 방열 홈 |
+| **5** | 통짜 AI 생성 시 **뭉개지거나 내부가 붙는가?** (`Stage 1`) | AI 입력 전 선분리하거나 **Blender 코드 모델링**으로 전환 | 가는 전깃줄, 속 빈 실루엣, 겹친 외판, 안구·치아 |
 
----
+### [카드 2] 파츠별 Stage 1~4 선택
 
-### [카드 2] 파츠별 `Stage 1 → 4` 라우팅 치트시트
-- **Stage 1 (`Highpoly / Code`, Splat 제외)**
-  - 치수·대칭·기하 규칙 부품(건축 모듈, 메카 부품, 안구·속눈썹·치아, `HP_bake_only` 플로터) → **`by blender`**
-  - 유기적 조형·복잡 실루엣(두상 외피, 바디, 의상, 유기 프롭) → **`3D Gen AI`** (`TRELLIS.2 MV` 우선 / `Pixal3D MV` / `Direct3D-V3`)
-  - 반유기체(갑옷·장식 무기·조각 기둥) → **`Hybrid`** (`Blender` 블록아웃 + AI 디테일 또는 역순)
-- **Stage 2 (`Retopology / Optimization`)**
-  - `by blender`로 게임용 쿼드+UV 직출한 부품 → **코드 직출(스킵)**
-  - 변형(표정·관절·천) 또는 히어로 엣지 플로우 → **`QuadLoom` (`head` / `body` / `cloth` / `hero_hard`)**
-  - 변형 없는 단일 쉘 유기체·소품 → **`AutoRemesher` / `SQuadGen`**
-  - 원경 정적 소품·자연물·`LOD1~3` → **`Decimate`**
-- **Stage 3 (`Texture`)**
-  - **공통 기하 맵 기반**: **`BakeForge`** (High→Mid/Low `Normal`, `AO`, `Curvature`, `Position`)
-  - **Realistic / PBR** *(원본 재질·사진 질감 보존)*: `BakeForge` + **`UltraTex`(`sheet` 우선)** 또는 멀티뷰 전사
-  - **Stylized / Hand-painted / NPR**: `BakeForge` → **그래디언트 텍스처(AO·Curvature·Z Color Ramp) + 절차적 재질** + **`Nano Banana 3 / P-H3 / Krea2 / MOSS` 멀티뷰 전사(Z-buffer × `cos⁴` 역투영 + UV 심 인페인트) / 2D 데칼(+ Depth/Normal) 투영 베이크** *(얼굴은 `FaceSDF`+`ILM`+Custom Normal 추가)*
-  - **건축·메카 대면적 반복 부품**: **`Trim / Tileable`**
-- **Stage 4 (파츠별 재질 제작) + `검수 1`**
-  - [TotalMaterial](../total-material/implementation-spec.md) `define`으로 파츠 재질·셰이더·맵 설정과 `M_`/`MI_` 레시피를 고정한다. Canvas에서 네이티브 3D 모델과 동일 버전의 검수 시트를 대조한다.
-  - `검수 1`: `Auto`(단독 기준 이미지 vs 전체/확대/회전 비교 & 수정) → `Human`(최종 미감 승인)
-
----
+| 공정 | 선택 기준 | 인계 전 확인 |
+|---|---|---|
+| **1 · 형상** | 치수·대칭·구동부는 Blender 직접·절차 모델링. 유기적 실루엣은 승인된 TRELLIS.2 MV·Pixal3D MV 등과 직접 조형을 비교한다. 혼합형은 블록아웃과 디테일을 분리한다. | 실척·축·피벗·분리 상태. Splat은 게임 메시로 넘기지 않는다. |
+| **2 · 위상** | [TotalRetopo](../../../packages/total-retopo/README.md)의 변형·소켓, 얇은 셸, 하드서피스, 유기·혼합 프로파일은 외부 쿼드 리토포 도구 OpenClare를 사용한다. 정적 LOD는 Blender Decimate를 쓴다. 적격 게임 메시 직출은 리토포를 건너뛴다. | [형상별 가이드](../../../skills/total-3d/modules/retopology.md)에 따라 변형 링·두께·크리즈·소켓을 확인한다. 히어로·가동 파츠 원본은 올쿼드, 비다양체·퇴화·자기교차 0건을 요구한다. UV는 별도로 전개·패킹하고 검사한다. |
+| **3 · 표면** | [TotalTexture](../total-texture/handoff.md)의 가이드·전사·복원, 그래디언트, 색·요철 데칼을 필요한 표면에만 조합한다. PBR은 기하 맵과 원본 질감, NPR은 색면·FaceSDF·ILM·커스텀 노멀, 반복 부품은 트림·타일을 검토한다. | 전사는 색상 생성과 별개다. 10뷰 가이드에 정렬된 관측을 UV로 역투영한다. 가려진 면·심·미복원 영역과 미선택 표면 보존을 확인한다. UltraTex의 별도 상용 허가가 필요한 생성 분기는 승인 전 제외한다. |
+| **4 · 재질** | [TotalMaterial](../total-material/handoff.md)의 `define`은 GLB에 외부 맵·재질 설정을 선택 적용한다. `render`로 같은 정의를 다시 비교한다. | `material.json`과 `recipe.json`, 모델과 시트를 연결한다. 검수 1에서 전체·확대·회전으로 기준 이미지와 대조한다. |
 
 ### [카드 3] 도메인별 분해 + 라우팅 실전 예시
 
 | 도메인 | 파츠/부품 | 역할 (분할 이유) | Stage 1 | Stage 2 | Stage 3 | Stage 4 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **얼굴** | 두상 외피 | `LP_export` (표정·`FaceSDF`) | `TRELLIS.2 MV` | `QuadLoom(head)` | `FaceSDF+ILM` + 그래디언트/멀티뷰 전사 | NPR 재질 정의 |
-| **얼굴** | 안구 · 속눈썹 · 눈썹 · 구강 | `LP_export` (각막/알파/표정 분리) | `by blender` | 코드 직출 | 홍채 데칼(`NB3`/`P-H3`) / 알파 | NPR 재질 정의 |
-| **메카** | 외판 · 유압 실린더 | `LP_export` (구동·실루엣) | `by blender` | 코드 직출 / `QuadLoom` | `BakeForge` + 절차적/데칼 | PBR 재질 정의 |
-| **메카** | 볼트 · 기판 · 방열 홈 | `HP_bake_only` (요철 전용) | `by blender` | 불필요 | 외판 `BakeForge` 입력으로 흡수 | 외판과 합산 |
+| **자연물** | 이끼 절벽 | `LP_export` (게임용 메시) | Blender 절차 조형 | 감면·UV | 상부 노출 마스크와 멀티뷰 전사 | PBR 재질 정의 |
+| **얼굴** | 두상 외피 | `LP_export` (표정·`FaceSDF`) | `TRELLIS.2 MV` | 변형 링·소켓 | `FaceSDF+ILM` + 그래디언트/멀티뷰 전사 | NPR 재질 정의 |
+| **얼굴** | 안구 · 속눈썹 · 눈썹 · 구강 | `LP_export` (각막/알파/표정 분리) | `by blender` | 코드 직출 | 홍채 데칼 / 알파 | NPR 재질 정의 |
+| **메카** | 외판 · 유압 실린더 | `LP_export` (구동·실루엣) | `by blender` | 코드 직출 / 하드서피스 | 기하 맵 + 절차적/데칼 | PBR 재질 정의 |
+| **메카** | 볼트 · 기판 · 방열 홈 | `HP_bake_only` (요철 전용) | `by blender` | 불필요 | 외판 노멀·AO에 베이크 | 외판과 합산 |
 | **건축** | 기둥 · 벽 · 지붕 기와 | `GN_PCG_instance` (반복 모듈) | `by blender` | 직출 / `Decimate` | `Trim / Tileable` + 그래디언트 | PBR 재질 정의 |
 
----
-
 ### [카드 4] 조립 (`Assemble`) vs 절차적 (`GN / UnrealPCG`) → `검수 2`
-- **일반 조립**: `owner`/`mate` 소켓(`0.0 mm`), `clash_check.py` `0`건.
+- **일반 조립**: `owner`/`mate` 소켓(드리프트 `< 0.1 mm`, 목표 `0.0 mm`), `clash_check.py` `0`건.
 - **절차적 (`GN / UnrealPCG`)**: 마스터 파츠를 Blender `Geometry Nodes` 또는 `Unreal PCG`로 배치·변주 구성 + 시드/스케일 3케이스 스윕 검증.
 - **전체 룩 보정**: 두 경로 모두 `calibrate`로 파츠 검수본의 해시와 배치를 연결한다. 색과 거칠기는 배치별로 조정하고 파츠 원본은 유지한다.
 - **`검수 2`**: `Auto`(전체·접합부 확대·회전/스윕 검증) → `Human`(조립 전체 조화·밀도 미감).
 
-### [카드 5] 단일 `UEImport` → `검수 3`
-- 검수 2에서 채택한 `handoff.json`과 `recipe.json`의 `M_`·`MI_` 레시피로 UE 5.9+/UE6 1회 일괄 임포트. BaseColor와 발광은 sRGB, 마스크는 `sRGB=False`·`TC_Masks`, 노멀은 DirectX `-Y`로 설정한다. 충돌체(`UBX_`/`UCX_`/`PHYS_`)와 소켓은 별도로 확인한다.
+### [카드 5] UEImport → 검수 3 · 목표 절차
+- 검수 2에서 채택한 `handoff.json`과 `recipe.json`의 `M_`·`MI_` 레시피로 UE에 일괄 임포트한다. BaseColor와 발광은 sRGB, 마스크는 `sRGB=False`·`TC_Masks`, 노멀은 DirectX `-Y`로 설정한다. 충돌체(`UBX_`/`UCX_`/`PHYS_`)와 소켓은 별도로 확인한다.
 - **`검수 3`**: `Auto`(UE 실렌더 vs 검수 2 승인본 및 Stage 4 기준 대조, cm BBox, 텍스처 설정, 충돌체) → `Human`(실제 UE 라이팅 룩뎁 미감).
 
 ### [카드 6] 리깅 (`Rigging`) → `검수 4`
-- **인간형 인계 목표**: UE5 표준 54본 유지 + `SOMA-X`/`GEM-X` 양방향 `IKRig`/`IKRetargeter` 프로파일. 다른 리그의 입력 조건은 아니다.
-- **`SkinTokens`**: 일반 캐릭터·크리처 초벌(`ue5` / `articulated`).
+- **기존 적격 리그를 우선 사용**한다. 인간형은 UE5 호환 54본을 유지하고 `SOMA-X`/`GEM-X`용 양방향 `IKRig`/`IKRetargeter` 프로파일을 인계하는 것이 목표다. 다른 리그의 입력 조건은 아니다.
+- **`SkinTokens`**: 기존 리그가 없는 일반 캐릭터·크리처의 초벌 후보(`ue5` / `articulated`).
 - **직접 리깅**: 메카 실린더/힌지(단일 `root` 본), 얼굴 18ch 표정, 특수 기믹(원본 `.blend` 인씬 ROM 검증).
 - **`검수 4`**: `Auto`(극단 포즈·표정·실린더 확대 스트립, `clash_check.py` `0`, 리타겟 왕복 오차) → `Human`(관절/표정 미감).
 
-### [카드 7] 동작 제작 · 게임 조합 → 검수 5 → 마무리
-**목표 흐름**이다. 도구가 목록에 있어도 실행·상용 승인을 뜻하지 않는다. [현재 구현 범위](../total-motion/handoff.md)를 확인한다.
+### [카드 7] 동작 수정과 검수 5
 
-1. **동작을 나눈다.** 구간·본 영역별로 고정할 포즈와 이벤트, 게임 중 달라질 목표를 정한다. 사용권·출처·리그 호환성을 확인한 뒤 아래 방법을 조합한다. 맞는 기존 클립이 있으면 재사용·리타겟하고 부족한 구간만 만든다.
-
-| 필요한 결과 | 제작 방법 | 선택 기준 |
+| 발견한 문제 | 먼저 바꿀 곳 | 유지하거나 다시 대조할 기준 |
 |---|---|---|
-| 정확한 타격·연기·기계 궤적 | 사람·에이전트 직접 키잉, 규칙 기반 구동 | 키포즈·타격 시각·피벗은 고정한다. 영상은 선택 사항이다. |
-| 정해진 포즈 사이 연결 | MotionBricks | 모델이 예측한 길이를 그대로 확정하지 않고 이벤트와 대조한다. |
-| 설명·이동 경로에서 인간형 초안 | Kimodo | 포즈가 부족하고 스타일·동선 후보가 필요할 때 사용한다. |
-| 실사 배우의 연기 추출 | 촬영 또는 보유 영상 → RGBMoCap | 촬영·출연·추출 권리와 상용 백엔드 승인 후에만 쓴다. |
-| 특수·과격 동작과 크리처 | VLM 키잉 → Control Rig 절차 제어 → 보조 시뮬레이션 | 접촉 시각·루트 궤적은 키로 고정한다. [영상 추출 실증 실패](../total-motion/tasks/T12.md)로 MoCapAnything은 쓰지 않는다. |
+| 생성 원본부터 연출이 다름 | 문장·경로·키포즈 또는 직접 키잉 | 목표 영상의 실루엣·무게중심·리듬, 고정 시각 |
+| 원본은 좋지만 손이 몸이나 장비를 관통 | 본 대응·체형·접촉 구간의 국소 IK | 원본의 팔 스윙 폭·위상·손목 궤적, 실제 스킨 교차 |
+| 극단 자세에서 가슴·골반이 부풀거나 접힘 | 검수 4의 리그·웨이트, 필요하면 Stage 2 | 같은 가동 범위의 변형 전후. 관절 수치만으로 스킨을 승인하지 않는다. |
+| 지지발이 미끄러지거나 루프가 튐 | 클립의 루트·발 접촉·루프 경계 | 실제 이동량을 포함한 발바닥 이동, 경계 자세와 속도 |
+| 클립은 정상인데 게임 전환이 어색함 | 검색 후보·본 마스크·가중치·워프 구간 | 이중 이동, 포즈 튐, 이벤트 중복·누락, 신규 관통 0건 |
+| 실플레이 비용 초과 | 검색 범위·보정 빈도·LOD | 동일 기기·캐릭터 수·경로에서 프레임당 애니메이션 시간 중앙값·p95와 최대 메모리 |
 
-2. **영상의 용도를 정한다.** 기존 영상을 쓰거나 VideoGen으로 제작한다. 생성에는 사용이 허용된 로컬 모델이나 사전 승인된 외부 API만 쓴다.
-   - **목표·참고**: 인간형·크리처·메카 등 모두 가능하다. 사람이나 에이전트가 목표 포즈·실루엣·무게중심·리듬을 읽고 Blender/Sequencer에서 직접 키를 잡는다. 목표 영상은 같은 시점의 결과 스트립과 지정한 순간을 대조한다. 참고 영상은 채택한 연출 요소만 비교한다. 매팅·모캡·자동 추적은 필요 없다.
-   - **추출 입력**: 실사 RGBMoCap은 촬영·추출 권리와 백엔드 승인을 모두 확인한다. 부적격 결과를 클립으로 넘기지 않는다. 다른 용도로 전환하려면 그 용도의 사용권을 확인한다.
-3. **게임에서 조합한다.** 베이크한 클립과 실시간 규칙을 독립적으로 선택한다. 예: 이동 클립 + 상체 공격 + 반동 + 지면 IK. 클립만 또는 절차만으로 충분하면 나머지는 생략한다. Pose Search는 기존 클립 선택용이지 생성기가 아니다.
-4. **검수 5**: 클립은 스트립·동작 원칙·접지·루프를 확인한다. 게임은 최종 포즈에서 관통 0건, 이동·회전, 전환·이벤트·성능을 확인한다. 사람은 타격감·무게감·리듬을 본다. [TotalMotion 수용 기준](../total-motion/functional-spec.md)에 따라 구분한다.
-5. **마무리**: UAF, 재질, 데이터 에셋·프리팹을 패키징하고 [total-board](../../../skills/total-board/SKILL.md)에 납품 버전·UE 경로·실제 사용 지점·검증 근거를 연결한다.
+**납품**: 정적 에셋은 메시·재질·충돌·배치, 가동 에셋은 여기에 리그·승인 동작·게임 설정을 포함한다. 필요한 UAF 모듈·데이터 에셋·프리팹과 실제 사용 지점을 [Canvas 인계 규칙](../../../skills/total-board/SKILL.md)에 따라 연결한다.

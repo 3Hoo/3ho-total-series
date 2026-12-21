@@ -16,7 +16,7 @@
         <a href="#ecosystem">1. C4 생태계 &amp; 3단 경계</a>
         <a href="#monorepo">2. 모노레포 디렉터리 지도</a>
         <a href="#pipeline">3. E2E 파이프라인 &amp; 감독 UX</a>
-        <a href="#roadmap">4. 다음 세션 착수 지도</a>
+        <a href="#roadmap">4. 제작과 검증 범위</a>
       </nav>
     </aside>
 
@@ -54,9 +54,9 @@
             <text x="390" y="114" text-anchor="middle" fill="#a7f3d0" font-size="11.5">[Skills + Python + Safe Rust]</text>
             <text x="390" y="140" text-anchor="middle" fill="#ecfdf5" font-size="11.5">skills/total-{board,3d,pixel,vfx,comfy}</text>
             <text x="390" y="160" text-anchor="middle" fill="#ecfdf5" font-size="12">packages/total-core (소켓·솔버·paths)</text>
-            <text x="390" y="180" text-anchor="middle" fill="#ecfdf5" font-size="12">TotalHead · TotalProp · TotalBody</text>
-            <text x="390" y="200" text-anchor="middle" fill="#d1fae5" font-size="12">T11 total-preview · T12 MotionBricks</text>
-            <text x="390" y="220" text-anchor="middle" fill="#d1fae5" font-size="12">T4 TotalCloth · T8 Motion · T7 Env</text>
+            <text x="390" y="180" text-anchor="middle" fill="#ecfdf5" font-size="12">TotalRetopo · TotalTexture</text>
+            <text x="390" y="200" text-anchor="middle" fill="#d1fae5" font-size="12">TotalMaterial · 경량 프리뷰</text>
+            <text x="390" y="220" text-anchor="middle" fill="#d1fae5" font-size="12">TotalMotion · 클립과 리타겟</text>
             <text x="390" y="246" text-anchor="middle" fill="#a7f3d0" font-size="11.5">scripts/link_skills.ps1 (무개인경로)</text>
 
             <rect x="568" y="68" width="178" height="90" rx="10" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
@@ -71,9 +71,9 @@
 
             <rect x="780" y="106" width="164" height="126" rx="10" fill="#5b21b6" stroke="#c4b5fd" stroke-width="1.5"/>
             <text x="862" y="136" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Unreal Engine 5.9+</text>
-            <text x="862" y="154" text-anchor="middle" fill="#ddd6fe" font-size="11.5">[Verified D3D12 + MCP]</text>
-            <text x="862" y="178" text-anchor="middle" fill="#f5f3ff" font-size="12">단일 UEImport (검수2 후)</text>
-            <text x="862" y="198" text-anchor="middle" fill="#f5f3ff" font-size="12">M_/MI_ · 54본 IK · UAF</text>
+            <text x="862" y="154" text-anchor="middle" fill="#ddd6fe" font-size="11.5">[D3D12 + MCP]</text>
+            <text x="862" y="178" text-anchor="middle" fill="#f5f3ff" font-size="12">실렌더 · 애니메이션 검증</text>
+            <text x="862" y="198" text-anchor="middle" fill="#f5f3ff" font-size="12">54본 ↔ SOMA 보행 실증</text>
 
             <line x1="212" y1="171" x2="248" y2="171" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arr)"/>
             <line x1="528" y1="126" x2="564" y2="114" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arr)"/>
@@ -106,13 +106,13 @@
               <td><strong>공용 코어</strong></td>
               <td><code>packages/total-core</code></td>
               <td>Tier 1 (검증 완료)</td>
-              <td>정준 좌표, 가변 짝수 소켓, 무경로 <code>total_core.paths</code>, <code>port-quadloom</code>, <code>blender_voxel</code>, <code>K ∈ {3, 4}</code> 공용 LSCM UV</td>
+              <td>정준 좌표, 가변 짝수 소켓, 무경로 <code>total_core.paths</code>, Rust GLB·FK·IK, <code>blender_voxel</code>, <code>K ∈ {3, 4}</code> 공용 LSCM UV</td>
             </tr>
             <tr>
               <td><strong>스테이지 패키지</strong></td>
               <td><code>packages/total-*</code></td>
               <td>Tier 1 (주력 개발)</td>
-              <td><code>total-core</code>, <code>total-texture</code>, <code>total-material</code> (범용 Stage 2~4 파이프라인; 레거시 부위 모듈은 <a href="../../research/legacy-models/README.md">research/legacy-models/</a>로 Tier 3 격리)</td>
+              <td><code>total-retopo</code>, <code>total-texture</code>, <code>total-material</code>, <code>total-motion</code> (파츠와 동작 제작; 레거시 부위 모듈은 <a href="../../research/legacy-models/README.md">research/legacy-models/</a>로 Tier 3 격리)</td>
             </tr>
             <tr>
               <td><strong>선행 탐색 보관소</strong></td>
@@ -133,23 +133,23 @@
           </div>
           <div class="step-card">
             <h3>Stage 1–4. 파츠별 독립 스테이지 노드 + 검수1</h3>
-            <p><strong>Stage 1</strong> 하이폴리(<code>TRELLIS.2</code>/Blender) → <strong>Stage 2</strong> 리토포(<code>port-quadloom</code>/Decimate) → <strong>Stage 3</strong> <code>BakeForge</code>/텍스처 → <strong>Stage 4</strong> 경량 프리뷰(<code>total-preview</code>) → 이중 토글 <strong>검수1</strong>.</p>
+            <p><strong>Stage 1</strong> 하이폴리(<code>TRELLIS.2</code>/Blender) → <strong>Stage 2</strong> 리토포(OpenClare/Decimate) → <strong>Stage 3</strong> <code>BakeForge</code>/텍스처 → <strong>Stage 4</strong> 경량 프리뷰(<code>total-preview</code>) → 이중 토글 <strong>검수1</strong>.</p>
           </div>
           <div class="step-card">
             <h3>조립/PCG → 검수2 → 단일 UEImport → 검수3</h3>
-            <p>소켓 강체 조립(<code>0.0 mm</code>) 또는 Geometry Nodes / Unreal PCG 구성 후 <strong>검수2</strong>를 통과하면 Unreal Engine에 1회 임포트해 <code>M_</code>/<code>MI_</code>를 확정합니다.</p>
+            <p>소켓 강체 조립(<code>0.0 mm</code>) 또는 Geometry Nodes / Unreal PCG 구성 후 <strong>검수2</strong>를 통과하면 Unreal Engine에 임포트하고 실제 렌더와 충돌체를 대조하는 것이 목표입니다.</p>
           </div>
           <div class="step-card">
             <h3>리깅(검수4) → 모션 라우팅(검수5) → 마무리</h3>
-            <p>UE5 54본 + <code>SOMA-X</code>/<code>GEM-X</code> 양방향 IK Rig, <strong>NVIDIA MotionBricks</strong>·<code>Kimodo</code>·<code>MoCapAnything V2</code>·<code>RGBMoCap</code>을 거쳐 <code>UAF</code>·<code>M_</code>/<code>MI_</code>로 납품합니다.</p>
+            <p>정적 에셋은 검수 3 후 배치를 확인합니다. 가동 에셋은 리그와 스킨을 검증한 뒤 기존 동작, 직접 키잉, MotionBricks 포즈 연결과 Kimodo 초안을 구간별로 선택합니다. 실제 게임에서 동작 전환과 비용을 따로 확인합니다.</p>
           </div>
         </div>
       </section>
 
       <section id="roadmap">
-        <h2>4. 다음 세션 착수 지도 (Next-Session Entry)</h2>
+        <h2>4. 제작과 검증 범위</h2>
         <div class="callout warn">
-          새 세션에서는 <a href="../dev/INDEX.md">docs/dev/INDEX.md</a> → <a href="../dev/total-series-roadmap/handoff.md">total-series-roadmap/handoff.md</a> 순서로 진입하여 완료된 <code>T1</code>·<code>T2</code>·<code>T5</code>·<code>T3</code>·<code>T10</code>(허브 통합·개인 경로 0건)을 기반으로 최우선 신규 트랙 <code>T11</code>(<code>TotalPreview</code> 오픈소스 Stage 4 프리뷰어) 또는 <code>T12</code>(<code>NVIDIA MotionBricks</code> + UE5 54본↔<code>SOMA-X</code>/<code>GEM-X</code> 양방향 IK Rig)에 착수합니다.
+          채팅에서 목표를 정하고 Blender·Unreal Editor·Kimodo UI 등에서 편집합니다. 같은 에셋의 후보와 승인 근거는 Unreal Canvas에서 비교합니다. <a href="../dev/total-series-roadmap/3d-pipeline-flow.md">전체 흐름과 실행 카드</a>에서 진입점을, <a href="../dev/total-motion/handoff.md">동작 제작 현황</a>에서 실증 범위와 남은 검증을 확인하세요.
         </div>
       </section>
     </main>
