@@ -75,7 +75,7 @@
 
 ## 캐릭터 파츠 구성과 조립
 
-대상은 [3ho-pi-settings의 `character-anime` 트랙](https://github.com/3Hoo/3ho-pi-settings/blob/11af8d0/skills/game-asset-pipeline/3d-pipeline/tracks/character-anime.md)이다. 해당 트랙의 Step 0은 에셋 전체를 리메시하기 전에 파츠 분해표, 결합 방식, `owner`/`mate`, 검수 게이트를 확정한다. 모델 출력은 이 분해표의 **초안**이며 승인된 파츠·앵커·예산은 덮어쓰지 않는다. 정지 형상만으로 판단할 수 없는 개구, 안구 방식, 복장 교체 여부는 후보와 불확실성으로 전달한다.
+대상은 [3ho-pi-settings의 `character-anime` 트랙](https://github.com/3Hoo/3ho-pi-settings/blob/36c41b8/skills/game-asset-pipeline/3d-pipeline/tracks/character-anime.md)이다. 해당 트랙의 Step 0은 에셋 전체를 리메시하기 전에 파츠 분해표, 결합 방식, `owner`/`mate`, 검수 게이트를 확정한다. 모델 출력은 이 분해표의 **초안**이며 승인된 파츠·앵커·예산은 덮어쓰지 않는다. 정지 형상만으로 판단할 수 없는 개구, 안구 방식, 복장 교체 여부는 후보와 불확실성으로 전달한다.
 
 | 파츠 | 학습해 제안할 결정 | 실행부가 만들거나 검증할 것 |
 |---|---|---|
