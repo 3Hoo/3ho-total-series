@@ -19,7 +19,7 @@ Direct3D-V3 1.1 단일뷰 풀 캐스케이드(`512 → 1024 → 1536`) 형상 �
 - **요구사항·모델:** ComfyUI 코어 `master ≥ 6e6edc661`(PR `#18144`·`#18397`, `comfy-kitchen ≥ 0.2.43`) 내장 노드와 `install_models` `[direct3d-v3]`(`Comfy-Org/Direct3D-v3`의 `direct3d_v3_1.1_{512,1024,1536}_int8_convrot.safetensors`, `dino_v3_vit_h_bf16.safetensors`, `birefnet.safetensors`; `HF_TOKEN` 불필요)를 사용합니다.
 - **기본값:** `512`(`12` steps) → `1024`(`12` steps) → `1536`(`10` steps), `euler`/`simple`, `cfg=4.0`.
 - **전처리·메모리:** 초벌 메시(`TRELLIS.2` 등)에 내부 이중벽이나 큰 구멍이 있으면 `CuMesh` 구멍 메움 및 Dual-Contouring 내부 쉘 제거 후 투입하세요. 16 GB VRAM / 32 GB RAM Windows 환경에서는 `--disable-fast-disk --cache-none` 실행을 권장합니다.
-- **Linux 서버 중단 위험:** ComfyUI 0.49.0·RTX 3090에서 4뷰 작업이 `1536` 단계 시작 때 `CUDA error: invalid argument`로 서버 프로세스를 종료시켰습니다. 다른 작업이 도는 서버에서는 실행하지 않습니다. 같은 오류의 우회책 `--disable-comfy-compiler`는 아직 이 워크플로로 확인하지 않았습니다([검증 기록](../references/validation.md)).
+- **Linux 서버 중단 위험:** ComfyUI 0.49.0·RTX 3090에서 4뷰 작업이 `1536` 단계 시작 때 `CUDA error: invalid argument`로 서버 프로세스를 종료시켰습니다. 다른 작업이 도는 서버에서는 실행하지 않습니다. `--disable-comfy-compiler`로 켠 서버에서는 다른 메시로 4뷰 작업이 약 40분 만에 끝났고, 단일 뷰 작업은 `1536` 단계에서 GPU 메모리 부족으로 실패했습니다(서버는 유지). torch가 cu130 미만이면 INT8 가속이 꺼져 느린 경로로 돕니다([검증 기록](../references/validation.md)).
 
 ## 실행 예시
 ```powershell

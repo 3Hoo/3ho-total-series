@@ -48,8 +48,9 @@ ComfyUI 0.49.0 (Linux), RTX 3090 24 GB, Torch 2.8.0+cu128, jobs sent through `ru
 | `3d-retopo-squadgen` | Ran on upstream `blockLP.ply`: 1,344 quads. A rough 66k-triangle character mesh failed in QuadExtraction |
 | `3d-rig-skintokens` | Ran, see the table above |
 | `video-gen-minimaxh3`, `video-postprocess` | Ran; frames look right |
-| `3d-refine-direct3d-v3-mv` | **Stopped the server** at the first step of the `1536` stage: `CUDA error: invalid argument`, process aborted. [ComfyUI #18517](https://github.com/Comfy-Org/ComfyUI/issues/18517) reports the same error for Krea2 and works around it with `--disable-comfy-compiler`; not tried here yet |
-| `3d-refine-direct3d-v3`, `3d-gen-pixal3d` (as bundled), `3d-animate-mocapanything` | Not run |
+| `3d-refine-direct3d-v3-mv` | **Stopped the server** at the first step of the `1536` stage: `CUDA error: invalid argument`, process aborted. [ComfyUI #18517](https://github.com/Comfy-Org/ComfyUI/issues/18517) reports the same error for Krea2 and works around it with `--disable-comfy-compiler`. With that flag and another mesh (the `3d-gen-trellis2-mv` result of the same four views) it finished in about 40 minutes, 25 of them in the `1536` stage; shape kept, face details sharper. The stopped mesh was not run again with four views |
+| `3d-refine-direct3d-v3` | With `--disable-comfy-compiler`, a bust mesh ran out of GPU memory in the `1536` stage; the server kept running. No finished run here |
+| `3d-gen-pixal3d` (as bundled), `3d-animate-mocapanything` | Not run |
 | `3d-hair-hairdeck` | Not run: its `sam3` and `dinov3` models are not installed there |
 
 A job waits in the server's queue inside `--timeout` (600 s by default), so raise it for 3D jobs.
