@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 from describe_workflow import START, END, update_description
-from run_workflow import apply_ui_var_overrides, compile_ui_to_api, inspect_ui_variables, resolve_workflow
+from run_workflow import apply_ui_var_overrides, compile_ui_to_api, inspect_ui_variables, output_files, resolve_workflow
 
 HERE = Path(__file__).resolve().parent
 CATALOG = HERE / "workflows"
@@ -59,7 +59,8 @@ def test_active_sidecars_and_catalog_match_graphs():
 
 def test_renamed_mesh_routes_keep_their_input_contracts():
     cases = {
-        "3d-rig-skintokens": (["MeshPath=3d/model.glb"], {"3849": {"model_file": "3d/model.glb"}}),
+        "3d-rig-skintokens": (["MeshPath=3d/model.glb"], {"3852": {"mesh_path": "3d/model.glb"}}),
+        "3d-retopo-squadgen": (["MeshPath=3d/model.glb"], {"13": {"mesh_path": "3d/model.glb"}}),
         "3d-texture-ultratex": (["uv_mode=keep_existing", "SavePath=UltraTex/test"], {
             "71": {"uv_mode": "keep_existing"}, "83": {"filename_prefix": "UltraTex/test"},
         }),
@@ -70,6 +71,14 @@ def test_renamed_mesh_routes_keep_their_input_contracts():
         api = compile_ui_to_api(graph, {})
         for node, inputs in expected.items():
             assert all(api[node]["inputs"][key] == value for key, value in inputs.items())
+        # Load3D needs the browser's view of the model: a job sent by API stops at it.
+        assert all(node["class_type"] != "Load3D" for node in api.values())
+
+
+def test_a_result_told_by_its_address_is_downloaded():
+    told = {"skintokens_mesh": ["/view?filename=a%20rig.glb&type=output&subfolder=3d/rig"]}
+    assert output_files(told) == [{"filename": "a rig.glb", "type": "output", "subfolder": "3d/rig"}]
+    assert output_files({"images": [{"filename": "in.png", "type": "input"}]}) == []
 
 
 if __name__ == "__main__":

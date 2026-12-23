@@ -10,7 +10,7 @@ Qwen 이미지 편집
 `SaveImage` #4082. `autosave=false`는 미리보기만 표시합니다.
 
 ## 실행 환경·주의사항
-`<image1>`은 원본, `<image2>`부터 참조입니다. 모델 내부는 `Image Edit (Qwen Image 2.1)` 서브그래프입니다.
+`do_refine_prompt=true`(기본)는 원본 한 장만 보고 프롬프트를 다시 씁니다. RTX 3090에서 약 5~10분이 더 걸리므로, 지시가 분명하거나 참조를 쓰면 `false`로 둡니다. `<image1>`은 원본, `<image2>`부터 참조입니다. 모델 내부는 `Image Edit (Qwen Image 2.1)` 서브그래프입니다.
 
 ## 실행 예시
 ```powershell

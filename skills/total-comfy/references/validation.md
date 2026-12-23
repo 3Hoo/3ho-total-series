@@ -22,7 +22,7 @@ This is the observed validation scope when adopting the bundled catalog, not a p
 | txt2img_sdxl | `sd_xl_base_1.0.safetensors` absent from current checkpoint choices; install or explicitly select a compatible checkpoint |
 | Highpoly / Highpoly-Multiview | `seed` SetNode has no GetNode consumers; not a reliable generation seed control |
 | Highpoly / Highpoly-Multiview | WTiVo ships Windows binaries only: on a Linux server validation fails (`wtivo_core` / `cppmodules` missing). The class still registers, so Linux servers pass validation and skip it with `PostProcess=fillholes` |
-| `3d-rig-skintokens` | SkinTokensRigPreviewer is an output node; actual history/export/download shape remains untested |
+| `3d-rig-skintokens` | Generated on the Linux server (RTX 3090) from a 66k-triangle GLB: a skinned GLB with 29 joints. The history names the file by its `/view` address, which `--out` reads. Joint placement and deformation were not judged |
 | `3d-texture-ultratex` | Runner flattens output filenames, so same-basename intermediate views can overwrite each other locally; reuse server view folders |
 
 These adoption checks did not test model generation, mesh quality, rig export, model licenses or paid API execution.

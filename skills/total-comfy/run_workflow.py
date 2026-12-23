@@ -781,6 +781,15 @@ def fill_gated_image_placeholders(api_prompt: dict, obj_info: dict, base_url: st
         print("PLACEHOLDER", nid)
 
 
+def output_files(node_out: dict) -> list[dict]:
+    """The files one node of a finished job left: images, 3D files, and those told only by
+    their address (SkinTokensRigPreviewer: `/view?filename=...`). Previews of an input are not results."""
+    items = [i for key in ("images", "3d", "gltf", "meshes") for i in node_out.get(key, [])]
+    for address in node_out.get("skintokens_mesh", []):
+        items.append(dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(address).query)))
+    return [i for i in items if isinstance(i, dict) and i.get("filename") and i.get("type") != "input"]
+
+
 def fetch_output(base: str, filename: str, subfolder: str, ftype: str, token: str | None, timeout: int) -> bytes:
     subfolder = subfolder.replace("\\", "/")
     if "/" in subfolder:
@@ -932,17 +941,7 @@ def main(argv=None):
     os.makedirs(a.out, exist_ok=True)
     saved = 0
     for node_out in entry["outputs"].values():
-        # Collect 2D images and 3D mesh/file outputs ("3d" is used by Save3DAdvanced and UltraTexBake)
-        items = (
-            list(node_out.get("images", []))
-            + list(node_out.get("3d", []))
-            + list(node_out.get("gltf", []))
-            + list(node_out.get("meshes", []))
-        )
-        for item in items:
-            # LoadVideo previews its source as type=input; that is not a result
-            if not isinstance(item, dict) or "filename" not in item or item.get("type") == "input":
-                continue
+        for item in output_files(node_out):
             subf = item.get("subfolder", "")
             ftype = item.get("type", "output")
             path = os.path.join(a.out, os.path.basename(item["filename"]))

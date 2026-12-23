@@ -10,7 +10,7 @@ SQuadGen(Microsoft, MIT)은 형상 위에 **단순한 쿼드 레이아웃**을 �
 UV는 만들지 않습니다. 결과 쿼드 메시는 Blender에서 언랩합니다.
 
 ## 입력 설명
-**메시 입력은 `--set "10.inputs.mesh_path=<서버 경로>"`로 지정.** 서버의 절대 경로 또는 `ComfyUI/input`·`ComfyUI/output` 기준 상대 경로를 받습니다. GLB/OBJ/PLY 등 trimesh가 읽는 형식 및 FBX를 지원.
+**메시 입력은 `--var MeshPath=<서버 경로>`로 지정**(SkinTokensLoadMesh #13). 서버의 절대 경로 또는 `ComfyUI/input` 기준 상대 경로를 받습니다. `ComfyUI/output`의 파일은 `--set "10.inputs.mesh_path=<output 기준 경로>"`로 직접 지정합니다. GLB/OBJ/PLY 등 trimesh가 읽는 형식 및 FBX를 지원.
 
 | --var 키 | 의미 / 제약 |
 |---|---|
@@ -59,12 +59,12 @@ FBX는 Blender 4.x/5.x(`PATH` 또는 `SQUADGEN_BLENDER_PATH`)로 자동 변환�
 ```powershell
 $skill = "skills/total-comfy"
 uv run python "$skill/run_workflow.py" 3d-retopo-squadgen.json `
-  --set "10.inputs.mesh_path=3d/object_00001_.glb" --var SavePath=3d/retopo/object `
+  --var MeshPath=3d/object_00001_.glb --var SavePath=3d/retopo/object `
   --var Subdivisions=2 --var Candidates=2 `
   --timeout 1800 --out ./output/retopo
 ```
 VRAM 절약 설정:
 ```powershell
-uv run python "$skill/run_workflow.py" 3d-retopo-squadgen.json --set "10.inputs.mesh_path=3d/object.ply" `
+uv run python "$skill/run_workflow.py" 3d-retopo-squadgen.json --var MeshPath=3d/object.ply `
   --set 10.inputs.resolution=4096 --set 10.inputs.mix_precision=true --timeout 1800 --out ./output/retopo
 ```
