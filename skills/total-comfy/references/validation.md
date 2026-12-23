@@ -33,6 +33,27 @@ ComfyUI 0.47.1 (Windows): opened all 17 model-specific workflows in the browser 
 
 The actual ComfyUI validator accepted 20 prompt cases, including both video modes, optional image reference counts, and same-server `MeshPath=… [output]`. The two Direct3D-V3 node classes were loaded separately from the pinned release for validation, not installed into the live server. VecShape and Direct3D-V3 canvases were rendered with the released node schemas because those packs were absent from the live server. No generation jobs were queued. `test_model_workflow_graphs.py` covers group wiring, prompt contracts and save nodes without a server.
 
+## Linux server generation runs
+
+ComfyUI 0.49.0 (Linux), RTX 3090 24 GB, Torch 2.8.0+cu128, jobs sent through `run_workflow.py`. "Ran" means the job ended without an error and its files were downloaded; the note says what was looked at.
+
+| Workflow | Result |
+|---|---|
+| `image-edit-qwen` | Ran with 0 and 1 references and the prompt refiner on; the refiner alone can take about 5–10 minutes |
+| `image-edit-ph3`, `ref-to-image-moss-snapref`, `text-to-image-krea2`, `text-to-image-moss`, `pixel-art-moss`, `image-split-multiview-2x2` | Ran |
+| `3d-gen-trellis2` / `-mv`, `3d-gen-pixal3d-mv` | Ran; full shapes from rendered-style pictures (530 s / 1084 s / 198 s). `3d-gen-trellis2` gives a flat slab for a cartoon illustration, see its contract |
+| `3d-gen-vecshape` | Ran; surface quality not judged |
+| `3d-refine-hi3d` | Ran on a same-server result named `… [output]`; shape kept |
+| `3d-texture-ultratex` | Ran on a rough 66k-triangle mesh; texture quality not judged |
+| `3d-retopo-squadgen` | Ran on upstream `blockLP.ply`: 1,344 quads. A rough 66k-triangle character mesh failed in QuadExtraction |
+| `3d-rig-skintokens` | Ran, see the table above |
+| `video-gen-minimaxh3`, `video-postprocess` | Ran; frames look right |
+| `3d-refine-direct3d-v3-mv` | **Stopped the server** at the first step of the `1536` stage: `CUDA error: invalid argument`, process aborted. [ComfyUI #18517](https://github.com/Comfy-Org/ComfyUI/issues/18517) reports the same error for Krea2 and works around it with `--disable-comfy-compiler`; not tried here yet |
+| `3d-refine-direct3d-v3`, `3d-gen-pixal3d` (as bundled), `3d-animate-mocapanything` | Not run |
+| `3d-hair-hairdeck` | Not run: its `sam3` and `dinov3` models are not installed there |
+
+A job waits in the server's queue inside `--timeout` (600 s by default), so raise it for 3D jobs.
+
 ## Direct3D-V3 1.1 on Windows
 
 ComfyUI core (`master ≥ 6e6edc661`, `comfy-kitchen ≥ 0.2.43`, `comfy-aimdo ≥ 0.6.2`) natively runs Direct3D-V3 1.1 across all three stages (`512 → 1024 → 1536`) using `Comfy-Org/Direct3D-v3` single-file INT8 weights (`direct3d_v3_1.1_{512,1024,1536}_int8_convrot.safetensors`) and ungated `dino_v3_vit_h_bf16.safetensors` (no `HF_TOKEN` required).
