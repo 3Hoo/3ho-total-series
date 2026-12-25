@@ -45,3 +45,12 @@ def test_ph3_working_resolution():
         assert 0 <= work_w - w * scale < 32
         assert 0 <= work_h - h * scale < 32
         assert evaluate(refine["megapixels"], w, h) >= 4
+
+
+def test_qwen_refiner_reads_the_source_alone():
+    """Unused references are empty: the prompt refiner must not batch them with the source."""
+    graph = json.loads(resolve_workflow("image-edit-qwen.json").read_bytes())
+    apply_ui_var_overrides(graph, ["do_refine_prompt=true", "ref_count=0"], "", can_upload=False)
+    api = compile_ui_to_api(graph, {})
+    refiner = next(node for node in api.values() if node["class_type"] == "TextGenerate")
+    assert api[refiner["inputs"]["image"][0]]["class_type"] == "LoadImage"

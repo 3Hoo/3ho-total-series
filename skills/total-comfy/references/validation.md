@@ -22,7 +22,7 @@ This is the observed validation scope when adopting the bundled catalog, not a p
 | txt2img_sdxl | `sd_xl_base_1.0.safetensors` absent from current checkpoint choices; install or explicitly select a compatible checkpoint |
 | Highpoly / Highpoly-Multiview | `seed` SetNode has no GetNode consumers; not a reliable generation seed control |
 | Highpoly / Highpoly-Multiview | WTiVo ships Windows binaries only: on a Linux server validation fails (`wtivo_core` / `cppmodules` missing). The class still registers, so Linux servers pass validation and skip it with `PostProcess=fillholes` |
-| `3d-rig-skintokens` | SkinTokensRigPreviewer is an output node; actual history/export/download shape remains untested |
+| `3d-rig-skintokens` | Generated on the Linux server (RTX 3090) from a 66k-triangle GLB: a skinned GLB with 29 joints. The history names the file by its `/view` address, which `--out` reads. Joint placement and deformation were not judged |
 | `3d-texture-ultratex` | Runner flattens output filenames, so same-basename intermediate views can overwrite each other locally; reuse server view folders |
 
 These adoption checks did not test model generation, mesh quality, rig export, model licenses or paid API execution.
@@ -32,6 +32,28 @@ These adoption checks did not test model generation, mesh quality, rig export, m
 ComfyUI 0.47.1 (Windows): opened all 17 model-specific workflows in the browser plus the Qwen edit and P-H3 image-generation subgraphs. Rendered node bounds had no overlaps or nodes outside their groups; the browser and runner emitted the same node-to-node links. Top-level cables stay within their groups; shared inputs and outputs use named Set/Get links across groups. The layout check was independent of inference and package installation.
 
 The actual ComfyUI validator accepted 20 prompt cases, including both video modes, optional image reference counts, and same-server `MeshPath=… [output]`. The two Direct3D-V3 node classes were loaded separately from the pinned release for validation, not installed into the live server. VecShape and Direct3D-V3 canvases were rendered with the released node schemas because those packs were absent from the live server. No generation jobs were queued. `test_model_workflow_graphs.py` covers group wiring, prompt contracts and save nodes without a server.
+
+## Linux server generation runs
+
+ComfyUI 0.49.0 (Linux), RTX 3090 24 GB, Torch 2.8.0+cu128, jobs sent through `run_workflow.py`. "Ran" means the job ended without an error and its files were downloaded; the note says what was looked at.
+
+| Workflow | Result |
+|---|---|
+| `image-edit-qwen` | Ran with 0 and 1 references and the prompt refiner on; the refiner alone can take about 5–10 minutes |
+| `image-edit-ph3`, `ref-to-image-moss-snapref`, `text-to-image-krea2`, `text-to-image-moss`, `pixel-art-moss`, `image-split-multiview-2x2` | Ran |
+| `3d-gen-trellis2` / `-mv`, `3d-gen-pixal3d-mv` | Ran; full shapes from rendered-style pictures (530 s / 1084 s / 198 s). `3d-gen-trellis2` gives a flat slab for a cartoon illustration, see its contract |
+| `3d-gen-vecshape` | Ran; surface quality not judged |
+| `3d-refine-hi3d` | Ran on a same-server result named `… [output]`; shape kept |
+| `3d-texture-ultratex` | Ran on a rough 66k-triangle mesh; texture quality not judged |
+| `3d-retopo-squadgen` | Ran on upstream `blockLP.ply`: 1,344 quads. A rough 66k-triangle character mesh failed in QuadExtraction |
+| `3d-rig-skintokens` | Ran, see the table above |
+| `video-gen-minimaxh3`, `video-postprocess` | Ran; frames look right |
+| `3d-refine-direct3d-v3-mv` | **Stopped the server** at the first step of the `1536` stage: `CUDA error: invalid argument`, process aborted. [ComfyUI #18517](https://github.com/Comfy-Org/ComfyUI/issues/18517) reports the same error for Krea2 and works around it with `--disable-comfy-compiler`. With that flag and another mesh (the `3d-gen-trellis2-mv` result of the same four views) it finished in about 40 minutes, 25 of them in the `1536` stage; shape kept, face details sharper. The stopped mesh was not run again with four views |
+| `3d-refine-direct3d-v3` | With `--disable-comfy-compiler`, a bust mesh ran out of GPU memory in the `1536` stage; the server kept running. No finished run here |
+| `3d-gen-pixal3d` (as bundled), `3d-animate-mocapanything` | Not run |
+| `3d-hair-hairdeck` | Not run: its `sam3` and `dinov3` models are not installed there |
+
+A job waits in the server's queue inside `--timeout` (600 s by default), so raise it for 3D jobs.
 
 ## Direct3D-V3 1.1 on Windows
 
