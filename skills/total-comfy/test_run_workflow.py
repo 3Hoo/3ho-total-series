@@ -29,6 +29,7 @@ class Fake(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
     def do_POST(self):
+        state["posts"] = state.get("posts", 0) + 1
         if self.path == "/upload/image":
             body = self.rfile.read(int(self.headers["Content-Length"]))
             state["uploaded"] = body
@@ -43,6 +44,8 @@ class Fake(BaseHTTPRequestHandler):
         self._json({"prompt_id": "pid1"})
 
     def do_GET(self):
+        if self.path == "/invalid/object_info":
+            return self._json({})
         if self.path == "/expired":
             self.send_response(302)
             self.send_header("Location", "/login")
@@ -123,6 +126,18 @@ def main():
         ],
         "links": [],
     }, open(ui_paths, "w"))
+    r = run([ui_paths, "--check-nodes", "--url", url], {})
+    assert r.returncode == 0 and "NODE_TYPES_OK 2" in r.stdout, (r.stdout, r.stderr)
+    api_probe = os.path.join(tmp, "probe.json")
+    with open(api_probe, "w") as f:
+        json.dump({"1": {"class_type": "UNETLoader", "inputs": {}}}, f)
+    r = run([api_probe, "--check-nodes", "--set", "1.class_type=MissingMeshNode", "--url", url], {})
+    assert r.returncode and "MISSING_NODES: MissingMeshNode" in r.stderr, r.stderr
+    r = run([api_probe, "--check-nodes", "--url", url + "/invalid"], {})
+    assert r.returncode and "NODE_CHECK_UNAVAILABLE" in r.stderr, r.stderr
+    r = run([api_probe, "--check-nodes", "--out", tmp, "--url", url], {})
+    assert r.returncode and "cannot be combined" in r.stderr
+    assert state.get("posts", 0) == 0
     state["history_403"] = 1
     r = run([ui_paths, "--out", tmp, "--url", url, "--poll", "0.05"], {})
     assert r.returncode == 0, r.stderr
@@ -212,6 +227,10 @@ def main():
                    "outputs": [{"name": "VIDEO", "type": "VIDEO", "links": []}]}],
         "links": [],
     }, open(ui_video, "w"))
+    before = state["posts"]
+    r = run([ui_video, "--check-nodes", "--var", f"input_video={clip}", "--url", url], {})
+    assert r.returncode and "MISSING_NODES: LoadVideo" in r.stderr, r.stderr
+    assert state["posts"] == before
     r = run([ui_video, "--var", f"input_video={clip}", "--out", tmp, "--url", url, "--poll", "0.05"], {})
     assert r.returncode == 0, r.stderr
     assert b"fakevideo" in state["uploaded"] and b'filename="clip.mp4"' in state["uploaded"]

@@ -15,6 +15,7 @@ Options:
                     direct inputs, output nodes, and link health without running
   --var NAME=VAL    Override the upstream input node feeding SetNode 'NAME' (auto-uploads local image paths for LoadImage)
   --set PATH=VAL    Dot-path override on the compiled API workflow JSON
+  --check-nodes     Compare compiled node types with the live server; no uploads or job submission
   --dump-api PATH   Write compiled API JSON to PATH and exit without submitting to ComfyUI
 """
 import argparse
@@ -828,12 +829,15 @@ def main(argv=None):
         default=[],
         help="SetNode variable override on UI JSON (e.g. --var EditPrompt='delight' --var InputImage=part.png)",
     )
+    p.add_argument("--check-nodes", action="store_true", help="Check only node availability on the live server")
     p.add_argument("--list-vars", action="store_true", help="Inspect SetNode/GetNode variables in UI workflow and exit")
     p.add_argument("--dump-api", default="", help="Write compiled API JSON to path and exit without running")
     p.add_argument("--url", default=os.environ.get("COMFY_URL", "http://127.0.0.1:8188"))
     p.add_argument("--timeout", type=float, default=600, help="Seconds to wait for the job")
     p.add_argument("--poll", type=float, default=1.0)
     a = p.parse_args(argv)
+    if a.check_nodes and (a.list_vars or a.dump_api or a.out):
+        p.error("--check-nodes cannot be combined with --list-vars, --dump-api or --out")
     token = os.environ.get("COMFY_TOKEN")
     base = a.url.rstrip("/")
 
@@ -859,23 +863,40 @@ def main(argv=None):
             )
         return
 
-    if is_ui:
-        if not wf.get("nodes"):
-            sys.exit("this is a UI-format workflow with no nodes; export it with 'Export (API)' in ComfyUI")
-        server_live = False
+    if is_ui and not wf.get("nodes"):
+        sys.exit("this is a UI-format workflow with no nodes; export it with 'Export (API)' in ComfyUI")
+    server_live = False
+    if is_ui or a.check_nodes:
         try:
             obj_info = json.loads(request(f"{base}/object_info", token=token, timeout=5))
             server_live = True
-        except Exception:
-            if not a.dump_api:
-                pass
-        apply_ui_var_overrides(wf, a.var, base, token=token, can_upload=(server_live and not a.dump_api))
+        except (OSError, ValueError, RuntimeError) as exc:
+            if a.check_nodes:
+                sys.exit(f"NODE_CHECK_UNAVAILABLE: /object_info: {exc}")
+        if a.check_nodes and (not isinstance(obj_info, dict) or not obj_info):
+            sys.exit("NODE_CHECK_UNAVAILABLE: empty or invalid /object_info")
+    if is_ui:
+        apply_ui_var_overrides(wf, a.var, base, token=token, can_upload=server_live and not (a.dump_api or a.check_nodes))
         wf = compile_ui_to_api(wf, obj_info)
     elif a.var:
         sys.exit("--var is only supported for UI-format workflows with SetNode; use --set for API-format JSON")
 
     for s in a.set:
         apply_set(wf, s)
+    if a.check_nodes:
+        if not isinstance(wf, dict) or not wf:
+            sys.exit("NODE_CHECK_INVALID: empty or invalid API graph")
+        types = set()
+        for node_id, node in wf.items():
+            kind = node.get("class_type") if isinstance(node, dict) else None
+            if not isinstance(kind, str) or not kind:
+                sys.exit(f"NODE_CHECK_INVALID: missing class_type on node {node_id}")
+            types.add(kind)
+        missing = sorted(types.difference(obj_info))
+        if missing:
+            sys.exit("MISSING_NODES: " + ", ".join(missing))
+        print(f"NODE_TYPES_OK {len(types)} types; models, inputs and execution not checked")
+        return
     expand_date_tokens(wf)
     match_combo_path_separators(wf, obj_info)
 

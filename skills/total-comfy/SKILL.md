@@ -28,6 +28,7 @@ uv run python "$skill/run_workflow.py" image-edit-qwen.json `
 - UI JSON: `--var Name=Value` targets a SetNode, node title, numeric node ID (no `#`), or supported loader alias. Internal SetNodes are not necessarily user parameters.
 - API JSON: `--set NodeID.inputs.Key=Value`. Also works after compiling UI JSON.
 - `--list-vars`: graph inspection plus sidecar/embedded notes; does not submit work.
+- `--check-nodes`: check the selected graph's compiled node types against live `/object_info` after overrides. No upload or job submission. Missing types or an unavailable schema exit nonzero. This does not validate model files, input availability, rights, or execution.
 - `--dump-api <file.json>`: compile/check overrides without submission or image upload. Uses server node schemas when available; offline fallback is not execution validation.
 - `--out`: local download directory. Workflow `SavePath` controls server-side naming, not this directory.
 ### Server and inputs
@@ -38,7 +39,14 @@ uv run python "$skill/run_workflow.py" image-edit-qwen.json `
 
 ### 3D routes
 
-Pick a `3d-gen-*` graph, inspect the coarse GLB against its references, then choose `3d-refine-*` only if needed. Direct3D-V3 1.1 refinement runs on ComfyUI built-in nodes (`[direct3d-v3]` weights in [models.txt](models.txt), ComfyUI `master ≥ 6e6edc661` / `comfy-kitchen ≥ 0.2.43`). For texture baking use `3d-texture-ultratex` with a retopologized, UV'd mesh.
+Use only the operation needed for the part. For example, before image-to-3D:
+
+```powershell
+uv run python "$skill/run_workflow.py" 3d-gen-trellis2.json --list-vars
+uv run python "$skill/run_workflow.py" 3d-gen-trellis2.json --check-nodes
+```
+
+Check the model and asset rights separately. Inspect silhouette, scale, orientation and mating surfaces on the coarse GLB. Existing geometry can enter refinement directly if it meets the selected contract. Direct3D-V3 1.1 uses built-in nodes ([models.txt](models.txt), ComfyUI `master ≥ 6e6edc661` / `comfy-kitchen ≥ 0.2.43`). SQuadGen does not supply UVs. UltraTex requires a compatible UV'd mesh; check the selected branch's commercial permissions before running it.
 
 ## Execution boundaries
 
