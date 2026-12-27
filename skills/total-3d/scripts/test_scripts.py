@@ -1,5 +1,6 @@
 """Tests for total-3d scripts (side_by_side, clash_check)."""
 
+import hashlib
 import json
 import os
 import shutil
@@ -71,147 +72,64 @@ def test_side_by_side_missing_input_fails(tmp_path: Path):
     assert rc == 1
 
 
-def test_clash_check_end_to_end_in_blender(tmp_path: Path):
+def _meridian_file(relative, expected):
+    root = os.environ.get("TOTAL_REFS_DIR")
+    if not root:
+        pytest.skip("requires the authorized Meridian production references")
+    source = Path(root) / "meridian" / relative
+    if not source.is_file():
+        pytest.skip(f"missing Meridian reference: {relative}")
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == expected
+    return source.resolve()
+
+
+def _check(tmp_path, source, options, *, before=None, success=True):
     blender = _find_blender()
     if not blender:
         pytest.skip("Blender executable not found")
+    out = tmp_path / "report.json"
+    out.unlink(missing_ok=True)
+    cmd = [blender, "-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "7"]
+    if source.suffix == ".blend":
+        cmd.append(str(source))
+    else:
+        options = ["--glb", str(source), "--fps", "30", *options]
+    if before:
+        cmd.extend(["--python-expr", before])
+    cmd.extend(["-P", str(SCRIPTS_DIR / "clash_check.py"), "--", *options, "--out", str(out)])
+    res = subprocess.run(cmd, capture_output=True, timeout=150, env={
+        **os.environ, "BLENDER_USER_RESOURCES": str(tmp_path / "resources"),
+    })
+    assert res.returncode == (0 if success else 1), (res.stderr + res.stdout)[-1400:]
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["pass"] is success
+    return report
 
-    blend_path = tmp_path / "rig_test.blend"
-    setup_script = tmp_path / "setup_rig.py"
-    setup_script.write_text(
-        f"""
-import math
-import bpy
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
+@pytest.mark.parametrize("extension,digest", [
+    ("blend", "9c0cfe642a46dc0203e9e5e413b78363334c2652ed93af42288ee9ca95ec4816"),
+    ("glb", "4bc064c0f725b368ef3b62c5a7a0f6ccc075835a2f9af0dcaa27526725c3548c"),
+])
+def test_rigid_timeline_checks_only_between_groups(tmp_path, extension, digest):
+    watch = _meridian_file(f"watch/delivery/LowTide.{extension}", digest)
+    options = "--timeline 0 120 --group Case Band --group Lid --group Tide --group Minute --group Hour"
+    result = _check(tmp_path, watch, options.split())
+    assert result["fps"] == 30
+    assert result["pairs_per_frame"] == 14
+    assert result["sampled_frames"] == list(range(121))
+    assert not result["clashes"]
 
-arm_data = bpy.data.armatures.new("RIG_Data")
-arm = bpy.data.objects.new("RIG", arm_data)
-bpy.context.collection.objects.link(arm)
-bpy.context.view_layer.objects.active = arm
-bpy.ops.object.mode_set(mode="EDIT")
 
-b_base = arm_data.edit_bones.new("base")
-b_base.head = (0.0, 0.0, 0.0)
-b_base.tail = (0.0, 0.0, 1.0)
-
-b_arm = arm_data.edit_bones.new("arm")
-b_arm.head = (0.0, 0.0, 1.0)
-b_arm.tail = (0.0, 0.0, 2.0)
-b_arm.parent = b_base
-
-bpy.ops.object.mode_set(mode="OBJECT")
-
-def add_box(name, loc, scale, bone_name):
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc)
-    ob = bpy.context.active_object
-    ob.name = name
-    ob.scale = scale
-    bpy.ops.object.transform_apply(scale=True)
-    bpy.ops.object.select_all(action="DESELECT")
-    ob.select_set(True)
-    arm.select_set(True)
-    bpy.context.view_layer.objects.active = arm
-    arm.data.bones.active = arm.data.bones[bone_name]
-    bpy.ops.object.parent_set(type="BONE", keep_transform=True)
-    return ob
-
-add_box("BaseBody", (0.0, 0.0, 0.52), (0.3, 0.3, 1.04), "base")
-add_box("MovingArm", (0.0, 0.0, 1.48), (0.25, 0.25, 1.04), "arm")
-add_box("BaseGuard", (0.0, 0.55, 1.55), (0.4, 0.35, 0.4), "base")
-
-bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, 1.65))
-sleeve = bpy.context.active_object
-sleeve.name = "ArmSleeve"
-sleeve.scale = (0.32, 0.32, 0.32)
-bpy.ops.object.transform_apply(scale=True)
-vg = sleeve.vertex_groups.new(name="arm")
-vg.add([v.index for v in sleeve.data.vertices], 1.0, "REPLACE")
-mod = sleeve.modifiers.new("Arm", "ARMATURE")
-mod.object = arm
-
-arm.animation_data_create()
-pb = arm.pose.bones["arm"]
-pb.rotation_mode = "XYZ"
-
-def make_action(name, angle_deg):
-    act = bpy.data.actions.new(name)
-    act.use_fake_user = True
-    arm.animation_data.action = act
-    if hasattr(act, "slots") and hasattr(arm.animation_data, "action_slot"):
-        slot = act.slots.new(id_type="OBJECT", name=arm.name)
-        arm.animation_data.action_slot = slot
-    pb.rotation_euler = (0.0, 0.0, 0.0)
-    pb.keyframe_insert("rotation_euler", frame=1)
-    pb.rotation_euler = (math.radians(angle_deg), 0.0, 0.0)
-    pb.keyframe_insert("rotation_euler", frame=10)
-    return act
-
-make_action("CleanBend", 35.0)
-make_action("ClashBend", -45.0)
-bpy.ops.wm.save_as_mainfile(filepath=r"{blend_path}")
-""",
-        encoding="utf-8",
-    )
-
-    res_setup = subprocess.run([blender, "-b", "--factory-startup", "-P", str(setup_script)], capture_output=True, text=True, timeout=30)
-    assert res_setup.returncode == 0, res_setup.stderr
-
-    clean_json = tmp_path / "clean.json"
-    res_clean = subprocess.run(
-        [
-            blender,
-            "-b",
-            "--factory-startup",
-            str(blend_path),
-            "-P",
-            str(SCRIPTS_DIR / "clash_check.py"),
-            "--",
-            "--armature",
-            "RIG",
-            "--actions",
-            "CleanBend",
-            "--step",
-            "3",
-            "--out",
-            str(clean_json),
-        ],
-        capture_output=True,
-        text=True,
-        timeout=30,
-    )
-    assert res_clean.returncode == 0, res_clean.stderr + res_clean.stdout
-    clean_report = json.loads(clean_json.read_text(encoding="utf-8"))
-    assert clean_report["pass"] is True
-    assert clean_report["rest_pairs_ignored"] == [["BaseBody", "MovingArm"]]
-    assert clean_report["bone_owners"]["ArmSleeve"] == "arm"
-
-    clash_json = tmp_path / "clash.json"
-    res_clash = subprocess.run(
-        [
-            blender,
-            "-b",
-            "--factory-startup",
-            str(blend_path),
-            "-P",
-            str(SCRIPTS_DIR / "clash_check.py"),
-            "--",
-            "--armature",
-            "RIG",
-            "--actions",
-            "ClashBend",
-            "--step",
-            "2",
-            "--out",
-            str(clash_json),
-        ],
-        capture_output=True,
-        text=True,
-        timeout=30,
-    )
-    assert res_clash.returncode == 1, res_clash.stderr + res_clash.stdout
-    clash_report = json.loads(clash_json.read_text(encoding="utf-8"))
-    assert clash_report["pass"] is False
-    pairs_hit = {(c["a"], c["b"]) for c in clash_report["clashes"]}
-    assert ("BaseGuard", "MovingArm") in pairs_hit
-    assert ("ArmSleeve", "BaseGuard") in pairs_hit
+def test_timeline_keeps_initial_intersections_while_armature_subtracts_rest(tmp_path):
+    book = _meridian_file("book/delivery/Pelagos.blend", "a65b8fc7592fb184b222fa6b971b0fd42c101cbcd2349a86af77f705b22f4ddb")
+    pose = "import bpy; o=bpy.data.objects['Folio1']; o.location.z=-0.00127; o.rotation_euler.x=0.01"
+    result = _check(tmp_path, book, "--timeline 0 7 --step 3 --group Folio1 --group Folio2".split(),
+                    before=pose, success=False)
+    assert result["sampled_frames"] == [0, 3, 6, 7]
+    assert [c["frame"] for c in result["clashes"]] == result["sampled_frames"]
+    armature = "--armature Armature --actions Passage_Wake --objects Folio1 Folio2 --step 105"
+    report = _check(tmp_path, book, armature.split(), before=pose)
+    assert report["rest_pairs_ignored"] == [["Folio1", "Folio2"]]
+    assert report["actions_checked"][0]["sampled"] == 3
+    duplicate = _check(tmp_path, book, "--timeline 0 7 --group Folio1 --group Folio1".split(), success=False)
+    assert "duplicate mesh" in duplicate["error"]

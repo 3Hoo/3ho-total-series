@@ -2,12 +2,40 @@
 import contextlib
 import io
 import json
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
 import probe_env
+
+
+class BlenderBridgeTests(unittest.TestCase):
+    def probe(self):
+        provider = next(p for p in probe_env.KNOWN if p["id"] == "blender_mcp")
+        return probe_env.probe(provider, ".")
+
+    def test_missing_binary_does_not_probe_a_port(self):
+        with patch("shutil.which", return_value=None), patch("socket.create_connection") as connect:
+            self.assertEqual(self.probe()["status"], "unavailable")
+            connect.assert_not_called()
+
+    def test_read_only_ping_without_launch(self):
+        with patch("shutil.which", return_value="rust-blender-mcp"), patch("subprocess.run") as run:
+            run.return_value = subprocess.CompletedProcess([], 0, b"pong\r\n")
+            self.assertEqual(self.probe()["status"], "ok")
+            self.assertEqual(run.call_args.args[0], ["rust-blender-mcp", "--read-only", "call", '"Ping"'])
+
+    def test_no_session_bad_reply_or_timeout(self):
+        with patch("shutil.which", return_value="rust-blender-mcp"), patch("subprocess.run") as run:
+            for reply in (subprocess.CompletedProcess([], 1, b"pong"), subprocess.CompletedProcess([], 0, b""),
+                          subprocess.TimeoutExpired("ping", 3), OSError("launch failed")):
+                with self.subTest(reply=reply):
+                    run.side_effect = [reply]
+                    result = self.probe()
+                    self.assertEqual(result["status"], "unavailable")
+                    self.assertFalse(result["usable_tasks"])
 
 
 class SkillDiscoveryTests(unittest.TestCase):
@@ -125,6 +153,11 @@ class ExecutableAndComfyContractTests(unittest.TestCase):
         self.assertEqual(mapped["text-to-image-moss.json"], ["image_gen"])
         self.assertEqual(mapped["video-gen-minimaxh3.json"], ["video_gen"])
         self.assertIn("3d-gen-trellis2-mv.json", mapped)
+        for name in ("vecshape", "trellis2-visualbruno", "trellis2-mv-visualbruno"):
+            self.assertEqual(mapped[f"3d-gen-{name}.json"], ["image_to_3d"])
+        for suffix in ("", "-mv", "-visualbruno", "-visualbruno-mv"):
+            self.assertEqual(mapped[f"3d-refine-direct3d-v3{suffix}.json"], ["mesh_refine"])
+        self.assertNotIn("3d-refine-hi3d.json", mapped)
         self.assertNotIn("Highpoly.json", mapped)
         self.assertNotIn("ImageGeneration.json", mapped)
         if bundled.is_dir():
@@ -135,7 +168,9 @@ class ExecutableAndComfyContractTests(unittest.TestCase):
         registry_path = self.root / "providers.json"
         stale = {"id": "comfy_local", "policy": "never",
                  "probe": {"env": ["3HO_COMFY_WORKFLOW"], "http": "{COMFY_URL}/system_stats"}}
-        registry_path.write_text(json.dumps({"schema": 4, "providers": [stale]}), encoding="utf-8")
+        registry_path.write_text(json.dumps({"schema": 6, "providers": [
+            stale, {"id": "blender_mcp", "policy": "ask", "probe": {"tcp": "127.0.0.1:9876"}},
+        ]}), encoding="utf-8")
         fake = {"status": "unavailable", "problems": [], "detail": [], "usable_tasks": [],
                 "task_state": {}, "warnings": []}
         with patch.object(probe_env, "probe", side_effect=lambda p, *a: {**fake, "id": p["id"]}), \
@@ -145,6 +180,10 @@ class ExecutableAndComfyContractTests(unittest.TestCase):
         comfy = next(p for p in saved["providers"] if p["id"] == "comfy_local")
         self.assertNotIn("3HO_COMFY_WORKFLOW", json.dumps(saved))
         self.assertEqual(comfy["policy"], "never")
+        self.assertIn("mesh_refine", comfy["tasks"])
+        bridge = next(p for p in saved["providers"] if p["id"] == "blender_mcp")
+        self.assertEqual(bridge["policy"], "ask")
+        self.assertEqual(bridge["probe"], {"rust_blender_mcp": True})
         self.assertEqual(saved["schema"], probe_env.REGISTRY_SCHEMA)
 
 

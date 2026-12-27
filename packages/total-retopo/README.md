@@ -8,6 +8,18 @@ Works on arbitrary `.glb` / `.gltf` / `.obj` meshes without any part-specific sc
 - **OpenClare (`GPL-3.0-or-later`)** is invoked strictly as an external isolated CLI subprocess (`OPENCLARE_BIN`), never linked in-process.
 - **Blender (`GPL-3.0-or-later`)** is invoked strictly headless via `--background --python <temp_script.py>` (`BLENDER_BIN`).
 
+## Static mesh audit
+
+Use [static_audit.py](total_retopo/static_audit.py) to compare approved static props before and after reduction. It runs directly in Blender (tested with 5.2); no OpenClare, model weights or package installation required. Use a separate Blender user environment for batch jobs.
+
+```powershell
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P packages/total-retopo/total_retopo/static_audit.py -- prop.glb report.json
+```
+
+Pass a trusted local GLB or Blender file and a **new** report path in an existing directory. The report records the input file SHA-256, current frame and evaluated triangles per mesh object, largest first. Positive `zero_area` or `nonadjacent_pairs` counts call for inspection. The example gives two zero-based evaluated triangle indices. Exit zero means a report was written, not that the asset passed. Correct the source or choose a less aggressive reduction and compare again.
+
+Scope: current view layer, viewport modifier settings, excluding objects hidden from rendering. No instance expansion, inter-object clashes, containment or animation sweep. Exact coincident positions count as shared vertices even across UV seams. The overlap test skips triangles sharing any position and zero-area faces. BVH contacts are numerical candidates, not proof of penetration. Inspect dense high-poly parts separately to bound memory.
+
 ## 5 Geometry Profiles
 
 1. `deform_socket`: Deforming character parts (`head`, `body`, `limbs`) with optional `socket_collar` adaptation (`N >= 8` even neck ring, default `16v`) and `--symmetry` timeout fallback.

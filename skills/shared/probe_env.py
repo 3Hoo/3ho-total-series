@@ -2,7 +2,7 @@
 
 Checks the 4 shared environment pillars and required environment variables at Stage 0:
   0. Environment Variables ($env:BLENDER_EXE, $env:UE_EDITOR_EXE, $env:COMFY_URL, $env:UNREAL_MCP_URL)
-  1. Blender (headless CLI via $env:BLENDER_EXE or PATH) & Blender MCP (interactive port)
+  1. Blender (headless CLI via $env:BLENDER_EXE or PATH) & rust-blender-mcp (live bridge ping)
   2. Unreal Engine (Editor/Commandlet via $env:UE_EDITOR_EXE or PATH) & Unreal MCP
   3. Local ComfyUI server & readiness of the workflows bundled with the total-comfy skill
   4. Paid API configurations across Image Generation, Video Generation, and 3D Generation
@@ -13,7 +13,7 @@ API keys are checked by environment variable name only.
 Usage:
   uv run python skills/shared/probe_env.py
   uv run python skills/shared/probe_env.py --json-out <dir>/0_capabilities.json
-  uv run python skills/shared/probe_env.py --workflow 3d-gen-trellis2-mv.json
+  uv run python skills/shared/probe_env.py --workflow 3d-gen-trellis2-mv-visualbruno.json
   uv run python skills/shared/probe_env.py --refresh
 """
 
@@ -24,6 +24,7 @@ import json
 import os
 import shutil
 import socket
+import subprocess
 import sys
 import time
 import urllib.request
@@ -33,7 +34,7 @@ DEFAULT_REGISTRY = Path(
     os.environ.get("TOTAL_PROVIDER_REGISTRY", str(Path.home() / ".game-assets" / "providers.json"))
 )
 # Bump when KNOWN probe specs change: older registries are re-synced on the next run (policies kept)
-REGISTRY_SCHEMA = 5
+REGISTRY_SCHEMA = 7
 SKILLS_DIR = Path(__file__).resolve().parents[1]
 AGENT_SKILLS_DIR = Path(os.environ.get("AGENT_SKILLS_DIR", str(SKILLS_DIR)))
 # total-comfy keeps workflow JSON next to its docs and uses no env var for the location
@@ -55,6 +56,7 @@ TASKS = (
     "multiview",
     "video_gen",
     "image_to_3d",
+    "mesh_refine",
     "texture",
     "rig",
     "anim",
@@ -105,7 +107,11 @@ COMFY_WORKFLOW_TASKS = {
     "image-edit-ph3.json": ["image_edit", "multiview"],
     "image-split-multiview-2x2.json": ["multiview"],
     **{f"3d-gen-{variant}.json": ["image_to_3d"] for variant in (
-        "trellis2", "trellis2-mv", "pixal3d", "pixal3d-mv", "vecshape"
+        "vecshape", "trellis2-visualbruno", "trellis2-mv-visualbruno",
+        "trellis2", "trellis2-mv", "pixal3d", "pixal3d-mv",
+    )},
+    **{f"3d-refine-direct3d-v3{suffix}.json": ["mesh_refine"] for suffix in (
+        "-visualbruno", "-visualbruno-mv", "", "-mv",
     )},
     "3d-texture-ultratex.json": ["texture"],
     "3d-rig-skintokens.json": ["rig"],
@@ -163,11 +169,11 @@ KNOWN = [
     {
         "id": "blender_mcp",
         "category": "dcc_3d",
-        "label": "Blender MCP (Interactive Viewport & Modeling)",
+        "label": "Rust Blender MCP (live bridge)",
         "access": "local",
         "cost": "free",
         "tasks": ["modeling", "texture", "rig"],
-        "probe": {"tcp": "{BLENDER_MCP_HOST_PORT}|127.0.0.1:9876"},
+        "probe": {"rust_blender_mcp": True},
         "invoke": "mcp__blender",
         "policy": "allow",
     },
@@ -214,7 +220,7 @@ KNOWN = [
         "access": "local",
         "cost": "free",
         # Only tasks with a bundled workflow
-        "tasks": ["image_gen", "image_edit", "multiview", "image_to_3d", "texture", "rig"],
+        "tasks": ["image_gen", "image_edit", "multiview", "image_to_3d", "mesh_refine", "texture", "rig"],
         "probe": {
             "http": "{COMFY_URL}/system_stats",
             "comfy_workflows": True,
@@ -396,6 +402,26 @@ def _http_ok(url: str, timeout: float = 3.0) -> bool:
             return 200 <= r.status < 300 and "/dex/auth" not in r.geturl()
     except Exception:
         return False
+
+
+def _probe_blender_bridge() -> str | None:
+    exe = shutil.which("rust-blender-mcp")
+    if not exe:
+        return "rust-blender-mcp not found on PATH"
+    try:
+        reply = subprocess.run(
+            [exe, "--read-only", "call", '"Ping"'],
+            capture_output=True, timeout=3, stdin=subprocess.DEVNULL,
+        )
+    except subprocess.TimeoutExpired:
+        return "rust-blender-mcp bridge ping timed out"
+    except OSError:
+        return "could not run rust-blender-mcp"
+    if reply.returncode:
+        return f"rust-blender-mcp ping exited {reply.returncode}; check session list or run doctor"
+    if reply.stdout.strip() != b"pong":
+        return "unexpected reply from rust-blender-mcp; check bridge version"
+    return None
 
 
 def _tcp_ok(spec: str) -> bool:
@@ -592,6 +618,12 @@ def probe(provider: dict, wf_root: str, extra_workflows: list[str] | None = None
             problems.append(
                 "'unreal-mcp' skill not found; restore skills/unreal-skills link or install it explicitly (the probe never installs skills)"
             )
+    if p.get("rust_blender_mcp"):
+        problem = _probe_blender_bridge()
+        if problem:
+            problems.append(problem)
+        else:
+            detail.append("bridge replied; verify target PID and scene before editing")
     if "tcp" in p and not _tcp_ok(p["tcp"]):
         problems.append(f"port closed {_expand(p['tcp'])}")
     if "tcp_any" in p:
