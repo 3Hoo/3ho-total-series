@@ -5,8 +5,8 @@
 
 Fixes (all idempotent, none hard-require a particular ComfyUI version):
 
-1. comfy-kitchen guard (runtime, no ComfyUI source edit). ComfyUI targets torch cu130+, but the Trellis2/Pixal3D
-   stack pins cu128 on every OS. ComfyUI only calls ck.registry.disable("cuda") for CUDA < 13, so comfy-kitchen's
+1. comfy-kitchen guard (runtime, no ComfyUI source edit). ComfyUI targets torch cu130+, but existing
+   Easy-Install and Linux environments may still use cu128. ComfyUI only calls ck.registry.disable("cuda") for CUDA < 13, so comfy-kitchen's
    cu130-built extension must also be marked unavailable. Being runtime, it survives ComfyUI updates.
      COMFY_KITCHEN_GUARD=auto (default): on whenever torch CUDA < 13, on any OS.
      COMFY_KITCHEN_GUARD=on|off          force it.

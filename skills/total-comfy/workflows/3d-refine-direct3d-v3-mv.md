@@ -21,6 +21,10 @@ Direct3D-V3 1.1 4뷰 풀 캐스케이드(`512 → 1024 → 1536`) 형상 정제
 - **전처리·메모리:** 초벌 메시(`TRELLIS.2 MV` 등)에 내부 이중벽이나 구멍이 있으면 `CuMesh` 구멍 메움 및 Dual-Contouring 내부 쉘 제거 후 투입하세요. 16 GB VRAM / 32 GB RAM Windows 환경에서는 `--disable-fast-disk --cache-none` 실행을 권장합니다.
 - **Linux 서버 중단 위험:** ComfyUI 0.49.0·RTX 3090에서 4뷰 작업이 `1536` 단계 시작 때 `CUDA error: invalid argument`로 서버 프로세스를 종료시켰습니다. 다른 작업이 도는 서버에서는 실행하지 않습니다. `--disable-comfy-compiler`로 켠 서버에서는 다른 메시로 4뷰 작업이 약 40분 만에 끝났고, 단일 뷰 작업은 `1536` 단계에서 GPU 메모리 부족으로 실패했습니다(서버는 유지). torch가 cu130 미만이면 INT8 가속이 꺼져 느린 경로로 돕니다([검증 기록](../references/validation.md)).
 
+### 1024에서 먼저 저장하기
+
+내장 4뷰 그래프에 `--set '175.inputs.samples=["171",0]'`를 추가하면 디코더가 1024 샘플을 받습니다. `--dump-api`로 연결을 확인하고, 1536은 이 옵션을 빼고 다른 저장 접두사로 실행하세요. [권장 확장 경로](3d-refine-direct3d-v3-visualbruno-mv.md)는 `--var resolution=1024`를 사용합니다.
+
 ## 실행 예시
 ```powershell
 uv run python "$skill/run_workflow.py" 3d-refine-direct3d-v3-mv.json --var "front=front.png" --var "back=back.png" --var "left=left.png" --var "right=right.png" --var "MeshPath=3d/asset.glb [output]" --out ./output/review

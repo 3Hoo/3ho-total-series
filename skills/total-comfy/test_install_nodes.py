@@ -132,6 +132,26 @@ class InstallerTests(unittest.TestCase):
                                "-ComfyUI", str(self.comfy), "-List", str(self.list), "-Python", str(self.fake), *args],
                               env=self.env, capture_output=True, encoding="utf-8", errors="replace", timeout=30)
 
+    def test_only_uses_destination_names_and_dry_run_never_clones(self):
+        self.list.write_text(
+            f"{self.repo.as_uri()} -> first ! setup.py\n"
+            f"{self.repo.as_uri()} -> second\n"
+            f"{self.repo.as_uri()} -> excluded\n"
+        )
+        for selection in ("first,unknown", " , "):
+            self.assertNotEqual(self.run_installer("-Only", selection).returncode, 0)
+        preview = self.run_installer("-Only", "first,second", "-DryRun")
+        self.assertEqual(preview.returncode, 0, preview.stdout + preview.stderr)
+        self.assertIn("setup.py", preview.stdout)
+        self.assertIn("second", preview.stdout)
+        self.assertNotIn("excluded", preview.stdout)
+        nodes = self.comfy / "custom_nodes"
+        self.assertFalse(nodes.exists())
+        self.assertFalse(self.log.exists())
+        result = self.run_installer("-Only", "first,second")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual({d.name for d in nodes.iterdir()}, {"first", "second"})
+
     def test_force_reinstalls_but_only_update_moves_unpinned_repo(self):
         first = self.run_installer()
         self.assertEqual(first.returncode, 0, first.stdout + first.stderr)

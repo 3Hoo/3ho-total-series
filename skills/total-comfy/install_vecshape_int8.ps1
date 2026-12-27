@@ -8,9 +8,9 @@ $source = Join-Path $models 'VecShape_original'
 $target = Join-Path $models 'VecShape_int8'
 if (Test-Path -LiteralPath $target) { throw "Refusing to replace $target" }
 $node = Join-Path $comfy 'custom_nodes/ComfyUI-VecShape'
-$python = Join-Path (Split-Path $comfy) 'python_embeded/python.exe'
+$python = & (Join-Path $PSScriptRoot 'resolve_comfy_python.ps1') -ComfyDir $comfy
 $tool = Join-Path $node 'tools/quantize_vecshape.py'
-if (!(Test-Path -LiteralPath $python) -or !(Test-Path -LiteralPath $tool)) { throw 'Install Easy-Install and the pinned VecShape node pack first.' }
+if (!(Test-Path -LiteralPath $python) -or !(Test-Path -LiteralPath $tool)) { throw 'Install ComfyUI and the pinned VecShape node pack first.' }
 $commit = & git -C $node rev-parse HEAD
 if ($LASTEXITCODE -or $commit -ne '3afe2c5b9dfb72bb77a5b35ee727d23457c8b9a8') { throw "Unexpected VecShape node revision: $commit" }
 & git -C $node diff --quiet HEAD -- tools/quantize_vecshape.py

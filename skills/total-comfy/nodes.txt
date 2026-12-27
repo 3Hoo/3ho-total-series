@@ -1,4 +1,4 @@
-# Custom nodes for the bundled workflows. Install or sync with install_nodes.ps1.
+# Custom nodes for the bundled workflows. Select destination folders with install_nodes.ps1 -Only ComfyUI-VecShape -DryRun.
 #
 #   owner/repo[@commit]  [windows|linux]  [-> folder]  [installer path]  [! script args]...
 #
@@ -22,7 +22,7 @@ crystian/comfyui-crystools
 # >= 0.43 drops diffusers.models.normalization.LayerNorm. 0.42.1 imports cleanly with huggingface_hub 2.4.
 Aero-Ex/ComfyUI-SkinTokens@92d844dec46a210e22940deb8c1eef7088a1e598  windows  installer install_skintokens.py  ! download.py --model  ! -m pip install -q diffusers==0.42.1
 Aero-Ex/ComfyUI-SkinTokens@92d844dec46a210e22940deb8c1eef7088a1e598  linux  ! install.py  ! download.py --model  ! -m pip install -q diffusers==0.42.1
-visualbruno/ComfyUI-UltraTex   # Windows: Install-UltraTex.bat (models, deps) checks out an older commit; -Update moves it to the latest
+visualbruno/ComfyUI-UltraTex
 
 # pixel-art-moss (both postprocess options are validated even when not selected)
 mediapixelkr/ComfyUI-SpriteFusion-PixelSnapper@7fb8883ba5b6c76a51754e43f8604bd30c07d47c  ! install.py   # downloads the Rust binary
@@ -35,7 +35,8 @@ Comfy-Org/ComfyUI_Nvidia_VFX_Nodes@38d790ded00650681fa3645362efe28c8560cf40  win
 # 3d-refine-hi3d, 3d-gen-vecshape, 3d-hair-hairdeck, and system-clear-memory
 # Last Hi3D loader with local-folder selection and no mandatory snapshot download.
 visualbruno/ComfyUI-Hi3D@15389b88ba0a209dd668df4c3cc9d7cbea339ec9  installer install_hi3d.py
-Mstafa-awad/VecShape-ComfyUI-nodes@3afe2c5b9dfb72bb77a5b35ee727d23457c8b9a8  -> ComfyUI-VecShape
+# The image encoder imports cv2 even when background removal is disabled.
+Mstafa-awad/VecShape-ComfyUI-nodes@3afe2c5b9dfb72bb77a5b35ee727d23457c8b9a8  -> ComfyUI-VecShape  ! -m pip install -q opencv-python-headless
 visualbruno/ComfyUI-HairDeck@745b0264315fef860749930db1056bc6b2376189  installer install_hairdeck.py
 Mstafa-awad/ComfyUI-Memory-Cleaner@3357282290278c96ffa0da180d43bc5eac5f2286
 

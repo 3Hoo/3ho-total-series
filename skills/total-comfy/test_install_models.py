@@ -27,7 +27,7 @@ def run_install_models(comfy_dir: Path, models_txt: Path, *extra_args: str, mode
     if models_dir is not None:
         cmd += ["-ModelsDir", str(models_dir)]
     cmd += list(extra_args)
-    return subprocess.run(cmd, capture_output=True, text=True, check=False)
+    return subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", check=False)
 
 
 def write_file(path: Path, data: bytes = b"x") -> Path:
@@ -44,6 +44,47 @@ class InstallModelsDeleteTests(unittest.TestCase):
         self.comfy = self.root / "ComfyUI"
         self.comfy.mkdir()
         (self.comfy / "main.py").write_text("# stub\n", encoding="utf-8")
+
+    def test_only_preserves_shared_paths_across_incremental_installs(self):
+        store = self.root / "shared"
+        catalog = self.root / "models.txt"
+        catalog.write_text(
+            "[first]\nhttps://example.invalid/a vae/a\n"
+            "[second]\nhttps://example.invalid/b clip/b\n"
+            "[third]\nhttps://example.invalid/c vae/a\n"
+            "[unrelated]\ninstaller missing.py\n"
+        )
+        write_file(store / "vae/a")
+        write_file(store / "clip/b")
+        yaml = self.comfy / "extra_model_paths.yaml"
+        yaml.write_text("other:\n  base_path: other\n")
+        for group in ("first", "second", "second"):
+            result = run_install_models(self.comfy, catalog, "-Only", group, models_dir=store)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        config = yaml.read_text()
+        for line in ("  base_path: other", "  vae: vae", "  clip: clip"):
+            self.assertEqual(config.count(line), 1)
+        preview = run_install_models(self.comfy, catalog, "-Only", "first,third", "-DryRun", models_dir=store)
+        self.assertEqual(preview.returncode, 0, preview.stdout + preview.stderr)
+        self.assertIn("first,third", preview.stdout)
+        self.assertNotIn("clip/b", preview.stdout)
+        other = self.root / "other"
+        rejected = run_install_models(self.comfy, catalog, "-Only", "first", models_dir=other)
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertFalse(other.exists())
+        self.assertEqual(yaml.read_text(), config)
+
+    def test_only_rejects_unsafe_or_unknown_selections_without_writes(self):
+        catalog = self.root / "models.txt"
+        catalog.write_text("[first]\nkeep one\n[second]\nkeep two\n")
+        store = self.root / "shared"
+        for args in (("first", "-Delete"), ("first", "-Skip", "second"), ("first,unknown",), (",",)):
+            result = run_install_models(self.comfy, catalog, "-Only", *args, models_dir=store)
+            self.assertNotEqual(result.returncode, 0, args)
+        preview = run_install_models(self.comfy, catalog, "-Only", "first", "-DryRun", models_dir=store)
+        self.assertEqual(preview.returncode, 0, preview.stdout + preview.stderr)
+        self.assertFalse(store.exists())
+        self.assertFalse((self.comfy / "extra_model_paths.yaml").exists())
 
     def test_delete_dry_run_reports_unlisted_and_commented_without_removing(self):
         models_dir = self.comfy / "models"

@@ -1,7 +1,7 @@
 # Models used by the bundled workflows. install_models.ps1 downloads every active URL line.
 #
 #   [section]  starts a weight group. Section names are stable across workflow renames.
-#              Skip groups you do not use with: install_models.ps1 -Skip moss,qwen
+#              Select groups with -Only vecshape,direct3d-v3, or exclude groups with -Skip moss,qwen.
 #              Clean non-active/commented/skipped files in -ModelsDir with: install_models.ps1 -Delete (-DryRun to preview)
 #   <url>  <path under the models folder>  [gated] [comfy]
 #              gated: needs HF_TOKEN; skipped without it.

@@ -1,6 +1,23 @@
 # Bundled workflow validation
 
-This is the observed validation scope when adopting the bundled catalog, not a permanent server readiness guarantee.
+This records observed checks, not a permanent server readiness guarantee.
+
+## CUDA 13 runtime
+
+[Isolated setup](../install.md#1-공식-comfyui-설치) checks out [ComfyUI 0.48.0](https://github.com/Comfy-Org/ComfyUI/tree/e9046258e6b3b08f4b22e7b1cd6c99dca31b6d69). Windows and Ubuntu 22.04 on WSL2 used the **same physical RTX 5070 Ti 16 GB**, driver 610.88. Python 3.13 and comfy-kitchen 0.2.43 reported the CUDA backend enabled on both. The isolated bootstrap was tested from Git; the six timed cu130 runs used separate environments with a source archive of that same commit and the same Torch pins. No remote Linux container, RTX 3090 or end-to-end deployment was tested here.
+
+| Nacre, one server execution in seconds | Windows cu128, Torch 2.8 | Windows cu130, Torch 2.10 | WSL2 cu130, Torch 2.11 |
+|---|---:|---:|---:|
+| Native Direct3D-V3 1.1, 512 → 1024 | 336.689 | 151.125 | 216.471 |
+| Native Pixal3D, 1024 | 113.807 | 62.987 | 143.367 |
+| VecShape INT8, 512 | 72.148 | 83.455 | 109.136 |
+
+- The two cu130 servers ran byte-identical API graphs per row, sequentially. Each returned a GLB. Timings include server-side loading, not environment setup. These are single observations, not speed guarantees or an isolated test of CUDA versions.
+- [Nacre](../../../docs/dev/total-series-roadmap/tasks/T21.md) uses a first-party 768² RGBA render and seed 177. Pixal3D used a manual 5° FOV instead of MoGe2. Direct3D used the same repaired TRELLIS.2 input (30,716 triangles), 12 steps per stage and no 1536 pass. VecShape used CPU marching cubes, with Sage decoder attention on cu128 and SDPA on cu130.
+- Faster did not mean closed surfaces. Raw Direct3D boundary edges by index: 5,911 / 3,460 / 3,958 in table order; Pixal3D: 45,683 / 45,491 / 47,102; VecShape: zero for all three. These are not through-hole counts. Compare silhouettes and repair topology before handing off a mesh.
+- Windows optional extensions were checked in a separate Git checkout. New visualbruno single- and four-view workflows for TRELLIS.2 and Direct3D-V3 compiled against the live schemas. Schema checks do not establish inference or working multiview alignment.
+- Windows cu130, same Nacre coarse mesh and seed, 1024 single view: visualbruno Direct3D-V3 1.1 (`e83a652b`, 15 steps/stage, `target_faces=0`, local BF16 DINOv3 encoder) completed in 206.177 s, with zero boundary and multi-face edges by index. Hi3D (`15389b88`, model swap, Heun 25 steps) completed in 325.065 s with zero boundary and 380 multi-face edges. The native baseline used different sampling and output processing. The [extension recipe](uv-3d.md) is not a tested Linux wheel set.
+- Windows cu130 TRELLIS.2 visualbruno single view, CuMesh hole filling and quad reconstruction on: 274.864 s for 6,741,938 triangles. The upstream simplifier also ran as an output node (time included), but its result was not exported. The output retained 124,777 boundary and 81 multi-face edges, unchanged by exact position welding. The sampler settings and post-processing both differ from the cu128 raw run. Do not infer a CUDA-only speedup or assume the result is closed.
 
 ## Completed checks
 

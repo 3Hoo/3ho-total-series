@@ -10,7 +10,7 @@ VecShape 단일뷰 초벌 형상
 `Save3DAdvanced` #11. VecShape 디코더의 메시를 별도 복구 없이 저장합니다. 생성물은 형상용 GLB이며 최종 UV/텍스처·리토폴로지를 보장하지 않습니다.
 
 ## 실행 환경·주의사항
-`install_nodes.ps1`과 `install_models.ps1`의 `[vecshape]` 섹션이 [VecShape 커스텀 노드](https://github.com/Mstafa-awad/VecShape-ComfyUI-nodes), 완성된 INT8 가중치(`VecShape_int8`), DINOv2-L(`facebook/dinov2-large`), BiRefNet을 자동으로 설치하고 `-ModelsDir` 분리 시 링크까지 연결합니다. 원본 다운로드나 로컬 변환은 필요하지 않습니다.
+[설치 안내](../install.md)에 따라 `install_nodes.ps1 -Only ComfyUI-VecShape`와 `install_models.ps1 -Only vecshape`를 실행하면 [VecShape 커스텀 노드](https://github.com/Mstafa-awad/VecShape-ComfyUI-nodes), 완성된 INT8 가중치(`VecShape_int8`), DINOv2-L(`facebook/dinov2-large`), BiRefNet을 설치하고 `-ModelsDir` 분리 시 링크까지 연결합니다. 원본 다운로드나 로컬 변환은 필요하지 않습니다.
 
 번들 `VecShapeModelLoader` #7은 `VecShape_int8`과 `decoder_attention=sage`를 선택합니다. SageAttention이 없으면 SDPA로 실행합니다. 샘플러와 디코더의 `keep_on_gpu`는 Windows INT8 CPU 오프로딩 충돌을 피하기 위해 켜져 있으므로, VRAM을 많이 쓰는 작업과 동시에 돌리지 않습니다.
 

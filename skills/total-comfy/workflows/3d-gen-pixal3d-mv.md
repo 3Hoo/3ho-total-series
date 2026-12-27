@@ -12,7 +12,9 @@ Pixal3D 4뷰 초벌 형상
 ## 실행 환경·주의사항
 Pixal3D 멀티뷰 체크포인트, TRELLIS.2 shape VAE, MoGe, BiRefNet이 필요합니다.
 
+- 기본 카메라 추정에 쓰는 [MoGe2 가중치](https://huggingface.co/microsoft/moge-2-vitl-normal)는 CC-BY-NC-SA-4.0입니다. 상용 작업에서 기본 그래프를 그대로 실행하지 마세요. CLI에서는 `--set 4640.inputs.fov=20.0`처럼 이미지의 수평 화각(도)을 지정해 카메라 추정 연결을 끊습니다. 아래 20°는 예시이며, 실제 카메라에 맞춰야 합니다. UI에서는 같은 입력의 연결을 직접 해제합니다.
+
 ## 실행 예시
 ```powershell
-uv run python "$skill/run_workflow.py" 3d-gen-pixal3d-mv.json --var "front=front.png" --var "back=back.png" --var "left=left.png" --var "right=right.png" --out ./output/review
+uv run python "$skill/run_workflow.py" 3d-gen-pixal3d-mv.json --var "front=front.png" --var "back=back.png" --var "left=left.png" --var "right=right.png" --set 4640.inputs.fov=20.0 --out ./output/review
 ```

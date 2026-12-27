@@ -24,7 +24,7 @@ Linux용 FillHoles시 고밀도 메시를 MeshLib에 그대로 넘기므로 RAM 
 GLB를 불러와 형태, 닫힘(열린 가장자리·덩어리 수), 삼각형 수를 확인할 것.
 
 ## 실행 환경·주의사항
-- Hi3D: [설치 목록과 커널 조건](../../install.md#hi3d-optional-refinement). 고정된 공식 모델로 1024³, `model_swap`, tiled decode를 사용. 중간 파일 `3d/_hi3d_refined`를 최종 GLB와 비교해 측·후면 실루엣과 표면 디테일을 확인. `UseHi3D=false`면 어떤 후처리를 선택해도 Hi3D 모델을 로드하거나 이 중간 파일을 쓰지 않는다.
+- Hi3D: [설치 목록과 커널 조건](../../references/install-tools.md#hi3d-optional-refinement). 고정된 공식 모델로 1024³, `model_swap`, tiled decode를 사용. 중간 파일 `3d/_hi3d_refined`를 최종 GLB와 비교해 측·후면 실루엣과 표면 디테일을 확인. `UseHi3D=false`면 어떤 후처리를 선택해도 Hi3D 모델을 로드하거나 이 중간 파일을 쓰지 않는다.
 - 후처리가 Hi3D로 충분하다면 두 OS 모두 `PostProcess=none`. Linux에서 홀 메우기를 할 때는 `fillholes`.
 - [Highpoly](Highpoly.md)와 같은 노드·모델·Blender가 필요.
 - Pixal3D는 카메라 원근을 형상에 반영하므로, **따로 만든 파츠를 이어 붙일 때 맞지 않을 수 있음**.

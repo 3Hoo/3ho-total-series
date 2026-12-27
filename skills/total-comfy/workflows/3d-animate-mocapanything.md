@@ -20,7 +20,7 @@
 GLB를 Blender에서 재생해 몸 방향 흔들림, 다리 접지, 관절 꺾임을 확인할 것.
 
 ## 실행 환경·주의사항
-- 노드: 3HoComfyCustomNodes `MoCapAnything3Ho`. 별도 런타임과 서버 Blender가 필요하다([install.md](../install.md#animation-runtime-mocapanything-v2)).
+- 노드: 3HoComfyCustomNodes `MoCapAnything3Ho`. 별도 런타임과 서버 Blender가 필요하다([런타임 설치](../references/install-tools.md#animation-runtime-mocapanything-v2)).
 - 같은 리그 파일은 전처리(약 1~3분)를 캐시해 두 번째부터 추론만 한다.
 - 영상 속 생물과 리그의 종이 다르면 결과가 크게 무너진다.
 

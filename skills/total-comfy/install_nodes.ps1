@@ -8,7 +8,7 @@ and left alone afterwards unless -Update is given. requirements.txt and the line
 until they succeed once for the current commit (or again for all nodes with -Force).
 
 .EXAMPLE
-pwsh install_nodes.ps1 -ComfyUI <COMFYUI_DIR>
+pwsh install_nodes.ps1 -ComfyUI <COMFYUI_DIR> -Only ComfyUI-VecShape -DryRun
 pwsh install_nodes.ps1 -ComfyUI $ROOT/ComfyUI
 #>
 param(
@@ -16,7 +16,9 @@ param(
     [string]$List = (Join-Path $PSScriptRoot "nodes.txt"),
     [string]$Python,
     [switch]$Update,  # move unpinned nodes to their latest commit
-    [switch]$Force    # rerun requirements and scripts for every node
+    [switch]$Force,   # rerun requirements and scripts for selected nodes
+    [string[]]$Only,  # destination folders in nodes.txt
+    [switch]$DryRun
 )
 
 $ErrorActionPreference = "Stop"
@@ -27,12 +29,7 @@ if (-not (Test-Path (Join-Path $ComfyUI "main.py"))) { throw "Not a ComfyUI fold
 $nodesDir = Join-Path $ComfyUI "custom_nodes"
 
 if (-not $Python) {
-    $Python = @(
-        (Join-Path $ComfyUI "..\python_embeded\python.exe"),  # Easy-Install / portable
-        (Join-Path $ComfyUI ".venv\Scripts\python.exe"),
-        (Join-Path $ComfyUI ".venv/bin/python")
-    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
-    if (-not $Python) { throw "ComfyUI python not found; pass -Python" }
+    $Python = & (Join-Path $PSScriptRoot 'resolve_comfy_python.ps1') -ComfyDir $ComfyUI
 }
 $Python = (Resolve-Path $Python).Path
 Write-Host "ComfyUI: $ComfyUI`nPython:  $Python`n"
@@ -45,6 +42,8 @@ function Invoke-Native {
 }
 
 # Parse nodes.txt
+$selection = @($Only -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+if ($PSBoundParameters.ContainsKey('Only') -and !$selection.Count) { throw "Specify at least one node folder with -Only." }
 $entries = @()
 foreach ($raw in Get-Content $List) {
     $line = ($raw -replace '#.*$', '').Trim()
@@ -52,11 +51,11 @@ foreach ($raw in Get-Content $List) {
     $parts = $line -split '!'
     $tokens = -split $parts[0]
     $repo, $pin = $tokens[0] -split '@', 2
-    $only = $null
+    $targetOS = $null
     $installer = $null
     $dest = ($repo -split '/')[-1] -replace '\.git$', ''
     for ($i = 1; $i -lt $tokens.Count; $i++) {
-        if ($tokens[$i] -in "windows", "linux") { $only = $tokens[$i] }
+        if ($tokens[$i] -in "windows", "linux") { $targetOS = $tokens[$i] }
         elseif ($tokens[$i] -eq "->") { $i++; $dest = $tokens[$i] }
         elseif ($tokens[$i] -eq "installer") {
             if (++$i -ge $tokens.Count) { throw "Missing installer path in: $raw" }
@@ -64,7 +63,7 @@ foreach ($raw in Get-Content $List) {
         }
         else { throw "Unknown option '$($tokens[$i])' in: $raw" }
     }
-    if ($only -and $only -ne $platform) { continue }
+    if ($targetOS -and $targetOS -ne $platform) { continue }
     $commands = @()
     foreach ($c in ($parts | Select-Object -Skip 1)) {
         $argv = @(-split $c)
@@ -81,6 +80,22 @@ foreach ($raw in Get-Content $List) {
         Installer = $installer
         Status   = ""
     }
+}
+
+if ($selection.Count) {
+    foreach ($name in $selection) {
+        if ($name -notin $entries.Name) { throw "Unknown node folder '$name' on ${platform}: $($entries.Name -join ', ')" }
+    }
+    $entries = @($entries | Where-Object { $_.Name -in $selection })
+}
+if ($DryRun) {
+    foreach ($entry in $entries) {
+        Write-Host "== $($entry.Name)  $($entry.Url)  $($entry.Pin)"
+        if ($entry.Installer) { Write-Host "   installer: $($entry.Installer)" }
+        else { Write-Host "   requirements.txt if present" }
+        foreach ($cmd in $entry.Commands) { Write-Host "   python $($cmd -join ' ')" }
+    }
+    exit 0
 }
 
 # 1. Clone / checkout everything first, so "-> folder" entries can land inside another node.

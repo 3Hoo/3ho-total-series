@@ -1,0 +1,5466 @@
+{
+  "id": "7c4a12ef-3b09-54f2-a81c-91a6d2e47f22",
+  "revision": 0,
+  "last_node_id": 900,
+  "last_link_id": 88,
+  "config": {},
+  "version": 0.4,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        72,
+        95
+      ],
+      "size": [
+        350,
+        260
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "**TRELLIS.2 Multiview (visualbruno preset)**\n\n- **Inputs:** `front`, `back`, `left`, `right`.\n- **RGBA PNGs:** keep `RemoveBackground=false` (`JoinImageWithAlpha` recombines alpha).\n- **RGB images:** set `RemoveBackground=true`.\n- **CuMesh post-process (MIT, no MeshLib/WTiVo):** toggle `FillHoles`, `ReconstructQuad`, and `SimplifyMesh` (`target_face_num`)."
+      ],
+      "title": "TRELLIS.2 MV · visualbruno",
+      "color": "#334",
+      "bgcolor": "#535372"
+    },
+    {
+      "id": 2,
+      "type": "PrimitiveString",
+      "pos": [
+        470,
+        95
+      ],
+      "size": [
+        282,
+        98
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "localized_name": "value",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "localized_name": "STRING",
+          "type": "STRING",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveString"
+      },
+      "widgets_values": [
+        "3d/3d-gen-trellis2-mv-visualbruno"
+      ],
+      "title": "GLB filename prefix"
+    },
+    {
+      "id": 3,
+      "type": "SetNode",
+      "pos": [
+        782,
+        121
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "STRING",
+          "localized_name": "STRING",
+          "type": "STRING",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "localized_name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "SavePath"
+      },
+      "widgets_values": [
+        "SavePath"
+      ],
+      "title": "Set SavePath"
+    },
+    {
+      "id": 4,
+      "type": "PrimitiveInt",
+      "pos": [
+        470,
+        240
+      ],
+      "size": [
+        282,
+        121
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "localized_name": "value",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INT",
+          "localized_name": "INT",
+          "type": "INT",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveInt"
+      },
+      "widgets_values": [
+        42,
+        "fixed"
+      ],
+      "title": "Structure seed"
+    },
+    {
+      "id": 5,
+      "type": "SetNode",
+      "pos": [
+        782,
+        266
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "INT",
+          "localized_name": "INT",
+          "type": "INT",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INT",
+          "localized_name": "INT",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "seed"
+      },
+      "widgets_values": [
+        "seed"
+      ],
+      "title": "Set seed"
+    },
+    {
+      "id": 6,
+      "type": "PrimitiveBoolean",
+      "pos": [
+        470,
+        405
+      ],
+      "size": [
+        282,
+        98
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "localized_name": "value",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveBoolean"
+      },
+      "widgets_values": [
+        false
+      ],
+      "title": "Remove background (false = RGBA alpha)"
+    },
+    {
+      "id": 7,
+      "type": "SetNode",
+      "pos": [
+        782,
+        431
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "RemoveBackground"
+      },
+      "widgets_values": [
+        "RemoveBackground"
+      ],
+      "title": "Set RemoveBackground"
+    },
+    {
+      "id": 8,
+      "type": "PrimitiveBoolean",
+      "pos": [
+        1110,
+        95
+      ],
+      "size": [
+        282,
+        98
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "localized_name": "value",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveBoolean"
+      },
+      "widgets_values": [
+        true
+      ],
+      "title": "CuMesh Fill Holes"
+    },
+    {
+      "id": 9,
+      "type": "SetNode",
+      "pos": [
+        1422,
+        121
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "FillHoles"
+      },
+      "widgets_values": [
+        "FillHoles"
+      ],
+      "title": "Set FillHoles"
+    },
+    {
+      "id": 10,
+      "type": "PrimitiveBoolean",
+      "pos": [
+        1110,
+        225
+      ],
+      "size": [
+        282,
+        98
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "localized_name": "value",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveBoolean"
+      },
+      "widgets_values": [
+        true
+      ],
+      "title": "CuMesh DC-Quad (remove inner shells)"
+    },
+    {
+      "id": 11,
+      "type": "SetNode",
+      "pos": [
+        1422,
+        251
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "ReconstructQuad"
+      },
+      "widgets_values": [
+        "ReconstructQuad"
+      ],
+      "title": "Set ReconstructQuad"
+    },
+    {
+      "id": 12,
+      "type": "PrimitiveBoolean",
+      "pos": [
+        1110,
+        355
+      ],
+      "size": [
+        282,
+        98
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "localized_name": "value",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveBoolean"
+      },
+      "widgets_values": [
+        false
+      ],
+      "title": "CuMesh Simplify Mesh"
+    },
+    {
+      "id": 13,
+      "type": "SetNode",
+      "pos": [
+        1422,
+        381
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "SimplifyMesh"
+      },
+      "widgets_values": [
+        "SimplifyMesh"
+      ],
+      "title": "Set SimplifyMesh"
+    },
+    {
+      "id": 14,
+      "type": "PrimitiveInt",
+      "pos": [
+        1110,
+        485
+      ],
+      "size": [
+        282,
+        121
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "localized_name": "value",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INT",
+          "localized_name": "INT",
+          "type": "INT",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveInt"
+      },
+      "widgets_values": [
+        500000,
+        "fixed"
+      ],
+      "title": "CuMesh target face count"
+    },
+    {
+      "id": 15,
+      "type": "SetNode",
+      "pos": [
+        1422,
+        511
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "INT",
+          "localized_name": "INT",
+          "type": "INT",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INT",
+          "localized_name": "INT",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "target_face_num"
+      },
+      "widgets_values": [
+        "target_face_num"
+      ],
+      "title": "Set target_face_num"
+    },
+    {
+      "id": 16,
+      "type": "LoadImage",
+      "pos": [
+        1890,
+        117
+      ],
+      "size": [
+        280,
+        330
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        },
+        {
+          "name": "upload",
+          "localized_name": "choose file to upload",
+          "type": "IMAGEUPLOAD",
+          "link": null,
+          "widget": {
+            "name": "upload"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            8
+          ]
+        },
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "title": "front"
+    },
+    {
+      "id": 17,
+      "type": "SetNode",
+      "pos": [
+        2210,
+        157
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "front"
+      },
+      "widgets_values": [
+        "front"
+      ],
+      "title": "Set front"
+    },
+    {
+      "id": 18,
+      "type": "SetNode",
+      "pos": [
+        2210,
+        237
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "front_alpha"
+      },
+      "widgets_values": [
+        "front_alpha"
+      ],
+      "title": "Set front_alpha"
+    },
+    {
+      "id": 19,
+      "type": "LoadImage",
+      "pos": [
+        1890,
+        527
+      ],
+      "size": [
+        280,
+        330
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        },
+        {
+          "name": "upload",
+          "localized_name": "choose file to upload",
+          "type": "IMAGEUPLOAD",
+          "link": null,
+          "widget": {
+            "name": "upload"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            10
+          ]
+        },
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "title": "back"
+    },
+    {
+      "id": 20,
+      "type": "SetNode",
+      "pos": [
+        2210,
+        567
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "back"
+      },
+      "widgets_values": [
+        "back"
+      ],
+      "title": "Set back"
+    },
+    {
+      "id": 21,
+      "type": "SetNode",
+      "pos": [
+        2210,
+        647
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "back_alpha"
+      },
+      "widgets_values": [
+        "back_alpha"
+      ],
+      "title": "Set back_alpha"
+    },
+    {
+      "id": 22,
+      "type": "LoadImage",
+      "pos": [
+        1890,
+        937
+      ],
+      "size": [
+        280,
+        330
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        },
+        {
+          "name": "upload",
+          "localized_name": "choose file to upload",
+          "type": "IMAGEUPLOAD",
+          "link": null,
+          "widget": {
+            "name": "upload"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            12
+          ]
+        },
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "title": "left"
+    },
+    {
+      "id": 23,
+      "type": "SetNode",
+      "pos": [
+        2210,
+        977
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 22,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "left"
+      },
+      "widgets_values": [
+        "left"
+      ],
+      "title": "Set left"
+    },
+    {
+      "id": 24,
+      "type": "SetNode",
+      "pos": [
+        2210,
+        1057
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 23,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "left_alpha"
+      },
+      "widgets_values": [
+        "left_alpha"
+      ],
+      "title": "Set left_alpha"
+    },
+    {
+      "id": 25,
+      "type": "LoadImage",
+      "pos": [
+        1890,
+        1347
+      ],
+      "size": [
+        280,
+        330
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        },
+        {
+          "name": "upload",
+          "localized_name": "choose file to upload",
+          "type": "IMAGEUPLOAD",
+          "link": null,
+          "widget": {
+            "name": "upload"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            14
+          ]
+        },
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "title": "right"
+    },
+    {
+      "id": 26,
+      "type": "SetNode",
+      "pos": [
+        2210,
+        1387
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 25,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "right"
+      },
+      "widgets_values": [
+        "right"
+      ],
+      "title": "Set right"
+    },
+    {
+      "id": 27,
+      "type": "SetNode",
+      "pos": [
+        2210,
+        1467
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 26,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "right_alpha"
+      },
+      "widgets_values": [
+        "right_alpha"
+      ],
+      "title": "Set right_alpha"
+    },
+    {
+      "id": 28,
+      "type": "GetNode",
+      "pos": [
+        2670,
+        100
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 27,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            16,
+            20
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "front"
+      ],
+      "title": "Get front"
+    },
+    {
+      "id": 29,
+      "type": "GetNode",
+      "pos": [
+        2670,
+        180
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 28,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "front_alpha"
+      ],
+      "title": "Get front_alpha"
+    },
+    {
+      "id": 30,
+      "type": "GetNode",
+      "pos": [
+        2670,
+        260
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 29,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            18,
+            22
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "RemoveBackground"
+      ],
+      "title": "Get RemoveBackground"
+    },
+    {
+      "id": 31,
+      "type": "JoinImageWithAlpha",
+      "pos": [
+        2950,
+        120
+      ],
+      "size": [
+        260,
+        98
+      ],
+      "flags": {},
+      "order": 30,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 16
+        },
+        {
+          "name": "alpha",
+          "localized_name": "alpha",
+          "type": "MASK",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            19
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "JoinImageWithAlpha",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [],
+      "title": "front · RGBA alpha"
+    },
+    {
+      "id": 32,
+      "type": "ComfySwitchNode",
+      "pos": [
+        3250,
+        120
+      ],
+      "size": [
+        282,
+        119
+      ],
+      "flags": {},
+      "order": 31,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "link": 18,
+          "widget": {
+            "name": "switch"
+          }
+        },
+        {
+          "name": "on_false",
+          "localized_name": "on_false",
+          "type": "IMAGE",
+          "link": 19,
+          "shape": 7
+        },
+        {
+          "name": "on_true",
+          "localized_name": "on_true",
+          "type": "IMAGE",
+          "link": 20,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "localized_name": "output",
+          "type": "IMAGE",
+          "links": [
+            21
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        false
+      ],
+      "title": "front · RGBA or RGB"
+    },
+    {
+      "id": 33,
+      "type": "Trellis2PreProcessImage",
+      "pos": [
+        3580,
+        110
+      ],
+      "size": [
+        332,
+        148
+      ],
+      "flags": {},
+      "order": 32,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 21
+        },
+        {
+          "name": "padding",
+          "localized_name": "padding",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "padding"
+          }
+        },
+        {
+          "name": "remove_background",
+          "localized_name": "remove_background",
+          "type": "BOOLEAN",
+          "link": 22,
+          "widget": {
+            "name": "remove_background"
+          }
+        },
+        {
+          "name": "max_size",
+          "localized_name": "max_size",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "max_size"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "links": [
+            23
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Trellis2PreProcessImage",
+        "cnr_id": "trellis2",
+        "ver": "b0e84c0f29857a444e8bcb5b9be2ea218e96efd0"
+      },
+      "widgets_values": [
+        10,
+        false,
+        1024
+      ],
+      "title": "TRELLIS.2 · Pre-process front"
+    },
+    {
+      "id": 34,
+      "type": "SetNode",
+      "pos": [
+        3960,
+        150
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 33,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "link": 23
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "trellis_2_pre_process_front"
+      },
+      "widgets_values": [
+        "trellis_2_pre_process_front"
+      ],
+      "title": "Set trellis_2_pre_process_front"
+    },
+    {
+      "id": 35,
+      "type": "GetNode",
+      "pos": [
+        2670,
+        360
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 34,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            24,
+            28
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "back"
+      ],
+      "title": "Get back"
+    },
+    {
+      "id": 36,
+      "type": "GetNode",
+      "pos": [
+        2670,
+        440
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 35,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            25
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "back_alpha"
+      ],
+      "title": "Get back_alpha"
+    },
+    {
+      "id": 37,
+      "type": "GetNode",
+      "pos": [
+        2670,
+        520
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 36,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            26,
+            30
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "RemoveBackground"
+      ],
+      "title": "Get RemoveBackground"
+    },
+    {
+      "id": 38,
+      "type": "JoinImageWithAlpha",
+      "pos": [
+        2950,
+        380
+      ],
+      "size": [
+        260,
+        98
+      ],
+      "flags": {},
+      "order": 37,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 24
+        },
+        {
+          "name": "alpha",
+          "localized_name": "alpha",
+          "type": "MASK",
+          "link": 25
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            27
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "JoinImageWithAlpha",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [],
+      "title": "back · RGBA alpha"
+    },
+    {
+      "id": 39,
+      "type": "ComfySwitchNode",
+      "pos": [
+        3250,
+        380
+      ],
+      "size": [
+        282,
+        119
+      ],
+      "flags": {},
+      "order": 38,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "link": 26,
+          "widget": {
+            "name": "switch"
+          }
+        },
+        {
+          "name": "on_false",
+          "localized_name": "on_false",
+          "type": "IMAGE",
+          "link": 27,
+          "shape": 7
+        },
+        {
+          "name": "on_true",
+          "localized_name": "on_true",
+          "type": "IMAGE",
+          "link": 28,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "localized_name": "output",
+          "type": "IMAGE",
+          "links": [
+            29
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        false
+      ],
+      "title": "back · RGBA or RGB"
+    },
+    {
+      "id": 40,
+      "type": "Trellis2PreProcessImage",
+      "pos": [
+        3580,
+        370
+      ],
+      "size": [
+        332,
+        148
+      ],
+      "flags": {},
+      "order": 39,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 29
+        },
+        {
+          "name": "padding",
+          "localized_name": "padding",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "padding"
+          }
+        },
+        {
+          "name": "remove_background",
+          "localized_name": "remove_background",
+          "type": "BOOLEAN",
+          "link": 30,
+          "widget": {
+            "name": "remove_background"
+          }
+        },
+        {
+          "name": "max_size",
+          "localized_name": "max_size",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "max_size"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "links": [
+            31
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Trellis2PreProcessImage",
+        "cnr_id": "trellis2",
+        "ver": "b0e84c0f29857a444e8bcb5b9be2ea218e96efd0"
+      },
+      "widgets_values": [
+        10,
+        false,
+        1024
+      ],
+      "title": "TRELLIS.2 · Pre-process back"
+    },
+    {
+      "id": 41,
+      "type": "SetNode",
+      "pos": [
+        3960,
+        410
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 40,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "link": 31
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "trellis_2_pre_process_back"
+      },
+      "widgets_values": [
+        "trellis_2_pre_process_back"
+      ],
+      "title": "Set trellis_2_pre_process_back"
+    },
+    {
+      "id": 42,
+      "type": "GetNode",
+      "pos": [
+        2670,
+        620
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 41,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            32,
+            36
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "left"
+      ],
+      "title": "Get left"
+    },
+    {
+      "id": 43,
+      "type": "GetNode",
+      "pos": [
+        2670,
+        700
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 42,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            33
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "left_alpha"
+      ],
+      "title": "Get left_alpha"
+    },
+    {
+      "id": 44,
+      "type": "GetNode",
+      "pos": [
+        2670,
+        780
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 43,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            34,
+            38
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "RemoveBackground"
+      ],
+      "title": "Get RemoveBackground"
+    },
+    {
+      "id": 45,
+      "type": "JoinImageWithAlpha",
+      "pos": [
+        2950,
+        640
+      ],
+      "size": [
+        260,
+        98
+      ],
+      "flags": {},
+      "order": 44,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 32
+        },
+        {
+          "name": "alpha",
+          "localized_name": "alpha",
+          "type": "MASK",
+          "link": 33
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            35
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "JoinImageWithAlpha",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [],
+      "title": "left · RGBA alpha"
+    },
+    {
+      "id": 46,
+      "type": "ComfySwitchNode",
+      "pos": [
+        3250,
+        640
+      ],
+      "size": [
+        282,
+        119
+      ],
+      "flags": {},
+      "order": 45,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "link": 34,
+          "widget": {
+            "name": "switch"
+          }
+        },
+        {
+          "name": "on_false",
+          "localized_name": "on_false",
+          "type": "IMAGE",
+          "link": 35,
+          "shape": 7
+        },
+        {
+          "name": "on_true",
+          "localized_name": "on_true",
+          "type": "IMAGE",
+          "link": 36,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "localized_name": "output",
+          "type": "IMAGE",
+          "links": [
+            37
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        false
+      ],
+      "title": "left · RGBA or RGB"
+    },
+    {
+      "id": 47,
+      "type": "Trellis2PreProcessImage",
+      "pos": [
+        3580,
+        630
+      ],
+      "size": [
+        332,
+        148
+      ],
+      "flags": {},
+      "order": 46,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 37
+        },
+        {
+          "name": "padding",
+          "localized_name": "padding",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "padding"
+          }
+        },
+        {
+          "name": "remove_background",
+          "localized_name": "remove_background",
+          "type": "BOOLEAN",
+          "link": 38,
+          "widget": {
+            "name": "remove_background"
+          }
+        },
+        {
+          "name": "max_size",
+          "localized_name": "max_size",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "max_size"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "links": [
+            39
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Trellis2PreProcessImage",
+        "cnr_id": "trellis2",
+        "ver": "b0e84c0f29857a444e8bcb5b9be2ea218e96efd0"
+      },
+      "widgets_values": [
+        10,
+        false,
+        1024
+      ],
+      "title": "TRELLIS.2 · Pre-process left"
+    },
+    {
+      "id": 48,
+      "type": "SetNode",
+      "pos": [
+        3960,
+        670
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 47,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "link": 39
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "trellis_2_pre_process_left"
+      },
+      "widgets_values": [
+        "trellis_2_pre_process_left"
+      ],
+      "title": "Set trellis_2_pre_process_left"
+    },
+    {
+      "id": 49,
+      "type": "GetNode",
+      "pos": [
+        2670,
+        880
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 48,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            40,
+            44
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "right"
+      ],
+      "title": "Get right"
+    },
+    {
+      "id": 50,
+      "type": "GetNode",
+      "pos": [
+        2670,
+        960
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 49,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MASK",
+          "localized_name": "MASK",
+          "type": "MASK",
+          "links": [
+            41
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "right_alpha"
+      ],
+      "title": "Get right_alpha"
+    },
+    {
+      "id": 51,
+      "type": "GetNode",
+      "pos": [
+        2670,
+        1040
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 50,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            42,
+            46
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "RemoveBackground"
+      ],
+      "title": "Get RemoveBackground"
+    },
+    {
+      "id": 52,
+      "type": "JoinImageWithAlpha",
+      "pos": [
+        2950,
+        900
+      ],
+      "size": [
+        260,
+        98
+      ],
+      "flags": {},
+      "order": 51,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 40
+        },
+        {
+          "name": "alpha",
+          "localized_name": "alpha",
+          "type": "MASK",
+          "link": 41
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            43
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "JoinImageWithAlpha",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [],
+      "title": "right · RGBA alpha"
+    },
+    {
+      "id": 53,
+      "type": "ComfySwitchNode",
+      "pos": [
+        3250,
+        900
+      ],
+      "size": [
+        282,
+        119
+      ],
+      "flags": {},
+      "order": 52,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "link": 42,
+          "widget": {
+            "name": "switch"
+          }
+        },
+        {
+          "name": "on_false",
+          "localized_name": "on_false",
+          "type": "IMAGE",
+          "link": 43,
+          "shape": 7
+        },
+        {
+          "name": "on_true",
+          "localized_name": "on_true",
+          "type": "IMAGE",
+          "link": 44,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "localized_name": "output",
+          "type": "IMAGE",
+          "links": [
+            45
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        false
+      ],
+      "title": "right · RGBA or RGB"
+    },
+    {
+      "id": 54,
+      "type": "Trellis2PreProcessImage",
+      "pos": [
+        3580,
+        890
+      ],
+      "size": [
+        332,
+        148
+      ],
+      "flags": {},
+      "order": 53,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "link": 45
+        },
+        {
+          "name": "padding",
+          "localized_name": "padding",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "padding"
+          }
+        },
+        {
+          "name": "remove_background",
+          "localized_name": "remove_background",
+          "type": "BOOLEAN",
+          "link": 46,
+          "widget": {
+            "name": "remove_background"
+          }
+        },
+        {
+          "name": "max_size",
+          "localized_name": "max_size",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "max_size"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "localized_name": "image",
+          "type": "IMAGE",
+          "links": [
+            47
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Trellis2PreProcessImage",
+        "cnr_id": "trellis2",
+        "ver": "b0e84c0f29857a444e8bcb5b9be2ea218e96efd0"
+      },
+      "widgets_values": [
+        10,
+        false,
+        1024
+      ],
+      "title": "TRELLIS.2 · Pre-process right"
+    },
+    {
+      "id": 55,
+      "type": "SetNode",
+      "pos": [
+        3960,
+        930
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 54,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "link": 47
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "trellis_2_pre_process_right"
+      },
+      "widgets_values": [
+        "trellis_2_pre_process_right"
+      ],
+      "title": "Set trellis_2_pre_process_right"
+    },
+    {
+      "id": 56,
+      "type": "Trellis2LoadModel",
+      "pos": [
+        4370,
+        117
+      ],
+      "size": [
+        332,
+        290
+      ],
+      "flags": {},
+      "order": 55,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "modelname",
+          "localized_name": "modelname",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "modelname"
+          }
+        },
+        {
+          "name": "backend",
+          "localized_name": "backend",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "backend"
+          }
+        },
+        {
+          "name": "device",
+          "localized_name": "device",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "device"
+          }
+        },
+        {
+          "name": "low_vram",
+          "localized_name": "low_vram",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "low_vram"
+          }
+        },
+        {
+          "name": "keep_models_loaded",
+          "localized_name": "keep_models_loaded",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "keep_models_loaded"
+          }
+        },
+        {
+          "name": "conv_backend",
+          "localized_name": "conv_backend",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "conv_backend"
+          }
+        },
+        {
+          "name": "sparse_backend",
+          "localized_name": "sparse_backend",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "sparse_backend"
+          }
+        },
+        {
+          "name": "use_reconviagen",
+          "localized_name": "use_reconviagen",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "use_reconviagen"
+          }
+        },
+        {
+          "name": "pixal3d_multiview",
+          "localized_name": "pixal3d_multiview",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "pixal3d_multiview"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "pipeline",
+          "localized_name": "pipeline",
+          "type": "TRELLIS2PIPELINE",
+          "links": [
+            48
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Trellis2LoadModel",
+        "cnr_id": "trellis2",
+        "ver": "b0e84c0f29857a444e8bcb5b9be2ea218e96efd0"
+      },
+      "widgets_values": [
+        "microsoft/TRELLIS.2-4B",
+        "flash_attn",
+        "cuda",
+        true,
+        false,
+        "flex_gemm",
+        "flash_attn",
+        false,
+        false
+      ],
+      "title": "TRELLIS.2 · Load Model"
+    },
+    {
+      "id": 57,
+      "type": "SetNode",
+      "pos": [
+        4778,
+        246
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 56,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "TRELLIS2PIPELINE",
+          "localized_name": "TRELLIS2PIPELINE",
+          "type": "TRELLIS2PIPELINE",
+          "link": 48
+        }
+      ],
+      "outputs": [
+        {
+          "name": "TRELLIS2PIPELINE",
+          "localized_name": "TRELLIS2PIPELINE",
+          "type": "TRELLIS2PIPELINE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "trellis_2_load_model"
+      },
+      "widgets_values": [
+        "trellis_2_load_model"
+      ],
+      "title": "Set trellis_2_load_model"
+    },
+    {
+      "id": 58,
+      "type": "GetNode",
+      "pos": [
+        72,
+        1956
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 57,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "TRELLIS2PIPELINE",
+          "localized_name": "TRELLIS2PIPELINE",
+          "type": "TRELLIS2PIPELINE",
+          "links": [
+            49
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "trellis_2_load_model"
+      ],
+      "title": "Get trellis_2_load_model"
+    },
+    {
+      "id": 59,
+      "type": "GetNode",
+      "pos": [
+        72,
+        2068
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 58,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            50
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "trellis_2_pre_process_front"
+      ],
+      "title": "Get trellis_2_pre_process_front"
+    },
+    {
+      "id": 60,
+      "type": "GetNode",
+      "pos": [
+        72,
+        2180
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 59,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            51
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "trellis_2_pre_process_back"
+      ],
+      "title": "Get trellis_2_pre_process_back"
+    },
+    {
+      "id": 61,
+      "type": "GetNode",
+      "pos": [
+        72,
+        2292
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 60,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            52
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "trellis_2_pre_process_left"
+      ],
+      "title": "Get trellis_2_pre_process_left"
+    },
+    {
+      "id": 62,
+      "type": "GetNode",
+      "pos": [
+        72,
+        2404
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 61,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "localized_name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            53
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "trellis_2_pre_process_right"
+      ],
+      "title": "Get trellis_2_pre_process_right"
+    },
+    {
+      "id": 63,
+      "type": "GetNode",
+      "pos": [
+        444,
+        2355
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 62,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "INT",
+          "localized_name": "INT",
+          "type": "INT",
+          "links": [
+            57
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "seed"
+      ],
+      "title": "Get seed"
+    },
+    {
+      "id": 64,
+      "type": "Trellis2ImageCondMultiViewGenerator",
+      "pos": [
+        408,
+        2117
+      ],
+      "size": [
+        332,
+        158
+      ],
+      "flags": {},
+      "order": 63,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "pipeline",
+          "localized_name": "pipeline",
+          "type": "TRELLIS2PIPELINE",
+          "link": 49
+        },
+        {
+          "name": "front_image",
+          "localized_name": "front_image",
+          "type": "IMAGE",
+          "link": 50
+        },
+        {
+          "name": "back_image",
+          "localized_name": "back_image",
+          "type": "IMAGE",
+          "link": 51,
+          "shape": 7
+        },
+        {
+          "name": "left_image",
+          "localized_name": "left_image",
+          "type": "IMAGE",
+          "link": 52,
+          "shape": 7
+        },
+        {
+          "name": "right_image",
+          "localized_name": "right_image",
+          "type": "IMAGE",
+          "link": 53,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "conds_512",
+          "localized_name": "conds_512",
+          "type": "IMAGE_CONDS",
+          "links": [
+            55,
+            59
+          ]
+        },
+        {
+          "name": "conds_1024",
+          "localized_name": "conds_1024",
+          "type": "IMAGE_CONDS",
+          "links": [
+            63
+          ]
+        },
+        {
+          "name": "views_list",
+          "localized_name": "views_list",
+          "type": "VIEWS_LIST",
+          "links": [
+            56
+          ]
+        },
+        {
+          "name": "pipeline",
+          "localized_name": "pipeline",
+          "type": "TRELLIS2PIPELINE",
+          "links": [
+            54
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Trellis2ImageCondMultiViewGenerator",
+        "cnr_id": "trellis2",
+        "ver": "b0e84c0f29857a444e8bcb5b9be2ea218e96efd0"
+      },
+      "widgets_values": [],
+      "title": "TRELLIS.2 · Image Cond (multiview)"
+    },
+    {
+      "id": 65,
+      "type": "Trellis2SparseMultiViewGenerator",
+      "pos": [
+        816,
+        1897
+      ],
+      "size": [
+        352,
+        598
+      ],
+      "flags": {},
+      "order": 64,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "pipeline",
+          "localized_name": "pipeline",
+          "type": "TRELLIS2PIPELINE",
+          "link": 54
+        },
+        {
+          "name": "image_conds",
+          "localized_name": "image_conds",
+          "type": "IMAGE_CONDS",
+          "link": 55
+        },
+        {
+          "name": "views_list",
+          "localized_name": "views_list",
+          "type": "VIEWS_LIST",
+          "link": 56
+        },
+        {
+          "name": "seed",
+          "localized_name": "seed",
+          "type": "INT",
+          "link": 57,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "sparse_structure_steps",
+          "localized_name": "sparse_structure_steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "sparse_structure_steps"
+          }
+        },
+        {
+          "name": "sparse_structure_guidance_strength",
+          "localized_name": "sparse_structure_guidance_strength",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "sparse_structure_guidance_strength"
+          }
+        },
+        {
+          "name": "sparse_structure_guidance_rescale",
+          "localized_name": "sparse_structure_guidance_rescale",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "sparse_structure_guidance_rescale"
+          }
+        },
+        {
+          "name": "sparse_structure_rescale_t",
+          "localized_name": "sparse_structure_rescale_t",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "sparse_structure_rescale_t"
+          }
+        },
+        {
+          "name": "sparse_structure_sampler",
+          "localized_name": "sparse_structure_sampler",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "sparse_structure_sampler"
+          }
+        },
+        {
+          "name": "sparse_structure_resolution",
+          "localized_name": "sparse_structure_resolution",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "sparse_structure_resolution"
+          }
+        },
+        {
+          "name": "sparse_structure_guidance_interval_start",
+          "localized_name": "sparse_structure_guidance_interval_start",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "sparse_structure_guidance_interval_start"
+          }
+        },
+        {
+          "name": "sparse_structure_guidance_interval_end",
+          "localized_name": "sparse_structure_guidance_interval_end",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "sparse_structure_guidance_interval_end"
+          }
+        },
+        {
+          "name": "fill_holes",
+          "localized_name": "fill_holes",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "fill_holes"
+          }
+        },
+        {
+          "name": "hole_iterations",
+          "localized_name": "hole_iterations",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "hole_iterations"
+          }
+        },
+        {
+          "name": "verbose",
+          "localized_name": "verbose",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "verbose"
+          }
+        },
+        {
+          "name": "dino_lock",
+          "localized_name": "dino_lock",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "dino_lock"
+          }
+        },
+        {
+          "name": "dino_substeps",
+          "localized_name": "dino_substeps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "dino_substeps"
+          }
+        },
+        {
+          "name": "hole_fill_algorithm",
+          "localized_name": "hole_fill_algorithm",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "hole_fill_algorithm"
+          }
+        },
+        {
+          "name": "dino_foundation_cap",
+          "localized_name": "dino_foundation_cap",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "dino_foundation_cap"
+          }
+        },
+        {
+          "name": "keep_only_shell",
+          "localized_name": "keep_only_shell",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "keep_only_shell"
+          }
+        },
+        {
+          "name": "front_axis",
+          "localized_name": "front_axis",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "front_axis"
+          }
+        },
+        {
+          "name": "blend_temperature",
+          "localized_name": "blend_temperature",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "blend_temperature"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "coords",
+          "localized_name": "coords",
+          "type": "COORDS",
+          "links": [
+            61
+          ]
+        },
+        {
+          "name": "sparse_structure_resolution",
+          "localized_name": "sparse_structure_resolution",
+          "type": "INT",
+          "links": [
+            67
+          ]
+        },
+        {
+          "name": "views_list",
+          "localized_name": "views_list",
+          "type": "VIEWS_LIST",
+          "links": [
+            60
+          ]
+        },
+        {
+          "name": "pipeline",
+          "localized_name": "pipeline",
+          "type": "TRELLIS2PIPELINE",
+          "links": [
+            58
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Trellis2SparseMultiViewGenerator",
+        "cnr_id": "trellis2",
+        "ver": "b0e84c0f29857a444e8bcb5b9be2ea218e96efd0"
+      },
+      "widgets_values": [
+        42,
+        "fixed",
+        12,
+        7.5,
+        0.01,
+        5.0,
+        "heun",
+        32,
+        0.1,
+        1.0,
+        true,
+        1,
+        false,
+        1.0,
+        8,
+        "flood_fill",
+        1.0,
+        true,
+        "z",
+        1.0
+      ],
+      "title": "TRELLIS.2 · Sparse MV (MeshOnly)"
+    },
+    {
+      "id": 66,
+      "type": "Trellis2ShapeMultiViewGenerator",
+      "pos": [
+        1244,
+        2050
+      ],
+      "size": [
+        332,
+        473
+      ],
+      "flags": {},
+      "order": 65,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "pipeline",
+          "localized_name": "pipeline",
+          "type": "TRELLIS2PIPELINE",
+          "link": 58
+        },
+        {
+          "name": "image_conds",
+          "localized_name": "image_conds",
+          "type": "IMAGE_CONDS",
+          "link": 59
+        },
+        {
+          "name": "views_list",
+          "localized_name": "views_list",
+          "type": "VIEWS_LIST",
+          "link": 60
+        },
+        {
+          "name": "coords",
+          "localized_name": "coords",
+          "type": "COORDS",
+          "link": 61
+        },
+        {
+          "name": "resolution",
+          "localized_name": "resolution",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "resolution"
+          }
+        },
+        {
+          "name": "shape_steps",
+          "localized_name": "shape_steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "shape_steps"
+          }
+        },
+        {
+          "name": "shape_guidance_strength",
+          "localized_name": "shape_guidance_strength",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "shape_guidance_strength"
+          }
+        },
+        {
+          "name": "shape_guidance_rescale",
+          "localized_name": "shape_guidance_rescale",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "shape_guidance_rescale"
+          }
+        },
+        {
+          "name": "shape_rescale_t",
+          "localized_name": "shape_rescale_t",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "shape_rescale_t"
+          }
+        },
+        {
+          "name": "shape_sampler",
+          "localized_name": "shape_sampler",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "shape_sampler"
+          }
+        },
+        {
+          "name": "shape_guidance_interval_start",
+          "localized_name": "shape_guidance_interval_start",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "shape_guidance_interval_start"
+          }
+        },
+        {
+          "name": "shape_guidance_interval_end",
+          "localized_name": "shape_guidance_interval_end",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "shape_guidance_interval_end"
+          }
+        },
+        {
+          "name": "verbose",
+          "localized_name": "verbose",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "verbose"
+          }
+        },
+        {
+          "name": "dino_lock",
+          "localized_name": "dino_lock",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "dino_lock"
+          }
+        },
+        {
+          "name": "dino_substeps",
+          "localized_name": "dino_substeps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "dino_substeps"
+          }
+        },
+        {
+          "name": "dino_foundation_cap",
+          "localized_name": "dino_foundation_cap",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "dino_foundation_cap"
+          }
+        },
+        {
+          "name": "front_axis",
+          "localized_name": "front_axis",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "front_axis"
+          }
+        },
+        {
+          "name": "blend_temperature",
+          "localized_name": "blend_temperature",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "blend_temperature"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "shape_slat",
+          "localized_name": "shape_slat",
+          "type": "SHAPE_SLAT",
+          "links": [
+            65
+          ]
+        },
+        {
+          "name": "resolution",
+          "localized_name": "resolution",
+          "type": "INT",
+          "links": [
+            66
+          ]
+        },
+        {
+          "name": "views_list",
+          "localized_name": "views_list",
+          "type": "VIEWS_LIST",
+          "links": [
+            64
+          ]
+        },
+        {
+          "name": "pipeline",
+          "localized_name": "pipeline",
+          "type": "TRELLIS2PIPELINE",
+          "links": [
+            62
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Trellis2ShapeMultiViewGenerator",
+        "cnr_id": "trellis2",
+        "ver": "b0e84c0f29857a444e8bcb5b9be2ea218e96efd0"
+      },
+      "widgets_values": [
+        512,
+        12,
+        7.5,
+        0.01,
+        3.0,
+        "heun",
+        0.1,
+        1.0,
+        false,
+        0.0,
+        4,
+        1.0,
+        "z",
+        1.0
+      ],
+      "title": "TRELLIS.2 · Shape 512 MV (MeshOnly)"
+    },
+    {
+      "id": 67,
+      "type": "Trellis2ShapeCascadeMultiViewGenerator",
+      "pos": [
+        1652,
+        2003
+      ],
+      "size": [
+        332,
+        566
+      ],
+      "flags": {},
+      "order": 66,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "pipeline",
+          "localized_name": "pipeline",
+          "type": "TRELLIS2PIPELINE",
+          "link": 62
+        },
+        {
+          "name": "image_conds",
+          "localized_name": "image_conds",
+          "type": "IMAGE_CONDS",
+          "link": 63
+        },
+        {
+          "name": "views_list",
+          "localized_name": "views_list",
+          "type": "VIEWS_LIST",
+          "link": 64
+        },
+        {
+          "name": "shape_slat",
+          "localized_name": "shape_slat",
+          "type": "SHAPE_SLAT",
+          "link": 65
+        },
+        {
+          "name": "from_resolution",
+          "localized_name": "from_resolution",
+          "type": "INT",
+          "link": 66,
+          "widget": {
+            "name": "from_resolution"
+          }
+        },
+        {
+          "name": "to_resolution",
+          "localized_name": "to_resolution",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "to_resolution"
+          }
+        },
+        {
+          "name": "sparse_structure_resolution",
+          "localized_name": "sparse_structure_resolution",
+          "type": "INT",
+          "link": 67,
+          "widget": {
+            "name": "sparse_structure_resolution"
+          }
+        },
+        {
+          "name": "max_num_tokens",
+          "localized_name": "max_num_tokens",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "max_num_tokens"
+          }
+        },
+        {
+          "name": "shape_steps",
+          "localized_name": "shape_steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "shape_steps"
+          }
+        },
+        {
+          "name": "shape_guidance_strength",
+          "localized_name": "shape_guidance_strength",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "shape_guidance_strength"
+          }
+        },
+        {
+          "name": "shape_guidance_rescale",
+          "localized_name": "shape_guidance_rescale",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "shape_guidance_rescale"
+          }
+        },
+        {
+          "name": "shape_rescale_t",
+          "localized_name": "shape_rescale_t",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "shape_rescale_t"
+          }
+        },
+        {
+          "name": "shape_sampler",
+          "localized_name": "shape_sampler",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "shape_sampler"
+          }
+        },
+        {
+          "name": "shape_guidance_interval_start",
+          "localized_name": "shape_guidance_interval_start",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "shape_guidance_interval_start"
+          }
+        },
+        {
+          "name": "shape_guidance_interval_end",
+          "localized_name": "shape_guidance_interval_end",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "shape_guidance_interval_end"
+          }
+        },
+        {
+          "name": "verbose",
+          "localized_name": "verbose",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "verbose"
+          }
+        },
+        {
+          "name": "dino_lock",
+          "localized_name": "dino_lock",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "dino_lock"
+          }
+        },
+        {
+          "name": "dino_substeps",
+          "localized_name": "dino_substeps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "dino_substeps"
+          }
+        },
+        {
+          "name": "dino_foundation_cap",
+          "localized_name": "dino_foundation_cap",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "dino_foundation_cap"
+          }
+        },
+        {
+          "name": "front_axis",
+          "localized_name": "front_axis",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "front_axis"
+          }
+        },
+        {
+          "name": "blend_temperature",
+          "localized_name": "blend_temperature",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "blend_temperature"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "shape_slat",
+          "localized_name": "shape_slat",
+          "type": "SHAPE_SLAT",
+          "links": [
+            69
+          ]
+        },
+        {
+          "name": "resolution",
+          "localized_name": "resolution",
+          "type": "INT",
+          "links": [
+            70
+          ]
+        },
+        {
+          "name": "views_list",
+          "localized_name": "views_list",
+          "type": "VIEWS_LIST",
+          "links": []
+        },
+        {
+          "name": "pipeline",
+          "localized_name": "pipeline",
+          "type": "TRELLIS2PIPELINE",
+          "links": [
+            68
+          ]
+        },
+        {
+          "name": "num_tokens",
+          "localized_name": "num_tokens",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Trellis2ShapeCascadeMultiViewGenerator",
+        "cnr_id": "trellis2",
+        "ver": "b0e84c0f29857a444e8bcb5b9be2ea218e96efd0"
+      },
+      "widgets_values": [
+        null,
+        1024,
+        32,
+        999999,
+        12,
+        7.5,
+        0.01,
+        3.0,
+        "heun",
+        0.1,
+        1.0,
+        false,
+        0.0,
+        4,
+        1.0,
+        "z",
+        1.0
+      ],
+      "title": "TRELLIS.2 · Shape Cascade 1024 MV (MeshOnly)"
+    },
+    {
+      "id": 68,
+      "type": "Trellis2DecodeLatents",
+      "pos": [
+        2060,
+        2204
+      ],
+      "size": [
+        332,
+        164
+      ],
+      "flags": {},
+      "order": 67,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "pipeline",
+          "localized_name": "pipeline",
+          "type": "TRELLIS2PIPELINE",
+          "link": 68
+        },
+        {
+          "name": "shape_slat",
+          "localized_name": "shape_slat",
+          "type": "SHAPE_SLAT",
+          "link": 69
+        },
+        {
+          "name": "texture_slat",
+          "localized_name": "texture_slat",
+          "type": "TEXTURE_SLAT",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "resolution",
+          "localized_name": "resolution",
+          "type": "INT",
+          "link": 70,
+          "widget": {
+            "name": "resolution"
+          }
+        },
+        {
+          "name": "use_tiled_decoder",
+          "localized_name": "use_tiled_decoder",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "use_tiled_decoder"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "localized_name": "mesh",
+          "type": "MESHWITHVOXEL",
+          "links": [
+            71
+          ]
+        },
+        {
+          "name": "bvh",
+          "localized_name": "bvh",
+          "type": "BVH",
+          "links": []
+        },
+        {
+          "name": "pipeline",
+          "localized_name": "pipeline",
+          "type": "TRELLIS2PIPELINE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Trellis2DecodeLatents",
+        "cnr_id": "trellis2",
+        "ver": "b0e84c0f29857a444e8bcb5b9be2ea218e96efd0"
+      },
+      "widgets_values": [
+        null,
+        true
+      ],
+      "title": "TRELLIS.2 · Decode"
+    },
+    {
+      "id": 69,
+      "type": "SetNode",
+      "pos": [
+        2468,
+        2270
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 68,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MESHWITHVOXEL",
+          "localized_name": "MESHWITHVOXEL",
+          "type": "MESHWITHVOXEL",
+          "link": 71
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MESHWITHVOXEL",
+          "localized_name": "MESHWITHVOXEL",
+          "type": "MESHWITHVOXEL",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "trellis_2_decode"
+      },
+      "widgets_values": [
+        "trellis_2_decode"
+      ],
+      "title": "Set trellis_2_decode"
+    },
+    {
+      "id": 70,
+      "type": "GetNode",
+      "pos": [
+        2904,
+        1962
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 69,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MESHWITHVOXEL",
+          "localized_name": "MESHWITHVOXEL",
+          "type": "MESHWITHVOXEL",
+          "links": [
+            72,
+            74
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "trellis_2_decode"
+      ],
+      "title": "Get trellis_2_decode"
+    },
+    {
+      "id": 71,
+      "type": "GetNode",
+      "pos": [
+        2904,
+        2082
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 70,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            73
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "FillHoles"
+      ],
+      "title": "Get FillHoles"
+    },
+    {
+      "id": 72,
+      "type": "GetNode",
+      "pos": [
+        2904,
+        2162
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 71,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            77
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "ReconstructQuad"
+      ],
+      "title": "Get ReconstructQuad"
+    },
+    {
+      "id": 73,
+      "type": "GetNode",
+      "pos": [
+        2904,
+        2242
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 72,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "localized_name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            82
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "SimplifyMesh"
+      ],
+      "title": "Get SimplifyMesh"
+    },
+    {
+      "id": 74,
+      "type": "GetNode",
+      "pos": [
+        2904,
+        2302
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 73,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "INT",
+          "localized_name": "INT",
+          "type": "INT",
+          "links": [
+            81
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "target_face_num"
+      ],
+      "title": "Get target_face_num"
+    },
+    {
+      "id": 75,
+      "type": "Trellis2FillHolesWithCuMesh",
+      "pos": [
+        3184,
+        1902
+      ],
+      "size": [
+        300,
+        110
+      ],
+      "flags": {},
+      "order": 74,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "localized_name": "mesh",
+          "type": "MESHWITHVOXEL",
+          "link": 72
+        },
+        {
+          "name": "max_permieters",
+          "localized_name": "max_permieters",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "max_permieters"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "localized_name": "mesh",
+          "type": "MESHWITHVOXEL",
+          "links": [
+            75
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Trellis2FillHolesWithCuMesh",
+        "cnr_id": "trellis2",
+        "ver": "b0e84c0f29857a444e8bcb5b9be2ea218e96efd0"
+      },
+      "widgets_values": [
+        1.0
+      ],
+      "title": "CuMesh · Fill Holes"
+    },
+    {
+      "id": 76,
+      "type": "ComfySwitchNode",
+      "pos": [
+        3524,
+        1942
+      ],
+      "size": [
+        282,
+        119
+      ],
+      "flags": {},
+      "order": 75,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "link": 73,
+          "widget": {
+            "name": "switch"
+          }
+        },
+        {
+          "name": "on_false",
+          "localized_name": "on_false",
+          "type": "MESHWITHVOXEL",
+          "link": 74,
+          "shape": 7
+        },
+        {
+          "name": "on_true",
+          "localized_name": "on_true",
+          "type": "MESHWITHVOXEL",
+          "link": 75,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "localized_name": "output",
+          "type": "MESHWITHVOXEL",
+          "links": [
+            76,
+            78
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        true
+      ],
+      "title": "Use CuMesh FillHoles"
+    },
+    {
+      "id": 77,
+      "type": "Trellis2ReconstructMeshWithQuad",
+      "pos": [
+        3854,
+        1902
+      ],
+      "size": [
+        332,
+        190
+      ],
+      "flags": {},
+      "order": 76,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "localized_name": "mesh",
+          "type": "MESHWITHVOXEL",
+          "link": 76
+        },
+        {
+          "name": "remesh_band",
+          "localized_name": "remesh_band",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "remesh_band"
+          }
+        },
+        {
+          "name": "resolution",
+          "localized_name": "resolution",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "resolution"
+          }
+        },
+        {
+          "name": "remove_floaters",
+          "localized_name": "remove_floaters",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "remove_floaters"
+          }
+        },
+        {
+          "name": "remove_inner_faces",
+          "localized_name": "remove_inner_faces",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "remove_inner_faces"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "localized_name": "mesh",
+          "type": "MESHWITHVOXEL",
+          "links": [
+            79
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Trellis2ReconstructMeshWithQuad",
+        "cnr_id": "trellis2",
+        "ver": "b0e84c0f29857a444e8bcb5b9be2ea218e96efd0"
+      },
+      "widgets_values": [
+        1.0,
+        1024,
+        true,
+        true
+      ],
+      "title": "CuMesh · DC-Quad & Remove Inner Shells"
+    },
+    {
+      "id": 78,
+      "type": "ComfySwitchNode",
+      "pos": [
+        4224,
+        1942
+      ],
+      "size": [
+        282,
+        119
+      ],
+      "flags": {},
+      "order": 77,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "link": 77,
+          "widget": {
+            "name": "switch"
+          }
+        },
+        {
+          "name": "on_false",
+          "localized_name": "on_false",
+          "type": "MESHWITHVOXEL",
+          "link": 78,
+          "shape": 7
+        },
+        {
+          "name": "on_true",
+          "localized_name": "on_true",
+          "type": "MESHWITHVOXEL",
+          "link": 79,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "localized_name": "output",
+          "type": "MESHWITHVOXEL",
+          "links": [
+            80,
+            83
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        true
+      ],
+      "title": "Use CuMesh ReconstructQuad"
+    },
+    {
+      "id": 79,
+      "type": "Trellis2SimplifyMesh",
+      "pos": [
+        4224,
+        2122
+      ],
+      "size": [
+        300,
+        130
+      ],
+      "flags": {},
+      "order": 78,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "localized_name": "mesh",
+          "type": "MESHWITHVOXEL",
+          "link": 80
+        },
+        {
+          "name": "target_face_num",
+          "localized_name": "target_face_num",
+          "type": "INT",
+          "link": 81,
+          "widget": {
+            "name": "target_face_num"
+          }
+        },
+        {
+          "name": "method",
+          "localized_name": "method",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "method"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "localized_name": "mesh",
+          "type": "MESHWITHVOXEL",
+          "links": [
+            84
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Trellis2SimplifyMesh",
+        "cnr_id": "trellis2",
+        "ver": "b0e84c0f29857a444e8bcb5b9be2ea218e96efd0"
+      },
+      "widgets_values": [
+        500000,
+        "Cumesh"
+      ],
+      "title": "CuMesh · Simplify (optional)"
+    },
+    {
+      "id": 80,
+      "type": "ComfySwitchNode",
+      "pos": [
+        4574,
+        2022
+      ],
+      "size": [
+        282,
+        119
+      ],
+      "flags": {},
+      "order": 79,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "switch",
+          "localized_name": "switch",
+          "type": "BOOLEAN",
+          "link": 82,
+          "widget": {
+            "name": "switch"
+          }
+        },
+        {
+          "name": "on_false",
+          "localized_name": "on_false",
+          "type": "MESHWITHVOXEL",
+          "link": 83,
+          "shape": 7
+        },
+        {
+          "name": "on_true",
+          "localized_name": "on_true",
+          "type": "MESHWITHVOXEL",
+          "link": 84,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "localized_name": "output",
+          "type": "MESHWITHVOXEL",
+          "links": [
+            85
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        false
+      ],
+      "title": "Use CuMesh Simplify"
+    },
+    {
+      "id": 81,
+      "type": "SetNode",
+      "pos": [
+        4884,
+        2052
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 80,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "MESHWITHVOXEL",
+          "localized_name": "MESHWITHVOXEL",
+          "type": "MESHWITHVOXEL",
+          "link": 85
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MESHWITHVOXEL",
+          "localized_name": "MESHWITHVOXEL",
+          "type": "MESHWITHVOXEL",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes",
+        "previousName": "postprocessed_mesh"
+      },
+      "widgets_values": [
+        "postprocessed_mesh"
+      ],
+      "title": "Set postprocessed_mesh"
+    },
+    {
+      "id": 82,
+      "type": "GetNode",
+      "pos": [
+        2904,
+        2560
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 81,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MESHWITHVOXEL",
+          "localized_name": "MESHWITHVOXEL",
+          "type": "MESHWITHVOXEL",
+          "links": [
+            86
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "postprocessed_mesh"
+      ],
+      "title": "Get postprocessed_mesh"
+    },
+    {
+      "id": 83,
+      "type": "GetNode",
+      "pos": [
+        3274,
+        2730
+      ],
+      "size": [
+        225,
+        58
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 82,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "localized_name": "STRING",
+          "type": "STRING",
+          "links": [
+            88
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetNode",
+        "aux_id": "kijai/ComfyUI-KJNodes"
+      },
+      "widgets_values": [
+        "SavePath"
+      ],
+      "title": "Get SavePath"
+    },
+    {
+      "id": 84,
+      "type": "Trellis2MeshWithVoxelToTrimesh",
+      "pos": [
+        3240,
+        2505
+      ],
+      "size": [
+        332,
+        148
+      ],
+      "flags": {},
+      "order": 83,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "localized_name": "mesh",
+          "type": "MESHWITHVOXEL",
+          "link": 86
+        },
+        {
+          "name": "reorient_vertices",
+          "localized_name": "reorient_vertices",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "reorient_vertices"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "trimesh",
+          "localized_name": "trimesh",
+          "type": "TRIMESH",
+          "links": [
+            87
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Trellis2MeshWithVoxelToTrimesh",
+        "cnr_id": "trellis2",
+        "ver": "b0e84c0f29857a444e8bcb5b9be2ea218e96efd0"
+      },
+      "widgets_values": [
+        "90 degrees"
+      ],
+      "title": "Mesh → Y-up"
+    },
+    {
+      "id": 900,
+      "type": "Trellis2ExportMesh",
+      "pos": [
+        3648,
+        2582
+      ],
+      "size": [
+        332,
+        164
+      ],
+      "flags": {},
+      "order": 84,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "trimesh",
+          "localized_name": "trimesh",
+          "type": "TRIMESH",
+          "link": 87
+        },
+        {
+          "name": "filename_prefix",
+          "localized_name": "filename_prefix",
+          "type": "STRING",
+          "link": 88,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        },
+        {
+          "name": "file_format",
+          "localized_name": "file_format",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "file_format"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "glb_path",
+          "localized_name": "glb_path",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "relative_path",
+          "localized_name": "relative_path",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "model_3d",
+          "localized_name": "model_3d",
+          "type": "FILE_3D",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Trellis2ExportMesh",
+        "cnr_id": "trellis2",
+        "ver": "b0e84c0f29857a444e8bcb5b9be2ea218e96efd0"
+      },
+      "widgets_values": [
+        "3d/3d-gen-trellis2-mv-visualbruno",
+        "glb"
+      ],
+      "title": "Save GLB"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      4,
+      0,
+      5,
+      0,
+      "INT"
+    ],
+    [
+      3,
+      6,
+      0,
+      7,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      4,
+      8,
+      0,
+      9,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      5,
+      10,
+      0,
+      11,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      6,
+      12,
+      0,
+      13,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      7,
+      14,
+      0,
+      15,
+      0,
+      "INT"
+    ],
+    [
+      8,
+      16,
+      0,
+      17,
+      0,
+      "IMAGE"
+    ],
+    [
+      9,
+      16,
+      1,
+      18,
+      0,
+      "MASK"
+    ],
+    [
+      10,
+      19,
+      0,
+      20,
+      0,
+      "IMAGE"
+    ],
+    [
+      11,
+      19,
+      1,
+      21,
+      0,
+      "MASK"
+    ],
+    [
+      12,
+      22,
+      0,
+      23,
+      0,
+      "IMAGE"
+    ],
+    [
+      13,
+      22,
+      1,
+      24,
+      0,
+      "MASK"
+    ],
+    [
+      14,
+      25,
+      0,
+      26,
+      0,
+      "IMAGE"
+    ],
+    [
+      15,
+      25,
+      1,
+      27,
+      0,
+      "MASK"
+    ],
+    [
+      16,
+      28,
+      0,
+      31,
+      0,
+      "IMAGE"
+    ],
+    [
+      17,
+      29,
+      0,
+      31,
+      1,
+      "MASK"
+    ],
+    [
+      18,
+      30,
+      0,
+      32,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      19,
+      31,
+      0,
+      32,
+      1,
+      "IMAGE"
+    ],
+    [
+      20,
+      28,
+      0,
+      32,
+      2,
+      "IMAGE"
+    ],
+    [
+      21,
+      32,
+      0,
+      33,
+      0,
+      "IMAGE"
+    ],
+    [
+      22,
+      30,
+      0,
+      33,
+      2,
+      "BOOLEAN"
+    ],
+    [
+      23,
+      33,
+      0,
+      34,
+      0,
+      "IMAGE"
+    ],
+    [
+      24,
+      35,
+      0,
+      38,
+      0,
+      "IMAGE"
+    ],
+    [
+      25,
+      36,
+      0,
+      38,
+      1,
+      "MASK"
+    ],
+    [
+      26,
+      37,
+      0,
+      39,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      27,
+      38,
+      0,
+      39,
+      1,
+      "IMAGE"
+    ],
+    [
+      28,
+      35,
+      0,
+      39,
+      2,
+      "IMAGE"
+    ],
+    [
+      29,
+      39,
+      0,
+      40,
+      0,
+      "IMAGE"
+    ],
+    [
+      30,
+      37,
+      0,
+      40,
+      2,
+      "BOOLEAN"
+    ],
+    [
+      31,
+      40,
+      0,
+      41,
+      0,
+      "IMAGE"
+    ],
+    [
+      32,
+      42,
+      0,
+      45,
+      0,
+      "IMAGE"
+    ],
+    [
+      33,
+      43,
+      0,
+      45,
+      1,
+      "MASK"
+    ],
+    [
+      34,
+      44,
+      0,
+      46,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      35,
+      45,
+      0,
+      46,
+      1,
+      "IMAGE"
+    ],
+    [
+      36,
+      42,
+      0,
+      46,
+      2,
+      "IMAGE"
+    ],
+    [
+      37,
+      46,
+      0,
+      47,
+      0,
+      "IMAGE"
+    ],
+    [
+      38,
+      44,
+      0,
+      47,
+      2,
+      "BOOLEAN"
+    ],
+    [
+      39,
+      47,
+      0,
+      48,
+      0,
+      "IMAGE"
+    ],
+    [
+      40,
+      49,
+      0,
+      52,
+      0,
+      "IMAGE"
+    ],
+    [
+      41,
+      50,
+      0,
+      52,
+      1,
+      "MASK"
+    ],
+    [
+      42,
+      51,
+      0,
+      53,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      43,
+      52,
+      0,
+      53,
+      1,
+      "IMAGE"
+    ],
+    [
+      44,
+      49,
+      0,
+      53,
+      2,
+      "IMAGE"
+    ],
+    [
+      45,
+      53,
+      0,
+      54,
+      0,
+      "IMAGE"
+    ],
+    [
+      46,
+      51,
+      0,
+      54,
+      2,
+      "BOOLEAN"
+    ],
+    [
+      47,
+      54,
+      0,
+      55,
+      0,
+      "IMAGE"
+    ],
+    [
+      48,
+      56,
+      0,
+      57,
+      0,
+      "TRELLIS2PIPELINE"
+    ],
+    [
+      49,
+      58,
+      0,
+      64,
+      0,
+      "TRELLIS2PIPELINE"
+    ],
+    [
+      50,
+      59,
+      0,
+      64,
+      1,
+      "IMAGE"
+    ],
+    [
+      51,
+      60,
+      0,
+      64,
+      2,
+      "IMAGE"
+    ],
+    [
+      52,
+      61,
+      0,
+      64,
+      3,
+      "IMAGE"
+    ],
+    [
+      53,
+      62,
+      0,
+      64,
+      4,
+      "IMAGE"
+    ],
+    [
+      54,
+      64,
+      3,
+      65,
+      0,
+      "TRELLIS2PIPELINE"
+    ],
+    [
+      55,
+      64,
+      0,
+      65,
+      1,
+      "IMAGE_CONDS"
+    ],
+    [
+      56,
+      64,
+      2,
+      65,
+      2,
+      "VIEWS_LIST"
+    ],
+    [
+      57,
+      63,
+      0,
+      65,
+      3,
+      "INT"
+    ],
+    [
+      58,
+      65,
+      3,
+      66,
+      0,
+      "TRELLIS2PIPELINE"
+    ],
+    [
+      59,
+      64,
+      0,
+      66,
+      1,
+      "IMAGE_CONDS"
+    ],
+    [
+      60,
+      65,
+      2,
+      66,
+      2,
+      "VIEWS_LIST"
+    ],
+    [
+      61,
+      65,
+      0,
+      66,
+      3,
+      "COORDS"
+    ],
+    [
+      62,
+      66,
+      3,
+      67,
+      0,
+      "TRELLIS2PIPELINE"
+    ],
+    [
+      63,
+      64,
+      1,
+      67,
+      1,
+      "IMAGE_CONDS"
+    ],
+    [
+      64,
+      66,
+      2,
+      67,
+      2,
+      "VIEWS_LIST"
+    ],
+    [
+      65,
+      66,
+      0,
+      67,
+      3,
+      "SHAPE_SLAT"
+    ],
+    [
+      66,
+      66,
+      1,
+      67,
+      4,
+      "INT"
+    ],
+    [
+      67,
+      65,
+      1,
+      67,
+      6,
+      "INT"
+    ],
+    [
+      68,
+      67,
+      3,
+      68,
+      0,
+      "TRELLIS2PIPELINE"
+    ],
+    [
+      69,
+      67,
+      0,
+      68,
+      1,
+      "SHAPE_SLAT"
+    ],
+    [
+      70,
+      67,
+      1,
+      68,
+      3,
+      "INT"
+    ],
+    [
+      71,
+      68,
+      0,
+      69,
+      0,
+      "MESHWITHVOXEL"
+    ],
+    [
+      72,
+      70,
+      0,
+      75,
+      0,
+      "MESHWITHVOXEL"
+    ],
+    [
+      73,
+      71,
+      0,
+      76,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      74,
+      70,
+      0,
+      76,
+      1,
+      "MESHWITHVOXEL"
+    ],
+    [
+      75,
+      75,
+      0,
+      76,
+      2,
+      "MESHWITHVOXEL"
+    ],
+    [
+      76,
+      76,
+      0,
+      77,
+      0,
+      "MESHWITHVOXEL"
+    ],
+    [
+      77,
+      72,
+      0,
+      78,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      78,
+      76,
+      0,
+      78,
+      1,
+      "MESHWITHVOXEL"
+    ],
+    [
+      79,
+      77,
+      0,
+      78,
+      2,
+      "MESHWITHVOXEL"
+    ],
+    [
+      80,
+      78,
+      0,
+      79,
+      0,
+      "MESHWITHVOXEL"
+    ],
+    [
+      81,
+      74,
+      0,
+      79,
+      1,
+      "INT"
+    ],
+    [
+      82,
+      73,
+      0,
+      80,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      83,
+      78,
+      0,
+      80,
+      1,
+      "MESHWITHVOXEL"
+    ],
+    [
+      84,
+      79,
+      0,
+      80,
+      2,
+      "MESHWITHVOXEL"
+    ],
+    [
+      85,
+      80,
+      0,
+      81,
+      0,
+      "MESHWITHVOXEL"
+    ],
+    [
+      86,
+      82,
+      0,
+      84,
+      0,
+      "MESHWITHVOXEL"
+    ],
+    [
+      87,
+      84,
+      0,
+      900,
+      0,
+      "TRIMESH"
+    ],
+    [
+      88,
+      83,
+      0,
+      900,
+      1,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "01 · Inputs",
+      "bounding": [
+        32,
+        32,
+        1740,
+        620
+      ],
+      "color": "#3f789e",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "02 · Reference images",
+      "bounding": [
+        1850,
+        32,
+        700,
+        1688
+      ],
+      "color": "#3f789e",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "03 · Image preparation",
+      "bounding": [
+        2630,
+        32,
+        1620,
+        1140
+      ],
+      "color": "#b58b2a",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "04 · Models",
+      "bounding": [
+        4330,
+        32,
+        752,
+        418
+      ],
+      "color": "#8AA",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "06 · Sampling / shape",
+      "bounding": [
+        32,
+        1812,
+        2740,
+        820
+      ],
+      "color": "#8A5CF6",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "07 · CuMesh post-processing",
+      "bounding": [
+        2864,
+        1812,
+        2240,
+        520
+      ],
+      "color": "#2f7d57",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 7,
+      "title": "08 · Output",
+      "bounding": [
+        2864,
+        2420,
+        1160,
+        388
+      ],
+      "color": "#8AA",
+      "font_size": 26,
+      "flags": {}
+    }
+  ],
+  "extra": {
+    "ds": {
+      "scale": 0.35,
+      "offset": [
+        200,
+        200
+      ]
+    }
+  }
+}

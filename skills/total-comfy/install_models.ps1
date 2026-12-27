@@ -17,7 +17,7 @@ When -ModelsDir is a separate folder (e.g. another volume), ComfyUI/models is no
   (e.g. skintoken) is linked as <ComfyUI>/models/<folder> -> <ModelsDir>/<folder>.
 
 .EXAMPLE
-pwsh install_models.ps1 -ComfyUI <COMFYUI_DIR> -ModelsDir <MODELS_DIR> -DryRun
+pwsh install_models.ps1 -ComfyUI <COMFYUI_DIR> -ModelsDir <MODELS_DIR> -Only vecshape,direct3d-v3 -DryRun
 pwsh install_models.ps1 -ComfyUI /data1/ComfyUI -ModelsDir /data2/models -Skip moss,qwen
 pwsh install_models.ps1 -ComfyUI <COMFYUI_DIR> -ModelsDir <MODELS_DIR> -Delete -DryRun
 #>
@@ -29,7 +29,8 @@ param(
     [string[]]$Skip = @(),   # [section] names in models.txt
     [switch]$Force,          # re-download files that already exist
     [switch]$DryRun,         # list files with sizes and totals, change nothing
-    [switch]$Delete          # delete files in -ModelsDir not active in models.txt before syncing
+    [switch]$Delete,         # delete files in -ModelsDir not active in models.txt before syncing
+    [string[]]$Only          # include just these sections; never delete other groups
 )
 
 $ErrorActionPreference = "Stop"
@@ -43,8 +44,12 @@ if (-not (Test-Path (Join-Path $resolvedComfy "main.py"))) {
 $listDir = Split-Path -Parent (Resolve-Path $List).Path
 $comfyModelsDir = Join-Path $resolvedComfy "models"
 if (-not $ModelsDir) { $ModelsDir = $comfyModelsDir }
-New-Item -ItemType Directory -Path $ModelsDir -Force | Out-Null
-$ModelsDir = (Resolve-Path $ModelsDir).Path
+$selection = @($Only -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+if ($PSBoundParameters.ContainsKey('Only')) {
+    if (!$selection.Count) { throw "Specify at least one model section with -Only." }
+    if ($Delete -or $Skip) { throw "Do not combine -Only with -Delete or -Skip." }
+}
+$ModelsDir = [IO.Path]::TrimEndingDirectorySeparator($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ModelsDir))
 $separate = ($ModelsDir -ne $comfyModelsDir)
 
 $skipSet = @($Skip | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
@@ -67,13 +72,7 @@ function Resolve-InstallerPath([string]$Rel) {
 
 function Resolve-ComfyPython {
     if ($Python) { return (Resolve-Path -LiteralPath $Python).Path }
-    $found = @(
-        (Join-Path $resolvedComfy "..\python_embeded\python.exe"),
-        (Join-Path $resolvedComfy ".venv\Scripts\python.exe"),
-        (Join-Path $resolvedComfy ".venv/bin/python")
-    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
-    if (-not $found) { throw "ComfyUI python not found; pass -Python" }
-    return (Resolve-Path -LiteralPath $found).Path
+    return & (Join-Path $PSScriptRoot 'resolve_comfy_python.ps1') -ComfyDir $resolvedComfy
 }
 
 # Parse models.txt:
@@ -97,17 +96,17 @@ foreach ($raw in Get-Content $List -Encoding UTF8) {
         continue
     }
     $tokens = @(-split $line)
-    if ($skipSet -contains $section) { continue }
-    $only = $null
+    if ($skipSet -contains $section -or ($selection.Count -and $section -notin $selection)) { continue }
+    $targetOS = $null
     $rest = $tokens
     if ($tokens[0] -in "windows", "linux") {
-        $only = $tokens[0]
+        $targetOS = $tokens[0]
         $rest = @($tokens | Select-Object -Skip 1)
         if ($rest.Count -eq 0) { throw "Incomplete platform directive in ${List}: $raw" }
     }
     if ($rest[0] -eq "keep") {
         if ($rest.Count -ne 2) { throw "Invalid keep directive in ${List} (expected 'keep <dir>'): $raw" }
-        if ($only -and $only -ne $platform) { continue }
+        if ($targetOS -and $targetOS -ne $platform) { continue }
         $keepDirs.Add((Test-SafeRelativePath $rest[1] $raw))
         continue
     }
@@ -115,7 +114,7 @@ foreach ($raw in Get-Content $List -Encoding UTF8) {
         if ($rest.Count -ne 4 -or $rest[2] -ne "->") {
             throw "Invalid link directive in ${List} (expected 'link <comfy-rel> -> <models-rel>'): $raw"
         }
-        if ($only -and $only -ne $platform) { continue }
+        if ($targetOS -and $targetOS -ne $platform) { continue }
         $customLinks.Add([pscustomobject]@{
             Section   = $section
             ComfyRel  = Test-SafeRelativePath $rest[1] $raw
@@ -126,7 +125,7 @@ foreach ($raw in Get-Content $List -Encoding UTF8) {
     }
     if ($rest[0] -eq "installer") {
         if ($rest.Count -lt 2) { throw "Invalid installer directive in ${List} (expected 'installer <script> [args...]'): $raw" }
-        if ($only -and $only -ne $platform) { continue }
+        if ($targetOS -and $targetOS -ne $platform) { continue }
         $installers.Add([pscustomobject]@{
             Section = $section
             Script  = $rest[1]
@@ -136,7 +135,7 @@ foreach ($raw in Get-Content $List -Encoding UTF8) {
         })
         continue
     }
-    if ($only) { throw "Platform filter is only supported on keep/link/installer directives: $raw" }
+    if ($targetOS) { throw "Platform filter is only supported on keep/link/installer directives: $raw" }
     if ($tokens.Count -lt 2) { throw "Invalid line in ${List} (expected '<url> <path> [gated] [comfy]'): $raw" }
     $rel = Test-SafeRelativePath $tokens[1] $raw
     # A path shared by several sections is downloaded once; remember every section that uses it.
@@ -154,10 +153,23 @@ foreach ($raw in Get-Content $List -Encoding UTF8) {
         Status    = ""
     }
 }
-foreach ($s in $skipSet) {
+foreach ($s in ($skipSet + $selection)) {
     if ($sections -notcontains $s) { throw "Unknown section '$s'. Sections: $($sections -join ', ')" }
 }
 $entries = @($entries.Values)
+
+if ($separate) {
+    $yamlPath = Join-Path $resolvedComfy "extra_model_paths.yaml"
+    $begin = "# >>> install_models.ps1 (generated from models.txt) >>>"
+    $end = "# <<< install_models.ps1 <<<"
+    $pattern = "(?s)" + [regex]::Escape($begin) + ".*?" + [regex]::Escape($end)
+    $text = if (Test-Path $yamlPath) { [IO.File]::ReadAllText($yamlPath) } else { "" }
+    $baseLine = "  base_path: '$($ModelsDir.Replace("'", "''"))'"
+    $existing = [regex]::Match($text, $pattern).Value -split '\r?\n'
+    if ($selection.Count -and $existing.Count -gt 1 -and $baseLine -notin $existing) {
+        throw "Use the same -ModelsDir for incremental installs. Check $yamlPath."
+    }
+}
 
 function Test-RealFile([string]$Path) {
     $item = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
@@ -204,7 +216,12 @@ foreach ($s in @($sizes)) { ($todo | Where-Object Path -eq $s.Path).Size = $s.Si
 function Format-GB($bytes) { if ($null -eq $bytes) { "?" } else { "{0:N2}" -f ($bytes / 1GB) } }
 
 # Moves count too: ComfyUI/models is usually on another volume, so a move is a copy into -ModelsDir.
-$free = [IO.DriveInfo]::new($ModelsDir).AvailableFreeSpace
+$volume = $ModelsDir
+while (!(Test-Path -LiteralPath $volume)) {
+    $volume = Split-Path -Parent $volume
+    if (!$volume) { throw "Cannot locate volume for $ModelsDir" }
+}
+$free = [IO.DriveInfo]::new($volume).AvailableFreeSpace
 $need = 0L
 foreach ($e in $entries | Where-Object { $_.Status -in "download", "move from ComfyUI/models" }) {
     if ($e.Size) {
@@ -216,10 +233,16 @@ $unknown = @($todo | Where-Object { $null -eq $_.Size }).Count
 
 $comfyFolders = @($entries | Where-Object Comfy | ForEach-Object Folder | Select-Object -Unique)
 $extraFolders = @($entries | Where-Object { -not $_.Comfy } | ForEach-Object Folder | Select-Object -Unique)
+if ($separate -and $selection.Count) {
+    # A later -Only run must not unregister folders installed by an earlier one.
+    foreach ($line in $existing) {
+        if ($line -match '^  ([^:]+): \1$' -and $Matches[1] -notin $extraFolders) { $extraFolders += $Matches[1] }
+    }
+}
 
 $toDelete = @()
 [long]$reclaim = 0L
-if ($Delete) {
+if ($Delete -and (Test-Path -LiteralPath $ModelsDir)) {
     $cmp = if ($IsWindows) { [System.StringComparer]::OrdinalIgnoreCase } else { [System.StringComparer]::Ordinal }
     $prefixCmp = if ($IsWindows) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
     $keepPaths = [System.Collections.Generic.HashSet[string]]::new($cmp)
@@ -283,6 +306,7 @@ Write-Host ("Total {0} GiB | to download/move {1} GiB{2}{3}{4} | free {5} GiB" -
     $(if ($unknown) { " + $unknown of unknown size" } else { "" }), $instSummary, $deleteSummary, (Format-GB $free))
 
 if ($DryRun) { exit 0 }
+New-Item -ItemType Directory -Path $ModelsDir -Force | Out-Null
 if ($Delete -and $toDelete.Count -gt 0) {
     foreach ($d in $toDelete) {
         Remove-Item -LiteralPath $d.FullPath -Force
@@ -420,17 +444,11 @@ if ($separate) {
         [void](Ensure-FolderLink (Join-Path $comfyModelsDir $f) (Join-Path $ModelsDir $f))
     }
 
-    # Our block in extra_model_paths.yaml, rewritten on every run; anything else in the file is kept.
-    $yamlPath = Join-Path $resolvedComfy "extra_model_paths.yaml"
-    $begin = "# >>> install_models.ps1 (generated from models.txt) >>>"
-    $end = "# <<< install_models.ps1 <<<"
-    $block = (@($begin, "comfyui_workflows_models:", "  base_path: '$($ModelsDir.Replace("'", "''"))'", "  is_default: true") +
+    $block = (@($begin, "comfyui_workflows_models:", $baseLine, "  is_default: true") +
         @($extraFolders | ForEach-Object { "  ${_}: $_" }) + $end) -join "`n"
-    $text = if (Test-Path $yamlPath) { Get-Content -Raw $yamlPath } else { "" }
-    $pattern = "(?s)" + [regex]::Escape($begin) + ".*?" + [regex]::Escape($end)
     $text = if ($text -match $pattern) { [regex]::Replace($text, $pattern, { $block }) }
             else { ($text.TrimEnd() + "`n`n" + $block).TrimStart() }
-    Set-Content -Path $yamlPath -Value $text -Encoding utf8NoBOM
+    Set-Content -Path $yamlPath -Value $text.TrimEnd() -Encoding utf8NoBOM
 }
 
 Write-Host ""

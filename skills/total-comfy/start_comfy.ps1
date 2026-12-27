@@ -4,7 +4,7 @@
 Start ComfyUI through comfy_launch.py (cu128 guard, proxy route patches). pwsh 7, Windows and Linux.
 
 .DESCRIPTION
-Python: <ComfyUI>/../python_embeded (Easy-Install), else <ComfyUI>/.venv.
+Python: COMFY_PYTHON override, managed uv runtime, otherwise Easy-Install or .venv.
 Default ComfyUI args: Windows --windows-standalone-build; Linux --listen 127.0.0.1 --port 8188 (LISTEN/PORT env).
 Uploads up to 1024 MB are taken (ComfyUI cuts off more than 100 MB by default); --max-upload-size overrides it.
 Linux only: runs under xvfb-run when available; --bg starts a background daemon (log: $ROOT/logs/comfyui.log), --stop stops it.
@@ -50,11 +50,8 @@ if ($mode -eq "stop") {
 $upload = if ($ComfyArgs -match "^--max-upload-size") { @() } else { @("--max-upload-size", "1024") }
 
 $Python = if ($env:COMFY_PYTHON) { $env:COMFY_PYTHON } else {
-    @((Join-Path (Split-Path -Parent $ComfyDir) "python_embeded/python.exe"),
-      (Join-Path $ComfyDir ".venv/Scripts/python.exe"),
-      (Join-Path $ComfyDir ".venv/bin/python")) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    & (Join-Path $PSScriptRoot 'resolve_comfy_python.ps1') -ComfyDir $ComfyDir
 }
-if (-not $Python) { throw "No ComfyUI python found (python_embeded or .venv). Set COMFY_PYTHON." }
 $Launcher = Join-Path $PSScriptRoot "comfy_launch.py"
 
 if ($IsWindows) {

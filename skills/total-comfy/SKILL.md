@@ -5,6 +5,8 @@ description: Use bundled ComfyUI workflows for image generation/editing, pixel a
 
 # Total Comfy (`total-comfy`)
 
+For linked installs, resolve this SKILL.md to its real path before following relative links. The source repository must be readable.
+
 Use this skill's [workflow catalog](samples.md) to select a tool for the user's task, then read only its `workflows/<name>.md`. Workflow JSON and documentation live together here; do not use `3HO_COMFY_WORKFLOW`.
 
 For asset production, follow [total-board](../total-board/SKILL.md). Reuse the caller's asset and board context; link verified outputs to their workflow and input versions. Skip board work for setup, diagnostics, workflow editing and unrelated one-off runs.
@@ -39,14 +41,13 @@ uv run python "$skill/run_workflow.py" image-edit-qwen.json `
 
 ### 3D routes
 
-Use only the operation needed for the part. For example, before image-to-3D:
+Use the [shape route table and examples](samples.md#3d-형상-경로). Choose **one** source per part: VecShape (Mstafa-awad) for a quick single view, TRELLIS.2 (visualbruno) for complex shapes or four consistent views, or direct Blender modeling for precise fits and moving parts. Never require image generation for an existing GLB.
 
-```powershell
-uv run python "$skill/run_workflow.py" 3d-gen-trellis2.json --list-vars
-uv run python "$skill/run_workflow.py" 3d-gen-trellis2.json --check-nodes
-```
-
-Check the model and asset rights separately. Inspect silhouette, scale, orientation and mating surfaces on the coarse GLB. Existing geometry can enter refinement directly if it meets the selected contract. Direct3D-V3 1.1 uses built-in nodes ([models.txt](models.txt), ComfyUI `master ≥ 6e6edc661` / `comfy-kitchen ≥ 0.2.43`). SQuadGen does not supply UVs. UltraTex requires a compatible UV'd mesh; check the selected branch's commercial permissions before running it.
+- Check silhouette, thickness, scale and fit first. Fix major shape errors upstream. Only refine visible surface detail: use visualbruno Direct3D-V3 with the aligned GLB and one or four matching views. Save 1024 first. Keep the original if refinement does not improve the game view.
+- Use native Direct3D-V3 for compatibility, native Pixal3D with known horizontal FOV for a different coarse estimate, and Hi3D only for separately approved research. Do not use MoGe2 in commercial work or assume that a manual FOV bypasses it in the visualbruno Pixal3D loader.
+- Check the selected JSON with `--list-vars` and `--check-nodes`. Verify weights, ABI, rights and alignment separately. Never silently change implementations.
+- Use the [shared Windows and Linux uv setup](install.md). Select node folders and model sections separately with `-Only` and preview both with `-DryRun`. Do not sync the full cu128 node bundle on cu130.
+- SQuadGen does not supply UVs. UltraTex requires a compatible UV'd mesh; check the selected branch's commercial permissions before running it.
 
 ## Execution boundaries
 
