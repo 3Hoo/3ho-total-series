@@ -1,5 +1,7 @@
 # Retopology Recipes (`TA-Modeler`)
 
+감면 후보는 [정적 메시 진단](../../../packages/total-retopo/README.md#static-mesh-audit)으로 오브젝트별 삼각형·면적 0·비인접 교차 후보를 비교할 수 있다. 열린 가장자리 수나 예산만으로 판정하지 않는다.
+
 Stage 1 하이폴리(`.glb`/`.obj`/`.blend`/`.fbx`)를 게임용 쿼드 로우·미드폴리로 변환할 때의 **`total-retopo`(OpenClare `GPL-3.0` 프로세스 격리 CLI + Blender 헤드리스)** 라우팅과, VLM 가이드 정제·수동 `stroke_retopo` 후보정 지침이다.
 
 - `total-retopo` 패키지와 CLI 사용: `packages/total-retopo/` (`retopo_asset`, `total-retopo run`)
@@ -57,7 +59,10 @@ blender --command extension install-file -r user_default -e "$env:TEMP/stroke_re
 ```
 Blender 4.2 이상. 설치 후 N 패널 `Retopo` 탭이 생긴다. 코드를 고치면 다시 빌드·설치하고 Blender를 재시작한다. 테스트 실행법은 저장소 README에 있다.
 
-### B. 에이전트 절차 (Blender MCP `execute_blender_code`)
+### B. 에이전트 절차 (Rust Blender MCP `exec` 또는 Blender Python)
+
+애드온이 활성화된 대상 창과 씬을 확인한다. `exec` 정책이 모듈 호출을 막으면 권한을 바꾸지 않는다. 수동 작업을 선택한 경우에만 같은 창의 Scripting → Text Editor에서 실행한다.
+
 ```python
 from bl_ext.user_default.stroke_retopo import api
 api.setup("HighPoly", edge_length=0.05)            # 대상 메시, 목표 쿼드 크기(월드 단위)

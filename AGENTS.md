@@ -1,8 +1,15 @@
 # 3ho-total-series (`Total` Series E2E Production Hub & Monorepo)
 
 ## 목표
-- 외부 유료 3D API에 종속되지 않고 로컬 환경(필요 시 선택 API 커넥터 병행)에서 상용 게임(젠레스 존 제로, ZZZ급) 납품 기준의 가동 미드폴리 3D 에셋·경량 머티리얼 프리뷰·리깅·모션·픽셀/VFX까지 엔드투엔드로 생산하는 **`Total` 시리즈 프로덕션 스킬(`skills/total-*`)과 스테이지별 범용 솔버 패키지(`packages/total-core`, `packages/total-texture`, `packages/total-material`, `packages/total-retopo`, `packages/total-motion`)** 를 단일 허브에서 개발·검증한다.
-- **최상위 완료 기준은 에이전트와 아티스트가 새 컨셉이나 외부 에셋으로 납품 품질을 얼마나 빠르게 달성하는가다.** 자체 솔버 수, 단위 테스트 통과, 기존 쇼케이스 재현만으로 [제작 파이프라인](docs/dev/total-series-roadmap/3d-pipeline-flow.md) 전체의 완성을 선언하지 않는다.
+[제작과 연구의 판단 기준](DIRECTION.md)
+
+- **목적**: 여러 게임 팀이 상용 게임 납품 수준(ZZZ급)의 3D 에셋·모션·픽셀 아트·VFX를 쉽고 빠르고 저렴하게 만들 수 있도록 스킬과 도구를 제공한다. 고성능 에이전트가 제작을 주도하는 환경을 기본으로 한다.
+- **코드 우선**: 짧은 의뢰만으로 시작한다. 기존 결과와 권리를 확인하고, 에이전트가 직접 작성·수정할 수 있는 프로젝트 코드와 기존 도구를 먼저 쓴다. 직접 풀기 어려운 공정만 특화 솔루션에 맡긴다. 쉬운 일회성 코드는 공용 패키지로 만들지 않는다.
+- **공유 범위**: [공통 규칙](skills/COMMON.md)으로 초기 디자인·프로젝트 아트 기준·분할과 검수 루프를 공유한다. 제작 중 드러난 판단 오류는 [레시피](recipes/README.md)에, 반복되는 정밀 작업과 게임 규칙 위반은 실물 비교 후 도구에 반영한다. 사람이 조절할 값과 반드시 지킬 규칙을 구분한다.
+- **[Artist Controls](skills/COMMON.md#artist-controls)**: 3D·픽셀 모두 초기에 조절할 항목을 설계한다. 다음 공정에서 수정 비용이 급증할 미결 선택은 대표 시안으로 먼저 보여 주고 답변 전까지 해당 후속 작업만 보류한다. 명시적 위임 범위는 자체 비교해 진행한다. 인계 전에 기본값·변경 범위·원상복구와 수작업 보존을 확인한다.
+- **실행 경계**: 각 특화 도구에 독립 준비·실행·검증·실패 시 대안을 문서화한다. [Scout](skills/total-scout/SKILL.md)로 버전·사용권·실행을 재확인하고 해당 경로만 갱신한다.
+- **도구 선택**: 로컬 전문 모델은 추가 결제를 줄이거나 품질·작업 효율을 높일 때 활용한다. 외부 유료 API는 필수로 요구하지 않으며 사용자 정책이 허용할 때만 쓴다.
+- **성과 기준**: 같은 납품 품질에서 새 에셋의 제작·수정·인계까지 드는 총비용과 시간을 비교한다. 에이전트 사용량과 추가 결제액을 구분하고, 설치·재시도·후처리 및 사람의 개입에 든 시간도 포함한다. 자체 솔버 수, 단위 테스트 통과, 기존 쇼케이스 재현만으로 [제작 파이프라인](docs/dev/total-series-roadmap/3d-pipeline-flow.md) 전체의 완성을 선언하지 않는다.
 
 ## 스테이지 아키텍처와 언어 선택
 - **에이전트·Unreal Canvas → Python API/CLI → 공용 네이티브 코어·전문 도구** 순으로 연결한다. 각 스테이지는 독립 실행·재실행·교체할 수 있어야 한다. 앞 단계의 특정 생성기를 요구하지 않고, 적합한 외부 결과가 있으면 해당 공정을 건너뛴다. 예를 들어 Stage 4는 Stage 3을 거치지 않은 GLB와 외부 맵도 받는다.
@@ -15,7 +22,7 @@
 | GPU 셰이더·컴퓨트 | 실시간 재질 프리뷰와 대량 병렬 처리에 쓴다. 계산 가속 효과는 업로드·읽기 비용까지 포함해 판단한다. |
 
 - 같은 기능을 언어별로 중복 구현하지 않는다. Python에서는 얇은 바인딩(예: PyO3)이나 독립 CLI로 호출한다. **라이선스상 격리가 필요한 도구는 프로세스 경계를 유지한다.**
-- [스테이지 간 교환](docs/decisions/20261217-stage-centric-packages-and-legacy-model-archive.md)과 Canvas 검수는 표준 GLB가 기본이다. Blender 편집 원본은 `.blend`로 보존하고 FBX·OBJ·USD는 필요한 입력 변환과 Unreal 최종 임포트 경로에서 에셋 성격에 따라 선택 사용한다. 원위상 정보는 선택적으로 보존하되 GLB만으로 소실된 쿼드·심 연결을 추측하거나 무손실을 주장하지 않는다. 폐기한 부위별 스키마를 호환 계층으로 되살리지 않는다.
+- [스테이지 간 교환](docs/decisions/20261217-stage-centric-packages-and-legacy-model-archive.md)과 Canvas 검수는 표준 GLB가 기본이다. 편집 원본(Raw Asset)은 **3D = `.blend`**, **픽셀아트 = `.aseprite`**(가시 아트 레이어 + 숨김 `_Height`/`_PartID`/`_Emit`/`_Normal3D` 메타 레이어·태그·슬라이스, `packages/total-pixel` MIT `aseprite-py` 네이티브 IO)로 보존하고 FBX·OBJ·USD는 필요한 입력 변환과 Unreal 최종 임포트 경로에서 에셋 성격에 따라 선택 사용한다. 원위상 정보는 선택적으로 보존하되 GLB만으로 소실된 쿼드·심 연결을 추측하거나 무손실을 주장하지 않는다. 폐기한 부위별 스키마를 호환 계층으로 되살리지 않는다.
 
 ## 오픈소스 재사용과 직접 구현의 기준
 1. **먼저 비교한다.** 새 기법이나 구조가 필요하면 논문과 실제 구현을 조사한다. 후보의 라이선스·전이 의존성·빌드 가능성을 확인하고, 같은 적격 실물과 조건에서 품질·실행 시간·RAM/VRAM을 비교한다. 하단 **전역 아키텍처 및 품질 불변식 (필수 게이트)** 을 통과하지 못한 후보는 채택하지 않는다.
@@ -23,23 +30,31 @@
 3. **부족한 부분만 직접 만든다.** 스테이지 공통 계약, 파츠·소켓·슬롯 보존, 아티스트 제어, 품질 판정 등 프로젝트 고유 요구와 실측으로 확인된 기능·품질·성능 격차에 집중한다. 채택·기각 근거와 비교 결과는 해당 기능의 구현 명세에 남긴다.
 
 ## 제작 우선순위와 비목표
+- **최우선**: 개발 대화를 모르는 에이전트도 짧은 의뢰와 프로젝트 자료에서 출발해 고품질 3D 에셋을 효율적으로 제작·조립·수정할 수 있도록 [3D 스킬](skills/total-3d/SKILL.md)과 지원 도구(ComfyUI 포함)를 함께 검증한다. 개별 에셋은 이 경로를 시험하는 실물이다. 사례 전용 스크립트로만 성공했다면 공용 경로는 미검증이다.
+- **작업 단위**: [제작물별 로드맵](docs/dev/total-series-roadmap/handoff.md)에서 한 점을 고르고, 핵심 질문·비교 조건·보존할 부분·인계 기준을 정한다. 납품 가능 여부와 기법·공용 도구의 채택 여부를 따로 기록한다. 제작물의 스타일과 사례는 해당 프로젝트에 남긴다.
 - **먼저 증명할 것**: 서로 다른 유형의 새 실물 에셋(캐릭터·하드서피스·하이브리드·건축/환경·자연물·외부 제작 모델)으로 입력 → 공정 선택 → 결과 비교 → 피드백에 따른 부분 수정 → 검수·인계까지 연결한다. 예를 들어 파츠 제작은 형상·위상·UV·텍스처·재질을 거쳐 검수 1까지 확인한다. 검증한 에셋·경로와 미검증 범위를 구분한다.
 - **최적화할 것**: 같은 품질에서 최초 실행과 반복 수정 시간을 측정한다. 파일 I/O·데이터 복사·외부 프로세스 기동을 포함해 병목을 찾고, 이미 네이티브로 실행되는 NumPy·Numba·OpenCV·GPU 연산을 언어 통일 목적으로 전면 재작성하지 않는다.
 - **필수 안전장치**: 원본을 보호하고 사용권·출처, 자동 계산한 해시, 재현에 필요한 설정을 기록한다. 실패한 결과는 다음 단계에 넘기지 않는다.
 - **비목표**: 후보 비교와 채택 이력은 Canvas에서 관리한다. 사용자에게 해시 수기 입력을 요구하거나 솔버마다 버전 폴더 생성·원본 전체 복제·과도한 매니페스트 참조 체인·복잡한 저장 트랜잭션·롤백·마이그레이션을 강제하지 않는다.
 
-## 리포지토리 구조 및 탐색 등급 (Tier 1 / Tier 3)
+## 리포지토리 구조 및 탐색 등급 (Tier 1 / Tier 2 / Tier 3)
 - **Tier 1 — 현행 프로덕션 스킬 · 공용 코어 · 솔버 모듈 (적극 개발·검증 대상)**:
-  - `skills/`: **메인 파이프라인 스킬(`total-3d`, `total-pixel`[내장 `pixel-composer/` 포함])** 과 공용 규약(`COMMON.md`, 프로젝트 루트 `ART.md` 템플릿 `ART_TEMPLATE.md`), 교체 가능한 지원·특화 스킬(`total-comfy`, 선택 시각화 보드 `total-board`[내장 `canvas/`], `total-vfx`, `total-scout`, `animation-12-law`, `blender-ucupaint-texturing`), 선택 보조 스크립트(`shared/`). 각 메인 스킬은 **`skills/<skill>/README.md`(파이프라인 Mermaid 정본 + 단계별 모듈 목록)와 `SKILL.md`(실행 흐름 + 모듈 목록)를 항상 양방향 싱크**한다. 프로젝트별 아트 스타일과 세션 연속성은 이 리포가 아니라 각 게임 프로젝트 리포 루트의 `ART.md`에서 관리한다. 개인 에이전트 연결은 `scripts/link_skills.ps1` / `scripts/link_skills.sh`로 수행한다.
+  - `skills/`: **메인 파이프라인 스킬(`total-3d`, `total-pixel`[`packages/total-pixel` 네이티브 코어 + 선택 `pixel-composer/` 어댑터])** 과 공용 규약(`COMMON.md`, 프로젝트 루트 `ART.md` 템플릿 `ART_TEMPLATE.md`), 교체 가능한 지원·특화 스킬(`total-comfy`, 선택 시각화 보드 `total-board`[내장 `canvas/`], `total-vfx`, `total-scout`, `animation-12-law`, `blender-ucupaint-texturing`), 선택 보조 스크립트(`shared/`). 각 메인 스킬은 **`skills/<skill>/README.md`(파이프라인 Mermaid 정본 + 단계별 모듈 목록)와 `SKILL.md`(실행 흐름 + 모듈 목록)를 항상 양방향 싱크**한다. 프로젝트별 아트 스타일과 세션 연속성은 이 리포가 아니라 각 게임 프로젝트 리포 루트의 `ART.md`에서 관리한다. 개인 에이전트 연결은 `scripts/link_skills.ps1` / `scripts/link_skills.sh`로 수행한다.
+  - `recipes/`: 매체·요소별 제작 판단과 검수의 정본. 메인 스킬의 `SKILL.md`에만 요소별 선택표를 두고 `README.md`는 그 표로 연결한다. 기존 단계별 모듈 표의 양방향 동기화는 유지한다.
   - `packages/`: **스테이지 중심 범용 솔버 패키지** (전 에셋·임의 표준 GLB 대상 — 특정 모델 스키마 비의존, 각각 독립 교체 가능):
     - `packages/total-core/`: 모듈 간 공용 정준 좌표계, 가변 짝수 `owner/mate` 접합 소켓(`neck` `N >= 8` 기본 `16v`, `scalp`, `SOCKET_*`), 무개인경로 해석기(`total_core/paths.py`), Rust GLB 로더·FK·IK, 범용 기하·UV 처리.
     - `packages/total-retopo/`: Stage 2 형상별 리토포·감면(OpenClare 프로세스 격리·Blender 5개 프로파일, VLM 가이드, 소켓 칼라).
     - `packages/total-texture/`·`packages/total-material/`: Stage 3 범용 가이드·역투영·그래디언트·데칼·합성, Stage 4 범용 파츠 재질 정의·경량 UE 동등 프리뷰(`total_preview`)·조립/PCG 룩 보정과 UE 레시피 인계.
     - `packages/total-motion/`: Stage 8 클립·출처 검증·FK/IK·리타겟·SOMA 교환·인비트위닝·스킨/접지 점검·게임 인계. 특정 부위 스키마에 의존하지 않는다.
+    - `packages/total-pixel/`: 픽셀아트·HD-2D 코어(`FrameSet`, `ProjectionSpec`/`PixelStyleSpec`, Post-Deform DX `-Y`/GL `+Y` 노말, `cardinal16`/`blob47` 오토타일, 9-Slice, `ModularRig2D`/RotSprite, **MIT Pixel Composer 60f→30f VFX 브리지(`pxc_bridge.py`)** + 무설치 GPU GLSL 330(`moderngl`) 노이즈/슬래시, 격리 Blender 5.2 적격 `.glb` 3D-to-Pixel G-Buffer, **네이티브 MIT `.aseprite` Raw Asset IO**, `video.py` MP4/GIF 출력, 선택 MIT 어댑터, `check_hd2d`/리뷰 보드).
+- **Tier 2 — 설치 보조**: `scripts/`의 개인 환경 연결 도구. 외부 연결 시 원본 리포의 읽기 권한과 상대 링크를 확인한다.
 - **Tier 3 — 읽기 전용 선행 연구 · 레거시 부위별 아카이브 및 런타임 산출물 (임의 탐색·수정·스키마 결합 금지)**:
   - `research/legacy-models/{total-head,total-body,total-prop}/`: 초기 부위별 E2E 검증 아카이브다. 핵심 기법(`FaceSDF`, `BakeForge`, UE5 54본·18채널 표정, `ue59_verify`, 순수 `.glb` 픽스처)을 스테이지 `packages/`로 선별 이식할 때만 읽기 전용으로 참고하며, `packages/` 코어나 CLI가 이곳을 `import`하거나 `total.head`/`total.prop`/`total.body` `asset.json`·`bindings.json` 스키마에 결합되어서는 안 된다.
   - `research/{character-topo,face-head,rig-graph-head}/`: 초기 아키텍처 탐색 및 공개 데이터셋 실사 기록이다. 과거 근거 대조가 필요할 때만 읽기 전용으로 열람하며 신규 기능을 추가하지 않는다.
   - `.local/`, `**/data/raw/`, `**/runs/`, `**/target/`: 로컬 런타임 정션, 대용량 원본 데이터, 로컬 실험 산출물, Rust 빌드 캐시다. Git 추적에서 제외한다.
+
+## 빌드와 검증
+- 설치·테스트는 [빠른 실행](README.md#빠른-실행-및-검증)과 해당 패키지의 안내를 따른다. 공용 코어 변경 시 해당 패키지에서 `cargo fmt --check`와 `cargo test`를 확인하고, Python 바인딩을 다시 빌드한 환경에서 영향받는 테스트를 실행한다. 수정 범위 밖의 일괄 포맷은 피한다.
 
 ## 문서 역할 경계
 - `README.md`: 사람용 3분 온보딩·실행·테스트 사용 설명서(과거 히스토리·진행 로그 누적 금지).

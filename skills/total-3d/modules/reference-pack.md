@@ -11,7 +11,7 @@
 | 트랙 | 적용 대상 | 레퍼런스 구성 | 진행 방식 |
 | :--- | :--- | :--- | :--- |
 | **Fast-Track** | 단순·중소 `prop` / `moving_prop` (보물상자, 문, 레버, 단일 무기 등) | 확정 컨셉 1장 (필요 시 측면/후면 참고 1장) | 곧바로 Blender 3D 모델링 + 기구/유격 실검증으로 직행 |
-| **Full-Track (AI 생성/UltraTex)** | 유기체 캐릭터·크리처, 자유곡면 하이폴리, UltraTex `sheet` 주입 파츠 | 중립 포즈 정규화 → 직교 4뷰 또는 6방향 플랫 디라이팅 Albedo 시트 | 4뷰는 `3d-gen-trellis2-mv` 또는 `3d-gen-pixal3d-mv`, 6뷰는 `3d-texture-ultratex` 입력으로 직행 |
+| **Full-Track (AI 생성/UltraTex)** | 유기체 캐릭터·크리처, 자유곡면 하이폴리, UltraTex `sheet` 주입 파츠 | 중립 포즈 정규화 → 직교 4뷰 또는 6방향 플랫 디라이팅 Albedo 시트 | 4뷰는 [TRELLIS.2 4뷰 우선, Pixal3D 대안](../../total-comfy/samples.md#3d-형상-경로), 6뷰는 `3d-texture-ultratex` 입력으로 직행 |
 | **Full-Track (대형 히어로 하드서피스)** | 다파츠 대형 메카, 차량, 복잡 건축·장비 조립체 | 턴어라운드(6뷰) → 개별 직교 뷰 → 핵심 기구(Mechanism) 클로즈업(정면+측면) | 체이닝 생성 후 자체 확인을 거쳐 `blockout.blend` 및 모델링 진입 |
 
 ---
@@ -30,7 +30,7 @@
 목적이 다른 두 종류의 레퍼런스를 한 장에 섞지 않는다.
 
 ### A. AI 3D 생성 / UltraTex 텍스처 투영용 (`flatted / delighted / lineless`)
-- **구성**: 6방향 Albedo 시트(`front`, `back`, `left`, `right`, `top`, `bottom`) — 측면 4장은 `3d-gen-trellis2-mv` 또는 `3d-gen-pixal3d-mv`, 6장 전체는 `3d-texture-ultratex`의 `texture_source=sheet` 입력으로 재사용한다.
+- **구성**: 6방향 Albedo 시트(`front`, `back`, `left`, `right`, `top`, `bottom`) — 측면 4장은 [TRELLIS.2 4뷰 우선, Pixal3D 대안](../../total-comfy/samples.md#3d-형상-경로), 6장 전체는 `3d-texture-ultratex`의 `texture_source=sheet` 입력으로 재사용한다.
 - **방향 규약**: `left`/`right`는 **에셋 자신의 좌우**, `top`/`bottom`은 **정면이 이미지 아래쪽**을 향하게 통일.
 - **표현 규약**: 직교 시점(Orthographic), 그림자·스페큘러 하이라이트·**2D 검은 만화 외곽선(Ink Lineart)을 모두 제거한 Lineless 플랫 디라이팅(Delighted Albedo)**, 단색 중립 배경, 6뷰 동일 스케일·정중앙 정렬(검은 2D 외곽선이 남으면 3D 투영 시 귀·턱·목에 검정 줄무늬 오염이 박힌다).
 - **비대칭 돌출 파츠 제외**: 꼬리·날개·망토·안경·무기처럼 정면 BBox 폭을 넓히거나 시점별 가림을 만드는 부속은 6뷰 바디 시트에서 제외하고 별도 파츠로 생성한다(정면 꼬리 돌출 시 `sheet` 모드 UltraTex BBox 정렬 오차 유발).
@@ -47,4 +47,4 @@
 1. **연쇄 참조(Reference Chaining)**: `total-comfy` `image-edit-qwen` 또는 `image-edit-ph3`(최대 6 ref)로 멀티뷰·클로즈업을 뽑을 때는 직전 기준 시트를 입력에 포함해 디자인 드리프트를 막는다.
 2. **프롬프트에 실물 치수(m/cm) 명시**: `"관절 하우징 폭 1.8m"`, `"가죽 스트랩 폭 4cm"`처럼 실제 크기를 적어 장난감 비율을 방지한다.
 3. **뷰 충돌 시 우선순위**: AI 멀티뷰 간 치수·세부가 어긋나면 **메인 확정 컨셉의 실루엣·비례 > 정면/측면 직교 뷰 > 보조 클로즈업** 순으로 결정하고, 3D 모델링 착수 시 단일 실척 치수로 고정한다.
-4. **자체 확인 후 자동 진행**: 컨셉 1회 확정 이후의 턴어라운드·클로즈업 시트는 에이전트가 치수·비례·기구 일관성을 자체 확인하고 바로 모델링으로 진행한다(매 시트마다 유저 승인 대기로 중단하지 않는다).
+4. **확정된 범위는 자동 진행**: 시트마다 승인을 받지 않는다. 정면 원화에서 알 수 없던 두께·뒷면처럼 이후 조형을 크게 바꿀 미결 선택만 [Artist Controls](../../COMMON.md#artist-controls)로 먼저 확인한다.

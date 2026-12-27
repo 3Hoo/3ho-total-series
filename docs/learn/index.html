@@ -23,7 +23,7 @@
     <main>
       <header class="hero">
         <h2>3ho-total-series 아키텍처 청사진</h2>
-        <p>프로덕션 에이전트 스킬(<code>skills/total-board</code>, <code>total-3d</code>, <code>total-pixel</code>, <code>total-vfx</code>, <code>total-comfy</code>)과 헤드리스 3D 기하·베이킹·프리뷰·리깅 솔버를 단일 허브로 통합해 상용 게임(ZZZ급) 납품 기준의 에셋을 엔드투엔드로 생산합니다.</p>
+        <p>의뢰에서 필요한 제작법을 고르고 코드로 구현합니다. 직접 풀기 어려운 공정만 독립 도구에 맡깁니다. <a href="../decisions/20261227-skills-recipes-packages.md">스킬·레시피·패키지를 나눈 이유</a></p>
       </header>
 
       <section id="ecosystem">
@@ -100,7 +100,13 @@
               <td><strong>프로덕션 스킬</strong></td>
               <td><code>skills/</code></td>
               <td>Tier 1 (단일 허브)</td>
-              <td><a href="../../skills/README.md">skills/README.md</a> — <code>total-board</code>(공용 <code>canvas/</code>), <code>total-3d</code>, <code>total-pixel</code>(내장 <code>pixel-composer/</code>), <code>total-vfx</code>, <code>total-comfy</code>, 공용 <code>shared/</code></td>
+              <td><a href="../../skills/README.md">스킬</a>에서 디자인·분할·검수 기준을 공유하고, 매체별 선택표에서 필요한 방법을 고릅니다. 새 기술은 <code>total-scout</code>로 비교합니다.</td>
+            </tr>
+            <tr>
+              <td><strong>요소별 레시피</strong></td>
+              <td><code>recipes/</code></td>
+              <td>Tier 1 (제작 판단)</td>
+              <td><a href="../../recipes/README.md">적용 조건·제작법·실패 대응</a>을 확인하고 선택한 도구의 실행 설명서로 이동합니다.</td>
             </tr>
             <tr>
               <td><strong>공용 코어</strong></td>
@@ -112,8 +118,9 @@
               <td><strong>스테이지 패키지</strong></td>
               <td><code>packages/total-*</code></td>
               <td>Tier 1 (주력 개발)</td>
-              <td><code>total-retopo</code>, <code>total-texture</code>, <code>total-material</code>, <code>total-motion</code> (파츠와 동작 제작; 레거시 부위 모듈은 <a href="../../research/legacy-models/README.md">research/legacy-models/</a>로 Tier 3 격리)</td>
+              <td><code>total-retopo</code>, <code>total-texture</code>, <code>total-material</code>, <code>total-motion</code>, <code>total-pixel</code> (파츠와 동작 제작; 레거시 부위 모듈은 <a href="../../research/legacy-models/README.md">research/legacy-models/</a>로 Tier 3 격리)</td>
             </tr>
+            <tr><td>설치 보조</td><td><code>scripts/</code></td><td>Tier 2</td><td>개인 에이전트에 스킬 연결</td></tr>
             <tr>
               <td><strong>선행 탐색 보관소</strong></td>
               <td><code>research/</code></td>
@@ -129,11 +136,11 @@
         <div class="card-grid">
           <div class="step-card">
             <h3>Step 0. 컨셉 · 파츠 분할 · 조립/PCG 계획</h3>
-            <p>컨셉 확정(로컬 <code>MOSS</code>/<code>Krea2</code> 또는 API 선택) 후 파츠별 트랙(<code>head</code>·<code>body</code>·<code>cloth</code>·<code>prop</code>·<code>env</code>)과 소켓/절차적 계획을 세웁니다.</p>
+            <p>원화나 직접 시안에서 실루엣을 정하고, 교체·가동할 부위와 함께 조형할 부분을 나눕니다. 재료별 방법은 <a href="../../skills/total-3d/SKILL.md#요소별-레시피">3D 선택표</a>에서 찾습니다.</p>
           </div>
           <div class="step-card">
             <h3>Stage 1–4. 파츠별 독립 스테이지 노드 + 검수1</h3>
-            <p><strong>Stage 1</strong> 하이폴리(<code>TRELLIS.2</code>/Blender) → <strong>Stage 2</strong> 리토포(OpenClare/Decimate) → <strong>Stage 3</strong> <code>BakeForge</code>/텍스처 → <strong>Stage 4</strong> 경량 프리뷰(<code>total-preview</code>) → 이중 토글 <strong>검수1</strong>.</p>
+            <p>코드로 직접 조형하거나 어려운 부분에만 생성기를 씁니다. 필요한 파츠만 위상·UV, 텍스처와 재질을 다듬은 뒤 형상과 반사를 검수합니다.</p>
           </div>
           <div class="step-card">
             <h3>조립/PCG → 검수2 → 단일 UEImport → 검수3</h3>

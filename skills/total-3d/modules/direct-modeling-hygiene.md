@@ -58,7 +58,7 @@
 
 1. **모디파이어 전 스케일 초기화 (`Scale = 1, 1, 1`)**: `Bevel`, `Solidify`, `Boolean`, `Geometry Nodes` 적용 전에 반드시 오브젝트 스케일을 적용(`transform_apply(scale=True)`)하여 비균일 베벨 왜곡을 막는다.
 2. **재질·크기 비례 베벨 & 불리언 노멀 보호**:
-   - 부품 크기와 재질에 맞춰 베벨 폭을 차등 적용하고, `clamp_overlap = True`와 `Weighted Normal`을 활성화해 좁은 면이 붕괴하지 않게 한다.
+   - 부품별 베벨 폭과 겹침 제한을 확인한다. 반사선이 깨지면 기본·가중·영역별 코너 노멀을 같은 형상에서 비교한다.
    - `Bevel(harden_normals)`이 적용된 메시에 나중에 Boolean을 뚫으면 커스텀 스플릿 노멀이 깨져 얼룩 음영이 생긴다. 모디파이어 스택에서 **`Boolean`을 `Bevel`보다 먼저 배치**하거나, 별도 심 스트립(Seam Ring)/노멀 베이킹으로 처리한다.
    - 맞닿는 닫힌 서브파츠들을 정확히 `0.0` 평면에서 접촉시키면 버텍스 병합 시 비매니폴드(Non-manifold) 엣지가 생기므로 미세하게 파고들게(Overlap) 배치한다.
 3. **불량 지오메트리 즉시 수정 (Stop-and-Fix)**: 동일 평면 겹침(Coplanar faces / Z-fighting), 뒤집힌 노멀, 불리언 찌꺼기, 비가동 파츠 간 의도치 않은 관통이 발견되면 다음 Stage로 넘어가기 전에 즉시 수정한다.
@@ -67,18 +67,7 @@
 
 ## 6. 헤드리스 PBR 3층 스케일 머티리얼 & 맥락 기반 웨더링 (Multi-Scale Material)
 
-Blender 내부 룩뎁이나 하이폴리 베이킹 소스 재질을 구성할 때 **단색 BSDF, `Object Info` 단색, 단순 `Noise → ColorRamp → Bump` 1단계 조합을 금지**한다.
-1. **헤드리스 실전 제작 경로 (반드시 아래 중 택1 이상 조합)**:
-   - **`blender-pbr-materials` / `blender-stylized-npr` 직접 로드**: `$env:AGENT_SKILLS_DIR/blender-skills/blender-pbr-materials/SKILL.md` (`scripts/build_pbr_material.py`) 및 `blender-stylized-npr/SKILL.md`를 사용해 재질별 PBR 노드를 구성한다.
-   - **Poly Haven CC0 텍스처 직접 활용**: 목재·단조 철·황동·석재·콘크리트 등은 Poly Haven 공개 API(`https://api.polyhaven.com/files/<asset_id>`)로 다운로드한 타일링 PBR 맵을 원화 톤·채도·Roughness에 맞게 조정해 사용한다.
-   - **Cycles 필수 베이크**: `HP_bake_only` 디테일(리벳·홈·챔퍼)과 결합해 `$env:AGENT_SKILLS_DIR/blender-skills/blender-texture-baking/scripts/bake_maps.py`로 `BaseColor`, `Normal`, `AO`, `Curvature`, `ORM`을 모두 굽는다(`AO=1.0` 고정·`Normal` 생략 금지).
-2. **Macro / Medium / Micro 3층 스케일 변주**:
-   - **Macro**: 고도·채광 방향·대형 매스 단위의 완만한 색조·명도 변화
-   - **Medium**: 개별 패널·석재 블록·목재 판자 단위의 채도/Roughness 편차, 빗물 흘러내림(Streaking), 모서리 마모
-   - **Micro**: 콘크리트 기공, 주조 금속 입자, 브러시드 헤어라인, 나뭇결, 미세 스크래치 및 범프
-3. **맥락 기반(Context-Sensitive) 웨더링**:
-   - 돌출부/창틀 아래의 빗물 얼룩, 노출된 볼록 모서리의 칠 벗겨짐, 가동 관절 주변의 오일/그리스 흔적, 지면 접촉부의 먼지·이끼·습기처럼 물리적 맥락에 맞는 웨더링만 배치한다.
-   - 언리얼 엔진으로 넘길 에셋은 정적 텍스처에 웨더링을 과도하게 고정 베이크하지 않고, **[baking-pbr.md](baking-pbr.md)** 및 **[unreal-lookdev-and-export.md](unreal-lookdev-and-export.md)**의 인엔진 절차적 웨더링과 역할을 분담한다.
+[반실사 표면의 재질 구분](../../../recipes/3d/surface-pbr.md)에서 반사선·재료·표면 요철 중 원인을 먼저 분리한다. 재료가 다른데 색과 노이즈만 바꾼 결과를 완성본으로 넘기지 않는다.
 
 ---
 

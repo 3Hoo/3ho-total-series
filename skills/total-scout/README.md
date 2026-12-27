@@ -3,7 +3,7 @@
 > **파이프라인 Mermaid 정본(SSOT) & 양방향 싱크 규칙**
 > 이 파일의 Mermaid 다이어그램과 단계별 판정·업데이트 매핑이 `total-scout`의 정본입니다. 단계나 판정 기준을 바꿀 때는 반드시 **[SKILL.md](SKILL.md)**와 함께 갱신합니다.
 
-외부 신기술(Git 저장소, 논문, 블로그, 공식 문서)을 제공받았을 때, **① 실제 구현 사실을 추출하고 ② 필수 불변식(특히 코드·가중치 분리 라이선스)을 통과하는지 거른 뒤 ③ 현행 파이프라인 단계와 모듈에 대조·비교하고 ④ 승인 시 스킬의 모듈 표와 문서를 양방향으로 갱신**하는 지원 스킬입니다.
+새 기술·버전 또는 프로젝트에서 검증한 제작법을 기존 방법과 비교합니다. 승인한 변경만 매체별 경로, [레시피](../../recipes/README.md), 독립 도구의 실행 설명서에 반영합니다. 비교에는 설치부터 부분 수정까지의 비용과 실물 검증 범위가 포함됩니다.
 
 ---
 
@@ -14,9 +14,9 @@ flowchart TB
   Intake["Intake · 원본 수집 & 사실 추출<br/>Git · 논문 · 블로그 · 코드/가중치/의존성"] --> Gate["Gate · 필수 불변식 필터<br/>상용 라이선스(코드·가중치 분리) · 로컬 실행성 · 품질 하한"]
   Gate -->|통과| Map["Map · 파이프라인 단계 매핑<br/>total-3d / total-pixel / total-comfy 현행 모듈 대조"]
   Gate -.->|미달 · 예외 승인 필요| Verdict
-  Map --> Compare["Compare · 대체 가능성 비교 & 선택 실증<br/>품질 · I/O · 속도/VRAM · 유지보수 비용"]
+  Map --> Compare["Compare · 대체 가능성 비교 & 채택 전 실물 검증<br/>품질 · I/O · 속도/VRAM · 유지보수 비용"]
   Compare --> Verdict["Verdict · 판정 보고<br/>Replace / Add / Hold / Reject"]
-  Verdict -->|승인 시 Replace · Add| Sync["Sync · 스킬 표 & 문서 양방향 업데이트<br/>README.md ↔ SKILL.md · INDEX · catalog"]
+  Verdict -->|승인 시 Replace · Add| Sync["Sync · 스킬 표 & 문서 양방향 업데이트<br/>경로 · 레시피 · 독립 실행법"]
   Verdict -.->|Hold · Reject · 미승인| End["종료 · 보류/기각 근거 공유"]
   Sync --> End
 ```
@@ -38,9 +38,10 @@ flowchart TB
 
 | 변경 대상 | 함께 갱신할 파일 |
 | :--- | :--- |
+| 요소별 경로와 제작법 | [3D](../total-3d/SKILL.md#요소별-레시피) 또는 [픽셀](../total-pixel/SKILL.md#요소별-레시피) 선택표 → 개별 레시피 → 실행 설명서. 이관한 본문은 링크로 교체하고 이전 호출처도 확인합니다. |
 | `total-3d` 모듈 / 레시피 / 패키지 | [total-3d/README.md](../total-3d/README.md) ↔ [total-3d/SKILL.md](../total-3d/SKILL.md) *(단계 흐름 변경 시 [3d-pipeline-flow.md](../../docs/dev/total-series-roadmap/3d-pipeline-flow.md) 포함)* + [total-3d/modules/INDEX.md](../total-3d/modules/INDEX.md) 및 해당 레시피·트랙 문서 |
 | `total-pixel` 도구 / 레시피 | [total-pixel/README.md](../total-pixel/README.md) ↔ [total-pixel/SKILL.md](../total-pixel/SKILL.md) + `skills/total-pixel/pixel-composer/references/*` |
 | `total-comfy` 워크플로 | [total-comfy/samples.md](../total-comfy/samples.md) + `skills/total-comfy/workflows/<name>.md` *(대체된 구형은 `workflows/deprecated/`)* |
 | `total-vfx` 레시피 | [total-vfx/SKILL.md](../total-vfx/SKILL.md) + [total-vfx/references/INDEX.md](../total-vfx/references/INDEX.md) |
-| 공용 / 스테이지 패키지 (`packages/*`) | `packages/<pkg>/README.md` + 루트 [README.md](../../README.md) + [AGENTS.md](../../AGENTS.md) |
+| 공용 도구·특화 솔루션 | 도구별 설치·버전·사용권·입출력·재실행·검증·복귀 방법. 전역 구조 변경 시에만 루트 안내 동기화 |
 | 중요한 채택·기각 근거 | `docs/dev/` 또는 [docs/decisions/](../../docs/decisions/INDEX.md)에 간결히 기록 |

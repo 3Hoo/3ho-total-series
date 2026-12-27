@@ -1,7 +1,7 @@
 # Track: Realistic Character & Creature (`character-realistic`)
 
 실사·반실사 PBR 휴머노이드 캐릭터 및 크리처·몬스터 제작 전용 완결 플레이북이다.
-- **자율성 정책**: **주요 분기점 확인 권장** — ① `Split` 파츠 분할 & 중립 A/T-포즈 시트 → ② 실루엣·해부학 하이폴리/리토포 → ③ 중립 HDRI 피부·눈·헤어 룩뎁 → ④ Stress Pose 리깅 검증. *(자율 완주 요청 시 자체 점검으로 대체해 완주.)*
+- **[Artist Controls](../../COMMON.md#artist-controls)**: 아래 HITL은 확인 후보 — ① `Split` 파츠 분할 & 중립 A/T-포즈 시트 → ② 실루엣·해부학 하이폴리/리토포 → ③ 중립 HDRI 피부·눈·헤어 룩뎁 → ④ Stress Pose 리깅 검증.
 - **Pre-VLM Sanity 프로파일**: `--profile char-realistic` (Normal + AO + Roughness + BaseColor + 선택 `--thickness` SSS 두께 맵).
 - **필수 모듈**: [reference-pack.md](../modules/reference-pack.md), [retopology.md](../modules/retopology.md), [baking-pbr.md](../modules/baking-pbr.md), [kinematic-clearance.md](../modules/kinematic-clearance.md), [rigging-and-uaf.md](../modules/rigging-and-uaf.md), [verification-gate.md](../modules/verification-gate.md), [unreal-lookdev-and-export.md](../modules/unreal-lookdev-and-export.md).
 
@@ -22,12 +22,12 @@
 
 ### Phase 1. 파츠 분해표 & 중립 A/T-포즈 레퍼런스 *(권장 확인 1)*
 1. 동적 컨셉이면 **중립 A-포즈(팔 30~45° 하향, 손가락 벌림, 대칭 `X=0`)**로 정규화한다.
-2. **시트 분리 원칙**: AI 3D(`3d-gen-trellis2-mv` 또는 `3d-gen-pixal3d-mv`) 및 `UltraTex`용 6뷰 시트는 **디라이팅(그림자·하이라이트 제거, lineless flat albedo)**으로 생성하고, **꼬리·망토·날개·긴 무기처럼 정면 BBox를 왜곡하는 돌출 파츠는 6뷰 바디 시트에서 제외**해 독립 파츠로 제작한다.
+2. **시트 분리 원칙**: [형상 생성용 4뷰](../../total-comfy/samples.md#3d-형상-경로)와 `UltraTex`용 6뷰 시트는 **디라이팅(그림자·하이라이트 제거, lineless flat albedo)**으로 생성하고, **꼬리·망토·날개·긴 무기처럼 정면 BBox를 왜곡하는 돌출 파츠는 6뷰 바디 시트에서 제외**해 독립 파츠로 제작한다.
 3. *(HITL 1)* 파츠-트랙 분해표와 중립 시트를 확인받는다.
 
 ### Phase 2. 하이폴리, 리토포/UV & 심화 PBR *(권장 확인 2~3)*
 1. **메시 생성 & 리토포**:
-   - 유기체/크리처는 검증된 베이스 메시 변형(SMPL-X / `samples/`) 또는 ComfyUI `3d-gen-trellis2-mv` 또는 `3d-gen-pixal3d-mv` → **내부 잔여 시트 제거 + 법선 일관성 정리** 후 리토포([retopology.md](../modules/retopology.md)).
+   - 유기체/크리처는 검증된 베이스 메시 변형(SMPL-X / `samples/`) 또는 ComfyUI [TRELLIS.2 4뷰 우선, Pixal3D 대안](../../total-comfy/samples.md#3d-형상-경로) → **내부 잔여 시트 제거 + 법선 일관성 정리** 후 리토포([retopology.md](../modules/retopology.md)).
    - 관절(어깨·팔꿈치·무릎·손가락) 3~4루프, 얼굴 눈·입 동심원 루프(FACS 52+ 대응) 확보. `SQuadGen`은 단일 쉘 파츠에만 쓰고, 변형 핵심 부위는 `stroke_retopo` 또는 수동 루프 보정.
    - AI decimated 메시의 UV는 `smart_project` 금지 → **`xatlas` 또는 의상 경계·뒷목·안쪽 사지 심 언랩**을 기본으로 하고, **얼굴·눈에 고밀도 UDIM/전용 슬롯**을 배정한다.
    - *(HITL 2)* 와이어프레임·해부학 실루엣·파츠 분리 경계 확인.

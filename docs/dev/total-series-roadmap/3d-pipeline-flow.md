@@ -10,28 +10,36 @@
 
 ## 1. 전체 흐름
 
-실선은 제작·분기, 점선은 원인 단계로 돌아가는 국소 수정 경로입니다. 단계 ID(`ART → Concept → Split → S1..S4 → Assemble → Engine → Rig → Motion → Done`)는 [skills/total-3d/README.md](../../../skills/total-3d/README.md)와 동일합니다.
+실선은 제작·분기, 점선은 원인 단계로 돌아가는 국소 수정 경로입니다. 단계 ID(`ART → Concept → ArtistControls → Split → S1..S4 → Assemble → Engine → Rig → Motion → Done`)는 [skills/total-3d/README.md](../../../skills/total-3d/README.md)와 동일합니다.
+
+[Artist Controls](../../../skills/COMMON.md#artist-controls)는 미감 결정과 편집성 확인 단계다. 도식의 형상·표면·인계 지점 외에도 수정 비용이 크게 늘기 전에 반복한다. 가동 에셋은 전체 클립 제작 전에 대표 동작을 정속으로 대조한다. 기존 검수 1~5의 기술 판정과 필수 사람 승인은 그대로 적용한다.
 
 ```mermaid
 flowchart TB
-  ART["ART · 프로젝트 루트 ART.md 로드<br/>스타일 · 기존 에셋 · 작업 메모"] --> Concept["Concept · [공용 진입점] 컨셉 확정<br/>컨셉 논의 → 실게임 기준 컨셉 아트 완성"]
-  Concept --> Split["Split · Step 0 · 파츠 분할 & 제작 계획<br/>3D 파츠 분리 · 소켓 · 슬롯 · 접근법 결정"]
+  ART["ART · 프로젝트 루트 ART.md 로드<br/>스타일 · 기존 에셋 · 작업 메모"] --> Concept["Concept · [공용 진입점] 컨셉 확정<br/>게임 시점 · 디자인 · 분할 기준"]
+  Concept --> ArtistControls["Artist Controls · 조절 범위 설계"]
+  ArtistControls --> Split["Split · Step 0 · 파츠 분할 & 제작 계획<br/>3D 파츠 분리 · 소켓 · 슬롯 · 접근법 결정"]
   Split --> S1["S1 · Stage 1 · 형상 (Shape)<br/>Blender 직접/절차 조형 · AI 3D · 외부 메시"]
-  ExtHigh["외부 하이폴리"] -.-> S2
-  ExtGLB["외부 게임용 GLB"] -.-> S3
+  ExtHigh["외부 하이폴리"] -.-> ShapeChoice
+  ExtGLB["외부 게임용 GLB"] -.-> SurfaceChoice
   ExtGLB -.-> S4
   ExtRig["기존 리그 · 클립"] -.-> Rig
-  S1 --> S2["S2 · Stage 2 · 위상 · UV (Retopo & UV)<br/>total-retopo · Blender · xatlas/LSCM"]
-  S1 -->|게임 메시 직출| S3
-  S2 --> S3["S3 · Stage 3 · 텍스처 · 표면 (Texture)<br/>total-texture · Cycles 베이크 · 페인팅"]
+  S1 --> ShapeChoice["Artist Controls · 형상 대조<br/>미결 비례·깊이를 정밀 작업 전에 선택"]
+  ShapeChoice --> S2["S2 · Stage 2 · 위상 · UV (Retopo & UV)<br/>total-retopo · Blender · xatlas/LSCM"]
+  ShapeChoice -->|게임 메시 직출 · UV와 슬롯 확인 완료| SurfaceChoice
+  S2 --> SurfaceChoice["Artist Controls · 전체 적용 전 대표 표면 대조"]
+  SurfaceChoice --> S3["S3 · Stage 3 · 텍스처 · 표면 (Texture)<br/>total-texture · Cycles 베이크 · 페인팅"]
   S2 -->|기존 맵 또는 무텍스처| S4
   S3 --> S4["S4 · Stage 4 · 재질 · 프리뷰 (Material)<br/>total-material · 경량 프리뷰 · 레시피"]
   S4 --> Assemble["Assemble · Stage 5 · 조립 · 절차 배치 (Assemble / PCG)<br/>소켓 조립 · GN/PCG · 룩 보정"]
   Assemble --> Engine["Engine · Stage 6 · 엔진 임포트 (Engine Import)<br/>UE 메시 · 재질 · 충돌체 · 소켓"]
-  Engine -->|정적| Done["Done · 납품 & ART.md 갱신<br/>실게임 확인 · 채택본 기록"]
+  Engine -->|정적| Handoff["Artist Controls · 조절과 복원 검증"]
+  Handoff --> Done["Done · 납품 & ART.md 갱신<br/>실게임 확인 · 채택본 기록"]
   Engine -->|가동| Rig["Rig · Stage 7 · 리깅 (Rigging · 가동 시)<br/>기존 리그 · 직접 리깅 · 초벌 AI 리그"]
-  Rig --> Motion["Motion · Stage 8 · 모션 · 게임 조합 (Motion · 가동 시)<br/>재사용 · 직접 키잉 · total-motion · UAF/Chooser"]
-  Motion --> Done
+  Rig --> TimingChoice["Artist Controls · 전체 클립 전 대표 동작 대조"]
+  TimingChoice --> Motion["Motion · Stage 8 · 모션 · 게임 조합 (Motion · 가동 시)<br/>재사용 · 직접 키잉 · total-motion · UAF/Chooser"]
+  Motion --> Handoff
+  ShapeChoice -.->|방향 수정| S1
   S4 -.->|형상/위상/표면 국소 수정| S1
   Assemble -.->|파츠 룩/접합 수정| S4
   Engine -.->|재질/충돌 설정 수정| Assemble

@@ -1,7 +1,7 @@
 # Track: Environment & Modular Architecture (`environment`)
 
 배경, 건축 모듈러 키트, 트림 시트·타일링 표면, 식생(Foliage), 지형·PCG 배치 에셋 전용 완결 플레이북이다.
-- **자율성 정책**: **그레이박스·대표 Trim 2회 확인 후 자율 양산 권장** — ① 그레이박스·그리드 스냅·플레이어 동선 스케일 → ② 대표 Trim Sheet & Master Material 1종 룩뎁 → 이후 모듈 바리에이션·식생·PCG 배치는 자율 완주. *(자율 완주 요청 시 생략 가능.)*
+- **[Artist Controls](../../COMMON.md#artist-controls)**: 동선과 스케일은 배치 확장 전에, 표면의 톤과 반복 주기는 대표 모듈에서 비교한다. 아래 HITL은 고정 횟수가 아닌 확인 후보이다.
 - **Pre-VLM Sanity 프로파일**: `--profile env-trim` (타일링 Normal + Roughness + BaseColor 검증; 고유 AO 미사용 시 오탐 방지).
 - **필수 모듈**: [direct-modeling-hygiene.md](../modules/direct-modeling-hygiene.md), [baking-pbr.md](../modules/baking-pbr.md), [verification-gate.md](../modules/verification-gate.md), [unreal-lookdev-and-export.md](../modules/unreal-lookdev-and-export.md).
 

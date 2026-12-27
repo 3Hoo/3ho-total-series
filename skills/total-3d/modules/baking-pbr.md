@@ -28,14 +28,15 @@ AI 이미지/3D 생성기를 활용하거나 Blender Cycles에서 하이폴리�
 ## 3. 헤드리스 PBR 기본 경로, 로컬 원점 베이킹 및 색공간 보호 (필수)
 
 ### 0. 헤드리스 하드서피스 PBR 제작 기본 경로 (단색·임시 베이크 금지)
-- Blender 헤드리스에서 하드서피스 PBR을 만들 때는 다음 표준 경로를 따른다:
-  1. 소스 재질 구축: `$env:AGENT_SKILLS_DIR/blender-skills/blender-pbr-materials/SKILL.md` (`scripts/build_pbr_material.py`) / `blender-stylized-npr/SKILL.md` 기반 멀티스케일 절차 셰이더, 또는 Poly Haven 공개 API CC0 텍스처를 원화 톤에 맞게 적용한다.
+- 넓은 면의 반사는 코너 노멀과 실제 베벨로 먼저 확인한다. 반복되는 얕은 각인은 트림 또는 수식으로 높이를 만들고 실제 폭·깊이와 UV 방향에 맞춰 접선 노멀로 변환할 수 있다. 정면·사선과 게임 크기에서 빛을 움직여 이음새와 깜빡임을 확인한다. 실루엣이나 접촉을 바꾸는 디테일은 메시로 남긴다.
+- 하이폴리에서 고유 맵을 베이크하는 경우:
+  1. [반실사 표면 레시피](../../../recipes/3d/surface-pbr.md)에 따라 소스 재질을 준비한다. 프로젝트가 허용하는 경우에만 외부 맵을 쓴다.
   2. 디테일 결합 & 베이크: `LP_export` + `HP_bake_only`(리벳·판자 홈·용접 비드·챔퍼)를 `$env:AGENT_SKILLS_DIR/blender-skills/blender-texture-baking/scripts/bake_maps.py`로 베이크한다 (`--maps basecolor normal ao curvature roughness metallic --pack-orm --directx`).
   3. **금지 사항**: `AO=1.0` 상수 채우기, `Roughness`/`Metallic` 단일 상수 고정, `Normal` 맵 생략, `Object Info` 단색 출력으로 때우는 행위를 금지한다.
 
 ### A. 로컬 원점 `(0, 0, 0)` 개별 베이킹 & AI 하이폴리 내부 시트 주의
 - 여러 파츠가 조립된 상태에서 한꺼번에 노멀·AO·Curvature를 베이크하면 인접 파츠나 관절이 광선(Ray)을 가로막아 케이지 간섭 얼룩이 찍힌다.
-- 각 파츠는 **자신의 로컬 원점 `(0, 0, 0)`에서 하이폴리와 로우폴리를 1:1 정렬해 개별적으로 지오메트리 맵(`Normal`, `Curvature`, `AO`)을 베이크**한 뒤 조립한다.
+- High→Low 베이크를 선택한 파츠는 **자신의 로컬 원점 `(0, 0, 0)`에서 하이폴리와 로우폴리를 1:1 정렬해 개별적으로 지오메트리 맵(`Normal`, `Curvature`, `AO`)을 베이크**한 뒤 조립한다.
 - **AI 하이폴리 AO 흑화 방지**: AI 3D 메시 내부에 숨은 시트나 뒤집힌 법선이 남아 있으면 광선이 내부 면에 맞아 AO가 검게 구워진다. 베이크 전 반드시 [retopology.md](retopology.md) §0의 내부 면 정리·법선 일관성 점검과 적정 `ray_distance`(예: `5~10mm`)를 확인한다.
 - 파츠 경계를 넘어가는 연속 패턴이나 피부 톤 그라데이션이 필요한 경우에만 조립 후 월드 좌표계 마스크로 보정한다.
 

@@ -4,6 +4,8 @@ description: 유저의 요청으로부터 게임용 UnrealEngine VFX를 제작�
 ---
 
 # 공통
+
+링크 설치 시 이 문서의 실제 경로(`Path(...).resolve(strict=True)`)를 먼저 구해 그 위치에서 상대 링크를 연다. 원본 읽기가 차단되면 필요한 권한을 요청한다.
 [COMMON.md](../COMMON.md)
 
 시작 전 프로젝트 루트의 `ART.md`([ART_TEMPLATE.md](../ART_TEMPLATE.md))를 확인해 아트 방향·팔레트·명도 위계를 맞춘다. 다중 후보나 영상 비교 보드가 필요하면 [total-board](../total-board/SKILL.md)(선택)를 활용할 수 있다.

@@ -1,9 +1,9 @@
 # Track: Anime / Stylized NPR Character (`character-anime`)
 
 젠레스 존 제로(ZZZ)·호요버스급 스타일라이즈드 애니메 캐릭터(인간형 및 퍼리/수인 포함) 제작 전용 완결 플레이북이다.
-- **자율성 정책**: **주요 분기점 확인 권장** — ZZZ급 품질은 1~2mm 단위의 3/4 얼굴 실루엣, SDF 그림자 곡선, 앞머리 리듬, 의상 레이어 경계에서 결정됩니다.
-  - **권장 확인 시점 4회**: ① `Split` 파츠 분할 & 베이스 템플릿 선택 → ② 헤드·헤어·의상 분리 실루엣(정면·3/4·측면) → ③ 360° 라이트 Face SDF + ILM/Ramp/Outline 룩뎁 → ④ 표정·앞머리 스텐실·스커트/헤어/꼬리 2차 물리 검증.
-  - *(자율 완주 요청 시 자체 시각 점검으로 대체해 완주합니다.)*
+- **[Artist Controls](../../COMMON.md#artist-controls)** — ZZZ급 품질은 1~2mm 단위의 3/4 얼굴 실루엣, SDF 그림자 곡선, 앞머리 리듬, 의상 레이어 경계에서 결정됩니다.
+  - **HITL 확인 후보**: ① `Split` 파츠 분할 & 베이스 템플릿 선택 → ② 헤드·헤어·의상 분리 실루엣(정면·3/4·측면) → ③ 360° 라이트 Face SDF + ILM/Ramp/Outline 룩뎁 → ④ 표정·앞머리 스텐실·스커트/헤어/꼬리 2차 물리 검증.
+  - 이미 정한 비례 등은 다시 묻지 않습니다. 위임 범위에서 자체 선택하더라도 필수 검사는 유지합니다.
 - **Pre-VLM Sanity 프로파일**: `--profile char-anime` (BaseColor 필수, Normal·AO·ORM 선택 — 얼굴 Custom Normal+SDF 오탐 방지; `--ilm`, `--sdf` 선택 검증 지원).
 - **필수 모듈**: [shading-npr-anime.md](../modules/shading-npr-anime.md), [reference-pack.md](../modules/reference-pack.md), [retopology.md](../modules/retopology.md), [rigging-and-uaf.md](../modules/rigging-and-uaf.md), [verification-gate.md](../modules/verification-gate.md), [unreal-lookdev-and-export.md](../modules/unreal-lookdev-and-export.md).
 
@@ -34,7 +34,7 @@
 3. *(HITL 1)* 파츠 분해표 및 시트 승인.
 
 ### Phase 2. 조형, 파츠 분리 리토포 & UV *(권장 확인 2)*
-1. **헤드 & 바디**: 템플릿 변형 또는 클린 이너 바디(`3d-gen-trellis2-mv` 또는 `3d-gen-pixal3d-mv` 시 내부 잔여 시트/뒤집힌 법선 정리 필수) → 눈·입 동심원 루프 및 3/4 앵글 코·볼·턱 실루엣 정밀 정리.
+1. **헤드 & 바디**: 템플릿 변형 또는 클린 이너 바디([TRELLIS.2 4뷰 우선, Pixal3D 대안](../../total-comfy/samples.md#3d-형상-경로) 시 내부 잔여 시트/뒤집힌 법선 정리 필수) → 눈·입 동심원 루프 및 3/4 앵글 코·볼·턱 실루엣 정밀 정리.
 2. **의상 오픈 쉘 & 헤어 리본**:
    - 구조형 의상(플리츠 스커트·벨트·리본)은 이너 바디 기준으로 직접 모델링 + `Solidify` + **직사각 UV**(체크무늬·스트라이프 100% 선명).
    - 복잡한 드레이프 외투(오프숄더 카디건·후드)는 직접 드레이핑 또는 의상 착용 AI 가이드에서 쉘만 추출·내부 뚫기·이너 바디 유격 정리.

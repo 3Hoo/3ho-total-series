@@ -1,28 +1,34 @@
 # 3ho-total-series
 
-상용 게임(ZZZ급 아니메 NPR 및 스타일라이즈드 PBR, Unreal Engine 5.9+ 1차 기준) 투입을 위한 엔드투엔드 에셋 제작 스킬(`skills/total-*`)과 모듈러 3D 기하·베이킹·리깅 솔버 모노레포입니다. 독립 실행 **Unreal Canvas (MCP)** 내장 Script 노드로 스테이지별 진행과 이중 토글 검수(`Auto` + `Human`)를 감독하며 소켓 단위로 조립 가능한 에셋 번들을 출고합니다.
+짧은 아이디어에서 게임 에셋을 만들고 필요한 부분만 다시 고치는 제작 도구 모음입니다. 예를 들어 “검붉은 천이 달린 해적 단검을 만들고 싶어”로 시작할 수 있습니다. 에이전트는 기존 자료를 확인하고 **수정하기 쉬운 코드로 먼저 제작**합니다. 직접 만들기 어려운 부분에만 [ComfyUI](skills/total-comfy/SKILL.md) 같은 특화 도구를 선택합니다.
 
-[제작 흐름과 실행 카드](docs/dev/total-series-roadmap/3d-pipeline-flow.md)에서 시작할 공정을 선택합니다. 전체 구조는 [시리즈 학습 청사진](docs/learn/index.html)에서, 핵심 설계 결정은 [아키텍처 결정 기록](docs/decisions/INDEX.md)에서 확인합니다. 검증된 초기 부위별 아카이브는 [TotalHead](research/legacy-models/total-head/showcase/README.md), [TotalProp](research/legacy-models/total-prop/showcase/README.md), [TotalBody](research/legacy-models/total-body/showcase/README.md)에 보존되어 있으며, 전체 마일스톤과 다음 작업은 [개발 Handoff 인덱스](docs/dev/INDEX.md)에서 관리합니다.
+1. [3D](skills/total-3d/SKILL.md) 또는 [픽셀·HD-2D](skills/total-pixel/SKILL.md)에 아이디어나 기존 에셋을 전달합니다. 게임 카메라와 스타일, 교체·가동할 부분을 [프로젝트 아트 기준](skills/ART_TEMPLATE.md)에 정리합니다.
+2. 스킬에서 필요한 [레시피](recipes/README.md)를 골라 제작합니다. 기존 결과가 있으면 부족한 공정부터 시작합니다. 설치와 실행은 선택한 도구의 설명서만 따라갑니다.
+3. [Artist Controls](skills/COMMON.md#artist-controls)에서 나중에 바꾸기 어려운 부분을 먼저 보고 고릅니다. 예를 들어 픽셀 캐릭터는 모든 동작을 그리기 전에 실제 크기의 대표 포즈로 비례를 고릅니다. 기본안을 쓰거나 원하는 조정만 요청할 수 있습니다.
+4. 같은 게임 시점에서 원본과 수정본을 비교하고 편집 원본을 남깁니다. 후보 비교에는 [Unreal Canvas](skills/total-board/SKILL.md)를 쓸 수 있습니다. 최종 조절 위치와 원래 값으로 돌아가는 방법도 함께 확인합니다.
 
-![TotalHead Zero-Master Proof Sheet](research/legacy-models/total-head/showcase/m7_zero_master_proof_sheet.png)
-*Unreal Engine 5.9 D3D12 라이브 검증을 통과한 18채널 표정 · 3모드 분리 `Hair` · 100% 올쿼드 두상 증명 시트 ([상세 아카이브 보기](research/legacy-models/total-head/showcase/README.md)).*
+[제작 원칙](DIRECTION.md) · [구조와 결정](docs/learn/index.html) · [검증 범위](docs/dev/total-series-roadmap/handoff.md) · [개발 인덱스](docs/dev/INDEX.md)
+
+초기 [두상](research/legacy-models/total-head/showcase/README.md)·[소품](research/legacy-models/total-prop/showcase/README.md)·[전신](research/legacy-models/total-body/showcase/README.md) 실증은 해당 에셋에 한정된 읽기 전용 자료입니다.
 
 ## 디렉터리 구성
 
 | 경로 | 구분 | 역할 및 현재 상태 |
 |---|---|---|
-| [skills/](skills/README.md) | 프로덕션 스킬 | 메인 파이프라인([total-3d](skills/total-3d/README.md), [total-pixel](skills/total-pixel/README.md)), 공용 규약·템플릿([COMMON.md](skills/COMMON.md), [ART_TEMPLATE.md](skills/ART_TEMPLATE.md)), 지원·특화 스킬(`total-comfy`, `total-board`, `total-vfx`, `total-scout`, `animation-12-law`, `blender-ucupaint-texturing`, `shared/`) |
+| [skills/](skills/README.md) | 의뢰와 경로 선택 | [공용 설계·검수](skills/COMMON.md), 매체별 진입점과 요소별 선택표, 독립 특화 스킬과 [기술 갱신](skills/total-scout/SKILL.md) |
+| [recipes/](recipes/README.md) | 요소별 제작법 | 언제 어느 방법을 쓰고 무엇을 확인할지 설명합니다. 예: [표면 재질](recipes/3d/surface-pbr.md), [픽셀 장비 교체](recipes/pixel/equipment-swap.md) |
 | [packages/total-core](packages/total-core/README.md) | 공용 코어 (Tier 1) | Rust GLB 로더·FK·IK, 정준 좌표, 소켓, 기하·UV 처리 |
-| [packages/total-retopo](packages/total-retopo/README.md) | Stage 2 리토포 (Tier 1) | 형상별 OpenClare 리토포와 Blender 정적 LOD 감면 |
+| [packages/total-retopo](packages/total-retopo/README.md) | Stage 2 리토포 (Tier 1) | 형상별 OpenClare 리토포와 Blender 정적 LOD 감면·[삼각형과 자기교차 진단](packages/total-retopo/README.md#static-mesh-audit) |
 | [packages/total-texture](packages/total-texture/README.md) | Stage 3 텍스처 (Tier 1) | GLB 가이드·표면별 역투영과 복원·기하 그래디언트·색상 및 노멀 데칼 |
 | [packages/total-material](packages/total-material/README.md) | Stage 4 재질·프리뷰 (Tier 1) | 슬롯·표면별 재질, 경량 프리뷰(`total-preview`), 배치별 룩 보정, `M_`/`MI_` 레시피 |
 | [packages/total-motion](packages/total-motion/README.md) | Stage 8 모션 (Tier 1) | 클립 출처·리타겟·포즈 연결·스킨 검사·게임 설정 인계 ([설계](docs/dev/total-motion/handoff.md)) |
+| [packages/total-pixel](packages/total-pixel/README.md) | 픽셀 · HD-2D 코어 (Tier 1) | 무의존 헤드리스 `FrameSet`, 6종 스타일 문법, Post-Deform HD-2D(DX `-Y`/GL `+Y`), `cardinal16`/`blob47` 오토타일, 9-Slice, 2D 소켓 리그, 결정론적 VFX(7종), Blender 3D-to-Pixel G-Buffer |
 | [research/legacy-models](research/legacy-models/README.md) | 레거시 아카이브 (Tier 3) | 초기 부위별 UE 5.9 검증 아카이브(`total-head`, `total-prop`, `total-body`) — 읽기 전용 |
 | `research/` | 선행 탐색 (Tier 3) | 선행 탐색 기록 (`character-topo`, `face-head`, `rig-graph-head`) |
 
 ## 사전 요구 사항 및 환경 변수
 
-- Windows 11 또는 Linux, NVIDIA GPU (`≥16 GB VRAM`), **Blender 5.2**, **Python 3.12**, **Rust 1.94+** (`cargo`), 라이브 엔진 검증 시 **Unreal Engine 5.9**
+- 제작 환경 기준은 Windows 11, Blender 5.2, 라이브 엔진 검증은 Unreal Engine 5.9입니다. 공용 코어 설치에는 Python 3.12와 Rust 1.94+가 필요합니다. GPU·VRAM 요구량은 선택한 도구와 모델에 따라 달라집니다.
 
 | 환경 변수 | 기본 탐색 경로 (gitignored `.local/` 또는 PATH) | 용도 |
 |---|---|---|
@@ -44,6 +50,7 @@
 2. **코어·텍스처·재질 및 공용 스킬 테스트 실행:**
    ```powershell
    python -m pytest -q packages/total-core/tests packages/total-texture/tests packages/total-material/tests
+   uv run --project packages/total-pixel --with pytest pytest -q packages/total-pixel/tests
    python -m pytest -q skills/shared/test_probe_env.py skills/shared/test_review_sheet.py skills/total-3d/scripts/test_scripts.py skills/total-comfy/test_run_workflow.py skills/total-comfy/test_describe_workflow.py skills/total-comfy/test_install_nodes.py skills/total-comfy/test_install_models.py
    ```
 

@@ -1,4 +1,5 @@
-- [total-series-roadmap](total-series-roadmap/handoff.md) — 전체 마일스톤·제작 흐름·통합 수용 기준 — status: in-progress
+- [total-series-roadmap](total-series-roadmap/handoff.md) — 제작 경로·레시피·실행 도구 분리, 미감 조절·단검 실증과 기술별 마일스톤 — status: in-progress
+- [production-benchmark](production-benchmark/handoff.md) — Moonwake 조수 나침등 최초 제작·부분 수정 대조 실험과 한계 — status: done
 - [total-texture](total-texture/handoff.md) — 공용 GLB 로더·Stage 3 멀티뷰 전사·그래디언트·데칼 — status: done
 - [total-material](total-material/handoff.md) — Stage 4 슬롯별 재질·조립 룩·Stage 3 연동 검수 — status: done
 - [total-motion](total-motion/handoff.md) — 동작 제작·양방향 리타겟과 게임 내 조합 — status: in-progress

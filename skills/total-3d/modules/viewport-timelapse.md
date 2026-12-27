@@ -6,7 +6,7 @@
 
 ## 1. 뷰포트 연출 4대 원칙
 
-Blender MCP의 `execute_blender_code`는 기본적으로 스크립트 실행이 끝날 때 한 번만 화면을 갱신하므로, 통짜 스크립트로 모델을 만들면 빈 화면에서 갑자기 완성본이 나타난다. 타임랩스 녹화 시에는 다음 4가지를 지킨다:
+창이 있는 Blender 인스턴스를 지정한다. Rust Blender MCP의 `exec`나 `batch` 한 번에 제작 전체를 넣으면 녹화에 중간 모습이 남지 않을 수 있다. 타임랩스 녹화 시에는 다음 4가지를 지킨다:
 
 1. **단계별 점진적 빌드 노출**: 파츠 제작을 눈에 보이는 호흡 단위로 나누어 실행한다: (1) 기본 도형 블록아웃 → (2) 비례 조율 → (3) `Solidify`/`Bevel`/`Boolean` 모디파이어 적용 → (4) 볼트·케이블 등 부가 하드웨어 추가 → (5) 머티리얼 순차 할당 (클레이 → 내부 프레임 → 메인 장갑 → 발광부).
 2. **부드러운 카메라 보간 (`smoothstep`)**: 뷰포트 카메라를 순간이동시키지 않는다. `RegionView3D` (`view_location`, `view_rotation`, `view_distance`)를 `smoothstep`으로 보간하면서 매 스텝 `bpy.ops.wm.redraw_timer(type='DRAW_WIN_SWAP', iterations=1)`를 호출한다.

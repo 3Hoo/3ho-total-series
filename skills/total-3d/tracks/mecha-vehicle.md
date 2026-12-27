@@ -1,7 +1,7 @@
 # Track: Mecha & Vehicle (`mecha-vehicle`)
 
 대형 다파츠 메카, 로봇, 차량, 유압/다관절 기계 조립체(및 캐릭터의 기계 의수/외골격 파츠) 제작 전용 완결 플레이북이다.
-- **자율성 정책**: **Blockout 1회 확인 후 자율 완주 권장** — `assembly/blockout.blend`의 전체 비례·접합 소켓·유압 ROM 극단 검증 확인 후 파츠별 제작·베이킹·리깅·익스포트까지 자율 완주. *(단독 파츠/자율 지시 시 생략 가능.)*
+- **[Artist Controls](../../COMMON.md#artist-controls)**: 전체 비례와 가동 시 실루엣을 정밀 제작 전에 비교한다. 소켓과 유압 ROM의 극단 검증은 미감 선택과 별개로 수행한다.
 - **Pre-VLM Sanity 프로파일**: `--profile pbr-prop` (Normal + AO + Roughness + BaseColor 필수).
 - **필수 모듈**: [reference-pack.md](../modules/reference-pack.md), [direct-modeling-hygiene.md](../modules/direct-modeling-hygiene.md), [kinematic-clearance.md](../modules/kinematic-clearance.md), [baking-pbr.md](../modules/baking-pbr.md), [rigging-and-uaf.md](../modules/rigging-and-uaf.md), [verification-gate.md](../modules/verification-gate.md), [unreal-lookdev-and-export.md](../modules/unreal-lookdev-and-export.md).
 
