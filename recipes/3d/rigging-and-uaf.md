@@ -1,6 +1,6 @@
 # Rigging, Modular Control Rig & Animation Recipes (`TA-Animator`)
 
-하드서피스/유기체 에셋의 블렌더 리깅 구속조건 구성, 인씬 가동 범위(ROM) 검증, 그리고 **UE 5.8 → UE6 이관 대비 `Modular Control Rig` (`RigVM`) + `UAF`** 솔버 및 Sequencer 베이킹 방법론이다. (에셋 유형별 기본 바인딩 라우팅은 **[SKILL.md](../SKILL.md)** 참조)
+하드서피스/유기체 에셋의 블렌더 리깅 구속조건 구성, 인씬 가동 범위(ROM) 검증, 그리고 **UE 5.8 → UE6 이관 대비 `Modular Control Rig` (`RigVM`) + `UAF`** 솔버 및 Sequencer 베이킹 방법론이다. (에셋 유형별 기본 바인딩 라우팅은 **[SKILL.md](../../skills/total-3d/SKILL.md)** 참조)
 
 ---
 
@@ -12,12 +12,12 @@
 2. **원본 블렌더 씬 내 ROM 검증 vs 익스포트 라운드트립 구분**:
    - glTF/FBX로 익스포트하면 Blender의 `IK`, `DAMPED_TRACK`, `LIMIT_ROTATION` 구속조건이 모두 제거된다.
    - 따라서 **구속조건·피스톤 추적·극단 ROM 포즈 검증(`crouch`, `leg_lift`, `arms_max`)**은 반드시 **원본 `.blend` 씬 내부**에서 수행해 장갑판 왜곡·피스톤 축 이탈·버텍스 스파이크·사탕봉지 비틀림·커프스 관통이 없는지 확인한다.
-   - 별도로 익스포트 직후의 **파일 데이터 무결성(본/메시/액션 수, 스케일 1.0, 단일 `root` 본)**은 [verification-gate.md](verification-gate.md) §5의 2단 라운드트립 검증으로 확인한다.
+   - 별도로 익스포트 직후의 **파일 데이터 무결성(본/메시/액션 수, 스케일 1.0, 단일 `root` 본)**은 [verification-gate.md](../../skills/total-3d/modules/verification-gate.md) §5의 2단 라운드트립 검증으로 확인한다.
 3. **Blender → Unreal 스켈레톤 및 익스포트 계약**:
    - **단일 `root` 본 규약**: 원점 `(0, 0, 0)`에 무웨이트 `root` 본을 두고, FBX 익스포트 시 Blender Armature 오브젝트 자체가 여분 루트 본으로 꽂히지 않게 `blender-export-pipelines`의 `unreal_skeletal` 프리셋을 사용한다.
    - **Root Motion vs In-Place**: 구간별 이동 주체를 하나만 지정한다. 루트 이동과 Mover의 제자리 이동을 중복 적용하지 않는다. 골반의 상대 움직임과 궤적을 구별하고 워핑은 지정 구간에만 적용한다.
    - **부착 소켓 & 충돌**: 무기·장비 부착 지점은 `SOCKET_<Name>` 규약으로 정의하고, 스켈레탈 히트박스·래그돌·바운즈는 UE `PhysicsAsset`(`PHYS_`)로 구성한다.
-   - **전 프레임 Clash 게이트**: `blender-animation` (`bake_action.py`)으로 게임 본에 베이크하기 전, `scripts/clash_check.py`로 전 액션 타 본 파츠 간 신규 교차가 0인지 검증한다([kinematic-clearance.md](kinematic-clearance.md) §2).
+   - **전 프레임 Clash 게이트**: `blender-animation` (`bake_action.py`)으로 게임 본에 베이크하기 전, [간섭 검사](../../skills/total-3d/scripts/clash_check.py)로 전 액션 타 본 파츠 간 신규 교차가 0인지 검증한다([kinematic-clearance.md](kinematic-clearance.md) §2).
 
 ---
 
@@ -63,4 +63,4 @@
    - **검수**: 키만 적용한 결과, 제약 추가 결과, 시뮬레이션 추가 결과를 같은 시점·시간축으로 비교한다. 주요 본의 운동 범위·각속도와 발 위상, 접지·관통·이벤트를 확인한다. MoCapAnything의 기본 회전과 위치 기반 보정은 제작에 사용하지 않는다.
 5. **사람과 함께 수정하기**:
    - **Unreal Canvas 연출 검수**: 정속 영상과 키 자세를 같은 작업 영역에 둔다. 사람이 프레임에 그린 자세·궤적 가이드와 프롬프트를 확인한다. 반복 재생·슬로모션 영상은 원본 동작 시각으로 환산하고, 변경할 부위와 고정할 접촉·이벤트를 구분한다.
-   - **부분 수정**: 키·제어·시뮬레이션 중 필요한 레이어만 바꿔 새 후보로 보존한다. 경계와 후속 구간까지 접지·관통·이벤트를 재검사한다. 같은 카메라·시간축·속도로 전후를 비교하고 명시적으로 승인된 결과만 채택한다.
+   - **부분 수정**: 키·제어·시뮬레이션 중 필요한 레이어만 바꿔 새 후보로 보존한다. 경계와 후속 구간까지 접지·관통·이벤트를 재검사한다. 같은 카메라·시간축·속도로 전후를 비교한다. 위임 범위는 자율적으로 고르고, 별도 승인이 필요한 변경은 승인 후 채택한다.

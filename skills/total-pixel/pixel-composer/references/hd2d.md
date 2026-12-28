@@ -1,6 +1,6 @@
-# HD-2D 노말맵 · 동적 라이팅 · UE 5.9/UE6 줌/Subpixel Offset 규약
+# HD-2D 노말맵 · 동적 라이팅 · UE 5.9/UE6 줌/Subpixel Offset 규약 · Pixel Composer
 
-HD-2D(Square Enix 계열)에서는 픽셀아트 스프라이트가 3D 씬의 동적 광원(태양·횃불·스킬 빛)과 림 라이트에 반응하되, 1× 도트의 실루엣과 명도 그룹이 무너지지 않아야 한다.
+[제작 기준](../../../../recipes/pixel/hd2d.md)에 맞춰 Pixel Composer를 선택했을 때만 사용한다. 노드명·포트는 [설치본](../README.md)에서 확인한다.
 
 ## 1. 탄젠트 노말맵 4대 불변식
 1. **Post-Deformation · Pre-Outline/Dither:**
@@ -12,7 +12,7 @@ HD-2D(Square Enix 계열)에서는 픽셀아트 스프라이트가 3D 씬의 동
 4. **축 부호 (실측 확정):**
    - **UE 5.9/UE6 (DirectX `-Y`):** `+X right, -Y up, +Z out`. Pixel Composer `Node_Normal`에서는 **`Flip X=True (in[5]), Flip Y=True (in[8]), Normalize=True (in[4]), Solid BG=True (in[10])`**. (`build_normal(b, src, HD2DSpec(target_engine="ue5.9_ue6"))` 사용.)
    - **Godot / Unity (OpenGL `+Y`):** `Flip X=True, Flip Y=False`.
-   - `Node_Normal`의 `Flip X=False`는 X축이 좌우 반전되므로 쓰지 않는다.
+- `Node_Normal`의 `Flip X=False`는 X축이 좌우 반전되므로 쓰지 않는다.
 
 ## 2. 번들 채널 계약 (`*.hd2d.json`)
 `bake_hd2d_bundle(frameset, out_prefix, style=..., spec=HD2DSpec(...))`가 아래 동기 시트와 매니페스트를 일괄 출력한다.
@@ -33,7 +33,7 @@ HD-2D(Square Enix 계열)에서는 픽셀아트 스프라이트가 3D 씬의 동
 카메라를 1px 계단 이동시키지 않고 **격자 스냅 저해상도 렌더타겟 + 카메라-격자 오차 기반 뷰포트 subpixel offset**으로 부드럽게 움직이거나 자유롭게 zoom in/out할 때, 텍스처가 아래 조건을 지켜야 침범·헤일로·반짝임이 없다.
 
 - **1× 네이티브 납품 강제:** 월드·캐릭터·VFX 텍스처는 항상 `pixel_scale=1`로 납품한다(`bake_hd2d_bundle`이 강제).
-- **가드 여백 (`guard_px >= 1`, 기본 `2px`):** 시트 셀 사방에 투명 가드를 확장해 줌 아웃·샤프 바이리니어 샘플링 시 인접 프레임 침범을 차단한다. 매니페스트는 논리 좌표 `frames[i].pivot`과 패딩 셀 좌표 `frames[i].cell_pivot` (`pivot + guard_px`)을 함께 기록한다.
+- **가드 여백 (코어 허용 최솟값 `1px`, 제작 기본 `2px` 이상):** 시트 셀 사방에 투명 가드를 확장해 줌 아웃·샤프 바이리니어 샘플링 시 인접 프레임 침범을 차단한다. 매니페스트는 논리 좌표 `frames[i].pivot`과 패딩 셀 좌표 `frames[i].cell_pivot` (`pivot + guard_px`)을 함께 기록한다.
 - **투명 RGB 엣지 블리드 (`edge_bleed=True`, 커스텀 `PixelStyleSpec` 전달 시 명시 필요):** `alpha=0` 인접 픽셀에 가장자리 RGB를 복사(알파 `0` 유지)해 줌/필터링 경계에서 검은 헤일로를 방지한다. `normal`은 `#8080FF` 패딩으로 경계 노말 오염을 방지한다.
 - **매니페스트 엔진 메타:** `target_engine: "ue5.9_ue6"`, `texel_density_ppu`, `sampling_mode: "sharp_bilinear_texel_aa" | "point_nearest"`, `camera_subpixel_offset_ready: true`, `mip_policy: "no_mips"`.
 - **UE 머티리얼 권장:** Albedo/Normal/Mask 샘플링 시 `Point` 또는 `fwidth` 기반 Sharp-Bilinear Texel AA(UV texel-edge anti-aliasing) 적용, `Normal`/`Mask`/`ORM` 텍스처는 반드시 `sRGB = False` 및 `Mip Gen Settings = NoMipmaps`.

@@ -4,9 +4,11 @@
 [제작과 연구의 판단 기준](DIRECTION.md)
 
 - **목적**: 여러 게임 팀이 상용 게임 납품 수준(ZZZ급)의 3D 에셋·모션·픽셀 아트·VFX를 쉽고 빠르고 저렴하게 만들 수 있도록 스킬과 도구를 제공한다. 고성능 에이전트가 제작을 주도하는 환경을 기본으로 한다.
-- **코드 우선**: 짧은 의뢰만으로 시작한다. 기존 결과와 권리를 확인하고, 에이전트가 직접 작성·수정할 수 있는 프로젝트 코드와 기존 도구를 먼저 쓴다. 직접 풀기 어려운 공정만 특화 솔루션에 맡긴다. 쉬운 일회성 코드는 공용 패키지로 만들지 않는다.
+- **[제작 코어](skills/COMMON.md#공용-규칙)**: 짧은 의뢰를 받으면 에이전트가 권리와 기존 자료를 확인한다. 모든 매체의 본제작 전에 최종 렌더 품질·스타일의 전체 및 파츠별 기준 원화를 갖춘다. 히어로는 파츠별 다방향·근접 뷰, 캐릭터·생물은 중립 A/T 포즈, 시간 기반 효과는 기준 영상·레이어별 시간축을 준비한다.
+- **[파츠별 제작표](skills/COMMON.md#파츠별-제작표)**: 2D·3D 모두 메시나 레이어를 만들기 전 디자인 단위별로 원화·작화와 코드의 역할·판정 기준을 정한다. 고유한 선·표정·문양·키포즈는 그리거나 생성·편집하고, 반복·변환·조립·검증은 코드를 우선한다. 원화에서 실제 적용처까지 확인하기 전에 양산하지 않는다.
+- **[정량 검증과 수정](skills/COMMON.md#1-정량-검증과-수정-루프)**: 전체와 파츠의 오차를 고정 조건에서 OpenCV 등으로 측정하고, 원인을 수정해 다시 측정한다. VLM 단독 판정과 전체 평균을 근거로 한 국소 결함 묵인을 금한다. 텍스트·화면 주석을 버전·뷰·시간에 연결하고 비대상 영역의 보존을 검증한다.
 - **공유 범위**: [공통 규칙](skills/COMMON.md)으로 초기 디자인·프로젝트 아트 기준·분할과 검수 루프를 공유한다. 제작 중 드러난 판단 오류는 [레시피](recipes/README.md)에, 반복되는 정밀 작업과 게임 규칙 위반은 실물 비교 후 도구에 반영한다. 사람이 조절할 값과 반드시 지킬 규칙을 구분한다.
-- **[Artist Controls](skills/COMMON.md#artist-controls)**: 3D·픽셀 모두 초기에 조절할 항목을 설계한다. 다음 공정에서 수정 비용이 급증할 미결 선택은 대표 시안으로 먼저 보여 주고 답변 전까지 해당 후속 작업만 보류한다. 명시적 위임 범위는 자체 비교해 진행한다. 인계 전에 기본값·변경 범위·원상복구와 수작업 보존을 확인한다.
+- **[Artist Controls](skills/COMMON.md#artist-controls)**: 원화와 검증 루프가 우선이다. 전체 배율뿐 아니라 디자인을 바꿀 세부 항목을 독립 조절하고, 재작업 비용이 커질 미결 선택만 대표안으로 확인한다. 명시적으로 위임된 범위는 자체 비교하며 인계 전에 기본값·변경 범위·원상복구·수작업 보존을 검증한다.
 - **실행 경계**: 각 특화 도구에 독립 준비·실행·검증·실패 시 대안을 문서화한다. [Scout](skills/total-scout/SKILL.md)로 버전·사용권·실행을 재확인하고 해당 경로만 갱신한다.
 - **도구 선택**: 로컬 전문 모델은 추가 결제를 줄이거나 품질·작업 효율을 높일 때 활용한다. 외부 유료 API는 필수로 요구하지 않으며 사용자 정책이 허용할 때만 쓴다.
 - **성과 기준**: 같은 납품 품질에서 새 에셋의 제작·수정·인계까지 드는 총비용과 시간을 비교한다. 에이전트 사용량과 추가 결제액을 구분하고, 설치·재시도·후처리 및 사람의 개입에 든 시간도 포함한다. 자체 솔버 수, 단위 테스트 통과, 기존 쇼케이스 재현만으로 [제작 파이프라인](docs/dev/total-series-roadmap/3d-pipeline-flow.md) 전체의 완성을 선언하지 않는다.
@@ -39,12 +41,13 @@
 
 ## 리포지토리 구조 및 탐색 등급 (Tier 1 / Tier 2 / Tier 3)
 - **Tier 1 — 현행 프로덕션 스킬 · 공용 코어 · 솔버 모듈 (적극 개발·검증 대상)**:
-  - `skills/`: **메인 파이프라인 스킬(`total-3d`, `total-pixel`[`packages/total-pixel` 네이티브 코어 + 선택 `pixel-composer/` 어댑터])** 과 공용 규약(`COMMON.md`, 프로젝트 루트 `ART.md` 템플릿 `ART_TEMPLATE.md`), 교체 가능한 지원·특화 스킬(`total-comfy`, 선택 시각화 보드 `total-board`[내장 `canvas/`], `total-vfx`, `total-scout`, `animation-12-law`, `blender-ucupaint-texturing`), 선택 보조 스크립트(`shared/`). 각 메인 스킬은 **`skills/<skill>/README.md`(파이프라인 Mermaid 정본 + 단계별 모듈 목록)와 `SKILL.md`(실행 흐름 + 모듈 목록)를 항상 양방향 싱크**한다. 프로젝트별 아트 스타일과 세션 연속성은 이 리포가 아니라 각 게임 프로젝트 리포 루트의 `ART.md`에서 관리한다. 개인 에이전트 연결은 `scripts/link_skills.ps1` / `scripts/link_skills.sh`로 수행한다.
-  - `recipes/`: 매체·요소별 제작 판단과 검수의 정본. 메인 스킬의 `SKILL.md`에만 요소별 선택표를 두고 `README.md`는 그 표로 연결한다. 기존 단계별 모듈 표의 양방향 동기화는 유지한다.
+  - `skills/`: **메인 파이프라인 스킬(`total-3d`, `total-pixel`[`packages/total-pixel` 네이티브 코어 + 선택 `pixel-composer/` 어댑터])** 과 공용 규약(`COMMON.md`, 프로젝트 루트 `ART.md` 템플릿 `ART_TEMPLATE.md`), 교체 가능한 지원·특화 스킬(`total-comfy`, 선택 시각화 보드 `total-board`[내장 `canvas/`], `total-vfx`, `total-scout`, `animation-12-law`, `blender-ucupaint-texturing`), 선택 보조 스크립트(`shared/`). 각 메인 스킬의 `SKILL.md`는 실행 흐름과 요소별 레시피 선택표, `README.md`는 전체 Mermaid와 단계별 모듈 목록의 정본이다. 단계 ID·분기·상호 링크를 맞추되 상세 목록을 복제하지 않는다. 프로젝트별 아트 스타일과 세션 연속성은 이 리포가 아니라 각 게임 프로젝트 리포 루트의 `ART.md`에서 관리한다. 개인 에이전트 연결은 `scripts/link_skills.ps1` / `scripts/link_skills.sh`로 수행한다.
+  - `recipes/`: 매체·요소별 제작 판단과 검수의 정본. 메인 스킬의 `SKILL.md`에만 요소별 선택표를 두고 `README.md`는 그 표로 연결한다. 해당 파츠에 필요한 기법만 읽고, 명령·설치는 선택한 도구에서 확인한다.
   - `packages/`: **스테이지 중심 범용 솔버 패키지** (전 에셋·임의 표준 GLB 대상 — 특정 모델 스키마 비의존, 각각 독립 교체 가능):
     - `packages/total-core/`: 모듈 간 공용 정준 좌표계, 가변 짝수 `owner/mate` 접합 소켓(`neck` `N >= 8` 기본 `16v`, `scalp`, `SOCKET_*`), 무개인경로 해석기(`total_core/paths.py`), Rust GLB 로더·FK·IK, 범용 기하·UV 처리.
     - `packages/total-retopo/`: Stage 2 형상별 리토포·감면(OpenClare 프로세스 격리·Blender 5개 프로파일, VLM 가이드, 소켓 칼라).
     - `packages/total-texture/`·`packages/total-material/`: Stage 3 범용 가이드·역투영·그래디언트·데칼·합성, Stage 4 범용 파츠 재질 정의·경량 UE 동등 프리뷰(`total_preview`)·조립/PCG 룩 보정과 UE 레시피 인계.
+    - `packages/total-lowpoly/`: 공용 GLB 로더를 쓰는 손맵 표면 검사(알파 모드·샘플러·텍셀 밀도). 제작법은 `recipes/3d/lowpoly-handpainted.md`에 둔다.
     - `packages/total-motion/`: Stage 8 클립·출처 검증·FK/IK·리타겟·SOMA 교환·인비트위닝·스킨/접지 점검·게임 인계. 특정 부위 스키마에 의존하지 않는다.
     - `packages/total-pixel/`: 픽셀아트·HD-2D 코어(`FrameSet`, `ProjectionSpec`/`PixelStyleSpec`, Post-Deform DX `-Y`/GL `+Y` 노말, `cardinal16`/`blob47` 오토타일, 9-Slice, `ModularRig2D`/RotSprite, **MIT Pixel Composer 60f→30f VFX 브리지(`pxc_bridge.py`)** + 무설치 GPU GLSL 330(`moderngl`) 노이즈/슬래시, 격리 Blender 5.2 적격 `.glb` 3D-to-Pixel G-Buffer, **네이티브 MIT `.aseprite` Raw Asset IO**, `video.py` MP4/GIF 출력, 선택 MIT 어댑터, `check_hd2d`/리뷰 보드).
 - **Tier 2 — 설치 보조**: `scripts/`의 개인 환경 연결 도구. 외부 연결 시 원본 리포의 읽기 권한과 상대 링크를 확인한다.

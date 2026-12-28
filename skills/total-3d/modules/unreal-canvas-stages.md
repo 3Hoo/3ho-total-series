@@ -4,7 +4,7 @@
 
 ## 단계 배치
 
-파츠마다 `S1 Highpoly → S2 Retopo → S3 Texture/BakeForge → S4 파츠 재질 정의`를 개별 노드로 둔다. 여러 파츠가 합쳐지는 지점에서 실제 사용한 파츠별 버전을 확인한다.
+파츠마다 `S1 형상 → S2 위상·UV → S3 텍스처·표면 → S4 재질·프리뷰` 중 해당 단계를 개별 노드로 둔다. 여러 파츠가 합쳐지는 지점에서 실제 사용한 파츠별 버전을 확인한다.
 
 | 검수 지점 | 대상 |
 | --- | --- |
@@ -14,7 +14,7 @@
 | 검수4 | 리깅 결과 |
 | 검수5 | 모션 결과 |
 
-[3D 라우터](../SKILL.md)에서 정한 트랙과 범위에 해당하는 단계만 적용한다. 트랙 정책에 없는 승인 단계를 임의로 추가하지 않는다.
+[Total 3D 실행 지침](../SKILL.md)에서 정한 트랙과 범위에 해당하는 단계만 적용한다. 트랙 정책에 없는 승인 단계를 임의로 추가하지 않는다.
 
 ## Stage 3에서 Stage 4로
 
@@ -35,4 +35,4 @@
 - [stage_cli_node.py](../../total-board/canvas/stage_cli_node.py): 명령과 경로는 `@setting`으로 선언하고 `set_script_inputs`로 값을 전달한다. `--request` 같은 옵션을 선언 줄에 직접 넣으면 Canvas가 `--` 뒤를 라벨로 해석한다. 설치한 환경의 Python을 `-I -m total_material.cli`로 호출하면 내장 Python의 모듈 경로를 상속하지 않는다. CLI의 종료 상태, `output_file`(원본) 실존 검증·`output_sha256`, `preview_file`(프리뷰)을 분리 전달한다.
 - [review_gate_node.py](../../total-board/canvas/review_gate_node.py): [공용 검수 도구](../../shared/review_sheet.py)로 준비한 진단 시트(`review_sheet_path`)와 실제 납품 대상(`target_path`)의 해시를 함께 묶는다. 파츠·단계·입력 버전을 `gate_name`에 포함하고 버전별 경로를 사용해 입력 변경이 실행 그래프에 반영되게 한다. 파일을 같은 경로에 덮어쓰는 것만으로는 노드가 다시 실행되지 않을 수 있다.
   - `auto_review`는 시트와 기준을 자동 판정하고, `human_review`는 사람의 승인이나 수정 의견을 기다린다. 둘 다 켜면 자동 통과 후에만 사람에게 묻는다. 둘 다 끄면 검수를 생략한 것이지 사람의 승인을 받은 것이 아니다.
-  - 후속 작업은 `approved`가 참일 때만 실행하도록 연결하고, 거절 시 `feedback`을 수정 대상에 연결한다.
+  - `approved`는 후속 실행 가능 여부다. `SKIPPED`에서도 참이므로 사람의 승인이 필요한 범위는 `human_review`와 실제 응답을 확인한다. 거절 시 `feedback`을 수정 대상에 연결한다.

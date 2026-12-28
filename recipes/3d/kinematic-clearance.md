@@ -1,6 +1,6 @@
 # Seam Ownership, Kinematic Clearance & `bpy` Safety (`TA-Modeler`)
 
-파츠 분할 이후 조립·가동 시 파츠가 서로 파고들거나 스키닝 경계가 찢어지는 문제를 예방하기 위한 접합선 설계, 관절 유격 검증 및 Blender `bpy` 안전 수칙이다. (에셋 유형별 파츠 분할 기준은 **[SKILL.md](../SKILL.md)** 참조)
+파츠 분할 이후 조립·가동 시 파츠가 서로 파고들거나 스키닝 경계가 찢어지는 문제를 예방하기 위한 접합선 설계, 관절 유격 검증 및 Blender `bpy` 안전 수칙이다. (에셋 유형별 파츠 분할 기준은 **[SKILL.md](../../skills/total-3d/SKILL.md)** 참조)
 
 ---
 
@@ -39,7 +39,7 @@
 
 ### 가동 파츠의 전 프레임 검사
 
-[clash_check.py](../scripts/clash_check.py)는 두 방식으로 쓸 수 있다. 독립 피벗이나 변형 메시가 섞인 소품에는 **타임라인 방식**을 우선한다. 같은 덩어리 안의 의도된 결합은 한 그룹으로 묶고, 서로 닿으면 안 되는 가동부는 각각 분리한다. 다음은 몸체와 장식 띠를 한 그룹으로, 뚜껑과 걸쇠를 각각 독립 그룹으로 둔 예다. 이름·구간·fps는 실제 파일에 맞춘다.
+[clash_check.py](../../skills/total-3d/scripts/clash_check.py)는 두 방식으로 쓸 수 있다. 독립 피벗이나 변형 메시가 섞인 소품에는 **타임라인 방식**을 우선한다. 같은 덩어리 안의 의도된 결합은 한 그룹으로 묶고, 서로 닿으면 안 되는 가동부는 각각 분리한다. 다음은 몸체와 장식 띠를 한 그룹으로, 뚜껑과 걸쇠를 각각 독립 그룹으로 둔 예다. 이름·구간·fps는 실제 파일에 맞춘다.
 
 ```powershell
 $check = "skills/total-3d/scripts/clash_check.py"
@@ -48,7 +48,7 @@ blender -b asset.blend --python-exit-code 7 -P $check "--" $pairs --out source.j
 blender -b --factory-startup --python-exit-code 7 -P $check "--" --glb asset.glb --fps 30 $pairs --out exchange.json
 ```
 
-- **타임라인**: 활성 뷰 레이어에 보이는 메시를 이름으로 지정한다. 현재 동작을 그대로 평가하고 그룹 간 모든 쌍을 첫 프레임부터 검사하며 첫 자세의 교차를 빼지 않는다. 그룹 내부·목록 밖·단일 메시의 자체 교차는 검사하지 않는다. 재임포트로 이름이 달라졌으면 대응을 확인하고 그룹을 다시 지정한다. GLB는 별도 백그라운드 프로세스에서 가져오기 전에 fps를 설정한다. 동작이 실제로 재생되는지는 [재임포트 검사](verification-gate.md)로 따로 확인한다.
+- **타임라인**: 활성 뷰 레이어에 보이는 메시를 이름으로 지정한다. 현재 동작을 그대로 평가하고 그룹 간 모든 쌍을 첫 프레임부터 검사하며 첫 자세의 교차를 빼지 않는다. 그룹 내부·목록 밖·단일 메시의 자체 교차는 검사하지 않는다. 재임포트로 이름이 달라졌으면 대응을 확인하고 그룹을 다시 지정한다. GLB는 별도 백그라운드 프로세스에서 가져오기 전에 fps를 설정한다. 동작이 실제로 재생되는지는 [재임포트 검사](../../skills/total-3d/modules/verification-gate.md)로 따로 확인한다.
 - **본별 동작**: `--armature RIG --actions Open --step 1`은 레스트 자세에서 이미 교차한 쌍을 이후에도 제외한다. `rest_pairs_ignored`를 확인하고 이 쌍까지 검사해야 하면 타임라인 방식을 쓴다.
 - **판정**: 종료 코드 0과 `pass: true`를 확인한다. 시간 간격을 늘리는 `--step`은 예비 점검에만 사용한다. 전 프레임 검사도 프레임 사이의 연속 무관통, 완전 내포나 최소 유격을 증명하지 않는다.
 
@@ -59,4 +59,4 @@ blender -b --factory-startup --python-exit-code 7 -P $check "--" --glb asset.glb
 1. **컬렉션 순회 전 리스트 스냅샷 필수**: `coll.all_objects`를 직접 순회하면서 메시 데이터블록을 교체하거나 삭제하면 메모리 Access Violation 크래시가 발생한다. 반드시 `list(coll.all_objects)`로 복사한 뒤 순회한다.
 2. **`.001` 데이터블록 이름 오염 방지**: 오브젝트의 메시를 재생성할 때는 새 메시 이름을 지정하기 전에 기존 메시 데이터블록을 먼저 제거(`bpy.data.meshes.remove(old_mesh)`)하고, 재빌드 후 `bpy.data.orphans_purge(do_recursive=True)`를 호출한다.
 3. **스키닝 및 익스포트 전 모디파이어 적용**: 적용되지 않은 생성형 모디파이어(`Bevel`, `Solidify`, `Boolean`)가 남아 있으면 리깅 시 웨이트가 없는 버텍스가 생기거나 익스포트 결과가 달라지므로 리깅·익스포트 전에 모두 확정(Apply)한다.
-4. **표준 좌표계 준수**: 블렌더 작업 시 에셋 정면은 `-Y Forward`, 상단은 `+Z Up`, 우측은 `+X Right` (`1 unit = 1 m`)를 기준으로 삼는다.
+4. **표준 좌표계 준수**: 블렌더 작업 시 에셋 정면은 `-Y Forward`, 상단은 `+Z Up`, 에셋의 해부학적 좌측은 `+X` (`1 unit = 1 m`)를 기준으로 삼는다.

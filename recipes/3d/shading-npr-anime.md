@@ -1,7 +1,7 @@
 # Anime & Stylized NPR Shading, Normals & Outline Module
 
 젠레스 존 제로(ZZZ)·호요버스급 스타일라이즈드 애니메 캐릭터 및 NPR 에셋을 위한 셰이딩·커스텀 노멀·SDF·아웃라인 기술 레시피다.
-실행 스크립트는 외부 스킬 **`$env:AGENT_SKILLS_DIR/blender-skills/blender-stylized-npr/SKILL.md`** (`scripts/toon_setup.py`)를 직접 호출해 중복 구현을 피한다.
+평면 색과 셀 음영을 보존하는 아래 방식에 한해 적용한다. 설치되어 있다면 외부 스킬 **`$env:AGENT_SKILLS_DIR/blender-skills/blender-stylized-npr/SKILL.md`** (`scripts/toon_setup.py`)를 선택할 수 있다.
 
 ---
 

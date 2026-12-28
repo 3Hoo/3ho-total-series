@@ -13,5 +13,5 @@
 ## 검수와 복귀
 
 - 스프링 같으면 일정한 피치·굵기와 대각선 색 대비를 먼저 낮춘다. 불규칙성을 준 뒤에는 [정적 메시 진단](../../packages/total-retopo/README.md#static-mesh-audit)로 자기교차 후보를 다시 본다.
-- 매듭과 천, 심과 밧줄, 코등이와 손잡이 사이의 의도된 접촉과 노출된 틈은 조립본을 돌려 별도로 본다. 움직이는 부품은 [가동 검사](../../skills/total-3d/modules/kinematic-clearance.md)로 보낸다.
+- 매듭과 천, 심과 밧줄, 코등이와 손잡이 사이의 의도된 접촉과 노출된 틈은 조립본을 돌려 별도로 본다. 움직이는 부품은 [가동 검사](kinematic-clearance.md)로 보낸다.
 - [검증 사례](../../docs/dev/total-series-roadmap/tasks/T22.md)는 한 소품에서의 형상 절감과 남은 결함이다. 삼각형 감소를 렌더링 비용이나 미감 개선으로 환산하지 않는다.

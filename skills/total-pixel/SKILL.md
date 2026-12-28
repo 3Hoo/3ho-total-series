@@ -1,111 +1,59 @@
 ---
 name: total-pixel
-description: 짧은 픽셀아트 의뢰·컨셉 아트·기존 .aseprite/FrameSet/적격 3D GLB에서 시작해 네이티브 헤드리스 엔진(packages/total-pixel)과 4-Track 라우팅(절차 코드·2D 소켓 리그·Blender 3D-to-Pixel G-Buffer·선택 AI 초안/Aseprite FBF)으로 다중 스타일 픽셀아트·VFX·오토타일·9-Slice·HD-2D 에셋을 제작하는 픽셀 메인 파이프라인 스킬.
+description: 기준 원화·.aseprite/FrameSet·적격 3D GLB에서 네이티브 코어와 4-Track 라우팅으로 픽셀아트·VFX·오토타일·9-Slice·HD-2D 에셋을 제작·검수하는 픽셀 메인 스킬.
 ---
 
 # Total Pixel · HD-2D (`total-pixel`)
 
-링크 설치 시 이 문서의 실제 경로(`Path(...).resolve(strict=True)`)를 먼저 구해 그 위치에서 상대 링크를 엽니다. 원본 읽기가 차단되면 필요한 권한을 요청합니다.
+프로젝트 `ART.md`와 [공용 제작 원칙](../COMMON.md)을 먼저 읽는다. 환경 점검만 필요하면 [도구 연결](../README.md#도구와-작업-환경)이나 [패키지 실행법](../../packages/total-pixel/README.md)만 확인한다.
 
-> **파이프라인 Mermaid 정본(SSOT) & 양방향 싱크**
-> 전체 흐름도는 **[README.md](README.md)**에 있습니다. 이 `SKILL.md`는 `README.md`의 단계 ID(`ART → Concept → ArtistControls → P0 → P1/P2 → P3 → P4`)를 그대로 따라 진행하며, 단계나 레시피/도구 목록을 바꿀 때는 **`README.md`와 `SKILL.md`를 항상 함께 갱신**합니다.
+1. **기준 원화와 파츠 분리**: 목표 1배율·시점·광원 기준으로 전체 룩과 파츠×방향×세부·가림 해제(뒷면 채움) [기준 원화](../COMMON.md#본제작-전-기준-원화)를 확보해 일관성을 맞춘다. 셀을 찍기 전에 표정·손·몸통·장비·모서리·이펙트 층을 실제 파츠로 나누고 [파츠별 제작표](../COMMON.md#파츠별-제작표)에 작화·절차·혼합 역할과 판정 기준을 적는다.
+2. **작화/절차 구분과 입력 복원**: 고유한 눈매·문양·핵심 키포즈는 작화로 다루고 반복·변환·소켓 조립·베이크 등은 코드로 처리한다. 레이어를 숨기거나 실제 입력을 바꿔 편집과 복원이 되는지 [작화 연결 시험](../../recipes/artwork-transfer.md)으로 확인한 뒤에만 양산한다.
+3. **동일 조건 수치+육안 루프**: 1배율·정속 재생의 동일 조건에서 원화와 전체·국소 [정량 측정](../COMMON.md#1-정량-검증과-수정-루프) 및 육안 대조(실루엣·접점·리듬)를 수행해 원인을 고치고 재측정한다. `.aseprite`↔`FrameSet` 교환 보존이나 감사 수치 통과만으로 원화 대조와 예술 합격을 대체하지 않는다.
 
-- **기본 네이티브 코어**: **[`packages/total-pixel`](../../packages/total-pixel/README.md)** *(정준 `FrameSet`, MIT `.aseprite` Raw Asset IO, HD-2D DX `-Y`/GL `+Y` 베이크, `blob47` 타일, 9-Slice, `ModularRig2D`, `check_hd2d`, MP4/GIF 출력)*
-- **VFX 권장 1순위 (Pixel Composer 설치 시)**: **[`pxc_bridge.py`](../../packages/total-pixel/total_pixel/pxc_bridge.py)** — `PXC_MCP_DIR` 환경변수로 로컬 MIT `Pixel Composer`를 연결해 60f→30f 멀티페이즈 VFX(`Telegraph → Bang → Peak → Hold → Decay → Smoke`)를 뽑고 네이티브 `.aseprite` + HD-2D 번들로 마감합니다. *(2D 픽셀 VFX에서 Blender 3D 리본은 품질 비교 결과 비권장·실험용입니다.)*
-- **공식 Raw Asset (편집 원본)**: **`.aseprite`** *(3D의 `.blend`와 동일 위상)*. 모든 베이크 번들이 기본적으로 `.aseprite`(가시 아트 레이어 + 숨김 `_Height`/`_PartID`/`_Emit`/`_Normal3D` 메타 레이어·태그·피벗·9-Patch 슬라이스)를 MIT `aseprite-py`로 자동 생성하며, 인간이 Aseprite에서 직접 수정·저장한 파일은 `import_aseprite_to_frameset`으로 무손실 재임포트합니다.
-- 공용 규약(`ART.md`, 공용 진입점, 유연한 점검 원칙, 모듈 관리, 재사용 규칙): **[COMMON.md](../COMMON.md)**
-- 선택 외부 어댑터 안내(`pixel-composer-mcp` — 인간 아티스트의 인터랙티브 그래프 작업이 필요할 때만 `FrameSet`으로 연결): **[pixel-composer/README.md](pixel-composer/README.md)**
-- 선택 시각화 보드(다중 후보·버전 비교가 필요할 때): **[total-board](../total-board/SKILL.md)**
-
-> **라이선스 게이트 (`OQ-03`)**: `See-Through` 계열 모델은 상용 가중치 라이선스 실사 완료 전까지 프로덕션 기본 경로에서 제외합니다.
-
----
-
-## 파이프라인 실행 흐름 (`README.md` 단계 ID와 1:1 싱크)
-
-### `ART` · 프로젝트 컨텍스트 로드
-- 프로젝트 리포 루트의 `ART.md`를 먼저 읽어 팔레트, 시점, 외곽선/디더 스타일, PPU·카메라·라이트 방향, 기존 에셋 메모를 파악합니다. 없으면 [ART_TEMPLATE.md](../ART_TEMPLATE.md)를 바탕으로 짧게 초안을 제안합니다.
-
-### `Concept` · [공용 진입점] 컨셉 확정
-- [COMMON.md §0](../COMMON.md#0-세션-연속성artmd-및-공용-진입점-concept)에 따라 게임 시점·디자인·분할 기준을 정합니다. 짧은 의뢰라면 프로젝트 자료를 바탕으로 원화나 직접 시안을 만들고 필요한 부분만 확인합니다.
-- 기존 `.aseprite`, `FrameSet`, 적격 3D `.glb`/`.blend`, 또는 팔레트 변경 작업이면 [README.md §2](README.md#2-보유-자료별-중간-진입)를 참고해 해당 단계(`P1/P2` 또는 `P3`)로 바로 진입합니다.
-
-### `ArtistControls` · 미감 선택과 조절
-- [공용 판단 기준](../COMMON.md#artist-controls)에 따라 조절할 실루엣·색상군·타이밍과 고정할 셀·피벗·장비 경계를 구분합니다. 중간 진입 시에도 다시 그릴 범위가 커지는 선택을 찾습니다.
-
-### `P0` · 규격 잠금 (`ArtProfile`: Projection · Tier · Style · Engine)
-- 타겟 엔진(기본 **UE 5.9+/UE6** DirectX `-Y`, Godot/Unity OpenGL `+Y`), `1×` 논리 셀 크기, 발밑 피벗, 해상도 티어(`classic_pixel` / `mid_hd_pixel` / `hd_crisp`), 시점·방향 수, `mirror_safe`(비대칭 장비·광원 시 `False`), 필요한 동작만 확정합니다.
-- `uv run --project packages/total-pixel total-pixel list-presets`로 내장 프리셋을 확인합니다:
-  - **`PROJECTION_PRESETS`**: `side_scroll`, `topdown_4way`, `topdown_8way`, `oblique_3_4`, `isometric_2_1`, `hd2d_ortho`
-  - **`STYLE_PRESETS`**: `crosscode_16bit`, `maplestory_sd`, `dnf_action`, `octopath_hd2d`, `celeste_crisp`, `metal_slug_shaded`
-
-### `P1/P2` · 4-Track 라우팅 & 정준 `FrameSet` 잠금
-- **Artist Controls · 실루엣**: 전 방향·전 프레임을 찍기 전에 대표 포즈를 실제 게임 배경의 1배율과 정수배 확대로 보여 줍니다. 예를 들어 발 피벗과 무기를 고정하고 머리 폭만 바꿔 비교합니다. 방향이 미결이면 위임받지 않은 한 본작화를 보류하고, 수정 시 대표 포즈부터 다시 봅니다.
-- **Artist Controls · 전개**: 대표 색면과 핵심 포즈의 정속 재생에서 명암·타이밍을 확인한 뒤 세부 작화와 중간 프레임으로 확장합니다. 타일은 작은 접합 샘플, UI는 늘린 한 장, VFX는 예비·피크·소멸 구간을 먼저 봅니다. 이미 정한 항목은 재질문하지 않습니다.
-
-에셋 유형과 목표 게임 아트 문법에 맞는 **최소 비용·최고 품질 트랙**만 선택해 정준 `FrameSet`(`base`, `height`, `part_id`, `emit`, `normal_3d`, `ms`, `pivot`, `source_sha256`)으로 합류시킵니다.
-
-| 트랙 | 최적 적용 대상 (예시 게임 스타일) | 핵심 모듈 / 도구 | 핵심 이점 · 주의 |
-| :--- | :--- | :--- | :--- |
-| **Track A** *(VFX · 환경 · UI)* | **멀티페이즈 스킬 VFX** (`Telegraph→Bang→Smoke`), `cardinal16`/`blob47` 오토타일, 9-Slice, 슬래시·심리스 노이즈 | **1순위: `pxc_bridge.py`** (Pixel Composer MIT 60f→30f) / 무설치·CI·슬래시·노이즈: `gpu_vfx.py` (`moderngl` GLSL 330), `tileset.py`, `nine_slice.py` | Pixel Composer의 유기적 파티클·타이밍 연출 + 네이티브 HD-2D/DX `-Y`/`.aseprite` 자동 마감 (`inner_part_edges=False` 권장) |
-| **Track B** *(2D 소켓 리그)* | 장비·헤어 교체, 다층 캐릭터 | [픽셀 장비 교체](../../recipes/pixel/equipment-swap.md) | 포즈를 공유하는 교체 부품 |
-| **Track C** *(3D-to-Pixel — 캐릭터/소품)* | 크로스코드형 4/8방향 일관 캐릭터, 곡면 소품(HD-2D), 회전 무기·메카 | `total_pixel.blender_bake` (Blender 5.2 헤드리스 격리 CLI, `GPL-3.0` 프로세스 경계) | 다방향 실루엣 일관성 + **True 3D 카메라 공간 노말**(높이 근사보다 곡면·잠금쇠 입체감 압도). **2D 픽셀 VFX 리본(`blender_vfx.py`)은 품질 비교 결과 비권장(실험용)** |
-| **Track D** *(AI 초안 / FBF / MIT 어댑터)* | 특수 2D 키포즈, 초상화, 소형 도트(`16~32px`), 인간 1px 외과 수술 마감, 외부 노드/프리셋 재사용 | `aseprite_io.py` (MIT 네이티브 `.aseprite`), ComfyUI [`pixel-art-moss`](../total-comfy/workflows/pixel-art-moss.md) *(선택 1× 정지 초안)*, `adapters.py` (`Material Maker`, `pixelfx`/`spritefx`) | AI 초안은 정지 1× 전용. 외부 MIT 툴과 `.aseprite` 인간 수정본 모두 `FrameSet`으로 무손실 합류 |
-
-- **VFX 다중 스타일 전략**: 단일 이펙트 프리셋에 묶지 말고, 해상도·프레임 타이밍(예비/피크/히트스톱/소멸)·실루엣 레이어 조합·램프·외곽선·디더(`bayer2`/`4`/`8`/`none`, **오차확산 금지**)를 목표 게임 문법에 맞게 설계합니다(`packages/total-pixel/examples/multistyle_proof.py` 참조).
-
-### `P3` · 네이티브 Style & 엔진 번들 베이크
-- **노말 계산 불변식 (`Post-Deformation · Pre-Outline/Dither`)**:
-  - 변형 및 1px 교정 이후, **외곽선·디더 이전**의 `normal_3d`(Track C 우선) 또는 `part_id` 클램프 높이장에서 탄젠트 노말을 계산합니다.
-  - **UE 5.9+/UE6**: DirectX `-Y` (`ny = -dh/dy`) / **Godot·Unity**: OpenGL `+Y` (`ny = +dh/dy`). 투명 배경과 외곽선은 중립 **`#8080FF`**(`128, 128, 255`)로 고정하고 `mask`에서 외곽선·발광의 동적 수광을 차단합니다.
-- **스타일 패스 순서**: 하드 알파 → 선택 `de_stray` → 본체 Bayer 디더 & Hue-Shift 팔레트 양자화 → **보호 외곽선 후처리**(`tinted`/`selective`는 24단계 양자화로 색상 폭발 방지) → 투명 RGB 엣지 블리드(`alpha=0` 유지).
-- **엔진 번들 출력 (`pixel_scale=1` 강제)**:
-  - 캐릭터/VFX/소품: `bake_hd2d_bundle(..., guard_px>=2)` → `*_albedo/normal/mask/emissive/(orm).png` + `*_lit_preview.gif` + `*.hd2d.json`(`cell_pivot`, `texel_density_ppu`, `sampling_mode`, `camera_subpixel_offset_ready: true`, `mip_policy: "no_mips"`) + `*.paper2d.json`(정확 GCD `fps`/`frame_run`).
-  - 타일셋: `bake_tileset_bundle(..., gutter_px=2)` → 전 채널 동기 2px 외삽 거터 + `*.tileset.json`.
-  - UI 9-Slice: `bake_9slice_bundle(...)` → 크롭 마스터(`bounds: [0,0,w,h]`), 정규화 UMG 마진(`0..1`), 디더/무늬 UI는 **`mode="repeat"`** 필수, 5종 스트레스 4코너 0px 일치 검증 + `*.9slice.json`.
-
-### `P4` · 오프라인 무결성 감사 · 시각 검수 · 엔진 적용 & `ART.md` 갱신
-- **자동 감사 (`total-pixel check <manifest>`)**: SHA-256, 하드 알파, 가드 여백 침범 `0`, `cell_pivot`, 배경/외곽선 `#8080FF`, 노말 단위 벡터 길이(`[0.95..1.05]`, `nz > 0`), 본체 팔레트 상한, 타일 동기 거터, 9-slice 4코너 0px, Paper2D GCD 검증.
-- **시각 검수 (`total-pixel review <manifest> --out review.png --zoom 4`)**: `1×` 원본·Nearest 확대·다크/라이트 배경·`Mask_RGB`(주의: **`A=emission`이므로 절대 알파 합성 금지**)·`Mask_Emit`·`Normal_DX/GL`·4각도 광원 프리뷰를 직접 눈으로 대조합니다. 필요 시 `../shared/review_sheet.py --resample nearest`를 병행합니다.
-- **UE 5.9+/UE6 적용 체크**: `Normal`/`Mask`/`ORM`은 `sRGB = False`, `Mip Gen Settings = NoMipmaps`, `Point` 또는 `fwidth` 기반 Sharp-Bilinear Texel AA 적용. 마무리 시 프로젝트 루트 `ART.md`를 간결히 갱신합니다.
-- **Artist Controls · 인계**: 실제로 분리해 둔 색상군·레이어·프레임 길이 등의 편집 위치와 재출력 범위를 알려 줍니다. 대표 선택지와 복원본을 1배율로 확인하고 피벗·외곽선·장비 겹침·수작업 픽셀·보조 맵을 대조합니다. 변경 후 영향받은 번들은 다시 검증합니다.
-
----
+[전체 흐름과 모듈](README.md)은 필요할 때만 확인한다. 편집 원본은 **`.aseprite`**(가시 아트 + 숨김 `_Height`/`_PartID`/`_Emit`/`_Normal3D` 메타 레이어·태그·피벗·9-Patch 슬라이스, MIT `aseprite-py` 왕복)로 보존한다. 프로덕션은 MIT·Apache-2.0·BSD·CC0 및 프로세스 격리 `GPL-3.0`(Blender CLI)만 허용하며, `See-Through` 계열(`OQ-03`)은 상용 라이선스 실사 전까지 기본 경로에서 제외한다.
 
 ## 요소별 레시피
 
-| 상황 | 먼저 읽을 문서 |
+| 조건 · 제작 대상 | 문서 |
 |---|---|
-| `P1/P2` · 같은 포즈에서 손에 든 장비만 바꿀 때 | [소켓·레이어·교체 검수](../../recipes/pixel/equipment-swap.md) |
+| 고유 눈매·표정·문양·알파 끝선 보존과 복원 검증 | [작화 원본에서 적용 화면까지](../../recipes/artwork-transfer.md) |
+| 캐릭터 2D 리그·FBF·3D 투영 분기와 접지·노말 보정 | [캐릭터: 3-트랙 애니메이션 · 리깅 · HD-2D 보정](../../recipes/pixel/character-rig.md) |
+| 같은 포즈에서 손에 쥔 무기·소품만 소켓 교체 | [포즈를 유지한 픽셀 장비 교체](../../recipes/pixel/equipment-swap.md) |
+| HD-2D 탄젠트 노말·마스크·UE Subpixel 줌 규약 | [HD-2D 노말맵 · 동적 라이팅 · UE 5.9/UE6 줌/Subpixel Offset 규약](../../recipes/pixel/hd2d.md) |
+| 전투 판정·페이즈 리듬 기반 스킬 VFX·발광 설계 | [이펙트 (스킬 VFX)](../../recipes/pixel/vfx.md) |
+| 심리스 바닥·`cardinal16`/`blob47` 오토타일·거터 | [타일셋과 타일맵](../../recipes/pixel/tileset.md) |
+| 가변 UI 9-Slice 마진·디더 반복 채움·텍스트 여백 | [UI 및 9-Slice 패널 제작 가이드](../../recipes/pixel/ui-9slice.md) |
+| 소형 아이콘 세트의 1배율 가독성과 광원·외곽선 | [아이템 아이콘](../../recipes/pixel/icon.md) |
+| 모션 타이밍 참고만 필요할 때 (AI 영상 제작 제외) | [애니메이션 12원칙](../animation-12-law/SKILL.md) |
+| 대화형 그래프 편집으로 Pixel Composer를 쓸 때 | [Pixel Composer 어댑터 안내](pixel-composer/README.md) |
 
-## 단계별 레시피 · 도구 · 워크플로 목록 (교체 가능한 모듈 풀)
+## 단계별 실행 지시
 
-> 신기술 교체·패치·삭제 시 해당 모듈과 **[README.md](README.md)의 표**를 함께 갱신합니다.
+### `ART` · 프로젝트 맥락 로드
+루트 `ART.md`에서 팔레트·PPU·시점·외곽선/디더·광원·기존 에셋을 읽고, 없으면 [ART_TEMPLATE.md](../ART_TEMPLATE.md)로 초안을 제안한다.
 
-| 단계 ID | 네이티브 패키지 (`packages/total-pixel`) | 내장 레시피 (`pixel-composer/references/`) | ComfyUI / 외부 도구 | 선택 보조 도구 |
-| :--- | :--- | :--- | :--- | :--- |
-| `Concept` | — | — | `ART.md`, `text-to-image-moss`, `text-to-image-krea2`, `image-edit-qwen` | — |
-| `ArtistControls` | — | [미감 선택과 조절](../COMMON.md#artist-controls) | — | 대표 시안 · 편집 원본 · `ART.md` |
-| `P0` | `frames.py` (`PROJECTION_PRESETS`, `FrameSet`, `SliceSpec`), `style.py` (`STYLE_PRESETS`) | [hd2d.md](pixel-composer/references/hd2d.md), [ui-9slice.md](pixel-composer/references/ui-9slice.md), [tileset.md](pixel-composer/references/tileset.md), [icon.md](pixel-composer/references/icon.md) | — | `total-pixel list-presets`, `ART.md` |
-| `P1/P2` | `pxc_bridge.py` (**Pixel Composer 60f→30f VFX 1순위**), `gpu_vfx.py` (무설치 GLSL 330/슬래시·심리스 노이즈), `vfx.py`, `tileset.py` (`cardinal16`/`blob47`), `nine_slice.py`, `rig2d.py`, `blender_bake.py` (적격 `.glb` 전용), `aseprite_io.py` (MIT `.aseprite`), `adapters.py` | [vfx.md](pixel-composer/references/vfx.md), [character-rig.md](pixel-composer/references/character-rig.md), [tileset.md](pixel-composer/references/tileset.md), [icon.md](pixel-composer/references/icon.md), [pitfalls.md](pixel-composer/references/pitfalls.md) | `pixel-composer-mcp` (`PXC_MCP_DIR`), [`pixel-art-moss`](../total-comfy/workflows/pixel-art-moss.md) *(선택)*, `Material Maker`/`pixelfx` *(선택 MIT)* | [`animation-12-law`](../animation-12-law/SKILL.md), `video.py` (`export-video` MP4/GIF) |
-| `P3` | `style.py` (`apply_style_frameset`), `hd2d.py` (`bake_hd2d_bundle`, `export_paper2d_json`), `tileset.py` (`bake_tileset_bundle`), `nine_slice.py` (`bake_9slice_bundle`) | [hd2d.md](pixel-composer/references/hd2d.md), [ui-9slice.md](pixel-composer/references/ui-9slice.md) | — | `total-pixel bake-hd2d / bake-tileset / bake-9slice` |
-| `P4` | `qa.py` (`check_hd2d`, `check_sheet`, `render_review_board`) | [hd2d.md](pixel-composer/references/hd2d.md), [pitfalls.md](pixel-composer/references/pitfalls.md) | `total-pixel check / review` | [`review_sheet.py --resample nearest`](../shared/review_sheet.py), [`total-board`](../total-board/SKILL.md), `unreal-skills` |
+### `Concept` · 원화·제작표 확정
+캐릭터는 겹침을 푼 중립 자세와 게임 방향 1배율 원화를, VFX는 레이어별 시간축 기준을 갖춘다. 방향별 가림·발밑 `pivot`·1배율 핵심 픽셀 군집을 확정하고, 기존 자료 진입도 누락 원화와 보호 셀을 보완한 뒤 [중간 진입](README.md#2-보유-자료별-중간-진입)을 따른다.
 
----
+### `ArtistControls` · 선택과 위임
+[Artist Controls](../COMMON.md#artist-controls)에 따라 조절할 실루엣·색군·타이밍과 보호할 셀·피벗·장비 경계를 구분한다. 고비용 미결 선택에서만 의존 작업을 보류해 대표안으로 묻고, 위임 범위는 원본을 보호한 채 자율 비교한다.
 
-## 실행 예제
+### `P0` · 규격 잠금 (`ArtProfile`)
+타겟 엔진(UE 5.9+/UE6 DirectX `-Y`, Godot·Unity OpenGL `+Y`), `1×` 셀 크기, 발밑 `pivot`, 티어(`classic_pixel`/`mid_hd_pixel`/`hd_crisp`), 투영(사이드·탑4/8·오블리크 3/4·아이소 2:1·HD-2D 정사영), 스타일 프리셋, `mirror_safe`(비대칭 장비·광원 시 `False`), 필요 동작을 잠근다. 프리셋과 CLI 계약은 [`packages/total-pixel`](../../packages/total-pixel/README.md)을 따른다.
 
-### 1. 멀티스타일 종합 증명 (`multistyle_proof.py` — 6종 VFX · `blob47` 타일/9-Slice · Track B 소켓 리그 · Track C Blender 5.2)
-```powershell
-uv run --project packages/total-pixel python packages/total-pixel/examples/multistyle_proof.py `
-  --out packages/total-pixel/runs/phase2_proof `
-  --char-glb <eligible_character.glb> --prop-glb <eligible_prop.glb>
-```
-*(Blender 없이 빠른 2D/VFX/타일/리그만 실행하려면 `--skip-blender`를 붙입니다.)*
+### `P1/P2` · 4-Track 라우팅 & `FrameSet` 잠금
+전체 확장 전에 실게임 배경 1배율과 정속 재생에서 대표 포즈·타일 접합·확장 패널·예비~피크 구간을 먼저 검증하고 파츠·레이어별로 트랙을 조합한다.
 
-### 2. Relay Terrace (4방향 기본 샘플)
-`samples/relay_terrace.py`는 원본 도안을 포함한 재현 가능한 4방향 샘플입니다(Pillow + Lua 배치 Aseprite 필요).
-```powershell
-uv run --with pillow python samples/relay_terrace.py <output-dir> <aseprite-executable>
-```
-[스타일과 납품 규격](samples/relay-terrace.md)
+- **Track A (절차 VFX·타일·UI)**: 멀티페이즈 VFX(Pixel Composer 연결 시 [`pxc_bridge.py`](../../packages/total-pixel/total_pixel/pxc_bridge.py) 60f→30f, 무설치·슬래시·심리스 노이즈는 GLSL 330 `gpu_vfx.py`), `cardinal16`/`blob47` 타일, 9-Slice를 생성한다.
+- **Track B (2D 소켓 리그)**: Lineless 파츠와 `ModularRig2D`의 부모·자식 소켓·RotSprite로 포즈 공유 캐릭터와 교체 장비를 조립한다.
+- **Track C (3D-to-Pixel)**: 사용권·조형이 검증된 적격 `.glb`를 격리 Blender 5.2 CLI(`blender_bake`)로 다방향 정사영과 True 3D 카메라 공간 노말로 뽑고, 뭉개진 눈매·장식은 작화로 보정한다(2D VFX 3D 리본 비권장).
+- **Track D (작화·1× AI 초안·MIT 어댑터)**: `.aseprite` 키포즈/FBF·1px 마감, 선택 1× 정지 초안([`pixel-art-moss`](../total-comfy/workflows/pixel-art-moss.md)), 외부 MIT 어댑터(`Material Maker`, `pixelfx`/`spritefx`)를 합류시킨다. AI는 정지 1× 초안에만 쓰며 도형·노이즈·팔레트 변환으로 고유 작화를 대신하지 않는다.
+
+디더는 `bayer2`/`4`/`8`/`none`만 쓴다(오차확산 금지). 복원 확인 후 정준 `FrameSet`(`base`·`height`·`part_id`·`emit`·`normal_3d`·`ms`·`pivot`·`source_sha256`)과 `.aseprite`로 잠근다.
+
+### `P3` · 스타일 & 1× 엔진 번들 베이크
+탄젠트 노말은 변형·1px 교정 직후, **외곽선·디더 이전**에 `normal_3d`(Track C 우선) 또는 `part_id` 클램프 높이장에서 계산한다(DX `-Y`/GL `+Y`). 투명 배경·외곽선은 `#8080FF`(`128, 128, 255`)로 채우고 `mask`에서 외곽선·발광 수광을 끈다. 하드 알파(`0/255`) → 외톨이 정리 → Bayer 디더·Hue-Shift 양자화 → 보호 외곽선(`tinted`/`selective` 24단계 양자화) → 투명 RGB 블리드(`alpha=0`) 순으로 처리해 `pixel_scale=1` 번들(HD-2D `guard_px>=2`·`cell_pivot`·Paper2D GCD, 타일 동기 `gutter_px=2`, 9-Slice 크롭 마스터·UMG 마진·디더/무늬 `mode="repeat"`)을 굽는다.
+
+### `P4` · 원화 재측정 · 감사 · 엔진 실검증
+최종 `.aseprite`와 시트를 1배율·정속 재생에서 원화와 다시 대조하고([차이 측정](../shared/reference_diff.py)), [피드백](../COMMON.md#사람의-피드백) 수정 후 비대상 셀 보존까지 재측정한다. `total-pixel check` 감사와 `total-pixel review`([비교 시트](../shared/review_sheet.py), [total-board](../total-board/SKILL.md) — `Mask_RGB`는 `A=emission` 알파 합성 금지)로 광원 반응을 검수한다. 엔진 적용이 요청된 경우 실제 엔진에서 데이터 맵의 `sRGB=False`, `NoMipmaps`, `Point`/Sharp-Bilinear Texel AA, 줌·명도를 확인한다. 엔진 검증이 빠지면 해당 적용은 미검증으로 남긴다. 마감 시 편집 위치·복원을 확인하고 `ART.md`를 갱신한다.

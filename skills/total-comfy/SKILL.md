@@ -1,71 +1,25 @@
 ---
 name: total-comfy
-description: Use bundled ComfyUI workflows for image generation/editing, pixel art, video generation, multiview sheet splitting, image-to-3D, PBR texturing, rigging and etc. Select a workflow from the local catalog, read its input/output contract, and run it via run_workflow.py.
+description: 번들된 ComfyUI 워크플로 카탈로그에서 이미지 생성·편집, 픽셀아트, 영상, 멀티뷰 분할, 3D 형상·리토포·PBR·리깅 작업을 고르고 단일 계약 문서를 확인해 run_workflow.py로 실행한다.
 ---
 
 # Total Comfy (`total-comfy`)
 
-For linked installs, resolve this SKILL.md to its real path before following relative links. The source repository must be readable.
+작업은 [워크플로 카탈로그](samples.md)에서 하나를 고른 뒤 해당 `workflows/<name>.md` **단일 설명서**만 읽어 입출력 계약을 확인합니다([구형 아카이브](workflows/deprecated/README.md)는 기존 그래프 유지·마이그레이션 전용). 기존 디자인의 포즈·시점·세부를 바꿀 때는 반드시 원본 이미지를 [이미지 편집 워크플로](samples.md)의 **실제 입력**으로 연결하고 입력 바인딩과 원본 대비 변경·보존 영역을 대조합니다. 원본을 말로 묘사한 텍스트 생성 프롬프트는 편집이 아닙니다.
 
-Use this skill's [workflow catalog](samples.md) to select a tool for the user's task, then read only its `workflows/<name>.md`. Workflow JSON and documentation live together here; do not use `3HO_COMFY_WORKFLOW`.
+설치·진단·단독 워크플로 실험에는 `ART.md`나 보드가 필요 없습니다. 본제작에서 호출될 때만 [공용 규칙](../COMMON.md#공용-규칙)과 [파츠별 제작표](../COMMON.md#파츠별-제작표)를 따르며, 기준 원화나 파츠 산출물을 만들 때는 전체·파츠×시점×세부(얼굴·데칼 전용 원화, 시간축 레이어 포함) 기준과 고정 조건에서 [정량 검증과 수정 루프](../COMMON.md#1-정량-검증과-수정-루프)에 따라 수치와 육안으로 대조·수정·재측정합니다. 파츠별 실제 입력 원본과 산출물을 함께 반환하며, 시트 생성이나 워크플로 성공 자체는 실제 적용 증거나 예술 합격이 아닙니다. [total-board](../total-board/SKILL.md) 연동 시에는 호출자의 에셋·보드 컨텍스트를 재사용해 검증된 산출물을 워크플로·입력 버전에 연결합니다.
 
-For asset production, follow [total-board](../total-board/SKILL.md). Reuse the caller's asset and board context; link verified outputs to their workflow and input versions. Skip board work for setup, diagnostics, workflow editing and unrelated one-off runs.
+## 실행
 
-## Call a workflow
+링크 설치 환경에서는 상대 링크와 스크립트를 호출자의 작업 디렉터리가 아니라 이 `SKILL.md`의 실제 경로 기준으로 해석하며, 원본 저장소 읽기 권한이 필요합니다. 워크플로 JSON과 계약 문서는 이 스킬 안에 함께 있으므로 `3HO_COMFY_WORKFLOW`는 쓰지 않습니다. 런타임·노드·모델 설치는 [설치 안내](install.md)와 [3D 확장 설치](references/uv-3d.md)(공통 연결은 [도구와 작업 환경](../README.md#도구와-작업-환경))로 분리되어 있습니다. 공용 `uv` 설치에서는 `-Only`로 필요한 노드 폴더와 모델 섹션만 골라 `-DryRun`으로 먼저 확인하고, `cu130` 환경에 `cu128` 전체 노드 번들을 동기화하지 않습니다.
 
-Resolve scripts relative to this SKILL.md, not the caller's working directory. In PowerShell:
+- [실행 예시와 서버 계약](references/runner.md): 예시의 `$skill`은 `run_workflow.py`가 있는 폴더입니다. `run_workflow.py`에서 `--list-vars`로 입력을 확인하고 `--check-nodes`로 대상 서버의 노드 로드를 점검합니다. 이는 모델·사용권·실행 검증을 대신하지 않습니다. 외부 서버 업로드 전 전송 권한을 확인합니다.
+- 로컬 이미지는 자동 업로드될 수 있지만 메시와 폴더는 직접 서버에 준비합니다. 대기열을 포함한 기본 제한은 600초입니다. P-H3·Qwen 편집은 Easy-Use가 실제 로드된 서버를 사용합니다.
 
-```powershell
-$skill = "skills/total-comfy"
-uv run python "$skill/run_workflow.py" image-edit-qwen.json --list-vars
-uv run python "$skill/run_workflow.py" image-edit-qwen.json `
-  --var "input=./input/source.png" --var "prompt=Change the background to white" `
-  --var width=1024 --var height=1024 --var savepath=edits/result `
-  --out ./output/edits
-```
+## 3D와 권리
 
-### CLI and overrides
+[3D 형상 경로](samples.md#3d-형상-경로)에서 입력을 고르고 선택한 그래프의 경로·정렬·해상도 계약을 따릅니다.
 
-- Bare filenames select active workflows regardless of cwd, with a deprecated fallback for archived jobs. Explicit paths are also supported.
-- UI JSON: `--var Name=Value` targets a SetNode, node title, numeric node ID (no `#`), or supported loader alias. Internal SetNodes are not necessarily user parameters.
-- API JSON: `--set NodeID.inputs.Key=Value`. Also works after compiling UI JSON.
-- `--list-vars`: graph inspection plus sidecar/embedded notes; does not submit work.
-- `--check-nodes`: check the selected graph's compiled node types against live `/object_info` after overrides. No upload or job submission. Missing types or an unavailable schema exit nonzero. This does not validate model files, input availability, rights, or execution.
-- `--dump-api <file.json>`: compile/check overrides without submission or image upload. Uses server node schemas when available; offline fallback is not execution validation.
-- `--out`: local download directory. Workflow `SavePath` controls server-side naming, not this directory.
-### Server and inputs
+상용 작업에서 비상용 `MoGe2`는 금지하며, visualbruno `Pixal3D` 로더에 수동 FOV를 넣어도 `MoGe2`가 우회되지 않으므로 수평 화각을 아는 내장 `Pixal3D`만 씁니다. `Hi3D`(별도 승인 연구 비교용)와 `MoCapAnything V2`(연구 전용)는 본제작에 쓰지 않습니다. `SQuadGen`은 UV를 만들지 않으며, `UltraTex`는 호환 UV 메시만 받고 실행 전 선택 분기의 상용 권리를 확인합니다. 가중치·ABI·권리·정렬을 별도 점검하고 다른 구현으로 무음 전환하지 않습니다.
 
-- Server: `COMFY_URL` or `--url` (default `http://127.0.0.1:8188`); optional `COMFY_TOKEN` (Bearer) or `COMFY_COOKIE` (raw `Cookie` header, e.g. `authservice_session=<value>` for the Kubeflow-proxied server; it expires 24 h after issue, and its base64 value starts with the issue Unix time before `|`. On a `session expired` / HTTP 302/401 error, ask the user for the current value from the browser, not a previously pasted one). Check `/system_stats` and `/object_info` when preparing an execution.
-- Optional image slots (a LoadImage feeding only If/Else switches, e.g. `ref_count` gating) whose file is missing on the server are pointed at an uploaded 1×1 placeholder before submission (`PLACEHOLDER <id>`); no dummy file is needed for unused slots.
-- Local image files passed via UI LoadImage overrides are uploaded automatically. Meshes and folder inputs must be accessible on the server; no automatic mesh upload.
-
-### 3D routes
-
-Use the [shape route table and examples](samples.md#3d-형상-경로). Choose **one** source per part: VecShape (Mstafa-awad) for a quick single view, TRELLIS.2 (visualbruno) for complex shapes or four consistent views, or direct Blender modeling for precise fits and moving parts. Never require image generation for an existing GLB.
-
-- Check silhouette, thickness, scale and fit first. Fix major shape errors upstream. Only refine visible surface detail: use visualbruno Direct3D-V3 with the aligned GLB and one or four matching views. Save 1024 first. Keep the original if refinement does not improve the game view.
-- Use native Direct3D-V3 for compatibility, native Pixal3D with known horizontal FOV for a different coarse estimate, and Hi3D only for separately approved research. Do not use MoGe2 in commercial work or assume that a manual FOV bypasses it in the visualbruno Pixal3D loader.
-- Check the selected JSON with `--list-vars` and `--check-nodes`. Verify weights, ABI, rights and alignment separately. Never silently change implementations.
-- Use the [shared Windows and Linux uv setup](install.md). Select node folders and model sections separately with `-Only` and preview both with `-DryRun`. Do not sync the full cu128 node bundle on cu130.
-- SQuadGen does not supply UVs. UltraTex requires a compatible UV'd mesh; check the selected branch's commercial permissions before running it.
-
-## Execution boundaries
-
-Proceed with requested local work within the calling pipeline's review policy. Do not add a separate approval step. Ask only about ambiguous required inputs or consequential choices.
-Missing documentation alone is not a blocker if the contract is clear from the graph; never guess ambiguous semantics.
-
-Check graph wiring and selected branch dependencies. For IMAGE/MASK pairs from one LoadImage, set the main image to an RGBA PNG, not the mask variable.
-After execution verify expected files, inspect images, and validate meshes/textures before handoff. `RESULT_PATH` can be server-side only; it is not proof of a local download.
-
-## Maintain the catalog
-
-```powershell
-uv run python "$skill/describe_workflow.py"                 # all bundled workflows
-uv run python "$skill/describe_workflow.py" image-edit-qwen.json  # one workflow
-uv run python "$skill/test_run_workflow.py"
-uv run python "$skill/test_describe_workflow.py"
-```
-
-Keep sidecars handwritten. Use `--list-vars` for the current graph interface.
-Review the handwritten contract when the graph changes.
-See [authoring notes](references/workflow-spec-template.md). Do not treat a generated stub as a verified contract.
+호출 파이프라인의 검수 범위 안에서는 별도 승인 단계를 덧붙이지 않고 로컬 작업을 진행하되, 모호한 필수 입력이나 고비용 미결 선택만 질문합니다(설명서가 없어도 그래프 계약이 명확하면 실행 가능하나 모호한 의미 추측 금지). 카탈로그 갱신 시 `describe_workflow.py`, `test_run_workflow.py`, `test_describe_workflow.py`로 점검하고, 사이드카 계약은 생성 스텁이 아니라 [작성 가이드](references/workflow-spec-template.md)에 따라 수기로 유지합니다.

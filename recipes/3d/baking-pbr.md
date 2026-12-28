@@ -30,8 +30,8 @@ AI 이미지/3D 생성기를 활용하거나 Blender Cycles에서 하이폴리�
 ### 0. 헤드리스 하드서피스 PBR 제작 기본 경로 (단색·임시 베이크 금지)
 - 넓은 면의 반사는 코너 노멀과 실제 베벨로 먼저 확인한다. 반복되는 얕은 각인은 트림 또는 수식으로 높이를 만들고 실제 폭·깊이와 UV 방향에 맞춰 접선 노멀로 변환할 수 있다. 정면·사선과 게임 크기에서 빛을 움직여 이음새와 깜빡임을 확인한다. 실루엣이나 접촉을 바꾸는 디테일은 메시로 남긴다.
 - 하이폴리에서 고유 맵을 베이크하는 경우:
-  1. [반실사 표면 레시피](../../../recipes/3d/surface-pbr.md)에 따라 소스 재질을 준비한다. 프로젝트가 허용하는 경우에만 외부 맵을 쓴다.
-  2. 디테일 결합 & 베이크: `LP_export` + `HP_bake_only`(리벳·판자 홈·용접 비드·챔퍼)를 `$env:AGENT_SKILLS_DIR/blender-skills/blender-texture-baking/scripts/bake_maps.py`로 베이크한다 (`--maps basecolor normal ao curvature roughness metallic --pack-orm --directx`).
+  1. [반실사 표면 레시피](surface-pbr.md)에 따라 소스 재질을 준비한다. 프로젝트가 허용하는 경우에만 외부 맵을 쓴다.
+  2. 디테일 결합 & 베이크: `LP_export` + `HP_bake_only`(리벳·판자 홈·용접 비드·챔퍼)를 베이크한다. 외부 도구를 쓸 경우 `$env:AGENT_SKILLS_DIR/blender-skills/blender-texture-baking/scripts/bake_maps.py`의 인자를 확인한다 (`--maps basecolor normal ao curvature roughness metallic --pack-orm --directx`).
   3. **금지 사항**: `AO=1.0` 상수 채우기, `Roughness`/`Metallic` 단일 상수 고정, `Normal` 맵 생략, `Object Info` 단색 출력으로 때우는 행위를 금지한다.
 
 ### A. 로컬 원점 `(0, 0, 0)` 개별 베이킹 & AI 하이폴리 내부 시트 주의
@@ -47,7 +47,7 @@ Blender 파이썬 스크립트로 텍스처를 저장할 때 가장 흔한 치�
 | :--- | :--- | :--- | :--- | :--- |
 | **기본 PBR & 마스크** | **`BaseColor`** | `'sRGB'` | `sRGB=True`, `TC_Default` | 그림자·웨더링이 배제된 순수 표면 고유색 |
 | | **`Normal`** | `'Non-Color'` | `sRGB=False`, `TC_Normalmap` | 탄젠트 공간 법선 (OpenGL→UE 임포트 시 Green 채널 반전 여부 확인) |
-| | **`ORM` / `OMR`** | `'Non-Color'` | `sRGB=False`, `TC_Masks` | 채널 패킹 (`R = AO`, `G = Roughness`, `B = Metallic`) |
+| | **`ORM`** | `'Non-Color'` | `sRGB=False`, `TC_Masks` | 채널 패킹 (`R = AO`, `G = Roughness`, `B = Metallic`) |
 | | **`Curvature`** | `'Non-Color'` | `sRGB=False`, `TC_Grayscale` | 볼록 모서리(마모) 및 오목 틈새(때) 구동용 지오메트리 마스크 |
 | **심화 PBR (재질별)** | **`Emissive`** | `'sRGB'` (또는 HDR) | `sRGB=True`, `TC_Default` | 자체 발광 영역 색상 및 강도 마스크 |
 | | **`Opacity / Alpha`** | `'Non-Color'` | `sRGB=False`, `TC_Grayscale` | 반투명/컷아웃(`Masked`) 영역 마스크 |

@@ -1,47 +1,21 @@
 # Track: Mecha & Vehicle (`mecha-vehicle`)
 
-대형 다파츠 메카, 로봇, 차량, 유압/다관절 기계 조립체(및 캐릭터의 기계 의수/외골격 파츠) 제작 전용 완결 플레이북이다.
-- **[Artist Controls](../../COMMON.md#artist-controls)**: 전체 비례와 가동 시 실루엣을 정밀 제작 전에 비교한다. 소켓과 유압 ROM의 극단 검증은 미감 선택과 별개로 수행한다.
-- **Pre-VLM Sanity 프로파일**: `--profile pbr-prop` (Normal + AO + Roughness + BaseColor 필수).
-- **필수 모듈**: [reference-pack.md](../modules/reference-pack.md), [direct-modeling-hygiene.md](../modules/direct-modeling-hygiene.md), [kinematic-clearance.md](../modules/kinematic-clearance.md), [baking-pbr.md](../modules/baking-pbr.md), [rigging-and-uaf.md](../modules/rigging-and-uaf.md), [verification-gate.md](../modules/verification-gate.md), [unreal-lookdev-and-export.md](../modules/unreal-lookdev-and-export.md).
+다파츠 메카, 로봇, 차량, 유압·다관절 기계 조립체 및 캐릭터용 기계 의수·외골격의 분리 판단과 기구·표면 함정을 다룬다. 캐릭터 결합 파츠는 접합 커프스를 `owner` 소켓으로 두고 캐릭터 트랙과 스켈레톤·표면 톤을 맞춘다.
 
----
+수치와 구성은 해당 스타일의 예시다. 프로젝트 원화·예산·작업 범위가 우선이며 가동·엔진 항목은 요청에 따라 적용한다.
 
-## 1. 메카·비클 핵심 원칙
-1. **Master Blockout 잠금 필수**: 파츠별 디테일링 전에 `assembly/blockout.blend`로 전체 실척, 하중 전달 경로(Load Path), 관절 피벗, 접합 소켓 직경(`owner`/`mate`)을 먼저 잠근다.
-2. **기계 계층 분리 & 대칭 인스턴싱**: 몸통·상완·전완·허벅지·정강이·장갑판·바퀴/서스펜션을 기계 계층별로 분리하고, 반복 사지는 마스터 1개만 제작해 인스턴싱한다.
-3. **유압 피스톤 ROM 스트로크 불변식**: 피스톤·링키지가 가로지르는 관절은 블록아웃 단계에서 극단 ROM 그리드 전 구간을 코드로 선검증한다(`min_dist >= barrel_len`, `max_dist <= barrel_len + usable_rod_len`, 특이점 회피 — [kinematic-clearance.md](../modules/kinematic-clearance.md)).
-4. **관절 빈틈 차폐**: 회전축 사이 내부 스트럿(Internal Strut), 원통형 관절 허브+엔드캡, 클레비스 요크(Clevis Yoke), 동축 드럼으로 가동 시 텅 빈 틈이 보이지 않게 마감한다.
+## 블록아웃 잠금과 기계적 접합 · 유압 불변식
 
----
+개별 장갑 디테일링 전에 조립 블록아웃(`.blend`)에서 전체 실척(`m`), 하중 전달 경로, 회전 피벗, `owner/mate` 소켓 직경을 먼저 잠그고 [다방향 원화·기구 도해](../../../recipes/3d/reference-pack.md)와 대조한다. 몸통·사지·장갑판·서스펜션을 기계 계층별로 나누고 반복 사지는 마스터 1종만 인스턴싱한다.
 
-## 2. Phase 1 → 4 선형 체크리스트
+가동 시 관절 빈틈이 비치지 않도록 회전축을 내부 스트럿, 원통 허브+엔드캡, 클레비스 요크, 동축 드럼으로 차폐한다. 피스톤·링키지가 가로지르는 관절은 블록아웃 단계에서 극단 가동 범위(ROM) 전 구간의 스트로크 불변식(`min_dist >= barrel_len`, `max_dist <= barrel_len + usable_rod_len`, 특이점 회피 — [간섭 검사](../../../recipes/3d/kinematic-clearance.md))을 코드로 선검증한다.
 
-### Phase 1. 레퍼런스 & Master Blockout *(권장 확인 1)*
-1. 대형 메카/차량은 6뷰 턴어라운드 + 핵심 기구(고관절·무릎 피스톤·서스펜션) 스튜디오 그레이 클로즈업으로 구조를 해석한다(2D AI가 같은 기구에서 2회 이상 오류를 내면 즉시 Blender 3D 블록아웃에서 물리 개연성으로 직접 해결).
-2. `assembly/blockout.blend` 구축 + 유압 ROM 불변식 코드 검증 + `Cam_Ref` 비례 렌더.
-3. *(HITL 1)* 전체 비례·기구 구조·파츠 분할표 확인.
+## 하드서피스 위생과 로컬 원점 베이킹 함정
 
-### Phase 2. 파츠별 하드서피스 모델링, 로컬 원점 베이크 & 시각 비평 (자율)
-1. **거리 비례 `LP_export` / `HP_bake_only` 분리**: 거대 메카 기준 `30~50mm` 미만 볼트·리벳·용접 비드·패널 그루브는 `HP_bake_only`에 분리해 트라이 예산을 실루엣·두께·클레비스에 집중한다.
-2. **`Boolean → Bevel` 위생**: 모디파이어 전 `scale=(1,1,1)`, `Boolean`을 `Bevel`보다 먼저 배치, `Solidify(material_offset=1)`로 외장 도장/내부 프레임 재질 분리.
-3. **로컬 원점 `(0,0,0)` 개별 베이킹**: 조립 상태에서 베이크하면 인접 장갑 간 케이지 크로스토크가 생기므로 반드시 파츠별 로컬 원점에서 `bake_maps.py` 실행(`BaseColor`, `Normal`, `AO`, `Curvature`, `ORM` + 도장용 `ClearCoat`).
-4. **시각 점검 루프 (권장)**:
-   - 필요 시 `review_sheet.py --check-pbr-maps --profile pbr-prop` → `compare_pass1.png` (`--grayscale --grid`)로 `L1~L3` 이슈를 묶어 수정 → `qa_check.py --profile game` + `mesh_stats.py` (예: 45k~80k tris).
+카메라 거리에 비례해 게임 메시(`LP_export`)와 베이크 전용(`HP_bake_only`)을 나눈다. 대형 메카 기준 `30~50mm` 미만의 볼트·리벳·용접 비드·패널 홈은 `HP_bake_only`로 분리해 예산(`45k~80k tris`)을 실루엣·두께·클레비스에 집중한다. [직접 조형 위생](../../../recipes/3d/direct-modeling-hygiene.md)에 따라 모디파이어 전 스케일 `(1,1,1)`을 맞추고 `Boolean`을 반드시 `Bevel` 앞에 두어 스플릿 노멀 파손을 막고, `Solidify(material_offset=1)`로 외장 도장과 내부 프레임을 분리한다.
 
-### Phase 3. 강체 리깅, 인씬 ROM & 전 프레임 Clash 검증
-1. 단일 `root` 본 하위 기계 계층별 `100% Rigid` 바인딩 + 유압 피스톤 양방향 `DAMPED_TRACK`(`_aim` 헬퍼 본) + 유연 호스/케이블만 스무스스텝 웨이트.
-2. **원본 `.blend` 인씬 ROM 검증**(`crouch`, `leg_lift`, `arms_max`, 서스펜션 압축/신장)으로 장갑 왜곡·피스톤 이탈 없음 확인.
-3. 비인간형/거대 메카 보행 모션은 필요 시 `video-gen-minimaxh3` `"Read, not Tracked"` 리듬 독해 → `animation-12-law` 키잉 → **`scripts/clash_check.py` 전 프레임 타 본 신규 교차 `0`** 통과 → `bake_action.py`.
+조립 상태 일괄 베이크는 인접 장갑 케이지 간섭을 부르므로 파츠별 로컬 원점 `(0,0,0)`에서 개별 [PBR 베이킹](../../../recipes/3d/baking-pbr.md)(`BaseColor`·`Normal`·`AO`·`Curvature`·`ORM`·도장용 `ClearCoat`, `Non-Color` 보존, [반사·마모](../../../recipes/3d/surface-pbr.md))을 실행한다.
 
-### Phase 4. UE 익스포트, 라운드트립 & 절차적 웨더링
-1. `export_asset.py --preset unreal_skeletal` (+ `gltf`) → Blender 빈 씬 재임포트(단일 `root`, 스케일 1.0, 액션·트라이·UV0 일치).
-2. UE 임포트: `Substrate` Vertical Layering(`ClearCoat` 도장 + `Curvature`/`AO`/`PixelNormalWS.z` 절차적 3D 웨더링), `Modular Control Rig`(`Aim` 피스톤 솔버 + Foot IK), `PHYS_` 충돌체 구성.
+## 강체 리깅 · 간섭 검증과 선택 엔진 적용
 
----
-
-## DO / DO NOT 불변식
-- **DO**: 유압 피스톤은 반드시 블록아웃에서 ROM 스트로크 불변식을 코드로 검증하고, 익스포트 전 `clash_check.py` 0건을 통과한다.
-- **DO**: 캐릭터의 기계 의수/장비 파츠라면 접합 커프스를 `owner`로 두고 캐릭터 트랙과 동일 스켈레톤·룩뎁 톤을 맞춘다.
-- **DO NOT**: 조립 상태에서 한꺼번에 노멀/AO를 베이크하지 않는다(로컬 원점 개별 베이크 필수).
-- **DO NOT**: `Bevel(harden_normals)` 뒤에 `Boolean`을 적용해 스플릿 노멀 음영을 깨뜨리지 않는다.
+[리깅](../../../recipes/3d/rigging-and-uaf.md)은 단일 `root` 아래 기계 계층별 `100% Rigid`로 바인딩해 장갑 왜곡을 막고, 유압 피스톤은 양방향 조준(`DAMPED_TRACK`/`_aim` 헬퍼 본), 유연 호스·케이블만 스무스 웨이트로 처리한다. 극단 ROM(쪼그리기·다리 들기·서스펜션)과 전 프레임에서 피스톤 이탈 및 타 본 파츠 신규 교차 `0`건을 [clash_check.py](../scripts/clash_check.py)로 검증한 뒤 `.blend`와 [재임포트 GLB](../modules/verification-gate.md)(단일 `root`·실척 `1.0`·UV0·액션)를 확인한다. UE 요청 시에만 [언리얼 익스포트](../../../recipes/3d/unreal-lookdev-and-export.md)를 쓰며 리깅 전 도장·웨더링 **선행 프리뷰**와 리깅 후 Control Rig Aim 솔버·`PHYS_` **최종 적용**을 구별한다.

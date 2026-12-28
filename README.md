@@ -2,10 +2,10 @@
 
 짧은 아이디어에서 게임 에셋을 만들고 필요한 부분만 다시 고치는 제작 도구 모음입니다. 예를 들어 “검붉은 천이 달린 해적 단검을 만들고 싶어”로 시작할 수 있습니다. 에이전트는 기존 자료를 확인하고 **수정하기 쉬운 코드로 먼저 제작**합니다. 직접 만들기 어려운 부분에만 [ComfyUI](skills/total-comfy/SKILL.md) 같은 특화 도구를 선택합니다.
 
-1. [3D](skills/total-3d/SKILL.md) 또는 [픽셀·HD-2D](skills/total-pixel/SKILL.md)에 아이디어나 기존 에셋을 전달합니다. 게임 카메라와 스타일, 교체·가동할 부분을 [프로젝트 아트 기준](skills/ART_TEMPLATE.md)에 정리합니다.
-2. 스킬에서 필요한 [레시피](recipes/README.md)를 골라 제작합니다. 기존 결과가 있으면 부족한 공정부터 시작합니다. 설치와 실행은 선택한 도구의 설명서만 따라갑니다.
-3. [Artist Controls](skills/COMMON.md#artist-controls)에서 나중에 바꾸기 어려운 부분을 먼저 보고 고릅니다. 예를 들어 픽셀 캐릭터는 모든 동작을 그리기 전에 실제 크기의 대표 포즈로 비례를 고릅니다. 기본안을 쓰거나 원하는 조정만 요청할 수 있습니다.
-4. 같은 게임 시점에서 원본과 수정본을 비교하고 편집 원본을 남깁니다. 후보 비교에는 [Unreal Canvas](skills/total-board/SKILL.md)를 쓸 수 있습니다. 최종 조절 위치와 원래 값으로 돌아가는 방법도 함께 확인합니다.
+1. [3D](skills/total-3d/SKILL.md)·[픽셀](skills/total-pixel/SKILL.md)·[VFX](skills/total-vfx/SKILL.md)에 아이디어나 기존 에셋을 전달합니다. 에이전트가 [프로젝트 아트 기준](skills/ART_TEMPLATE.md)을 확인하고 전체와 각 파츠의 최종 룩을 보여 줄 원화 또는 기준 영상을 먼저 준비합니다.
+2. 에이전트가 [파츠별로](skills/COMMON.md#파츠별-제작표) 그릴 부분과 코드로 처리할 부분을 나누고 [레시피](recipes/README.md)를 고릅니다. 대표 부위의 원화·작업 원본·적용 결과를 대조한 뒤 나머지 방향과 상태로 확장합니다.
+3. [같은 조건에서 측정한 차이](skills/COMMON.md#1-정량-검증과-수정-루프)를 보고, 말이나 화면에 그린 선으로 수정할 곳을 알려 주세요. 수정 후에는 같은 곳과 나머지 화면을 다시 비교합니다.
+4. [Artist Controls](skills/COMMON.md#artist-controls)로 눈매나 소매 끝선처럼 필요한 부분을 직접 바꿔 보고 편집 원본과 복원 방법을 받습니다. 다시 만들기 비싼 선택은 제작 도중 먼저 확인합니다.
 
 [제작 원칙](DIRECTION.md) · [구조와 결정](docs/learn/index.html) · [검증 범위](docs/dev/total-series-roadmap/handoff.md) · [개발 인덱스](docs/dev/INDEX.md)
 
@@ -20,6 +20,7 @@
 | [packages/total-core](packages/total-core/README.md) | 공용 코어 (Tier 1) | Rust GLB 로더·FK·IK, 정준 좌표, 소켓, 기하·UV 처리 |
 | [packages/total-retopo](packages/total-retopo/README.md) | Stage 2 리토포 (Tier 1) | 형상별 OpenClare 리토포와 Blender 정적 LOD 감면·[삼각형과 자기교차 진단](packages/total-retopo/README.md#static-mesh-audit) |
 | [packages/total-texture](packages/total-texture/README.md) | Stage 3 텍스처 (Tier 1) | GLB 가이드·표면별 역투영과 복원·기하 그래디언트·색상 및 노멀 데칼 |
+| [packages/total-lowpoly](packages/total-lowpoly/README.md) | 손맵 GLB 검사 | 재질별 알파·필터 확인과 삼각형별 텍셀 밀도 분포 |
 | [packages/total-material](packages/total-material/README.md) | Stage 4 재질·프리뷰 (Tier 1) | 슬롯·표면별 재질, 경량 프리뷰(`total-preview`), 배치별 룩 보정, `M_`/`MI_` 레시피 |
 | [packages/total-motion](packages/total-motion/README.md) | Stage 8 모션 (Tier 1) | 클립 출처·리타겟·포즈 연결·스킨 검사·게임 설정 인계 ([설계](docs/dev/total-motion/handoff.md)) |
 | [packages/total-pixel](packages/total-pixel/README.md) | 픽셀 · HD-2D 코어 (Tier 1) | 무의존 헤드리스 `FrameSet`, 6종 스타일 문법, Post-Deform HD-2D(DX `-Y`/GL `+Y`), `cardinal16`/`blob47` 오토타일, 9-Slice, 2D 소켓 리그, 결정론적 VFX(7종), Blender 3D-to-Pixel G-Buffer |

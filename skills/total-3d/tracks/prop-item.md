@@ -1,55 +1,23 @@
 # Track: Prop & Item (`prop-item`)
 
-정적 소품, 아이템·무기, 단순 가동 기믹(보물상자·문·레버·장신구·플로팅 오브젝트) 제작 전용 완결 플레이북이다.
-- **[Artist Controls](../../COMMON.md#artist-controls)**: 원화에서 알 수 없는 깊이·결합 형태는 조립 시안으로, 새길지 덧댈지 미정인 장식은 대표 부위로 먼저 본다. 승인된 범위와 쉽게 복원할 수 있는 조정은 자율 진행한다.
-- **Pre-VLM Sanity 프로파일**: `--profile pbr-prop` (Normal + AO + Roughness + BaseColor 필수).
-- **작업 선택**: 아래에서 현재 공정의 레시피만 읽는다. 게임용 메시가 있으면 피벗·형상·UV를 확인한 후 필요한 부분부터 수정한다.
+정적 소품(`static_prop`), 아이템·무기(`item_weapon`), 단순 가동 프롭(`moving_prop`)의 제작 분기와 함정을 다룬다.
 
----
+수치와 구성은 해당 스타일의 예시다. 프로젝트 원화·예산·작업 범위가 우선이며 가동·엔진 항목은 요청에 따라 적용한다.
 
-## 1. 프리셋 분기 & 기본 예산
+## 유형별 피벗 · 소켓 · 스타일 분기
 
-| 프리셋 | 대상 | 메시 / 리그 | 핵심 규약 |
-| :--- | :--- | :--- | :--- |
-| **`static_prop`** | 가구, 장식물, 환경 소품 | `StaticMesh` (`SM_`), 리깅 없음 | `UBX_`/`UCP_`/`USP_`/`UCX_` 볼록 충돌체, 10~20 px/cm |
-| **`item_weapon`** | 검, 총기, 도구, 장착 악세서리, 플로팅 오브젝트 | `SM_` 또는 가동 시 `SK_` | 부착 소켓(`SOCKET_Grip`, `SOCKET_Muzzle`, `SOCKET_VFX_*`) 필수, 1인칭 20~40 px/cm, 인벤토리 3/4 아이콘 뷰 확인 |
-| **`moving_prop`** | 보물상자, 문, 레버, 힌지 기믹 | 피벗별 독립 메시 또는 `SK_` 강체 본 | 로컬 회전 중심·개방 순서·복귀, [구동 방식별 전 프레임 검사](../modules/kinematic-clearance.md) |
+[전체·파츠별 원화](../../../recipes/3d/reference-pack.md)에서 조립·작동 상태와 가려진 뒷면·경첩까지 맞추고 정준 실척(`m`, `+Z` 상단, `-Y` 정면, `Z=0` 접지)과 트라이·슬롯 예산을 잠근다. 정적 소품은 바닥·접촉면 피벗과 `10~20 px/cm` 밀도를, 장착 무기는 파지·발사 기준 `SOCKET_Grip`·`SOCKET_Muzzle`·`SOCKET_VFX_*`, 1인칭 `20~40 px/cm`, 인벤토리 3/4 뷰를 확보한다. 캐릭터 부착 장비는 본체 캐릭터의 룩뎁(PBR·아니메 NPR·손맵)과 톤을 맞추며, 가동 프롭은 회전축별 독립 메시나 단일 `root` 하위 `100% Rigid` 본으로 나눈다.
 
----
+특정 표면 방식을 전역에 강요하지 않는다. 저폴리 픽셀·그라디언트 의뢰는 PBR 베이크 대신 바로 [저폴리 손맵](../../../recipes/3d/lowpoly-handpainted.md)을 따르고, 천 매듭이나 감긴 그립은 [천](../../../recipes/3d/fabric.md)·[밧줄](../../../recipes/3d/rope.md) 레시피를 조합한다.
 
-## 2. 보유 자료에 맞춰 진입
+## 조형 · 표면 제작과 가동 함정
 
-### Phase 1. Fast-Track 스펙 고정 (2D 클로즈업 수렁 금지)
-1. 확정 원화 또는 프로젝트의 아트 기준에 맞춰 직접 만든 시안에서 즉시 실척(`m`, `-Y` 전방, `+Z` 상단, `Z=0` 접지), 트라이·머티리얼 슬롯 예산, 가동 축/클립을 확정한다.
-2. **2D AI 기계 단면 클로즈업 생성을 강제하지 않는다.** 가려진 경첩·걸쇠·뒷면은 Blender 3D 블록아웃에서 물리 개연성으로 직접 해결한다([reference-pack.md](../modules/reference-pack.md)).
+실루엣과 파지·접촉에 걸리는 돌출은 실제 메시로 남기고([직접 조형 위생](../../../recipes/3d/direct-modeling-hygiene.md)), 불분명한 코등이 깊이나 음각·양각 여부는 양산 전 대표 시안으로 확인한다. 자유곡면에 생성·정제를 써도 소켓·나사산·가동면은 제외해 원본 치수로 조립한다.
 
-### Phase 2. 모델링, 표면 제작과 시각 점검
-1. **지오메트리**:
-   - `Cam_Ref` 비례 잠금 → Stage A~E 점진 구체화([direct-modeling-hygiene.md](../modules/direct-modeling-hygiene.md)).
-   - 실루엣·접촉에 필요한 돌출은 메시로 남긴다. 얕은 홈은 [트림·수식 맵·베이크](../modules/baking-pbr.md)를 게임 크기와 사선에서 비교한다.
-   - 자유곡면 장식은 [단일·4뷰 초벌 또는 Blender 직접 조형 → 선택 정제](../../total-comfy/samples.md#3d-형상-경로)로 제작한다. 소켓·나사산·가동면은 생성·정제에서 제외하고 원본 치수로 조립한다.
-2. **UV와 표면**: 고유 베이크를 선택했다면 다음을 적용한다. 반복 트림에는 의도한 UV 공유와 축소 시 번짐을 별도로 확인한다.
-   - 비중첩 `[0, 1]` `UV0` 패킹(모디파이어 Apply 후 언랩, `materials.clear()` 호출 금지).
-   - [표면 레시피](../../../recipes/3d/surface-pbr.md)에서 재료를 구분하고 [개별 베이크](../modules/baking-pbr.md)에서 투영과 데이터 맵 색공간을 확인한다.
-3. **시각 점검 루프 (권장 — [verification-gate.md](../modules/verification-gate.md))**:
-   - ① 선택 맵 Sanity: `shared/review_sheet.py --check-pbr-maps --profile pbr-prop --normal ... --orm ... --basecolor ...`
-   - ② 비교 시트: `shared/review_sheet.py --pair ... --grayscale --grid --max-width 1024 --out review/compare_pass1.png`
-   - ③ 눈에 띄는 `L1~L3` 이슈를 묶어 일괄 수정하고 재비교합니다(같은 결함 2회 정체 시 상위 레이어로 승격).
-   - ④ `L4` 수치 QA: `qa_check.py --profile game` + `mesh_stats.py` + `scale == (1,1,1)` 확인.
+실사·반실사 PBR을 택했다면 단색 BSDF·1단계 노이즈를 금하고 [반사·재질·마모](../../../recipes/3d/surface-pbr.md)로 재료 차이를 세운다. 고유 베이크 시 베이크 전용 원본(`HP_bake_only`)과 게임 메시를 분리해 모디파이어 적용 후 비중첩 `[0, 1]` `UV0`를 펴며(`materials.clear()` 금지), 로컬 원점 [개별 베이크](../../../recipes/3d/baking-pbr.md)에서 `Non-Color` 색공간을 지킨다(트림 공유는 의도된 중첩·밉 번짐 별도 확인).
 
-### Phase 3. 리깅 & 애니메이션 (`moving_prop` / 가동 `item_weapon` 한정)
-1. 강체는 피벗별 독립 메시의 로컬 변환을 키잉할 수 있다. 스켈레탈 납품이면 무웨이트 단일 `root` 본 하위 피벗 본에 `100% Rigid` 바인딩한다.
-2. `animation-12-law` 척추(예비동작→가속→오버슈트→여운)로 키잉하고 **원본 `.blend` 인씬 ROM** 및 5~6프레임 모션 스트립(`--strip`) 확인.
-3. [구동 방식별 간섭 검사](../modules/kinematic-clearance.md)로 원본과 재임포트본의 전 프레임을 확인한다. 독립 피벗과 변형 파츠는 `clash_check.py --timeline`에서 검사할 그룹을 직접 정한다. 리그의 동작별 검사는 `--armature`를 쓰고 레스트 교차로 제외된 쌍을 검토한다.
+단순 힌지·걸쇠에서 `1~2mm` 미세 스침을 없애려 궤적 탐색 루프에 빠지지 말고 피벗 오프셋과 개방 순서([12원칙](../../animation-12-law/SKILL.md))로 푼 뒤 [간섭 검사](../../../recipes/3d/kinematic-clearance.md)로 전 프레임을 검증한다.
 
-### Phase 4. 충돌체, 익스포트 & 2단 라운드트립
-1. `SM_`: `UBX_`/`UCP_`/`USP_`/`UCX_` 충돌 메시 동반 익스포트. `SK_`: `SOCKET_*` 및 UE `PHYS_` 규약.
-2. 교환용 GLB와 엔진용 파일을 [2단 라운드트립](../modules/verification-gate.md#5-2단-익스포트-라운드트립-검증-export-round-trip)으로 검증한다. Blender에서 피벗과 파츠 분리를, UE에서 실제 재질·가동과 교체 범위를 대조한다.
+## 자산 무결성과 선택 엔진 적용
 
----
-
-## DO / DO NOT 불변식
-- **DO**: PBR은 제작법과 관계없이 필요한 맵과 색공간을 확인한다. 하이폴리를 썼다면 베이크 전용 원본과 게임 메시를 분리한다.
-- **DO**: 복합 캐릭터의 부착 아이템/무기일 경우 원점 피벗을 그립/장착 소켓 기준에 맞추고 캐릭터 트랙의 룩뎁 톤(PBR vs NPR)에 맞춘다.
-- **DO NOT**: 단색 BSDF, `Object Info` 단색, `AO=1.0` 고정, `Normal` 생략, 단순 1단계 `Noise→ColorRamp` 금지.
-- **DO NOT**: 단순 힌지·걸쇠에서 1~2mm 미세 스침을 없애려 궤적 탐색 스크립트 루프에 빠지지 않는다(피벗 오프셋과 개방 순서로 해결).
+`.blend` 원본(`scale == (1,1,1)`)과 [빈 씬 재임포트 GLB](../modules/verification-gate.md#5-2단-익스포트-라운드트립-검증-export-round-trip)에서 피벗·분리·소켓과 손맵 필터([total-lowpoly](../../../packages/total-lowpoly/README.md))를 확인하고 원화 조건으로 재측정한다. UE 요청 시에만 [언리얼 익스포트](../../../recipes/3d/unreal-lookdev-and-export.md)로 충돌체(`UBX_`/`UCP_`/`USP_`/`UCX_`, `SK_`는 `PHYS_`)를 달고, 가동 장비는 **선행 프리뷰**와 [리깅](../../../recipes/3d/rigging-and-uaf.md) 후 **최종 적용**을 구별한다.

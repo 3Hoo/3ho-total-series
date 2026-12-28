@@ -1,13 +1,6 @@
 # Worked Example
 
-One rough draft in, a generator-ready prompt out. The LONG output below is the
-verified prompt — it was actually run, and the `[MOTION STYLE]` block was the
-only thing separating a lively result from a dead one.
-
-Raw text exactly as it was run: `_original-verified-prompt.txt`. The LONG
-output below adds one clause to `TIMING RULE` that the original lacked —
-the sentence exempting follow-through from "no second action" (see *Common
-Mistakes* in `../SKILL.md`). Everything else is unchanged.
+A rough shot draft becomes a generator-ready prompt. The LONG example allows follow-through without treating it as a second action. See [Common mistakes](../../../recipes/motion/video-prompt.md#common-mistakes).
 
 ---
 
@@ -41,14 +34,14 @@ cut reads as a cut, not a jump.
 
 ## Output — `[LONG]`
 
-For Veo, Kling, Sora, Runway, Luma.
+For a pipeline that preserves the full multi-shot prompt.
 
 ```
 [MOTION STYLE]
 Emphasize snappy animation with lively energy, pose-to-pose, strong anticipation, overshoot, squash and stretch, quick switches in facial expressions, and follow-through on hair and sleeves. Give the movements a distinctive rhythm with variation in pacing: Hold still poses firmly for a split second, then transition to the next movement with a quick, bouncy snap. Make it comical and well-timed, but keep the actions easy to read. Movements follow: "stillness → preparatory action → sudden acceleration → large overshoot → sharp stop → hair and sleeves sway delayed." Facial changes are exaggerated and comical. Poses are clear in silhouette, with a solid hold of 0.1–0.2 seconds at the end of each action. Use cartoonish squash & stretch, motion blur, short afterimages, dramatic smear frames and speed lines sparingly. Physics are slightly exaggerated beyond reality, but the character's footing and center of gravity don't break.
 
-Action Sheet is the reference sheet of the girl's looks.
-BG is the reference of the background.
+@character_sheet is the character reference.
+@background_sheet is the background reference.
 
 Hand-drawn 2D anime, cel shading, flat crisp linework. Vertical 9:16 frame. 10 seconds, four equal-length shots joined by three hard cuts at exactly 2.50s, 5.00s and 7.50s. Every shot is exactly 2.50 seconds long.
 
