@@ -29,7 +29,7 @@
 아래는 경로별 참고 기법이다. 권리와 현재 구현을 확인하고 [공정별 선택 기준](3d-pipeline-flow.md)에 따라 생략한다. 적격 기존 베이스나 직접 만든 게임 메시를 쓰면 하이폴리 생성·리토포를 건너뛸 수 있다. 학습과 전용 생성 모델은 선행 조건이 아니다.
 
 #### 1. High / Mid-Poly 지오메트리 생성 (3D 형상)
-- **Stage 0–1 (하이폴리 형상 복원)**: `SAM 3 + P-H3` 2-Pass 디라이팅 직교 시트 → `TRELLIS.2 MV` / `Pixal3D MV` → 프로세스 격리 `blender_voxel`(기본, `MeshLib`은 `allow_meshlib=True` 옵트인 게이트) → `Direct3D-V3 1.1` 풀 캐스케이드(`512→1024→1536`).
+- **Stage 0–1 (하이폴리)**: 정렬 원화에서 [직접 조형 또는 생성 초벌](../../../recipes/3d/highpoly.md)을 선택하고 국소 구조와 표면을 완성한다. 4뷰 추론·체적 복구·생성형 정제는 각각 선택이다. [반복 연산](../../../skills/total-3d/modules/highpoly.md)만 공용화하며 파츠별 단면·대응점·보호 영역은 프로젝트에 둔다.
 - **Stage 2 (무마스터 미드폴리 리토폴로지)**:
   - *히어로·가동 파츠*: 마스터 위상 재사용 없이 얼굴·관절 루프와 소켓, 두께 심, 크리즈를 정한다. 분리 실행한 OpenClare의 결과는 올쿼드·소켓·변형 기준을 별도로 검사하고 필요시 직접 보정한다.
   - *정적 배경·LOD 트랙*: 헤드리스 Blender `Planar + Collapse Decimate` 다중 LOD.
@@ -375,6 +375,8 @@ Wave 3은 스테이지 패키지에 환경 프로파일을 적용한다. 재질�
 - **Consequences**: 해상도가 다른 헤드·바디·의상이 단일 소켓 규약으로 강체 결합된다.
 
 ## As-built
+
+- **Stage 1 하이폴리**: [두 조형 경로](../../../recipes/3d/highpoly.md)는 원화 준비·국소 검수를 공유한다. 조형 코드는 파츠에 남기고, [공용 CLI](../../../skills/total-3d/modules/highpoly.md)는 같은 입력으로 반복하는 연산만 맡는다. 직접 설계한 골장식 하악의 XYZ 장에서 805,682면을 추출했다. 마스크 전사 시 면 방향 반전을 국소 억제해 Blender 비인접 교차가 106쌍에서 0쌍으로 줄었으며 보호 정점 209,890개는 불변이다. 열린 3,955,210면 갑각 초벌은 여섯 방향 체적 복구·재투영 후 1,633,814면, 비인접 교차 0쌍이었다. 고정 직교 4방향(1024²)에서 초벌 실루엣 IoU는 최저 99.93% 이상이다. 원화 재현이나 소실된 눈·입 복원을 뜻하지 않는다. [4뷰 여백 계산](../../../skills/total-comfy/workflows/3d-gen-trellis2-mv-visualbruno.md#뷰별-배율-보존)은 기존 실물 입력의 764px 전처리 설정을 오프라인으로 재현했다. 전체 제작 시간 우위나 자동 미감 판정은 입증하지 않는다.
 - **Wave 1 범용 경로**: [TotalTexture T10 공용 GLB 로더](../total-texture/tasks/T10.md)는 실물과 코어 회귀 검증을 통과했다. [T8 범용 통합 검수](../total-material/tasks/T8.md)에서 AC-13 (범용 GLB 인계)을 충족했다. Stage 4 시간 기준은 Python 모듈 CLI에서 검증했다. Windows 임시 실행 파일은 첫 기동이 느릴 수 있다. [아키텍처 결정](../../decisions/20261217-stage-centric-packages-and-legacy-model-archive.md)에 따라 아카이브에서 적격 원본 기하만 복사하고 비교한다. [범용 인계 검수](../total-material/tasks/T8.md)와 새 컨셉 제작 실증은 구별한다.
 - **Moss Crown 실증**: Unreal Canvas의 `Moss Crown | Sky-facing moss · cliff study`에서 절차적 하이폴리 → Blender 감면(477,540 → 19,800삼각형) → UV → 이끼·맨바위 각 10뷰 전사 → 하늘 노출로 합성 → 2K PBR → 검수 1까지 확인했다. 절차적 조형은 허용 경로다. 유효 텍셀 2,351,167개 중 2,328,942개 직접 관측, 22,225개 복원, 미복원 0개. 최종 GLB(`ac25cd47d19d` 접두사)의 이끼 마스크 494,283개 지점에서 위쪽 차폐 0건. 이미지 생성·TRELLIS, 게임 임포트와 충돌 정밀도는 이 실증에 포함하지 않는다.
 - **Wave 1 재질 실증**: T11의 [재질](../total-material/tasks/T1.md)·[장면](../total-material/tasks/T2.md)·[시트 발행](../total-material/tasks/T3.md)은 로컬 검증과 독립 리뷰를 통과했다. [T4 파츠 정의·배치 보정](../total-material/tasks/T4.md)의 Canvas 직접 실행·10뷰 대조와 [T5 실앱 실패 전파](../total-material/tasks/T5.md)를 통과해 AC-10을 충족했다. 실제 게임 임포트는 미검증이다.

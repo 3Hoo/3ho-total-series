@@ -24,7 +24,7 @@ flowchart TB
   PartArt --> Parts{"전체 원화와 정합한가?"}
   Parts -->|누락·충돌| PartArt
   Parts -.->|분해 변경| Split
-  Parts -->|확인| S1["S1 · Stage 1 · 형상 (Shape)<br/>Blender 직접/절차 조형 · AI 3D · 외부 메시"]
+  Parts -->|확인| S1["S1 · Stage 1 · 형상 (Shape)<br/>재사용 · 원화 직접 조형 또는 생성 초벌 → 세부 완성"]
   Parts -.-> ExtHigh["기준 확인 · 외부 하이폴리"] -.-> ShapeChoice
   Parts -.-> ExtGLB["기준 확인 · 외부 게임용 GLB"] -.-> SurfaceChoice
   Parts -.-> ExtRig["기준 확인 · 기존 리그 · 클립"] -.-> Rig
@@ -76,7 +76,7 @@ flowchart TB
 ```mermaid
 flowchart TB
   concept["전체·파츠별 최종 원화 확보<br/>보유 자료 또는 로컬 생성·승인 API"] --> split["Step 0 · 파츠 분할과 단독 기준 이미지<br/>게임 메시 / 베이크 전용 / 반복 마스터"]
-  split --> s1["Stage 1 · 형상<br/>Blender / 이미지 기반 3D / 혼합"]
+  split --> s1["Stage 1 · 형상<br/>원화 직접 조형 또는 생성 초벌 → 세부 완성"]
   s1 --> s2["Stage 2 · TotalRetopo<br/>변형 · 얇은 셸 · 기계 · 유기체 · 정적 LOD"]
   ext["외부 하이폴리 · 입력 검사"] --> s2
   gameMesh["외부 게임용 GLB · 입력 검사"] --> mesh
@@ -256,7 +256,7 @@ flowchart TB
 
 | 공정 | 선택 기준 | 인계 전 확인 |
 |---|---|---|
-| **1 · 형상** | 치수·대칭·구동부는 Blender 직접·절차 모델링. 유기적 실루엣은 승인된 TRELLIS.2 MV·Pixal3D MV 등과 직접 조형을 비교한다. 혼합형은 블록아웃과 디테일을 분리한다. | 실척·축·피벗·분리 상태. Splat은 게임 메시로 넘기지 않는다. |
+| **1 · 형상** | [하이폴리](../../../recipes/3d/highpoly.md)는 다방향 원화를 기준으로 단면과 구조를 직접 설계하거나 생성 초벌(단일뷰·4뷰)을 사용한다. 체적 복구와 표면 전사는 필요한 곳만 적용한다. | 실척·축·피벗·분리 상태. Splat은 게임 메시로 넘기지 않는다. |
 | **2 · 위상** | [TotalRetopo](../../../packages/total-retopo/README.md)의 변형·소켓, 얇은 셸, 하드서피스, 유기·혼합 프로파일은 외부 쿼드 리토포 도구 OpenClare를 사용한다. 정적 LOD는 Blender Decimate를 쓴다. 적격 게임 메시 직출은 리토포를 건너뛴다. | [형상별 가이드](../../../recipes/3d/retopology.md)에 따라 변형 링·두께·크리즈·소켓을 확인한다. 히어로·가동 파츠 원본은 올쿼드, 비다양체·퇴화·자기교차 0건을 요구한다. UV는 별도로 전개·패킹하고 검사한다. |
 | **3 · 표면** | [TotalTexture](../total-texture/handoff.md)의 가이드·전사·복원, 그래디언트, 색·요철 데칼을 필요한 표면에만 조합한다. PBR은 기하 맵과 원본 질감, NPR은 색면·FaceSDF·ILM·커스텀 노멀, 반복 부품은 트림·타일을 검토한다. | 전사는 색상 생성과 별개다. 10뷰 가이드에 정렬된 관측을 UV로 역투영한다. 가려진 면·심·미복원 영역과 미선택 표면 보존을 확인한다. UltraTex의 별도 상용 허가가 필요한 생성 분기는 승인 전 제외한다. |
 | **4 · 재질** | [TotalMaterial](../total-material/handoff.md)의 `define`은 GLB에 외부 맵·재질 설정을 선택 적용한다. `render`로 같은 정의를 다시 비교한다. | `material.json`과 `recipe.json`, 모델과 시트를 연결한다. 검수 1에서 전체·확대·회전으로 기준 이미지와 대조한다. |
@@ -266,7 +266,7 @@ flowchart TB
 | 도메인 | 파츠/부품 | 역할 (분할 이유) | Stage 1 | Stage 2 | Stage 3 | Stage 4 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **자연물** | 이끼 절벽 | `LP_export` (게임용 메시) | Blender 절차 조형 | 감면·UV | 상부 노출 마스크와 멀티뷰 전사 | PBR 재질 정의 |
-| **얼굴** | 두상 외피 | `LP_export` (표정·`FaceSDF`) | `TRELLIS.2 MV` | 변형 링·소켓 | `FaceSDF+ILM` + 그래디언트/멀티뷰 전사 | NPR 재질 정의 |
+| **얼굴** | 두상 외피 | `LP_export` (표정·`FaceSDF`) | 직접 조형 또는 생성 초벌 + 눈·입 국소 조형 | 변형 링·소켓 | `FaceSDF+ILM` + 그래디언트/멀티뷰 전사 | NPR 재질 정의 |
 | **얼굴** | 안구 · 속눈썹 · 눈썹 · 구강 | `LP_export` (각막/알파/표정 분리) | `by blender` | 코드 직출 | 홍채 데칼 / 알파 | NPR 재질 정의 |
 | **메카** | 외판 · 유압 실린더 | `LP_export` (구동·실루엣) | `by blender` | 코드 직출 / 하드서피스 | 기하 맵 + 절차적/데칼 | PBR 재질 정의 |
 | **메카** | 볼트 · 기판 · 방열 홈 | `HP_bake_only` (요철 전용) | `by blender` | 불필요 | 외판 노멀·AO에 베이크 | 외판과 합산 |

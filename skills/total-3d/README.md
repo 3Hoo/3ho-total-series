@@ -24,7 +24,7 @@ flowchart TB
   PartArt --> Parts{"전체 원화와 정합한가?"}
   Parts -->|누락·충돌| PartArt
   Parts -.->|분해 변경| Split
-  Parts -->|확인| S1["S1 · Stage 1 · 형상 (Shape)<br/>재사용 · Blender 조형 · ComfyUI 초벌 → 필요 시 정제"]
+  Parts -->|확인| S1["S1 · Stage 1 · 형상 (Shape)<br/>재사용 · 원화 직접 조형 또는 생성 초벌 → 세부 완성"]
   Parts -.-> ExtHigh["기준 확인 · 외부 하이폴리"] -.-> ShapeChoice
   Parts -.-> ExtGLB["기준 확인 · 외부 게임용 GLB"] -.-> SurfaceChoice
   Parts -.-> ExtRig["기준 확인 · 기존 리그 · 클립"] -.-> Rig
@@ -61,13 +61,19 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  Split["Split · 파츠 분리와 전략"] --> Map["Handoff에 전체 마일스톤 기록"] --> Art["파츠별 원화 정합"] --> S1["S1 · 형상<br/>직접·절차 조형 / AI 3D / 혼합"]
+  Split["Split · 파츠 분리와 전략"] --> Map["Handoff에 전체 마일스톤 기록"] --> Art["파츠별 원화 정합"] --> S1["S1 · 파츠별 형상 전략"]
   External["기준 원화 확인 · 외부 초벌 GLB"] --> ShapeCheck["실루엣 · 두께 · 결합면 오차 측정"]
-  S1 --> ShapeCheck
+  S1 --> Direct["원화 직접 조형 · 단면과 구조 설계"]
+  S1 --> Draft["생성 초벌 · 단일뷰 또는 4뷰"]
+  Draft -->|필요 시 체적 복구| Detail["국소 조형 · 선택적 표면 전사"]
+  Direct --> Detail
+  Detail --> ShapeCheck
+  S1 -->|기존 형상 또는 게임 메시 직출| ShapeCheck
   ShapeCheck -.->|비례·두께 미결| ShapeReview["Artist Controls · 조립 시안 선택"]
   ShapeReview --> ShapeCheck
   ShapeCheck -->|형상·축·비례 불량 · 해당 파츠 재작업| S1
-  ShapeCheck -->|표면 디테일 부족| Refine["선택 정제 · Direct3D-V3 1024<br/>원본과 비교해 채택"]
+  ShapeCheck -->|국소 특징 부족| Detail
+  ShapeCheck -->|생성형 정제 비교 시에만| Refine["별도 후보 · 원본과 비교"]
   Refine --> ShapeCheck
   ShapeCheck -->|그대로 채택| S2["S2 · 위상·UV<br/>변형·얇은 셸·기계·유기·LOD + UV 전개"]
   ShapeCheck -->|게임 메시 직출 · 리토포 생략| Mesh["게임 메시 준비<br/>슬롯 · 소켓 · UV 확인"]
@@ -107,7 +113,7 @@ flowchart TB
 | :--- | :--- | :--- |
 | 아이디어 · 러프 메모 | `Concept` | `ART.md` 스타일 기준, 실게임 카메라·배경·스케일 |
 | 확정 컨셉 아트 | `Concept` 확인 후 `Split` | 파츠별 원화·제작법과 검사 기준, 변형·셰이더·반복·베이크 경계와 예산 |
-| Blender 직접 조형·외부 초벌 GLB | `S1` | 기준 확보 후 형상 생성 생략. 형상이 맞고 디테일이 부족할 때만 [정제](../total-comfy/samples.md#3d-형상-경로) |
+| Blender 직접 조형·외부 초벌 GLB | `S1` | 기준 확보 후 형상 생성 생략. 형상이 맞고 디테일이 부족할 때만 [국소 조형·전사](../../recipes/3d/highpoly.md#공통-마감과-판정) |
 | 외부 하이폴리 메시 | `S2` | 분리할 파츠, 변형 부위, 베이크용 원본 보존 |
 | 게임용 GLB + UV | `S3` (맵 있으면 `S4`) | 노드·슬롯·표면·UV, 사용권 |
 | 채택 파츠 · 조립본 | `Assemble` 또는 `Engine` | 채택 버전·피벗·배치 일치, [구동 방식별 간섭 검사](../../recipes/3d/kinematic-clearance.md) |
@@ -124,7 +130,7 @@ flowchart TB
 | `Concept` | — | [전체 원화](../total/SKILL.md#본제작-전-기준-원화), [reference-pack.md](../../recipes/3d/reference-pack.md) | `text-to-image-moss`, `text-to-image-krea2`, `ref-to-image-moss-snapref`, `image-edit-qwen`, `image-edit-ph3`, `image-split-multiview-2x2` | API 이미지 생성(선택), `ART.md` |
 | `ArtistControls` | — | [미감 선택과 조절](../total/SKILL.md#artist-controls) | — | 대표 시안 · 편집 원본 · `part.md` |
 | `Split` | `total-core` (좌표·소켓 규약) | [전체 진행 지도](../total/templates/handoff.md), [tracks/*.md](tracks/prop-item.md), [reference-pack.md](../../recipes/3d/reference-pack.md), [kinematic-clearance.md](../../recipes/3d/kinematic-clearance.md) | — | — |
-| `S1` | `total-core` | [direct-modeling-hygiene.md](../../recipes/3d/direct-modeling-hygiene.md) | [형상 경로](../total-comfy/samples.md#3d-형상-경로) · `3d-gen-vecshape`, `3d-gen-trellis2-visualbruno`, `3d-gen-trellis2-mv-visualbruno` → 선택 정제 `3d-refine-direct3d-v3-visualbruno`, `3d-refine-direct3d-v3-visualbruno-mv` · `3d-hair-hairdeck` | `blender-skills` (`blender-hardsurface-modeling`, `blender-geometry-nodes`), Poly Haven CC0 |
+| `S1` | `total-core` · [하이폴리 도구](modules/highpoly.md) | [두 조형 경로](../../recipes/3d/highpoly.md) · [direct-modeling-hygiene.md](../../recipes/3d/direct-modeling-hygiene.md) | [형상 경로](../total-comfy/samples.md#3d-형상-경로) · `3d-gen-vecshape`, `3d-gen-trellis2-visualbruno`, `3d-gen-trellis2-mv-visualbruno` → 선택 정제 `3d-refine-direct3d-v3-visualbruno`, `3d-refine-direct3d-v3-visualbruno-mv` · `3d-hair-hairdeck` | `blender-skills` (`blender-hardsurface-modeling`, `blender-geometry-nodes`), Poly Haven CC0 |
 | `S2` | `total-core` (LSCM UV·소켓), [`total-retopo`](../../packages/total-retopo/README.md) | [retopology.md](../../recipes/3d/retopology.md) | `3d-retopo-squadgen` | `blender-skills` (`blender-retopology-uv`, `blender-game-optimization`), 선택 [`stroke_retopo`](modules/stroke-retopo.md) 애드온 |
 | `S3` | `total-core`, [`total-texture`](../../packages/total-texture/README.md) | [baking-pbr.md](../../recipes/3d/baking-pbr.md), [shading-npr-anime.md](../../recipes/3d/shading-npr-anime.md) | `3d-texture-ultratex` *(상용 생성 허가 주의)* | [`blender-ucupaint-texturing`](../blender-ucupaint-texturing/SKILL.md), `blender-skills` (`blender-pbr-materials`, `blender-stylized-npr`, `blender-texture-baking`) |
 | `S4` | `total-core`, [`total-material`](../../packages/total-material/README.md), [`total-lowpoly`](../../packages/total-lowpoly/README.md) | [shading-npr-anime.md](../../recipes/3d/shading-npr-anime.md), [unreal-lookdev-and-export.md](../../recipes/3d/unreal-lookdev-and-export.md) | — | `total-preview` CLI, [원화 차이 측정](../shared/reference_diff.py) |

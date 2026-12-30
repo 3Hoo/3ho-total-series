@@ -36,7 +36,7 @@ description: 게임용 3D·픽셀아트·HD-2D·모션·VFX 에셋을 처음 만
 
 | 작업 | 기술 규칙과 요소별 레시피 선택표 |
 |---|---|
-| 조형·저폴리 손맵·재질·조립 | [3D](references/3d.md) |
+| 하이폴리·저폴리 손맵·재질·조립 | [3D](references/3d.md) · 하이폴리는 파츠마다 [원화 직접 조형 또는 생성 초벌 후 세부 완성](../../recipes/3d/highpoly.md)을 선택 |
 | 셀·소켓·타일·UI·픽셀 VFX | [픽셀·HD-2D](references/pixel.md) |
 | 리깅·애니메이션·클립 조합 | [모션](references/motion.md) |
 | 게임 효과·Niagara·이벤트 연동 | [VFX](references/vfx.md) |
