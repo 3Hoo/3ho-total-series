@@ -11,35 +11,41 @@ ART.md                         프로젝트 공통 스타일·규격
   <이름>/
     handoff.md                 목표·결정·모든 파츠의 마일스톤·다음 행동
     concept.md                 텍스트 컨셉·전체 기준·원본 권리
-    artwork/                   전체·방향별 기준 원화나 영상
+    artwork/                   전체·방향별 제작용 원화나 영상
     parts/<파츠>/
       part.md                  제작 전략·검수 결과·편집과 복원
       artwork/  source/  review/
     assembly/  review/  delivery/
 ```
 
-새 작업은 [프로젝트 기준](total/templates/ART.md)과 [목록](total/templates/INDEX.md)을 확인하고 에셋 폴더에 [Handoff](total/templates/handoff.md)와 [컨셉](total/templates/concept.md)을 만듭니다. 분해한 단위마다 [파츠 양식](total/templates/part.md)을 사용합니다. 필요한 폴더만 만들고 양식의 예시 행은 실제 상대 링크로 바꿉니다. 같은 이름의 기존 작업을 덮어쓰지 않습니다.
+새 작업은 [프로젝트 기준](total/templates/ART.md)과 [목록](total/templates/INDEX.md)을 확인하고 에셋 폴더에 [Handoff](total/templates/handoff.md)와 [컨셉](total/templates/concept.md)을 만듭니다. 분해한 단위마다 [파츠 양식](total/templates/part.md)을 사용합니다. [간조의 시계 작성 예시](total/examples/low-tide.md)에서 설계 의도·결정·실제 근거를 나누고 [이전 대화 없이 재개하는 법](total/SKILL.md#대화-없이-이어받는-제작-명세)을 확인할 수 있습니다. 필요한 폴더만 만들고 양식의 예시 행은 실제 상대 링크로 바꿉니다. 같은 이름의 기존 작업을 덮어쓰지 않습니다.
 
 재개할 때는 **프로젝트 기준 → 에셋 Handoff → 현재 파츠 기록 → 실제 입력·결과**를 봅니다. 상세 판단은 해당 파츠에서만 관리합니다. 원화·코드·작업에 필요한 편집 원본과 근거는 팀원이 접근할 수 있는 프로젝트 저장소나 승인된 아트 저장소에 보존합니다. 대용량 중간물·캐시는 프로젝트 정책에 따라 분리하고, 재개에 필요한 문서까지 일괄 제외하지 않습니다.
+
+아래는 [캐릭터·프롭의 기본 순서](total/SKILL.md#캐릭터와-프롭의-필수-사용자-확인)입니다. 사용자 답변 대기 중에는 다음 단계로 진행하지 않습니다. 파츠별 병렬 제작은 사용자가 멀티세션을 지정한 경우에만 허용합니다.
 
 ```mermaid
 flowchart TB
   ART["ART.md · 프로젝트 스타일<br/>INDEX.md · 에셋 목록"] --> Resume{"기존 작업인가?"}
   Resume -->|신규| Start["Handoff 생성 · 텍스트 컨셉"]
-  Start --> Concept["전체 최종 룩 원화 · 기본자세와 시점"]
-  Concept --> Split["파츠·부품 분리 · 전략과 조절 설계"]
+  Start --> Split["파츠·부품 분리 · 전략과 조절 설계"]
   Split --> Map["모든 파츠 마일스톤을 Handoff에 기록"]
   Resume -->|재개| Read["Handoff · 담당 파츠 · 실물 대조"]
   Read -.->|분해 변경| Split
-  Read -.->|현재 작업| Checkpoint{"해당 부위 기준이 준비됐나?"}
-  Map --> Checkpoint
-  Checkpoint -->|보완| Art["파츠별 세부·가림 해제 원화와 전체 정합"]
-  Art --> Checkpoint
-  Checkpoint -->|준비| Trial["필요한 공정만 · 대표 부위 적용과 복원"]
-  Trial --> Part["부위별 제작 · 정량 및 미감 검수"]
-  Part -.->|원인 수정| Trial
-  Part --> Assembly["시험 조립 · 전체와 보호 영역 재검수"]
-  Assembly -.->|영향받은 부위| Checkpoint
+  Read -.->|기존 승인 범위 확인| Map
+  Map --> Plan{"① 사용자와 계획 합의?"}
+  Plan -->|수정| Split
+  Plan -->|합의| Art["전체 → 모든 파츠·부품의 각도별 중립 제작용 원화"]
+  Art --> Design{"② 전 세트 디자인 승인?"}
+  Design -->|보완| Art
+  Design -->|승인| Trial["현재 파츠 하나만 제작"]
+  Trial --> Part["단독 대조 · 정량·미감 검수 · 수정과 재측정"]
+  Part --> Confirm{"③ 사용자 승인?"}
+  Confirm -->|수정| Trial
+  Confirm -->|승인 · 다음 파츠| Trial
+  Confirm -->|전부 승인| Assembly["중립 조립 · 전체와 보호 영역 재검수"]
+  Assembly -.->|영향받은 부위| Trial
+  Assembly -->|연출 요청 시만| Pose["사본에서 자세·동작 적용"] --> Delivery
   Assembly --> Delivery["인계 · 근거와 남은 차이 기록"]
 ```
 

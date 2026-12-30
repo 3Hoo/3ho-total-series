@@ -14,22 +14,25 @@
 
 실선은 제작·진행 경로, 점선은 중간 진입 또는 원인 단계로 돌아가는 수정 경로입니다. 기존 에셋이나 팔레트 변경도 [파츠별 제작표](../total/SKILL.md#파츠별-제작표)에서 방향별 작화·절차·검사 기준과 보호 셀을 먼저 확인합니다.
 
-[Artist Controls](../total/SKILL.md#artist-controls)는 설계·중간 선택·인계에서 반복합니다. 전 방향 작화나 전체 베이크를 시작하기 전에 대표 포즈와 짧은 동작으로 방향을 정합니다. 이미 결정된 부분은 다시 묻지 않고, 중간 진입 시에는 남은 작업에 영향을 주는 선택만 확인합니다.
+[Artist Controls](../total/SKILL.md#artist-controls)는 설계·중간 선택·인계에서 반복합니다. 캐릭터·프롭은 전 방향의 중립 제작용 원화를 모두 승인받은 뒤 현재 파츠의 대표 셀부터 검증합니다. 연출은 전 파츠 승인과 중립 조립·검수 후 요청한 경우에만 짧은 구간부터 시험합니다. 아래 ①~③은 [캐릭터·프롭 제작 시 필수 사용자 확인](../total/SKILL.md#캐릭터와-프롭의-필수-사용자-확인)입니다. 독립 UI·VFX 등은 해당 매체의 검수 범위를 따릅니다.
 
 ```mermaid
 flowchart TB
-  ART["ART · 프로젝트 기준과 Handoff 확인"] --> Concept["Concept · 텍스트 컨셉과 전체 기준 원화"]
+  ART["ART · 프로젝트 기준과 Handoff 확인"] --> Concept["Concept · 텍스트 컨셉과 참고 자료"]
   Concept --> ArtistControls["Artist Controls · 조절과 보호 범위"]
   ArtistControls --> Split["Split · 셀·레이어·피벗·가림 경계와 전략"]
   Split --> Map["Handoff · 모든 파츠의 마일스톤·의존성 기록"]
-  Map --> PartArt["파츠별 방향·기본자세·세부 원화"]
-  PartArt --> Parts{"전체 원화와 정합한가?"}
-  Parts -->|누락·충돌| PartArt
+  Map --> Plan{"① 사용자와 컨셉·분리·생성 계획 합의?"}
+  Plan -->|수정| Split
+  Plan -->|합의| PartArt["전체 → 모든 파츠·부품의 각도별 중립 제작용 원화"]
+  PartArt --> Parts{"② 전 세트 정합 및 사용자 디자인 승인?"}
+  Parts -->|누락·수정| PartArt
   Parts -.->|분해 변경| Split
-  Parts -->|확인| P0["P0 · 규격 잠금 (ArtProfile)<br/>ProjectionSpec(사이드/탑4/탑8/아이소/HD-2D) · Tier · PixelStyleSpec · 타겟 엔진"]
-  Parts -.-> ExtAse["기존 .aseprite / FrameSet"] -.-> Sample
-  Parts -.-> ExtStyle["팔레트 · 스타일만 변경"] -.-> Sample
-  Parts -.-> ExtGLB["적격 3D .glb / .blend"] -.-> TC
+  Parts -->|승인| Current["현재 파츠 하나"]
+  Current --> P0["P0 · 규격 잠금 (ArtProfile)<br/>ProjectionSpec(사이드/탑4/탑8/아이소/HD-2D) · Tier · PixelStyleSpec · 타겟 엔진"]
+  Current -.-> ExtAse["기존 .aseprite / FrameSet"] -.-> Sample
+  Current -.-> ExtStyle["팔레트 · 스타일만 변경"] -.-> Sample
+  Current -.-> ExtGLB["적격 3D .glb / .blend"] -.-> TC
 
   P0 --> Silhouette["형태 검증 · 1배율 대표 시안<br/>원화와 실루엣·피벗 오차 측정"]
   Silhouette -.->|비례·규격 수정| P0
@@ -43,7 +46,12 @@ flowchart TB
   Sample -.->|대표 시안 수정| P12
   Sample -.->|작화·입력 누락| Concept
   Sample -->|적용 확인| Expand["변경 범위 내 작화 · 프레임 확장"]
-  Expand --> FS["정준 FrameSet 잠금<br/>base · height · part_id · emit · normal_3d · ms · pivot · source_sha256"]
+  Expand --> Single["현재 파츠 단독 대조 · 정량·미감 검수 · 수정과 재측정"]
+  Single --> Confirm{"③ 현재 파츠 사용자 승인?"}
+  Confirm -->|수정| Current
+  Confirm -->|승인 · 다음 파츠| Current
+  Confirm -->|전부 승인| Combine["중립 조립·검수 · 연출은 요청 시에만 별도 제작"]
+  Combine --> FS["정준 FrameSet 잠금<br/>base · height · part_id · emit · normal_3d · ms · pivot · source_sha256"]
   TB --> Sample
   TC --> Sample
   TD --> Sample

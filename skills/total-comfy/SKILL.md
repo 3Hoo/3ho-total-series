@@ -24,4 +24,4 @@ description: ComfyUI로 이미지 생성·편집(기본 P-H3), 픽셀아트, 영
 
 상용 작업에서 비상용 `MoGe2`는 금지하며, visualbruno `Pixal3D` 로더에 수동 FOV를 넣어도 `MoGe2`가 우회되지 않으므로 수평 화각을 아는 내장 `Pixal3D`만 씁니다. `Hi3D`(별도 승인 연구 비교용)와 `MoCapAnything V2`(연구 전용)는 본제작에 쓰지 않습니다. `SQuadGen`은 UV를 만들지 않으며, `UltraTex`는 호환 UV 메시만 받고 실행 전 선택 분기의 상용 권리를 확인합니다. 가중치·ABI·권리·정렬을 별도 점검하고 다른 구현으로 무음 전환하지 않습니다.
 
-호출 파이프라인의 검수 범위 안에서는 별도 승인 단계를 덧붙이지 않고 로컬 작업을 진행하되, 모호한 필수 입력이나 고비용 미결 선택만 질문합니다(설명서가 없어도 그래프 계약이 명확하면 실행 가능하나 모호한 의미 추측 금지). 카탈로그 갱신 시 `describe_workflow.py`, `test_run_workflow.py`, `test_describe_workflow.py`로 점검하고, 사이드카 계약은 생성 스텁이 아니라 [작성 가이드](references/workflow-spec-template.md)에 따라 수기로 유지합니다.
+캐릭터·프롭은 [Total의 필수 사용자 확인](../total/SKILL.md#캐릭터와-프롭의-필수-사용자-확인)을 따릅니다. 계획 합의 후 각도별 제작용 원화를 모두 생성하고 디자인 승인 뒤 현재 파츠만 제작합니다. 워크플로마다 별도 승인을 추가하지 않으며 모호한 필수 입력이나 고비용 미결 선택은 확인합니다(설명서가 없어도 그래프 계약이 명확하면 실행 가능하나 모호한 의미 추측 금지). 카탈로그 갱신 시 `describe_workflow.py`, `test_run_workflow.py`, `test_describe_workflow.py`로 점검하고, 사이드카 계약은 생성 스텁이 아니라 [작성 가이드](references/workflow-spec-template.md)에 따라 수기로 유지합니다.

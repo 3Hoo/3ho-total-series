@@ -1,5 +1,7 @@
 # Architecture Decision Records
 
+- [20261231-production-approvals.md](20261231-production-approvals.md) — 캐릭터·프롭의 계획 합의, 제작용 원화와 파츠별 사용자 승인
+
 - [20261229-asset-handoff.md](20261229-asset-handoff.md) — 단일 제작 진입점과 게임 리포의 에셋별 Handoff
 
 - [20261229-production-reading-scope.md](20261229-production-reading-scope.md) — 제작 진입과 참조 범위: 실행 흐름과 기법 선택, 단계별 기술 목록의 정본 분리

@@ -4,7 +4,7 @@
 
 [전체 마일스톤](handoff.md) · [수용 기준](functional-spec.md) · [구현 범위](implementation-spec.md) · [Mermaid 정본](../../../skills/total-3d/README.md) · [통합 제작](../../../skills/total/SKILL.md) · [Canvas 보드(선택)](../../../skills/total-board/SKILL.md)
 
-신규·외부 에셋 모두 전체 원화와 분해 전략을 정한 뒤 [진행 지도](../../../skills/total/templates/handoff.md)에 모든 부품의 마일스톤을 기록합니다. [파츠별 원화와 측정 조건](../../../skills/total/SKILL.md#본제작-전-기준-원화)을 확인하고 필요한 공정부터 진행합니다.
+캐릭터·프롭은 신규·외부 에셋 모두 [진행 지도](../../../skills/total/templates/handoff.md)와 [사용자 확인 범위](../../../skills/total/SKILL.md#캐릭터와-프롭의-필수-사용자-확인)를 대조합니다. ① 계획 합의, ② 중립 제작용 원화 전 세트 승인, ③ 각 파츠 승인에서 실제 응답을 기다립니다. 연출은 별도 요청 시에만 중립본 검수 후 사본에 적용합니다.
 
 **권장 작업 화면**: 에이전트 채팅에서 목표와 수정 범위를 정한다. 메인 도구는 작업에 맞춰 Blender·Unreal Editor·Kimodo UI로 바꾼다. 게임 리포의 `ART.md`와 에셋별 `.game-asset/<이름>/handoff.md`에서 재개하고, 요청이나 기존 보드 재개 시 Unreal Canvas를 선택적으로 활용한다.
 
@@ -12,46 +12,55 @@
 
 실선은 제작·분기, 점선은 원인 단계로 돌아가는 국소 수정 경로입니다. 단계 ID와 분기(가동 시 `Rig → Motion`, 엔진 적용 요청 시 `Engine`)는 [skills/total-3d/README.md](../../../skills/total-3d/README.md)와 동일합니다.
 
-[Artist Controls](../../../skills/total/SKILL.md#artist-controls)는 미감 결정과 편집성 확인 단계다. 도식의 형상·표면·인계 지점 외에도 수정 비용이 크게 늘기 전에 반복한다. 가동 에셋은 전체 클립 제작 전에 대표 동작을 정속으로 대조한다. 검수 1~5의 기술 판정과 프로젝트가 지정한 사용자 승인 범위를 구분한다.
+[Artist Controls](../../../skills/total/SKILL.md#artist-controls)는 미감 결정과 편집성 확인 단계다. 도식의 형상·표면·인계 지점 외에도 수정 비용이 크게 늘기 전에 반복한다. 가동 에셋은 전체 클립 제작 전에 대표 동작을 정속으로 대조한다. 검수 1~5의 기술 판정이나 Canvas 설정은 ①~③을 대신하지 않는다.
 
 ```mermaid
 flowchart TB
-  ART["ART · 프로젝트 기준과 Handoff 확인"] --> Concept["Concept · 텍스트 컨셉과 전체 기준 원화"]
+  ART["ART · 프로젝트 기준과 Handoff 확인"] --> Concept["Concept · 텍스트 컨셉과 참고 자료"]
   Concept --> ArtistControls["Artist Controls · 조절과 보호 범위"]
   ArtistControls --> Split["Split · 파츠·부품·소켓·슬롯·UV 경계와 전략"]
   Split --> Map["Handoff · 모든 파츠의 마일스톤·의존성 기록"]
-  Map --> PartArt["파츠별 방향·기본자세·세부 원화"]
-  PartArt --> Parts{"전체 원화와 정합한가?"}
-  Parts -->|누락·충돌| PartArt
+  Map --> Plan{"① 사용자와 컨셉·분리·생성 계획 합의?"}
+  Plan -->|수정| Split
+  Plan -->|합의| PartArt["전체 → 모든 파츠·부품의 각도별 중립 제작용 원화"]
+  PartArt --> Parts{"② 전 세트 정합 및 사용자 디자인 승인?"}
+  Parts -->|누락·수정| PartArt
   Parts -.->|분해 변경| Split
-  Parts -->|확인| S1["S1 · Stage 1 · 형상 (Shape)<br/>재사용 · 원화 직접 조형 또는 생성 초벌 → 세부 완성"]
-  Parts -.-> ExtHigh["기준 확인 · 외부 하이폴리"] -.-> ShapeChoice
-  Parts -.-> ExtGLB["기준 확인 · 외부 게임용 GLB"] -.-> SurfaceChoice
-  Parts -.-> ExtRig["기준 확인 · 기존 리그 · 클립"] -.-> Rig
+  Parts -->|승인| Current["현재 파츠 하나"]
+  Current --> S1["S1 · Stage 1 · 형상 (Shape)<br/>직접 조형 · 생성 초벌 · 베이스 피팅 → 세부 완성"]
+  Current -.-> ExtHigh["기준 확인 · 외부 하이폴리"] -.-> ShapeChoice
+  Current -.-> ExtGLB["기준 확인 · 외부 게임용 GLB"] -.-> SurfaceChoice
+  Neutral -.->|가동 요청| ExtRig["기준 확인 · 기존 리그 · 클립"] -.-> Rig
   S1 --> ShapeChoice["형상 검증 · 윤곽·비례 오차 측정<br/>미결 비례·깊이를 정밀 작업 전에 선택"]
   ShapeChoice --> S2["S2 · Stage 2 · 위상 · UV (Retopo & UV)<br/>total-retopo · Blender · xatlas/LSCM"]
   ShapeChoice -->|게임 메시 직출 · UV와 슬롯 확인 완료| SurfaceChoice
   S2 --> SurfaceChoice["대표 부위 시험 적용·검증<br/>원화 → 작화·제약 → 적용 결과"]
   SurfaceChoice -.->|작화·입력 누락| Concept
-  SurfaceChoice -->|나머지 부위 확장| S3["S3 · Stage 3 · 텍스처 · 표면 (Texture)<br/>total-texture · Cycles 베이크 · 페인팅"]
+  SurfaceChoice -->|현재 파츠 안에서 확장| S3["S3 · Stage 3 · 텍스처 · 표면 (Texture)<br/>total-texture · Cycles 베이크 · 페인팅"]
   SurfaceChoice -->|기존 맵 또는 무텍스처 확인| S4
   S3 --> S4["S4 · Stage 4 · 재질 · 프리뷰 (Material)<br/>total-material · 경량 프리뷰 · 레시피"]
-  S4 --> Assemble["Assemble · Stage 5 · 조립 · 절차 배치 (Assemble / PCG)<br/>소켓 조립 · GN/PCG · 룩 보정"]
-  Assemble -->|정적 · 엔진 요청| Engine["Engine · Stage 6 · 엔진 임포트 (Engine Import)<br/>UE 메시 · 재질 · 충돌체 · 소켓"]
+  ShapeChoice -->|하이폴리만 요청| Single
+  S4 --> Single["단독 원화 대조 · 정량·미감 검수 · 수정과 재측정"]
+  Single --> Confirm{"③ 현재 파츠 사용자 승인?"}
+  Confirm -->|수정| Current
+  Confirm -->|승인 · 다음 파츠| Current
+  Confirm -->|전부 승인| Assemble["Assemble · Stage 5 · 중립 조립 · 절차 배치 (Assemble / PCG)<br/>소켓 조립 · GN/PCG · 룩 보정"]
+  Assemble --> Neutral["중립 조립본 검수 · 원본 보존"]
+  Neutral -->|정적 · 엔진 요청| Engine["Engine · Stage 6 · 엔진 임포트 (Engine Import)<br/>UE 메시 · 재질 · 충돌체 · 소켓"]
   Engine --> Handoff["전체·파츠 재측정 및 미감 검수<br/>조절과 복원 검증"]
   Handoff --> Done["Done · 납품 & handoff.md 갱신<br/>요청 범위 검증 · 채택본 기록"]
-  Assemble -->|정적 · 파일만| Handoff
-  Assemble -->|가동| Rig["Rig · Stage 7 · 리깅 (Rigging · 가동 시)<br/>기존 리그 · 직접 리깅 · 초벌 AI 리그"]
+  Neutral -->|정적 · 파일만| Handoff
+  Neutral -->|가동 요청| Rig["Rig · Stage 7 · 리깅 (Rigging · 가동 시)<br/>기존 리그 · 직접 리깅 · 초벌 AI 리그"]
   Rig --> TimingChoice["동작 검증 · 대표 구간 궤적·타이밍 측정"]
   TimingChoice --> Motion["Motion · Stage 8 · 모션 · 게임 조합 (Motion · 가동 시)<br/>재사용 · 직접 키잉 · total-motion · UAF/Chooser"]
   Motion -->|파일만| Handoff
   Motion -->|엔진 요청| Engine
   ShapeChoice -.->|방향 수정| S1
   S4 -.->|형상/위상/표면 국소 수정| S1
-  Assemble -.->|파츠 룩/접합 수정| S4
+  Neutral -.->|파츠 룩/접합 수정| Current
   Engine -.->|재질/충돌 설정 수정| Assemble
   Motion -.->|변형/웨이트 수정| Rig
-  Handoff -.->|오차·주석에 따라 형상 수정| S1
+  Handoff -.->|오차·주석에 따라 형상 수정| Current
   Handoff -.->|가동 구간 수정| Motion
 ```
 
@@ -59,7 +68,7 @@ flowchart TB
 
 | 어떤 입력이 있나? | 어디서 시작하나? | 무엇을 확인하나? |
 |---|---|---|
-| 아이디어·컨셉 시트 | 전체 기준 → [파츠별 제작표](../../../skills/total/SKILL.md#파츠별-제작표) → Step 0에서 메시 분할 | 카메라 거리, 실척, 스타일, 삼각형·슬롯 예산 |
+| 아이디어·컨셉 시트 | 텍스트 컨셉 → [파츠별 제작표](../../../skills/total/SKILL.md#파츠별-제작표) → 계획 합의 → 제작용 원화 승인 | 카메라 거리, 실척, 스타일, 삼각형·슬롯 예산 |
 | 외부 하이폴리 | Stage 2 | 분리할 파츠, 변형 부위, 베이크용 원본 |
 | 게임용 GLB와 UV | Stage 3 또는 맵이 있으면 Stage 4 | 노드·슬롯·표면·맵별 UV, 가림과 재질 경계 |
 | 채택한 파츠·조립본 | 조립 또는 UE 임포트 | 채택한 버전과 배치·레시피의 일치 |
@@ -75,22 +84,26 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  concept["전체·파츠별 최종 원화 확보<br/>보유 자료 또는 로컬 생성·승인 API"] --> split["Step 0 · 파츠 분할과 단독 기준 이미지<br/>게임 메시 / 베이크 전용 / 반복 마스터"]
-  split --> s1["Stage 1 · 형상<br/>원화 직접 조형 또는 생성 초벌 → 세부 완성"]
+  concept["텍스트 컨셉 · 참고 자료"] --> split["Step 0 · 분리와 생성 계획 합의"]
+  split --> art["전체·각 파츠·부품의 각도별 중립 제작용 원화 승인"]
+  art --> current["현재 파츠 하나"]
+  current --> s1["Stage 1 · 형상<br/>직접 조형 · 생성 초벌 · 베이스 피팅 → 세부 완성"]
   s1 --> s2["Stage 2 · TotalRetopo<br/>변형 · 얇은 셸 · 기계 · 유기체 · 정적 LOD"]
-  ext["외부 하이폴리 · 입력 검사"] --> s2
-  gameMesh["외부 게임용 GLB · 입력 검사"] --> mesh
+  current --> ext["외부 하이폴리 · 입력 검사"] --> s2
+  current --> gameMesh["외부 게임용 GLB · 입력 검사"] --> mesh
   s2 --> mesh["Stage 2 마감 · 게임 메시<br/>UV 전개·패킹 · 슬롯과 소켓 확인"]
   s1 -->|게임 메시 직출| mesh
   mesh --> proof["대표 부위 시험 적용·검증"]
   proof -->|직접 작화·전사 확장| s3["Stage 3 · TotalTexture<br/>정렬 뷰 전사·복원 / 그래디언트 / 데칼"]
   high["베이크용 하이폴리"] --> maps["게임 메시에 노멀 · AO 베이크"]
-  proof -->|전체 베이크로 확장| maps
+  proof -->|현재 파츠 베이크| maps
   maps --> s3
   proof -->|기존 맵 또는 무텍스처| s4["Stage 4 · TotalMaterial<br/>재질 정의 · 프리뷰 · 레시피"]
   s3 -->|선택 표면 · textures.json| s4
-  s4 --> check["검수 1 · 기준 이미지와 모델의 정량·미감 대조"]
-  check -->|채택| next["파츠별 채택본 → 조립"]
+  s4 --> check["검수 1 · 단독 제작용 원화와 파츠의 정량·미감 대조"]
+  s1 -->|하이폴리만 요청| check
+  check -->|사용자 승인 · 다음 파츠| current
+  check -->|전부 사용자 승인| next["중립 조립과 검수"]
   check -.->|수정| revise["형상 1 / 위상·UV 2 / 표면 3 / 재질 4<br/>해당 공정부터 영향받는 결과만 갱신"]
   classDef gate fill:#d6f6ee,stroke:#167462,color:#10493e
   classDef fix fill:#fff0dc,stroke:#ac6420,color:#733b10
@@ -106,7 +119,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  parts["검수 1 채택본 · 파츠별 material.json"] --> assembly["일반 조립<br/>소켓 · 접합부 · 간섭"]
+  parts["전 파츠 사용자 승인본 · 파츠별 material.json"] --> assembly["일반 조립<br/>소켓 · 접합부 · 간섭"]
   parts --> repeat["반복 배치<br/>Geometry Nodes / Unreal PCG"]
   assembly --> look["TotalMaterial calibrate<br/>원본 유지 · 배치별 색과 거칠기 보정"]
   repeat --> look
@@ -256,7 +269,7 @@ flowchart TB
 
 | 공정 | 선택 기준 | 인계 전 확인 |
 |---|---|---|
-| **1 · 형상** | [하이폴리](../../../recipes/3d/highpoly.md)는 다방향 원화를 기준으로 단면과 구조를 직접 설계하거나 생성 초벌(단일뷰·4뷰)을 사용한다. 체적 복구와 표면 전사는 필요한 곳만 적용한다. | 실척·축·피벗·분리 상태. Splat은 게임 메시로 넘기지 않는다. |
+| **1 · 형상** | [하이폴리](../../../recipes/3d/highpoly.md)는 다방향 원화를 기준으로 직접 설계·생성 초벌(단일뷰·4뷰)·[베이스 피팅](../../../recipes/3d/character-fit.md)을 파츠별로 선택한다. 체적 복구와 표면 전사는 필요한 곳만 적용한다. | 실척·축·피벗·분리 상태. Splat은 게임 메시로 넘기지 않는다. |
 | **2 · 위상** | [TotalRetopo](../../../packages/total-retopo/README.md)의 변형·소켓, 얇은 셸, 하드서피스, 유기·혼합 프로파일은 외부 쿼드 리토포 도구 OpenClare를 사용한다. 정적 LOD는 Blender Decimate를 쓴다. 적격 게임 메시 직출은 리토포를 건너뛴다. | [형상별 가이드](../../../recipes/3d/retopology.md)에 따라 변형 링·두께·크리즈·소켓을 확인한다. 히어로·가동 파츠 원본은 올쿼드, 비다양체·퇴화·자기교차 0건을 요구한다. UV는 별도로 전개·패킹하고 검사한다. |
 | **3 · 표면** | [TotalTexture](../total-texture/handoff.md)의 가이드·전사·복원, 그래디언트, 색·요철 데칼을 필요한 표면에만 조합한다. PBR은 기하 맵과 원본 질감, NPR은 색면·FaceSDF·ILM·커스텀 노멀, 반복 부품은 트림·타일을 검토한다. | 전사는 색상 생성과 별개다. 10뷰 가이드에 정렬된 관측을 UV로 역투영한다. 가려진 면·심·미복원 영역과 미선택 표면 보존을 확인한다. UltraTex의 별도 상용 허가가 필요한 생성 분기는 승인 전 제외한다. |
 | **4 · 재질** | [TotalMaterial](../total-material/handoff.md)의 `define`은 GLB에 외부 맵·재질 설정을 선택 적용한다. `render`로 같은 정의를 다시 비교한다. | `material.json`과 `recipe.json`, 모델과 시트를 연결한다. 검수 1에서 전체·확대·회전으로 기준 이미지와 대조한다. |
@@ -266,7 +279,7 @@ flowchart TB
 | 도메인 | 파츠/부품 | 역할 (분할 이유) | Stage 1 | Stage 2 | Stage 3 | Stage 4 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **자연물** | 이끼 절벽 | `LP_export` (게임용 메시) | Blender 절차 조형 | 감면·UV | 상부 노출 마스크와 멀티뷰 전사 | PBR 재질 정의 |
-| **얼굴** | 두상 외피 | `LP_export` (표정·`FaceSDF`) | 직접 조형 또는 생성 초벌 + 눈·입 국소 조형 | 변형 링·소켓 | `FaceSDF+ILM` + 그래디언트/멀티뷰 전사 | NPR 재질 정의 |
+| **얼굴** | 두상 외피 | `LP_export` (표정·`FaceSDF`) | [얼굴 피팅·눈과 입 국소 조형](../../../recipes/3d/anime-character.md) | 변형 링·소켓 | `FaceSDF+ILM` + 그래디언트/멀티뷰 전사 | NPR 재질 정의 |
 | **얼굴** | 안구 · 속눈썹 · 눈썹 · 구강 | `LP_export` (각막/알파/표정 분리) | `by blender` | 코드 직출 | 홍채 데칼 / 알파 | NPR 재질 정의 |
 | **메카** | 외판 · 유압 실린더 | `LP_export` (구동·실루엣) | `by blender` | 코드 직출 / 하드서피스 | 기하 맵 + 절차적/데칼 | PBR 재질 정의 |
 | **메카** | 볼트 · 기판 · 방열 홈 | `HP_bake_only` (요철 전용) | `by blender` | 불필요 | 외판 노멀·AO에 베이크 | 외판과 합산 |

@@ -8,9 +8,9 @@
 
 ## 시작하기
 
-1. 게임 프로젝트에서 [Total](skills/total/SKILL.md)에 아이디어나 기존 에셋을 전달합니다. 에이전트는 프로젝트 `ART.md`를 확인하고 [작업 공간](skills/README.md#게임-프로젝트의-작업-공간)에 텍스트 컨셉과 전체 원화를 준비합니다.
-2. 파츠와 부품을 나누고 **모든 마일스톤**을 `.game-asset/<이름>/handoff.md`에 기록합니다. 각 파츠의 `part.md`에는 [제작법](recipes/README.md) 선택 이유, 필요한 원화, 실제 입력과 검수 방법을 남깁니다.
-3. 파츠와 조립본을 각각 [원화와 대조](skills/total/SKILL.md#정량-검증과-수정-루프)합니다. 글이나 화면 주석으로 수정할 곳을 알리거나 [조절 입력](skills/total/SKILL.md#artist-controls)을 직접 바꿀 수 있습니다.
+1. 게임 프로젝트에서 [Total](skills/total/SKILL.md)에 아이디어나 기존 에셋을 전달합니다. 에이전트는 프로젝트 `ART.md`를 확인하고 [작업 공간](skills/README.md#게임-프로젝트의-작업-공간)에 텍스트 컨셉과 파츠·부품별 생성 계획을 기록합니다. 캐릭터·프롭은 이 계획을 사용자와 먼저 논의합니다.
+2. 계획 합의 후 참고 이미지와 별도로 **전체와 모든 파츠·부품의 제작용 원화**를 각도별로 만듭니다. 캐릭터는 중립 A/T 포즈, 프롭은 대기 상태로 디자인 전체를 검수받습니다.
+3. [한 파츠씩 완성·검수하고 사용자 확인](skills/total/SKILL.md#캐릭터와-프롭의-필수-사용자-확인)을 받은 뒤 다음으로 넘어갑니다. 전부 승인받으면 중립 상태로 조립해 [원화와 대조](skills/total/SKILL.md#정량-검증과-수정-루프)합니다. 요청한 연출만 별도로 만듭니다. 글이나 화면 주석으로 수정할 곳을 알리거나 [조절 입력](skills/total/SKILL.md#artist-controls)을 직접 바꿀 수 있습니다.
 4. 새 세션에 에셋 이름을 알려 주면 [진행 지도](skills/total/templates/handoff.md)와 현재 파츠 기록에서 이어갑니다.
 
 [제작 원칙](DIRECTION.md) · [구조와 결정](docs/learn/index.html) · [검증 범위](docs/dev/total-series-roadmap/handoff.md) · [개발 인덱스](docs/dev/INDEX.md)
