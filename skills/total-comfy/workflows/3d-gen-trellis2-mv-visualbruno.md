@@ -1,7 +1,7 @@
 # 3d-gen-trellis2-mv-visualbruno
 
 ## 용도
-`visualbruno/ComfyUI-Trellis2` 업스트림 `MeshOnly` 샘플링 세팅(`heun` / `7.5` / `0.01` / `rescale_t=3.0`)과 RGBA 알파 재결합, 선택형 CuMesh 후처리(구멍 메움·내부 셸 제거·선택 감면)를 적용한 TRELLIS.2 4뷰 초벌 형상 워크플로. 정렬된 4뷰 초벌에 우선 사용합니다. 기존 설정의 원시 출력은 [3d-gen-trellis2-mv](3d-gen-trellis2-mv.md)로 비교합니다.
+`visualbruno/ComfyUI-Trellis2` 업스트림 `MeshOnly` 샘플링 세팅(`heun` / `7.5` / `0.01` / `rescale_t=3.0`)과 RGBA 알파 재결합, 선택형 CuMesh 후처리(구멍 메움·내부 셸 제거·선택 감면)를 적용한 TRELLIS.2 4뷰 초벌 형상 워크플로. 본제작에서 정렬된 4뷰로 추론할 때의 기본입니다. 기존 설정의 원시 출력은 [3d-gen-trellis2-mv](3d-gen-trellis2-mv.md)로 비교합니다.
 
 ## 입력 설명
 - `front`, `back`, `left`, `right`: 같은 대상의 4뷰(좌우는 대상 기준). 투명 RGBA PNG라면 `RemoveBackground=false`(기본)로 두고 네 뷰에만 이미지를 전달합니다(`*_alpha`는 내부용 슬롯입니다).
@@ -40,6 +40,6 @@ uv run python "$skill/run_workflow.py" @views --dump-api api.json
 ```powershell
 uv run python "$skill/run_workflow.py" 3d-gen-trellis2-mv-visualbruno.json `
   --var "front=front.png" --var "back=back.png" --var "left=left.png" --var "right=right.png" `
-  --var "SavePath=3d/asset_mv_vb_cumesh" --out ./output/review
+  --var "SavePath=3d/asset_mv_vb_cumesh" --timeout 2400 --out ./output/review
 ```
 노드 등록과 추론 성공은 다릅니다. [환경별 검증 범위](../references/validation.md#cuda-13-runtime)를 확인하세요.

@@ -1,15 +1,17 @@
 # ComfyUI 설치 · Windows / Linux
 
-**처음이라면 아래 1~5단계를 그대로 실행하세요.** 사진 한 장을 GLB로 만드는 **VecShape** 예시입니다. 공식 ComfyUI, 커스텀 노드 1개, 모델 약 6.58 GiB만 설치합니다. 이미 설치했다면 1단계의 경로만 지정하고 2단계로 넘어가세요.
+**[작업 경로](samples.md)를 먼저 고르고 필요한 항목만 설치하세요.** 이미지 편집은 P-H3, 본제작 3D 생성 초벌은 TRELLIS.2 visualbruno가 기본입니다. TRELLIS.2는 1단계 후 [전용 확장 설치](references/uv-3d.md)를 따르고 4단계로 돌아오세요. 아래 2·3·5단계 예시는 P-H3 기준입니다. 기존 설치는 경로를 지정한 뒤 노드와 모델부터 확인하세요.
 
 [1. 환경](#1-공식-comfyui-설치) → [2. 노드](#2-노드-설치) → [3. 모델](#3-모델-설치) → [4. 실행](#4-서버-실행) → [5. 확인](#5-설치-확인) · [다른 워크플로](#워크플로별-설치표)
 
 | 원하는 작업 | 노드 `-Only` | 모델 `-Only` | 모델 용량 |
 |---|---|---|---:|
-| **이미지 → 초벌 GLB** | `ComfyUI-VecShape` | `vecshape` | 6.58 GiB |
-| [초벌 GLB 정제 · 권장 Direct3D](workflows/3d-refine-direct3d-v3-visualbruno.md) | [별도 확장](references/uv-3d.md#windows-extension-matrix) | 전용 512·1024 + 인코더 | 해상도별 상이 |
-| 초벌 GLB 정제 · 내장 호환 경로 | 내장, 2단계 생략 | `direct3d-v3` | 6.81 GiB |
-| 이미지 편집 · Qwen | `ComfyUI-Easy-Use` | `qwen` | 39.03 GiB |
+| [이미지 편집 · P-H3](workflows/image-edit-ph3.md) | `ComfyUI-Easy-Use` | `p-h3` | 35.3 GiB |
+| 3D 생성 초벌 · TRELLIS.2 [SV](workflows/3d-gen-trellis2-visualbruno.md) / [MV](workflows/3d-gen-trellis2-mv-visualbruno.md) | [별도 확장](references/uv-3d.md) | `highpoly`에 DINOv3 포함 · TRELLIS.2 본체 별도 | 구성별 상이 |
+| 빠른 형태 탐색 · VecShape | `ComfyUI-VecShape` | `vecshape` | 6.58 GiB |
+| [생성형 정제 비교 · Direct3D](workflows/3d-refine-direct3d-v3-visualbruno.md) | [별도 확장](references/uv-3d.md#windows-extension-matrix) | 전용 512·1024 + 인코더 | 해상도별 상이 |
+| 생성형 정제 비교 · 내장 호환 경로 | 내장, 2단계 생략 | `direct3d-v3` | 6.81 GiB |
+| 이미지 편집 대안 · Qwen | `ComfyUI-Easy-Use` | `qwen` | 39.03 GiB |
 | 영상 생성 · MiniMax H3 | `ComfyUI-Easy-Use` | `video` | 39.14 GiB |
 
 > **노드**는 실행 코드, **모델**은 가중치입니다. 워크플로 JSON을 복사해도 둘은 설치되지 않습니다. 두 설치 명령 모두 `-Only`를 빼면 전체 목록이 대상입니다. 특히 전체 노드 목록에는 cu128 전용 설치 절차가 포함됩니다.
@@ -41,24 +43,24 @@ uv run --no-project --python 3.13 "$skill/setup_uv.py" $comfy
 서버를 중지하고 같은 터미널에서 진행합니다. 첫 줄은 [nodes.txt](nodes.txt)에서 선택한 저장소·버전·설치 명령을 보여줍니다. 내용을 확인한 뒤 둘째 줄로 설치하세요.
 
 ```powershell
-pwsh "$skill/install_nodes.ps1" -ComfyUI $comfy -Only ComfyUI-VecShape -DryRun
-pwsh "$skill/install_nodes.ps1" -ComfyUI $comfy -Only ComfyUI-VecShape
+pwsh "$skill/install_nodes.ps1" -ComfyUI $comfy -Only ComfyUI-Easy-Use -DryRun
+pwsh "$skill/install_nodes.ps1" -ComfyUI $comfy -Only ComfyUI-Easy-Use
 ```
 
-성공하면 `custom_nodes/ComfyUI-VecShape/`가 생기고 마지막에 `pip check`가 실행됩니다. 같은 이름의 폴더를 ZIP으로 이미 설치했다면 덮어쓰지 말고 5단계에서 노드가 인식되는지 먼저 확인하세요.
+성공하면 `custom_nodes/ComfyUI-Easy-Use/`가 생기고 마지막에 `pip check`가 실행됩니다. 같은 이름의 폴더를 ZIP으로 이미 설치했다면 덮어쓰지 말고 5단계에서 노드가 인식되는지 먼저 확인하세요.
 
 ## 3. 모델 설치
 
 첫 줄에서 [models.txt](models.txt)의 파일별 상태와 `to download/move` 용량을 확인하세요. `exists`는 재사용, `download`는 다운로드, `move`는 기존 파일을 `$models`로 **이동**한다는 뜻입니다. 모델을 ComfyUI 안에 그대로 두려면 `$models = "$comfy/models"`로 지정하고 미리보기를 다시 실행하세요.
 
 ```powershell
-pwsh "$skill/install_models.ps1" -ComfyUI $comfy -ModelsDir $models -Only vecshape -DryRun
-pwsh "$skill/install_models.ps1" -ComfyUI $comfy -ModelsDir $models -Only vecshape
+pwsh "$skill/install_models.ps1" -ComfyUI $comfy -ModelsDir $models -Only p-h3 -DryRun
+pwsh "$skill/install_models.ps1" -ComfyUI $comfy -ModelsDir $models -Only p-h3
 ```
 
-VecShape INT8, DINOv2-L, BiRefNet을 받습니다. 별도 모델 루트를 쓰면 설치기가 `extra_model_paths.yaml`에 검색 경로를 추가하고 `models/VecShape_int8`과 `models/facebook`을 연결합니다. 이후에도 **같은 `$models`**를 사용하세요.
+별도 모델 루트를 쓰면 설치기가 `extra_model_paths.yaml`에 검색 경로를 추가합니다. 이후에도 **같은 `$models`**를 사용하세요.
 
-- 초벌과 내장 정제를 함께 준비하려면 두 줄 모두 `-Only 'vecshape,direct3d-v3'`로 변경합니다. 공유 파일을 제외한 합계는 약 **12.57 GiB**입니다.
+- 빠른 탐색용 VecShape를 선택했다면 2단계는 `-Only ComfyUI-VecShape`, 3단계는 `-Only vecshape`입니다. VecShape INT8, DINOv2-L, BiRefNet을 받으며 별도 모델 루트에는 `models/VecShape_int8`과 `models/facebook` 연결이 필요합니다. 내장 정제까지 비교할 때만 3단계 두 줄 모두 `-Only 'vecshape,direct3d-v3'`로 변경합니다. 공유 파일을 제외한 합계는 약 **12.57 GiB**입니다.
 - `skip (gated: set HF_TOKEN)`이면 해당 모델의 접근 승인을 받고 `$env:HF_TOKEN = Read-Host -MaskInput`으로 읽기용 토큰을 입력한 뒤 다시 실행합니다. 완료 후 `Remove-Item Env:HF_TOKEN`으로 해제하세요. `-Only`는 `-Delete`, `-Skip`과 함께 쓸 수 없습니다.
 
 ## 4. 서버 실행
@@ -74,27 +76,25 @@ pwsh "$skill/start_comfy.ps1" -ComfyDir $comfy --disable-auto-launch
 
 ## 5. 설치 확인
 
-리포지토리 루트에서 **새 터미널**을 열고 실행합니다. `NODE_TYPES_OK`는 노드가 등록됐다는 뜻입니다. 모델까지 확인하려면 `front.png`를 실제 이미지 경로로 바꾸고 둘째 줄도 실행하세요.
+리포지토리 루트에서 **새 터미널**을 열고 설치한 경로만 확인합니다. `NODE_TYPES_OK`는 노드 등록만 뜻합니다. P-H3는 [편집 예시](references/runner.md), TRELLIS.2와 VecShape는 [3D 실행 예시](references/shape-examples.md)로 실제 입력까지 확인하세요.
 
 ```powershell
-uv run --no-project --python 3.13 skills/total-comfy/run_workflow.py 3d-gen-vecshape.json --check-nodes
-uv run --no-project --python 3.13 skills/total-comfy/run_workflow.py 3d-gen-vecshape.json --var "image=front.png" --set 7.inputs.decoder_attention=sdpa --set 9.inputs.marching_cubes=cpu --out .local/result
+$workflow = 'image-edit-ph3.json'  # 다른 작업이면 선택한 JSON으로 교체
+uv run --no-project --python 3.13 skills/total-comfy/run_workflow.py $workflow --check-nodes
 ```
-
-`.local/result/`에 GLB가 저장됩니다. 다른 작업을 선택했다면 [워크플로 목록](samples.md)에서 해당 JSON과 실행 예시를 사용하세요.
 
 ## 워크플로별 설치표
 
-[3D 형상 경로](samples.md#3d-형상-경로)에서 초벌 생성과 형상 정제를 따로 고르세요. 기존 GLB가 있다면 정제에 필요한 항목만 설치합니다. 내장 Direct3D 가중치는 visualbruno 전용 모델 폴더를 대신하지 않습니다.
+[3D 형상 경로](samples.md#3d-형상-경로)에서 초벌 생성과 형상 정제를 따로 고르세요. 기존 GLB의 [복구·전사](../total-3d/modules/highpoly.md)에는 ComfyUI가 필요 없습니다. 내장 Direct3D 가중치는 visualbruno 전용 모델 폴더를 대신하지 않습니다.
 
 2단계에는 **노드 폴더명**, 3단계에는 **모델 그룹명**을 넣습니다. 여러 이름은 쉼표로 연결해 작은따옴표로 감싸세요. `별도 설치`는 일반 설치 명령 대신 링크의 확장 절차를 따릅니다.
 
 | 작업 | 노드 `-Only` 또는 별도 설치 | 모델 `-Only` |
 |---|---|---|
-| [VecShape](workflows/3d-gen-vecshape.md) | `ComfyUI-VecShape` | `vecshape` |
+| [TRELLIS.2 SV](workflows/3d-gen-trellis2-visualbruno.md) · [MV](workflows/3d-gen-trellis2-mv-visualbruno.md) | [별도 설치](references/uv-3d.md) | `highpoly`에 DINOv3 포함 · TRELLIS.2 본체 별도 |
+| [VecShape](workflows/3d-gen-vecshape.md) · 빠른 탐색 | `ComfyUI-VecShape` | `vecshape` |
 | [Direct3D 내장](workflows/3d-refine-direct3d-v3.md) | 내장 | `direct3d-v3` |
 | [Pixal3D 내장](workflows/3d-gen-pixal3d.md) | 내장 · 상용 작업은 MoGe 대신 수동 FOV 사용 | `highpoly` (MoGe 포함) |
-| [TRELLIS.2](workflows/3d-gen-trellis2-visualbruno.md) · CuMesh | [별도 설치](references/uv-3d.md) | `highpoly`에 DINOv3 포함 · TRELLIS.2 본체 별도 |
 | [Direct3D visualbruno](workflows/3d-refine-direct3d-v3-visualbruno.md) | [별도 설치](references/uv-3d.md) | 전용 모델 폴더 필요 · 내장용과 다름 |
 | 연구용 [Hi3D](workflows/3d-refine-hi3d.md) | [별도 설치](references/uv-3d.md) · 약관 확인 | `hi3d` |
 | [UltraTex](workflows/3d-texture-ultratex.md) | `ComfyUI-UltraTex,ComfyUI-KJNodes,3HoComfyCustomNodes` | `basic-texture` |
@@ -102,7 +102,7 @@ uv run --no-project --python 3.13 skills/total-comfy/run_workflow.py 3d-gen-vecs
 | [SkinTokens](workflows/3d-rig-skintokens.md) | [별도 설치](references/install-tools.md#skintokens-windows) | `rigging` |
 | [SQuadGen](workflows/3d-retopo-squadgen.md) | `3HoComfyCustomNodes` + SkinTokens | `retopology` |
 | [MoCapAnything](workflows/3d-animate-mocapanything.md) | `3HoComfyCustomNodes` | `animating` |
-| Qwen · P-H3 · MiniMax H3 | `ComfyUI-Easy-Use` | 각각 `qwen` · `p-h3` · `video` |
+| P-H3 · Qwen · MiniMax H3 | `ComfyUI-Easy-Use` | 각각 `p-h3` · `qwen` · `video` |
 | MOSS · Krea2 | `ComfyUI-Easy-Use,3HoComfyCustomNodes` | 각각 `moss` · `krea2` |
 | SnapRef | `ComfyUI-Easy-Use,3HoComfyCustomNodes,ComfyUI-SnapRef-Moss/_upstream` | `moss-snapref` |
 | 픽셀 아트 | `ComfyUI-Easy-Use,ComfyUI-SpriteFusion-PixelSnapper,ComfyUI-PixelArt-Unfaker` | `pixel-art` |

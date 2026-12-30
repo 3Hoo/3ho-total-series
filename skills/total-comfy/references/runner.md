@@ -4,10 +4,11 @@
 
 ```powershell
 $skill = "skills/total-comfy"
-uv run python "$skill/run_workflow.py" image-edit-qwen.json --list-vars
-uv run python "$skill/run_workflow.py" image-edit-qwen.json --check-nodes
-uv run python "$skill/run_workflow.py" image-edit-qwen.json `
-  --var "input=./input/source.png" --var "prompt=배경을 흰색으로 변경" `
+uv run --no-project --python 3.13 "$skill/run_workflow.py" image-edit-ph3.json --list-vars
+uv run --no-project --python 3.13 "$skill/run_workflow.py" image-edit-ph3.json --check-nodes
+uv run --no-project --python 3.13 "$skill/run_workflow.py" image-edit-ph3.json `
+  --var "input=./input/source.png" --var "prompt=Request: Edit <Picture 1>. Change only the background to white." `
+  --var ref_count=0 --var do_refine_prompt=false --var autosave=true `
   --var width=1024 --var height=1024 --var savepath=edits/result --out ./output/edits
 ```
 

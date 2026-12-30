@@ -1,7 +1,7 @@
 # image-edit-ph3
 
 ## 용도
-P-H3 Image 이미지 편집
+기존 이미지 편집의 기본 경로입니다. 원본을 `input`에 넣고 시점·자세·세부 등 바꿀 부분과 보존할 특징을 지정합니다.
 
 ## 입력 설명
 `input`, `prompt`, `ref_count=0..6`, `ref1_image`~`ref6_image`, `seed`, `width`, `height`, `do_refine_prompt`, `autosave`, `savepath`. 크기 0은 원본의 해당 변 길이입니다.
@@ -14,5 +14,6 @@ P-H3 Image 이미지 편집
 
 ## 실행 예시
 ```powershell
-uv run python "$skill/run_workflow.py" image-edit-ph3.json --var "input=input.png" --var "prompt=Change the background to white" --out ./output/review
+uv run --no-project --python 3.13 "$skill/run_workflow.py" image-edit-ph3.json --var "input=input.png" --var "prompt=Request: Edit <Picture 1>. Change only the background to white." `
+  --var ref_count=0 --var do_refine_prompt=false --var autosave=true --out ./output/review
 ```

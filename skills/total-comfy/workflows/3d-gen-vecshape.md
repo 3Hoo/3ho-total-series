@@ -1,7 +1,7 @@
 # 3d-gen-vecshape
 
 ## 용도
-VecShape 단일뷰 초벌 형상
+빠른 단일뷰 형태 탐색용입니다. 본제작 생성 초벌의 기본은 [TRELLIS.2 visualbruno SV](3d-gen-trellis2-visualbruno.md)입니다.
 
 ## 입력 설명
 `image`: 이미지 1장. `RemoveBackground`는 기본값 `true`에서 BiRefNet으로 마스크를 만들고, `false`에서 입력 이미지의 알파 채널을 마스크로 사용합니다. CLI에서는 `--var "RemoveBackground=false"`로 지정합니다. 시드는 `VecShapeSampler`에서 지정합니다. `SavePath`는 저장 접두사.

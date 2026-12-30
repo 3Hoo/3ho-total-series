@@ -1,7 +1,7 @@
 # 3d-gen-trellis2
 
 ## 용도
-TRELLIS.2 단일뷰 초벌 형상
+TRELLIS.2 단일뷰의 기존 설정 비교용입니다. 본제작 기본은 [visualbruno SV](3d-gen-trellis2-visualbruno.md)입니다.
 
 ## 입력 설명
 `image`: 이미지 1장. `seed`: 구조 샘플링 시드. `SavePath`는 저장 접두사.

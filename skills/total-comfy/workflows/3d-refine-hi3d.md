@@ -1,7 +1,7 @@
 # 3d-refine-hi3d
 
 ## 용도
-연구용 정면 가이드 형상 정제입니다. Hi3D 약관과 작업별 사용 승인을 확인한 경우에만 실행합니다. 기본 정제는 [Direct3D-V3](3d-refine-direct3d-v3-visualbruno.md)입니다.
+연구용 정면 가이드 형상 정제입니다. Hi3D 약관과 작업별 사용 승인을 확인한 경우에만 실행합니다. 본제작은 [코드 기반 복구·전사](../../total-3d/modules/highpoly.md)를 우선하며, 생성형 정제를 비교할 때는 [Direct3D-V3](3d-refine-direct3d-v3-visualbruno.md)를 씁니다.
 
 ## 입력 설명
 `MeshPath`: 초벌 GLB. `image`: 정렬된 정면 이미지. `RemoveBackground=false`(기본)는 투명 PNG 알파, `true`는 BiRefNet입니다. `SavePath`는 저장 접두사. `MeshPath`는 UI에서 서버 `input/3d`의 GLB를 선택하거나, CLI에서 `3d/asset.glb [output]`처럼 저장소 위치를 지정합니다. 로컬 메시는 자동 업로드되지 않습니다.

@@ -1,11 +1,13 @@
 ---
 name: total-comfy
-description: 번들된 ComfyUI 워크플로 카탈로그에서 이미지 생성·편집, 픽셀아트, 영상, 멀티뷰 분할, 3D 형상·리토포·PBR·리깅 작업을 고르고 단일 계약 문서를 확인해 run_workflow.py로 실행한다.
+description: ComfyUI로 이미지 생성·편집(기본 P-H3), 픽셀아트, 영상, 멀티뷰 분할, 3D 생성 초벌(기본 TRELLIS.2 visualbruno SV/MV)·리토포·PBR·리깅 작업을 선택하고 run_workflow.py로 실행한다.
 ---
 
 # Total Comfy (`total-comfy`)
 
-작업은 [워크플로 카탈로그](samples.md)에서 하나를 고른 뒤 해당 `workflows/<name>.md` **단일 설명서**만 읽어 입출력 계약을 확인합니다([구형 아카이브](workflows/deprecated/README.md)는 기존 그래프 유지·마이그레이션 전용). 기존 디자인의 포즈·시점·세부를 바꿀 때는 반드시 원본 이미지를 [이미지 편집 워크플로](samples.md)의 **실제 입력**으로 연결하고 입력 바인딩과 원본 대비 변경·보존 영역을 대조합니다. 원본을 말로 묘사한 텍스트 생성 프롬프트는 편집이 아닙니다.
+**본제작 기본 선택** · 기존 이미지 편집은 [P-H3](workflows/image-edit-ph3.md), 3D 생성 초벌은 TRELLIS.2 visualbruno [한 장(SV)](workflows/3d-gen-trellis2-visualbruno.md) 또는 [정렬된 4뷰(MV)](workflows/3d-gen-trellis2-mv-visualbruno.md)입니다. 기존 형상은 [코드 기반 복구·전사](../total-3d/modules/highpoly.md)를 먼저 검토합니다. 사용자 지정이나 입력·사용권·실행 환경·품질상 이유가 있으면 [카탈로그](samples.md)의 대안을 선택하고 이유를 짧게 남깁니다.
+
+작업에 맞는 워크플로를 고른 뒤 해당 `workflows/<name>.md` **단일 설명서**만 읽어 입출력 계약을 확인합니다([구형 아카이브](workflows/deprecated/README.md)는 기존 그래프 유지·마이그레이션 전용). 기존 디자인의 포즈·시점·세부를 바꿀 때는 반드시 원본 이미지를 [이미지 편집 워크플로](samples.md#이미지-편집)의 **실제 입력**으로 연결하고 입력 바인딩과 원본 대비 변경·보존 영역을 대조합니다. 원본을 말로 묘사한 텍스트 생성 프롬프트는 편집이 아닙니다.
 
 설치·진단·단독 워크플로 실험에는 `ART.md`나 보드가 필요 없습니다. 본제작에서 호출될 때만 [공용 규칙](../total/SKILL.md#공용-규칙)과 [파츠별 제작표](../total/SKILL.md#파츠별-제작표)를 따르며, 기준 원화나 파츠 산출물을 만들 때는 전체·파츠×시점×세부(얼굴·데칼 전용 원화, 시간축 레이어 포함) 기준과 고정 조건에서 [정량 검증과 수정 루프](../total/SKILL.md#정량-검증과-수정-루프)에 따라 수치와 육안으로 대조·수정·재측정합니다. 파츠별 실제 입력 원본과 산출물을 함께 반환하며, 시트 생성이나 워크플로 성공 자체는 실제 적용 증거나 예술 합격이 아닙니다. [total-board](../total-board/SKILL.md) 연동 시에는 호출자의 에셋·보드 컨텍스트를 재사용해 검증된 산출물을 워크플로·입력 버전에 연결합니다.
 

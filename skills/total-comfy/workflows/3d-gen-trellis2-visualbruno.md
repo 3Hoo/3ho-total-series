@@ -1,7 +1,7 @@
 # 3d-gen-trellis2-visualbruno
 
 ## 용도
-`visualbruno/ComfyUI-Trellis2` 업스트림 `MeshOnly.json` 세팅을 그대로 따르는 TRELLIS.2 단일뷰 형상 생성 + 선택형 CuMesh 후처리(구멍 메움·내부 셸 제거·선택 감면) 워크플로. 복잡한 자유곡면의 단일뷰 초벌에 우선 사용합니다. 기존 설정의 원시 출력은 [3d-gen-trellis2](3d-gen-trellis2.md)로 비교합니다.
+`visualbruno/ComfyUI-Trellis2` 업스트림 `MeshOnly.json` 세팅을 그대로 따르는 TRELLIS.2 단일뷰 형상 생성 + 선택형 CuMesh 후처리(구멍 메움·내부 셸 제거·선택 감면) 워크플로. 본제작 단일뷰 생성 초벌의 기본입니다. 기존 설정의 원시 출력은 [3d-gen-trellis2](3d-gen-trellis2.md)로 비교합니다.
 
 ## 입력 설명
 - `image`: 이미지 1장. 투명 배경 RGBA PNG라면 `RemoveBackground=false`(기본)로 두고 `image`에만 전달합니다(`image_alpha`는 내부용 슬롯이므로 직접 덮어쓰지 않습니다).
@@ -9,7 +9,7 @@
 - `seed`: 구조 샘플링 시드(기본 `42`).
 - `FillHoles`: `true`(기본)면 `Trellis2FillHolesWithCuMesh(max_permieters=1.0)`를 적용하고, `false`면 건너뜁니다.
 - `ReconstructQuad`: `true`(기본)면 `Trellis2ReconstructMeshWithQuad(remesh_band=1.0, resolution=1024, remove_floaters=true, remove_inner_faces=true)`로 내부 셸과 부유 파편을 제거합니다. `false`면 선택 이전 메시를 그대로 내보냅니다.
-- `SimplifyMesh` / `target_face_num`: `SimplifyMesh=true`면 MIT `CuMesh` 감면(`method="Cumesh"`, 기본 `500000`면)을 추가합니다. 기본 `false`는 후속 Direct3D-V3 정제·검수를 위해 감면을 생략합니다.
+- `SimplifyMesh` / `target_face_num`: `SimplifyMesh=true`면 MIT `CuMesh` 감면(`method="Cumesh"`, 기본 `500000`면)을 추가합니다. 기본 `false`는 후속 형상 검수와 국소 조형을 위해 감면을 생략합니다.
 - `SavePath`: 출력 저장 접두사.
 
 ## 출력 설명

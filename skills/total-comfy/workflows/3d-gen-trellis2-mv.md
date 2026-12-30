@@ -1,7 +1,7 @@
 # 3d-gen-trellis2-mv
 
 ## 용도
-TRELLIS.2 4뷰 초벌 형상
+TRELLIS.2 4뷰의 기존 설정 비교용입니다. 본제작 기본은 [visualbruno MV](3d-gen-trellis2-mv-visualbruno.md)입니다.
 
 ## 입력 설명
 `front`, `back`, `left`, `right`: 같은 대상의 4뷰, 좌우는 대상 기준. `seed`: 구조 샘플링 시드. `SavePath`는 저장 접두사.

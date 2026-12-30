@@ -1,7 +1,7 @@
 # 3d-refine-direct3d-v3-visualbruno-mv
 
 ## 용도
-`visualbruno/ComfyUI-Direct3D-V3` 커스텀 노드의 `Direct3DV3RefineMeshMultiview`로 4뷰(`front`, `back`, `left`, `right`) 형상 정제를 수행하는 워크플로. Blender 직접 조형·외부·생성 GLB 모두 4뷰가 정렬되었을 때 우선 사용합니다. 확장을 사용할 수 없으면 [공식 내장 경로](3d-refine-direct3d-v3-mv.md)를 선택합니다. 기본 해상도는 `1024`(`512 → 1024`)이며 `resolution=1536`을 별도로 선택할 수 있습니다.
+`visualbruno/ComfyUI-Direct3D-V3` 커스텀 노드의 `Direct3DV3RefineMeshMultiview`로 4뷰(`front`, `back`, `left`, `right`) 형상 정제를 수행하는 워크플로. Blender 직접 조형·외부·생성 GLB와 정렬된 4뷰로 생성형 정제를 별도 비교할 때만 사용합니다. 일반 복구·전사는 [하이폴리 도구](../../total-3d/modules/highpoly.md)를 우선합니다. 확장을 사용할 수 없으면 [공식 내장 경로](3d-refine-direct3d-v3-mv.md)를 선택합니다. 기본 해상도는 `1024`(`512 → 1024`)이며 `resolution=1536`을 별도로 선택할 수 있습니다.
 
 ## 입력 설명
 - `MeshPath`: 로컬 파일은 자동 업로드되지 않습니다. 네 참조 이미지와 방향·자세가 일치하는 초벌 GLB(+Z 정면, +Y 위).

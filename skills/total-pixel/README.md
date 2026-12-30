@@ -84,7 +84,7 @@ flowchart TB
 
 | 단계 ID | 네이티브 패키지 (`packages/total-pixel`) | 제작법과 선택 어댑터 주의점 | ComfyUI / 외부 도구 | 선택 보조 도구 |
 | :--- | :--- | :--- | :--- | :--- |
-| `Concept` | — | [전체 원화](../total/SKILL.md#본제작-전-기준-원화) | `ART.md`, `text-to-image-moss`, `text-to-image-krea2`, `image-edit-qwen`, `image-edit-ph3` | — |
+| `Concept` | — | [전체 원화](../total/SKILL.md#본제작-전-기준-원화) | `ART.md`, `text-to-image-moss`, `text-to-image-krea2`, `image-edit-ph3`(기본), `image-edit-qwen`(대안) | — |
 | `ArtistControls` | — | [미감 선택과 조절](../total/SKILL.md#artist-controls) | — | 대표 시안 · 편집 원본 · `part.md` |
 | `Split` | — | [전체 진행 지도](../total/templates/handoff.md) · [파츠별 전략](../total/templates/part.md) | — | 셀·레이어·소켓 의존성 |
 | `P0` | `frames.py` (`PROJECTION_PRESETS`, `FrameSet`, `SliceSpec`), `style.py` (`STYLE_PRESETS`) | [hd2d.md](../../recipes/pixel/hd2d.md), [ui-9slice.md](../../recipes/pixel/ui-9slice.md), [tileset.md](../../recipes/pixel/tileset.md), [icon.md](../../recipes/pixel/icon.md) | — | `total-pixel list-presets`, `ART.md` |

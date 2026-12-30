@@ -1,7 +1,7 @@
 # 3d-refine-direct3d-v3-visualbruno
 
 ## 용도
-`visualbruno/ComfyUI-Direct3D-V3` 커스텀 노드로 Blender 직접 조형·외부·생성 GLB를 동일하게 받는 권장 단일뷰 정제 경로입니다. 확장을 사용할 수 없으면 [공식 내장 경로](3d-refine-direct3d-v3.md)를 선택합니다. 기본 해상도를 `1024`(`512 → 1024` 독립 출력)로 두어 16 GB VRAM에서 먼저 시험하고, 필요 시 `resolution=1536`을 명시적으로 선택할 수 있습니다.
+`visualbruno/ComfyUI-Direct3D-V3` 커스텀 노드로 Blender 직접 조형·외부·생성 GLB를 받아 생성형 정제를 별도로 비교할 때 쓰는 단일뷰 경로입니다. 일반 복구·전사는 [하이폴리 도구](../../total-3d/modules/highpoly.md)를 우선합니다. 확장을 사용할 수 없으면 [공식 내장 경로](3d-refine-direct3d-v3.md)를 선택합니다. 기본 해상도를 `1024`(`512 → 1024` 독립 출력)로 두어 16 GB VRAM에서 먼저 시험하고, 필요 시 `resolution=1536`을 명시적으로 선택할 수 있습니다.
 
 ## 입력 설명
 - `MeshPath`: 참조 카메라와 방향·자세가 일치하는 초벌 GLB(+Z 정면, +Y 위). 로컬 메시는 자동 업로드되지 않으므로 서버 `ComfyUI/input/3d/` 또는 같은 서버 출력(`3d/파일명.glb [output]`)을 지정합니다.

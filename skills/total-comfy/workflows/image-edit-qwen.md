@@ -1,7 +1,7 @@
 # image-edit-qwen
 
 ## 용도
-Qwen 이미지 편집
+[P-H3](image-edit-ph3.md) 대신 Qwen을 지정했거나 P-H3 실행 제약·특징 보존 문제로 대안이 필요한 경우에 사용합니다.
 
 ## 입력 설명
 `input`, `prompt`, `ref_count=0..6`, `ref1_image`~`ref6_image`, `seed`, `width`, `height`, `do_refine_prompt`, `autosave`, `savepath`. 크기 0은 원본의 해당 변 길이입니다.
