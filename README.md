@@ -2,6 +2,10 @@
 
 짧은 아이디어에서 게임 에셋을 만들고 필요한 부분만 다시 고치는 제작 도구 모음입니다. 예를 들어 “검붉은 천이 달린 해적 단검을 만들고 싶어”로 시작할 수 있습니다. 에이전트는 기존 자료를 확인하고 **수정하기 쉬운 코드로 먼저 제작**합니다. 직접 만들기 어려운 부분에만 [ComfyUI](skills/total-comfy/SKILL.md) 같은 특화 도구를 선택합니다.
 
+[![심해룡의 향로 제작 계보: 아홉 가지 원화에서 한 안을 골라 세 가지 조형 방법을 비교한 모습](examples/maps/atlas.webp)](examples/README.md)
+
+**[다섯 작품의 제작 계보 보기 →](examples/README.md)** — Meridian에서 파츠를 나누고 제작법을 골라 다시 고친 과정입니다. 현행 스킬을 정립하기 전의 실험도 포함합니다.
+
 ## 시작하기
 
 1. 게임 프로젝트에서 [Total](skills/total/SKILL.md)에 아이디어나 기존 에셋을 전달합니다. 에이전트는 프로젝트 `ART.md`를 확인하고 [작업 공간](skills/README.md#게임-프로젝트의-작업-공간)에 텍스트 컨셉과 전체 원화를 준비합니다.
@@ -17,6 +21,7 @@
 
 | 경로 | 구분 | 역할 및 현재 상태 |
 |---|---|---|
+| [examples/](examples/README.md) | 제작 계보 | 단계별 도판, 방법 비교, 부분 수정과 재검수 사례 |
 | [skills/](skills/README.md) | 에셋 제작과 재개 | [Total](skills/total/SKILL.md), 프로젝트용 양식, 매체별 기술 참조 및 독립 도구 |
 | [recipes/](recipes/README.md) | 요소별 제작법 | 언제 어느 방법을 쓰고 무엇을 확인할지 설명합니다. 예: [표면 재질](recipes/3d/surface-pbr.md), [픽셀 장비 교체](recipes/pixel/equipment-swap.md) |
 | [packages/total-core](packages/total-core/README.md) | 공용 코어 (Tier 1) | Rust GLB 로더·FK·IK, 정준 좌표, 소켓, 기하·UV 처리 |

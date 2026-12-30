@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Total · Meridian 제작 계보</title>
+  <link rel="stylesheet" href="atlas.css">
+  <script defer src="meridian.js"></script>
+  <script defer src="atlas.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="rose" viewBox="0 0 80 80">
+      <g stroke="currentColor" fill="none">
+        <circle cx="40" cy="40" r="30"/><circle cx="40" cy="40" r="26" stroke-dasharray="1 2.4"/>
+        <path d="M16 16L40 32 64 16 48 40 64 64 40 48 16 64 32 40Z"/>
+        <path d="M40 1L47 33 79 40 47 47 40 79 33 47 1 40 33 33Z" fill="var(--paper)"/>
+        <path d="M40 1V40L33 33ZM79 40H40L47 33ZM40 79V40L47 47ZM1 40H40L33 47Z" fill="currentColor"/>
+        <circle cx="40" cy="40" r="4" fill="var(--paper)"/>
+      </g>
+    </symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6 M7 10h6 M10 7v6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+  </svg>
+  <header>
+    <div class="bar">
+      <a class="brand" href="#censer"><svg aria-hidden="true"><use href="#rose"/></svg>TOTAL <span>제작 계보</span></a>
+      <nav id="cases" aria-label="제작 사례"></nav>
+      <button id="mode" aria-pressed="false" aria-controls="tree"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 7v5M4 16v-4h16v4M12 12v4"/><rect x="9" y="2" width="6" height="5"/><rect x="1.5" y="16" width="5" height="5"/><rect x="9.5" y="16" width="5" height="5"/><rect x="17.5" y="16" width="5" height="5"/></svg><span>한눈에 보기</span></button>
+    </div>
+  </header>
+  <main>
+    <aside>
+      <div class="folio"><span>MERIDIAN</span><i></i><span id="number"></span></div>
+      <h1></h1>
+      <p id="intro"></p>
+      <nav id="stages" aria-label="단계로 이동"></nav>
+      <div class="legend">
+        <span><i></i>후속 작업</span><span><i></i>비교만</span><span><i></i>재검토</span>
+      </div>
+      <a class="guide" href="README.md">선행 실험과 검토본 · 계보 안내 ↗</a>
+    </aside>
+    <article aria-label="단계별 제작 흐름">
+      <div id="tree"></div>
+      <footer><p id="verdict"></p><a id="next"></a></footer>
+    </article>
+  </main>
+  <noscript>계보도는 자바스크립트로 그립니다. <a href="README.md">정지 도판과 제작 기록 보기</a></noscript>
+  <dialog aria-labelledby="detail-title">
+    <div class="dialog-head"><span id="detail-case"></span><button id="close-detail" aria-label="닫기"><svg class="icon"><use href="#close"/></svg></button></div>
+    <div class="viewer">
+      <button id="prev-photo" aria-label="이전 도판"><svg class="icon"><use href="#arrow"/></svg></button>
+      <img id="detail-photo" alt="">
+      <button id="next-photo" aria-label="다음 도판"><svg class="icon"><use href="#arrow"/></svg></button>
+    </div>
+    <div class="detail-copy" aria-live="polite"><span id="counter"></span><h2 id="detail-title"></h2><p id="detail-note"></p></div>
+  </dialog>
+</body>
+</html>
