@@ -2,10 +2,12 @@
 
 짧은 아이디어에서 게임 에셋을 만들고 필요한 부분만 다시 고치는 제작 도구 모음입니다. 예를 들어 “검붉은 천이 달린 해적 단검을 만들고 싶어”로 시작할 수 있습니다. 에이전트는 기존 자료를 확인하고 **수정하기 쉬운 코드로 먼저 제작**합니다. 직접 만들기 어려운 부분에만 [ComfyUI](skills/total-comfy/SKILL.md) 같은 특화 도구를 선택합니다.
 
-1. [3D](skills/total-3d/SKILL.md)·[픽셀](skills/total-pixel/SKILL.md)·[VFX](skills/total-vfx/SKILL.md)에 아이디어나 기존 에셋을 전달합니다. 에이전트가 [프로젝트 아트 기준](skills/ART_TEMPLATE.md)을 확인하고 전체와 각 파츠의 최종 룩을 보여 줄 원화 또는 기준 영상을 먼저 준비합니다.
-2. 에이전트가 [파츠별로](skills/COMMON.md#파츠별-제작표) 그릴 부분과 코드로 처리할 부분을 나누고 [레시피](recipes/README.md)를 고릅니다. 대표 부위의 원화·작업 원본·적용 결과를 대조한 뒤 나머지 방향과 상태로 확장합니다.
-3. [같은 조건에서 측정한 차이](skills/COMMON.md#1-정량-검증과-수정-루프)를 보고, 말이나 화면에 그린 선으로 수정할 곳을 알려 주세요. 수정 후에는 같은 곳과 나머지 화면을 다시 비교합니다.
-4. [Artist Controls](skills/COMMON.md#artist-controls)로 눈매나 소매 끝선처럼 필요한 부분을 직접 바꿔 보고 편집 원본과 복원 방법을 받습니다. 다시 만들기 비싼 선택은 제작 도중 먼저 확인합니다.
+## 시작하기
+
+1. 게임 프로젝트에서 [Total](skills/total/SKILL.md)에 아이디어나 기존 에셋을 전달합니다. 에이전트는 프로젝트 `ART.md`를 확인하고 [작업 공간](skills/README.md#게임-프로젝트의-작업-공간)에 텍스트 컨셉과 전체 원화를 준비합니다.
+2. 파츠와 부품을 나누고 **모든 마일스톤**을 `.game-asset/<이름>/handoff.md`에 기록합니다. 각 파츠의 `part.md`에는 [제작법](recipes/README.md) 선택 이유, 필요한 원화, 실제 입력과 검수 방법을 남깁니다.
+3. 파츠와 조립본을 각각 [원화와 대조](skills/total/SKILL.md#정량-검증과-수정-루프)합니다. 글이나 화면 주석으로 수정할 곳을 알리거나 [조절 입력](skills/total/SKILL.md#artist-controls)을 직접 바꿀 수 있습니다.
+4. 새 세션에 에셋 이름을 알려 주면 [진행 지도](skills/total/templates/handoff.md)와 현재 파츠 기록에서 이어갑니다.
 
 [제작 원칙](DIRECTION.md) · [구조와 결정](docs/learn/index.html) · [검증 범위](docs/dev/total-series-roadmap/handoff.md) · [개발 인덱스](docs/dev/INDEX.md)
 
@@ -15,7 +17,7 @@
 
 | 경로 | 구분 | 역할 및 현재 상태 |
 |---|---|---|
-| [skills/](skills/README.md) | 의뢰와 경로 선택 | [공용 설계·검수](skills/COMMON.md), 매체별 진입점과 요소별 선택표, 독립 특화 스킬과 [기술 갱신](skills/total-scout/SKILL.md) |
+| [skills/](skills/README.md) | 에셋 제작과 재개 | [Total](skills/total/SKILL.md), 프로젝트용 양식, 매체별 기술 참조 및 독립 도구 |
 | [recipes/](recipes/README.md) | 요소별 제작법 | 언제 어느 방법을 쓰고 무엇을 확인할지 설명합니다. 예: [표면 재질](recipes/3d/surface-pbr.md), [픽셀 장비 교체](recipes/pixel/equipment-swap.md) |
 | [packages/total-core](packages/total-core/README.md) | 공용 코어 (Tier 1) | Rust GLB 로더·FK·IK, 정준 좌표, 소켓, 기하·UV 처리 |
 | [packages/total-retopo](packages/total-retopo/README.md) | Stage 2 리토포 (Tier 1) | 형상별 OpenClare 리토포와 Blender 정적 LOD 감면·[삼각형과 자기교차 진단](packages/total-retopo/README.md#static-mesh-audit) |

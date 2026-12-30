@@ -1,6 +1,6 @@
 # Verification, Visual Critique Loop & Unreal Export Gates
 
-[공용 검증 루프](../../COMMON.md#1-정량-검증과-수정-루프)를 3D에 적용한다. 전체와 파츠별 최종 원화에 대해 방향별로 무채색 메시 → 알파 적용 외곽 → 최종 렌더를 구별해 측정한다.
+[공용 검증 루프](../../total/SKILL.md#정량-검증과-수정-루프)를 3D에 적용한다. 전체와 파츠별 최종 원화에 대해 방향별로 무채색 메시 → 알파 적용 외곽 → 최종 렌더를 구별해 측정한다.
 
 > 각 단계에서 원본 크기의 오차 지도·수치와 게임 시점의 인상을 함께 확인한다. 허용 오차를 벗어나면 원인 단계에서 고치고 다시 측정한다. 맵 검사와 기술 QA는 원화 대조와 별개다.
 
@@ -31,7 +31,7 @@
 
 ### A. Pre-VLM 맵 Sanity (선택 보조 · 트랙별 프로파일 지정)
 
-맵 검사는 [파츠별 제작표](../../COMMON.md#파츠별-제작표)의 검수를 대신하지 않는다. [저폴리 손맵](../../../recipes/3d/lowpoly-handpainted.md)은 [total-lowpoly](../../../packages/total-lowpoly/README.md) 검사 결과와 실제 화면을 대조한다. `char-anime` 통과만으로 알파 컷아웃·최근접 필터·텍셀 밀도가 보존됐다고 판단하지 않는다.
+맵 검사는 [파츠별 제작표](../../total/SKILL.md#파츠별-제작표)의 검수를 대신하지 않는다. [저폴리 손맵](../../../recipes/3d/lowpoly-handpainted.md)은 [total-lowpoly](../../../packages/total-lowpoly/README.md) 검사 결과와 실제 화면을 대조한다. `char-anime` 통과만으로 알파 컷아웃·최근접 필터·텍셀 밀도가 보존됐다고 판단하지 않는다.
 
 ```powershell
 # prop-item / mecha-vehicle (기본 pbr-prop)
@@ -49,7 +49,7 @@ uv run --no-project --with pillow --with numpy python "skills/shared/review_shee
 
 ### B. 원본 좌표의 정량 대조와 설명용 시트
 
-[OpenCV 비교 예시](../../COMMON.md#고정-시점-비교-도구)로 원본 해상도에서 전체와 부위별 마스크를 대조한다. 같은 카메라의 정면·측면뿐 아니라 사선에서 이중 투영·접합 틈·두상 왜곡을 확인한다. 기준이 없는 뷰는 추정이라고 밝힌다. 배경에서 추출한 매트는 원본 위에 겹쳐 얇은 경계와 구멍을 확인한다. 원근 사선과 직교 렌더처럼 투영이 다르면 대응점으로 카메라를 먼저 정합하고 고정한다. 정합하지 못한 뷰는 참고용으로만 쓴다. 아래 축소본은 차이를 설명할 때 쓴다.
+[OpenCV 비교 예시](../../total/SKILL.md#고정-시점-비교-도구)로 원본 해상도에서 전체와 부위별 마스크를 대조한다. 같은 카메라의 정면·측면뿐 아니라 사선에서 이중 투영·접합 틈·두상 왜곡을 확인한다. 기준이 없는 뷰는 추정이라고 밝힌다. 배경에서 추출한 매트는 원본 위에 겹쳐 얇은 경계와 구멍을 확인한다. 원근 사선과 직교 렌더처럼 투영이 다르면 대응점으로 카메라를 먼저 정합하고 고정한다. 정합하지 못한 뷰는 참고용으로만 쓴다. 아래 축소본은 차이를 설명할 때 쓴다.
 
 ```powershell
 uv run --no-project --with pillow --with numpy python "skills/shared/review_sheet.py" `
@@ -57,7 +57,7 @@ uv run --no-project --with pillow --with numpy python "skills/shared/review_shee
   --pair "Front:concept/ref_front.png:review/pass1_front.png" `
   --grayscale --grid --max-width 1024 --out review/compare_pass1.png
 ```
-- 원화와 후보의 차이 및 [텍스트·화면 주석](../../COMMON.md#사람의-피드백)을 원인 수정과 연결한다.
+- 원화와 후보의 차이 및 [텍스트·화면 주석](../../total/SKILL.md#사람의-피드백)을 원인 수정과 연결한다.
   `[L1~L4] 버전·뷰·프레임·영역 | 목표·허용값 | 측정 전후 | 원인과 변경 | 보호 영역 재검증`
 - **배치 수정**: 확인된 `L1~L3` 이슈를 한 번의 리빌드로 묶어 수정한 뒤 다시 비교합니다. 같은 조절로 개선이 정체되면 원인을 다시 짚고 셰이더·베이크·작화·메시 구조 또는 도구를 바꿔 대표 부위에서 대조합니다.
 

@@ -5,7 +5,7 @@ description: Blender 확장 Ucupaint의 런타임 API를 동적으로 조회해 
 
 # Ucupaint 텍스처링 (`blender-ucupaint-texturing`)
 
-Blender 확장 Ucupaint를 이용해 레이어 기반 PBR 텍스처링을 수행하며, 에이전트 초안 작성 → 사람의 패널 편집·마스크 페인팅·피드백 → 사람 수정분 보존 반복 → 최종 베이크·검증 루프로 운영합니다. 설치·API 조회·단독 기능 점검만 할 때는 `ART.md`나 보드 등 제작 계약을 요구하지 않습니다. 본제작에서 호출될 때는 [공용 규칙](../COMMON.md#공용-규칙), [정량 검증과 수정 루프](../COMMON.md#1-정량-검증과-수정-루프), [Artist Controls](../COMMON.md#artist-controls) 및 표면·베이킹 레시피([surface-pbr.md](../../recipes/3d/surface-pbr.md), [baking-pbr.md](../../recipes/3d/baking-pbr.md))에 따라 기준 원화와 고정 조건에서 수치와 육안으로 대조·수정·재측정합니다. 런타임 연결은 [도구와 작업 환경](../README.md#도구와-작업-환경)을 따릅니다.
+Blender 확장 Ucupaint를 이용해 레이어 기반 PBR 텍스처링을 수행하며, 에이전트 초안 작성 → 사람의 패널 편집·마스크 페인팅·피드백 → 사람 수정분 보존 반복 → 최종 베이크·검증 루프로 운영합니다. 설치·API 조회·단독 기능 점검만 할 때는 `ART.md`나 보드 등 제작 계약을 요구하지 않습니다. 본제작에서 호출될 때는 [공용 규칙](../total/SKILL.md#공용-규칙), [정량 검증과 수정 루프](../total/SKILL.md#정량-검증과-수정-루프), [Artist Controls](../total/SKILL.md#artist-controls) 및 표면·베이킹 레시피([surface-pbr.md](../../recipes/3d/surface-pbr.md), [baking-pbr.md](../../recipes/3d/baking-pbr.md))에 따라 기준 원화와 고정 조건에서 수치와 육안으로 대조·수정·재측정합니다. 런타임 연결은 [도구와 작업 환경](../README.md#도구와-작업-환경)을 따릅니다.
 
 이 스킬은 Ucupaint 스택 조작만 맡으며 나머지 공정은 `$env:AGENT_SKILLS_DIR/blender-skills`(`$AGENT_SKILLS_DIR/blender-skills`)와 결합합니다:
 - `blender-core`: `bpy` 실행(라이브 MCP / 헤드리스 `scripts/run_in_blender.py`), `scripts/_bpyx.py`, `run(**kw) -> dict` 및 CLI `@@JSON@@` 출력 계약, 컨텍스트·열거형·원본 보호 규칙(가장 먼저 확인).

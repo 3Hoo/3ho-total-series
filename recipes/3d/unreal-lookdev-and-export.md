@@ -1,6 +1,6 @@
 # Unreal Engine Materials, Shader Weathering & Lookdev (`TA-Surfacer`)
 
-**[SKILL.md](../../skills/total-3d/SKILL.md)**의 Stage 4 파츠 재질 정의, 조립·PCG 룩 보정 및 UE 임포트 단계에서 베이크된 3D 에셋 텍스처를 언리얼 엔진 `Substrate` 머티리얼과 부가 VFX에 연결할 때 사용하는 구현 방법론이다. (순수 VFX 전용 셰이더는 **[total-vfx/references/unreal.md](../../skills/total-vfx/references/unreal.md)** 참조)
+**[3D 기술 참조](../../skills/total/references/3d.md)**의 Stage 4 파츠 재질 정의, 조립·PCG 룩 보정 및 UE 임포트 단계에서 베이크된 3D 에셋 텍스처를 언리얼 엔진 `Substrate` 머티리얼과 부가 VFX에 연결할 때 사용하는 구현 방법론이다. (순수 VFX 전용 셰이더는 **[total-vfx/references/unreal.md](../../skills/total-vfx/references/unreal.md)** 참조)
 
 ---
 

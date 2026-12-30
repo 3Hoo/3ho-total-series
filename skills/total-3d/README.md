@@ -1,31 +1,33 @@
 # Total 3D 파이프라인 (`total-3d`)
 
-> 전체 흐름과 단계별 모듈 목록은 이 문서에서, 의뢰별 실행 순서와 [요소별 레시피](SKILL.md#요소별-레시피)는 [제작 스킬](SKILL.md)에서 확인합니다. [개발 로드맵](../../docs/dev/total-series-roadmap/3d-pipeline-flow.md)은 실물 검증 범위와 실행 카드를 다룹니다.
+> [통합 제작](../total/SKILL.md)에서 시작합니다. 이 문서는 전체 단계와 도구 목록, [3D 참조](../total/references/3d.md#요소별-레시피)는 요소별 선택표를 담습니다. [모션](../total/references/motion.md) · [실물 검증 범위](../../docs/dev/total-series-roadmap/3d-pipeline-flow.md)
 
-- **세션 시작**: 프로젝트 루트의 `ART.md`([ART_TEMPLATE.md](../ART_TEMPLATE.md))를 먼저 읽어 아트 스타일과 기존 에셋 맥락을 확인합니다.
-- **공용 진입점**: 본제작 전에 전체와 각 파츠의 최종 룩 원화·비교 조건을 확보하고, [정량 검증 루프](../COMMON.md#1-정량-검증과-수정-루프)로 수정 전후를 확인합니다([공통 규칙](../COMMON.md)). 저폴리 손맵·천·밧줄·표면 제작법과 감면 검사는 [요소별 레시피](SKILL.md#요소별-레시피)에서 선택합니다.
+- **시작과 재개**: [Total](../total/SKILL.md)에서 프로젝트 `ART.md`와 에셋 `handoff.md`를 읽고 현재 파츠의 `part.md`와 실물을 대조합니다.
+- **공용 진입점**: 본제작 전에 전체와 각 파츠의 최종 룩 원화·비교 조건을 확보하고, [정량 검증 루프](../total/SKILL.md#정량-검증과-수정-루프)로 수정 전후를 확인합니다([공통 규칙](../total/SKILL.md)). 저폴리 손맵·천·밧줄·표면 제작법과 감면 검사는 [요소별 레시피](../total/references/3d.md#요소별-레시피)에서 선택합니다.
 - **교환 기준**: 편집 원본은 `.blend`, 단계 간 교환은 표준 GLB(무텍스처·멀티 슬롯 포함), 엔진용 파일은 별도로 보존합니다. [GLB 재임포트](modules/verification-gate.md#5-2단-익스포트-라운드트립-검증-export-round-trip) 후 엔진 전용 셰이더·동작과 정지 대체 표현의 차이를 인계합니다.
 
 ---
 
 ## 1. 전체 3D 파이프라인 흐름
 
-실선은 제작·분기, 점선은 중간 진입과 국소 수정입니다. 기존 에셋도 [파츠별 제작표](../COMMON.md#파츠별-제작표)에서 원화와 작화·절차의 역할을 먼저 확인합니다. `Split`에서는 무엇을 통합하고 어디에 메시·슬롯·UV·마스크 경계를 둘지 정합니다.
+실선은 제작·분기, 점선은 중간 진입과 국소 수정입니다. 기존 에셋도 [파츠별 제작표](../total/SKILL.md#파츠별-제작표)에서 원화와 작화·절차의 역할을 먼저 확인합니다. `Split`에서는 무엇을 통합하고 어디에 메시·슬롯·UV·마스크 경계를 둘지 정합니다.
 
-[Artist Controls](../COMMON.md#artist-controls)는 초기 설계와 인계 사이에 반복합니다. 형상·표면·동작을 뒤늦게 바꾸기 어려운 지점에서 대표 시안으로 먼저 결정합니다. 중간 진입과 게임 메시 직출도 같은 기준을 따릅니다. 도식의 각 확인이 매번 사용자 응답을 요구하지는 않습니다.
+[Artist Controls](../total/SKILL.md#artist-controls)는 초기 설계와 인계 사이에 반복합니다. 형상·표면·동작을 뒤늦게 바꾸기 어려운 지점에서 대표 시안으로 먼저 결정합니다. 중간 진입과 게임 메시 직출도 같은 기준을 따릅니다. 도식의 각 확인이 매번 사용자 응답을 요구하지는 않습니다.
 
 ```mermaid
 flowchart TB
-  ART["ART · 프로젝트 루트 ART.md 로드<br/>스타일 · 기존 에셋 · 작업 메모"] --> Concept["Concept · [공용 진입점] 전체·파츠별 최종 룩 원화<br/>방향 · 조건 · 허용 오차 고정"]
-  Concept --> Parts{"디자인 단위마다<br/>원화·제작법·검사 기준이 있는가?"}
-  Parts -->|누락·충돌| Concept
-  Parts -->|준비 완료| ArtistControls["Artist Controls · 세부 디자인 조절 설계"]
-  ArtistControls --> Split["Split · Step 0 · 제작 경계 확정<br/>통합·분리 · 슬롯 · 소켓 · UV"]
-  Split --> S1["S1 · Stage 1 · 형상 (Shape)<br/>재사용 · Blender 조형 · ComfyUI 초벌 → 필요 시 정제"]
-  ArtistControls -.-> ExtHigh["기준 확인 · 외부 하이폴리"] -.-> ShapeChoice
-  ArtistControls -.-> ExtGLB["기준 확인 · 외부 게임용 GLB"] -.-> SurfaceChoice
-
-  ArtistControls -.-> ExtRig["기준 확인 · 기존 리그 · 클립"] -.-> Rig
+  ART["ART · 프로젝트 기준과 Handoff 확인"] --> Concept["Concept · 텍스트 컨셉과 전체 기준 원화"]
+  Concept --> ArtistControls["Artist Controls · 조절과 보호 범위"]
+  ArtistControls --> Split["Split · 파츠·부품·소켓·슬롯·UV 경계와 전략"]
+  Split --> Map["Handoff · 모든 파츠의 마일스톤·의존성 기록"]
+  Map --> PartArt["파츠별 방향·기본자세·세부 원화"]
+  PartArt --> Parts{"전체 원화와 정합한가?"}
+  Parts -->|누락·충돌| PartArt
+  Parts -.->|분해 변경| Split
+  Parts -->|확인| S1["S1 · Stage 1 · 형상 (Shape)<br/>재사용 · Blender 조형 · ComfyUI 초벌 → 필요 시 정제"]
+  Parts -.-> ExtHigh["기준 확인 · 외부 하이폴리"] -.-> ShapeChoice
+  Parts -.-> ExtGLB["기준 확인 · 외부 게임용 GLB"] -.-> SurfaceChoice
+  Parts -.-> ExtRig["기준 확인 · 기존 리그 · 클립"] -.-> Rig
   S1 --> ShapeChoice["형상 검증 · 윤곽·비례 오차 측정<br/>미결 비례·깊이를 정밀 작업 전에 선택"]
   ShapeChoice --> S2["S2 · Stage 2 · 위상 · UV (Retopo & UV)<br/>total-retopo · Blender · xatlas/LSCM"]
   ShapeChoice -->|게임 메시 직출 · UV와 슬롯 확인 완료| SurfaceChoice
@@ -37,7 +39,7 @@ flowchart TB
   S4 --> Assemble["Assemble · Stage 5 · 조립 · 절차 배치 (Assemble / PCG)<br/>소켓 조립 · GN/PCG · 룩 보정"]
   Assemble -->|정적 · 엔진 요청| Engine["Engine · Stage 6 · 엔진 임포트 (Engine Import)<br/>UE 메시 · 재질 · 충돌체 · 소켓"]
   Engine --> Handoff["전체·파츠 재측정 및 미감 검수<br/>조절과 복원 검증"]
-  Handoff --> Done["Done · 납품 & ART.md 갱신<br/>요청 범위 검증 · 채택본 기록"]
+  Handoff --> Done["Done · 납품 & handoff.md 갱신<br/>요청 범위 검증 · 채택본 기록"]
   Assemble -->|정적 · 파일만| Handoff
   Assemble -->|가동| Rig["Rig · Stage 7 · 리깅 (Rigging · 가동 시)<br/>기존 리그 · 직접 리깅 · 초벌 AI 리그"]
   Rig --> TimingChoice["동작 검증 · 대표 구간 궤적·타이밍 측정"]
@@ -59,7 +61,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  Split["Split · 파츠 분할 & 단독 기준 이미지<br/>게임 메시 / 베이크 전용(HP) / 반복 마스터"] --> S1["S1 · 형상<br/>직접·절차 조형 / AI 3D / 혼합"]
+  Split["Split · 파츠 분리와 전략"] --> Map["Handoff에 전체 마일스톤 기록"] --> Art["파츠별 원화 정합"] --> S1["S1 · 형상<br/>직접·절차 조형 / AI 3D / 혼합"]
   External["기준 원화 확인 · 외부 초벌 GLB"] --> ShapeCheck["실루엣 · 두께 · 결합면 오차 측정"]
   S1 --> ShapeCheck
   ShapeCheck -.->|비례·두께 미결| ShapeReview["Artist Controls · 조립 시안 선택"]
@@ -99,7 +101,7 @@ flowchart TB
 
 ## 3. 보유 자료별 중간 진입
 
-보유한 결과를 먼저 검수한 뒤 부족한 단계만 실행합니다. 파츠별 제작법과 인계 절차는 [실행 지침](SKILL.md), 생성 도구를 쓰는 경우 [ComfyUI](../total-comfy/SKILL.md)의 선택한 워크플로 계약을 확인합니다.
+에셋의 전체 진행 지도와 파츠별 원화·기존 결과를 대조한 뒤 부족한 단계만 실행합니다. 파츠별 제작법과 인계 절차는 [실행 지침](../total/references/3d.md), 생성 도구를 쓰는 경우 [ComfyUI](../total-comfy/SKILL.md)의 선택한 워크플로 계약을 확인합니다.
 
 | 보유한 자료 | 권장 시작 단계 | 먼저 확인할 것 |
 | :--- | :--- | :--- |
@@ -115,19 +117,19 @@ flowchart TB
 
 ## 4. 단계별 레시피 · `packages` · 워크플로 목록 (교체 가능한 모듈 풀)
 
-단계 ID와 분기는 [실행 지침](SKILL.md)과 맞춥니다. 각 행은 필요에 따라 선택할 수 있는 모듈이며 필독 목록이 아닙니다.
+단계 ID와 분기는 [실행 지침](../total/references/3d.md)과 맞춥니다. 각 행은 필요에 따라 선택할 수 있는 모듈이며 필독 목록이 아닙니다.
 
 | 단계 ID | `packages/*` | 제작법·트랙·실행 보조 | ComfyUI 워크플로 (`../total-comfy/workflows/`) | 선택 외부 스킬 / 보조 도구 |
 | :--- | :--- | :--- | :--- | :--- |
-| `Concept` | — | [파츠별 제작표](../COMMON.md#파츠별-제작표), [reference-pack.md](../../recipes/3d/reference-pack.md) | `text-to-image-moss`, `text-to-image-krea2`, `ref-to-image-moss-snapref`, `image-edit-qwen`, `image-edit-ph3`, `image-split-multiview-2x2` | API 이미지 생성(선택), `ART.md` |
-| `ArtistControls` | — | [미감 선택과 조절](../COMMON.md#artist-controls) | — | 대표 시안 · 편집 원본 · `ART.md` |
-| `Split` | `total-core` (좌표·소켓 규약) | [tracks/*.md](tracks/prop-item.md), [reference-pack.md](../../recipes/3d/reference-pack.md), [kinematic-clearance.md](../../recipes/3d/kinematic-clearance.md) | — | `ART.md` 작업 이력 |
+| `Concept` | — | [전체 원화](../total/SKILL.md#본제작-전-기준-원화), [reference-pack.md](../../recipes/3d/reference-pack.md) | `text-to-image-moss`, `text-to-image-krea2`, `ref-to-image-moss-snapref`, `image-edit-qwen`, `image-edit-ph3`, `image-split-multiview-2x2` | API 이미지 생성(선택), `ART.md` |
+| `ArtistControls` | — | [미감 선택과 조절](../total/SKILL.md#artist-controls) | — | 대표 시안 · 편집 원본 · `part.md` |
+| `Split` | `total-core` (좌표·소켓 규약) | [전체 진행 지도](../total/templates/handoff.md), [tracks/*.md](tracks/prop-item.md), [reference-pack.md](../../recipes/3d/reference-pack.md), [kinematic-clearance.md](../../recipes/3d/kinematic-clearance.md) | — | — |
 | `S1` | `total-core` | [direct-modeling-hygiene.md](../../recipes/3d/direct-modeling-hygiene.md) | [형상 경로](../total-comfy/samples.md#3d-형상-경로) · `3d-gen-vecshape`, `3d-gen-trellis2-visualbruno`, `3d-gen-trellis2-mv-visualbruno` → 선택 정제 `3d-refine-direct3d-v3-visualbruno`, `3d-refine-direct3d-v3-visualbruno-mv` · `3d-hair-hairdeck` | `blender-skills` (`blender-hardsurface-modeling`, `blender-geometry-nodes`), Poly Haven CC0 |
 | `S2` | `total-core` (LSCM UV·소켓), [`total-retopo`](../../packages/total-retopo/README.md) | [retopology.md](../../recipes/3d/retopology.md) | `3d-retopo-squadgen` | `blender-skills` (`blender-retopology-uv`, `blender-game-optimization`), 선택 [`stroke_retopo`](modules/stroke-retopo.md) 애드온 |
 | `S3` | `total-core`, [`total-texture`](../../packages/total-texture/README.md) | [baking-pbr.md](../../recipes/3d/baking-pbr.md), [shading-npr-anime.md](../../recipes/3d/shading-npr-anime.md) | `3d-texture-ultratex` *(상용 생성 허가 주의)* | [`blender-ucupaint-texturing`](../blender-ucupaint-texturing/SKILL.md), `blender-skills` (`blender-pbr-materials`, `blender-stylized-npr`, `blender-texture-baking`) |
 | `S4` | `total-core`, [`total-material`](../../packages/total-material/README.md), [`total-lowpoly`](../../packages/total-lowpoly/README.md) | [shading-npr-anime.md](../../recipes/3d/shading-npr-anime.md), [unreal-lookdev-and-export.md](../../recipes/3d/unreal-lookdev-and-export.md) | — | `total-preview` CLI, [원화 차이 측정](../shared/reference_diff.py) |
 | `Assemble` | `total-core`, [`total-material`](../../packages/total-material/README.md) (`calibrate`) | [kinematic-clearance.md](../../recipes/3d/kinematic-clearance.md), [verification-gate.md](modules/verification-gate.md) | — | `blender-skills` (`blender-geometry-nodes`), [clash_check.py](scripts/clash_check.py) |
-| `Engine` | [`total-material`](../../packages/total-material/README.md) (`recipe`) | [unreal-lookdev-and-export.md](../../recipes/3d/unreal-lookdev-and-export.md), [verification-gate.md](modules/verification-gate.md) | — | `unreal-skills` (`unreal-mcp`), `ue5-but-ue6-like`, `blender-export-pipelines`, `blender-interchange-qa`, [ue_capture.py](../shared/ue_capture.py), [`total-vfx`](../total-vfx/SKILL.md) |
+| `Engine` | [`total-material`](../../packages/total-material/README.md) (`recipe`) | [unreal-lookdev-and-export.md](../../recipes/3d/unreal-lookdev-and-export.md), [verification-gate.md](modules/verification-gate.md) | — | `unreal-skills` (`unreal-mcp`), `ue5-but-ue6-like`, `blender-export-pipelines`, `blender-interchange-qa`, [ue_capture.py](../shared/ue_capture.py), [VFX 참조](../total/references/vfx.md) |
 | `Rig` | `total-core` | [rigging-and-uaf.md](../../recipes/3d/rigging-and-uaf.md), [kinematic-clearance.md](../../recipes/3d/kinematic-clearance.md) | `3d-rig-skintokens` | `blender-skills` (`blender-character-rigging`), `unreal-skills` (Control Rig) |
 | `Motion` | `total-core`, [`total-motion`](../../packages/total-motion/README.md) | [rigging-and-uaf.md](../../recipes/3d/rigging-and-uaf.md) | `video-gen-minimaxh3`, `video-postprocess` *(목표·참고 영상용)* | [`animation-12-law`](../animation-12-law/SKILL.md), `blender-skills` (`blender-animation`), MotionBricks / Kimodo *(허용 예외 범위 내 로컬 추론)* |
 | 선택 보조 | — | [unreal-canvas-stages.md](modules/unreal-canvas-stages.md), [verification-gate.md](modules/verification-gate.md), [viewport-timelapse.md](modules/viewport-timelapse.md) | `system-clear-memory` | [`total-board`](../total-board/SKILL.md), [review_sheet.py](../shared/review_sheet.py), [probe_env.py](../shared/probe_env.py), [side_by_side.py](scripts/side_by_side.py) |

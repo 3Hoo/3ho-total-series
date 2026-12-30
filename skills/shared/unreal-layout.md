@@ -5,7 +5,8 @@
 
 ```
 {cwd}: Unreal Project Root
-  ├─ ART.md                           # 프로젝트 아트 스타일 & 에셋 작업 이력 (ART_TEMPLATE.md 기준)
+  ├─ ART.md                           # 프로젝트 공통 아트 스타일
+  ├─ .game-asset/                    # INDEX.md 및 에셋별 handoff.md·파츠 기록
   ├─ Source/{ProjectName}/            # C++ 모듈형 컴포넌트 (UActorComponent), Subsystem, Native GameplayTag
   └─ Content/
      └─ {ProjectName}/                # 프로젝트 전용 최상위 폴더 (/Game/{ProjectName})

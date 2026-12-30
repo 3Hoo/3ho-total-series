@@ -1,6 +1,6 @@
 # Seam Ownership, Kinematic Clearance & `bpy` Safety (`TA-Modeler`)
 
-파츠 분할 이후 조립·가동 시 파츠가 서로 파고들거나 스키닝 경계가 찢어지는 문제를 예방하기 위한 접합선 설계, 관절 유격 검증 및 Blender `bpy` 안전 수칙이다. (에셋 유형별 파츠 분할 기준은 **[SKILL.md](../../skills/total-3d/SKILL.md)** 참조)
+파츠 분할 이후 조립·가동 시 파츠가 서로 파고들거나 스키닝 경계가 찢어지는 문제를 예방하기 위한 접합선 설계, 관절 유격 검증 및 Blender `bpy` 안전 수칙이다. (에셋 유형별 파츠 분할 기준은 **[3D 기술 참조](../../skills/total/references/3d.md)** 참조)
 
 ---
 

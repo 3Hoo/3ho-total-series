@@ -2,30 +2,32 @@
 
 > **정본(SSOT) 안내**: 3D 파이프라인 Mermaid 정본과 단계별 교체 가능 모듈 목록은 **[skills/total-3d/README.md](../../../skills/total-3d/README.md)**입니다. 이 문서는 개발 로드맵의 검증 현황, 모션 상세 흐름, 단계별 실행 카드를 함께 관리합니다. 최상위 흐름 Mermaid의 단계 ID는 `skills/total-3d/README.md`와 항상 싱크합니다.
 
-[전체 마일스톤](handoff.md) · [수용 기준](functional-spec.md) · [구현 범위](implementation-spec.md) · [Mermaid 정본](../../../skills/total-3d/README.md) · [제작 라우터](../../../skills/total-3d/SKILL.md) · [Canvas 보드(선택)](../../../skills/total-board/SKILL.md)
+[전체 마일스톤](handoff.md) · [수용 기준](functional-spec.md) · [구현 범위](implementation-spec.md) · [Mermaid 정본](../../../skills/total-3d/README.md) · [통합 제작](../../../skills/total/SKILL.md) · [Canvas 보드(선택)](../../../skills/total-board/SKILL.md)
 
-새 의뢰와 외부 에셋 모두 [최종 룩 원화와 측정 조건](../../../skills/COMMON.md#본제작-전-기준-원화)을 갖춘 후 필요한 단계부터 진행합니다.
+신규·외부 에셋 모두 전체 원화와 분해 전략을 정한 뒤 [진행 지도](../../../skills/total/templates/handoff.md)에 모든 부품의 마일스톤을 기록합니다. [파츠별 원화와 측정 조건](../../../skills/total/SKILL.md#본제작-전-기준-원화)을 확인하고 필요한 공정부터 진행합니다.
 
-**권장 작업 화면**: 에이전트 채팅에서 목표와 수정 범위를 정한다. 메인 도구는 작업에 맞춰 Blender·Unreal Editor·Kimodo UI로 바꾼다. 기본 세션 연속성과 아트 기준은 프로젝트 루트의 `ART.md`에서 관리하고, 다중 후보·버전 보드가 필요할 때 Unreal Canvas를 선택적으로 활용한다.
+**권장 작업 화면**: 에이전트 채팅에서 목표와 수정 범위를 정한다. 메인 도구는 작업에 맞춰 Blender·Unreal Editor·Kimodo UI로 바꾼다. 게임 리포의 `ART.md`와 에셋별 `.game-asset/<이름>/handoff.md`에서 재개하고, 요청이나 기존 보드 재개 시 Unreal Canvas를 선택적으로 활용한다.
 
 ## 1. 전체 흐름
 
-실선은 제작·분기, 점선은 원인 단계로 돌아가는 국소 수정 경로입니다. 단계 ID(`ART → Concept → ArtistControls → Split → S1..S4 → Assemble → Engine → Rig → Motion → Done`)는 [skills/total-3d/README.md](../../../skills/total-3d/README.md)와 동일합니다.
+실선은 제작·분기, 점선은 원인 단계로 돌아가는 국소 수정 경로입니다. 단계 ID와 분기(가동 시 `Rig → Motion`, 엔진 적용 요청 시 `Engine`)는 [skills/total-3d/README.md](../../../skills/total-3d/README.md)와 동일합니다.
 
-[Artist Controls](../../../skills/COMMON.md#artist-controls)는 미감 결정과 편집성 확인 단계다. 도식의 형상·표면·인계 지점 외에도 수정 비용이 크게 늘기 전에 반복한다. 가동 에셋은 전체 클립 제작 전에 대표 동작을 정속으로 대조한다. 기존 검수 1~5의 기술 판정과 필수 사람 승인은 그대로 적용한다.
+[Artist Controls](../../../skills/total/SKILL.md#artist-controls)는 미감 결정과 편집성 확인 단계다. 도식의 형상·표면·인계 지점 외에도 수정 비용이 크게 늘기 전에 반복한다. 가동 에셋은 전체 클립 제작 전에 대표 동작을 정속으로 대조한다. 검수 1~5의 기술 판정과 프로젝트가 지정한 사용자 승인 범위를 구분한다.
 
 ```mermaid
 flowchart TB
-  ART["ART · 프로젝트 루트 ART.md 로드<br/>스타일 · 기존 에셋 · 작업 메모"] --> Concept["Concept · [공용 진입점] 전체·파츠별 최종 룩 원화<br/>방향 · 조건 · 허용 오차 고정"]
-  Concept --> Parts{"디자인 단위마다<br/>원화·제작법·검사 기준이 있는가?"}
-  Parts -->|누락·충돌| Concept
-  Parts -->|준비 완료| ArtistControls["Artist Controls · 세부 디자인 조절 설계"]
-  ArtistControls --> Split["Split · Step 0 · 제작 경계 확정<br/>통합·분리 · 슬롯 · 소켓 · UV"]
-  Split --> S1["S1 · Stage 1 · 형상 (Shape)<br/>Blender 직접/절차 조형 · AI 3D · 외부 메시"]
-  ArtistControls -.-> ExtHigh["기준 확인 · 외부 하이폴리"] -.-> ShapeChoice
-  ArtistControls -.-> ExtGLB["기준 확인 · 외부 게임용 GLB"] -.-> SurfaceChoice
-
-  ArtistControls -.-> ExtRig["기준 확인 · 기존 리그 · 클립"] -.-> Rig
+  ART["ART · 프로젝트 기준과 Handoff 확인"] --> Concept["Concept · 텍스트 컨셉과 전체 기준 원화"]
+  Concept --> ArtistControls["Artist Controls · 조절과 보호 범위"]
+  ArtistControls --> Split["Split · 파츠·부품·소켓·슬롯·UV 경계와 전략"]
+  Split --> Map["Handoff · 모든 파츠의 마일스톤·의존성 기록"]
+  Map --> PartArt["파츠별 방향·기본자세·세부 원화"]
+  PartArt --> Parts{"전체 원화와 정합한가?"}
+  Parts -->|누락·충돌| PartArt
+  Parts -.->|분해 변경| Split
+  Parts -->|확인| S1["S1 · Stage 1 · 형상 (Shape)<br/>Blender 직접/절차 조형 · AI 3D · 외부 메시"]
+  Parts -.-> ExtHigh["기준 확인 · 외부 하이폴리"] -.-> ShapeChoice
+  Parts -.-> ExtGLB["기준 확인 · 외부 게임용 GLB"] -.-> SurfaceChoice
+  Parts -.-> ExtRig["기준 확인 · 기존 리그 · 클립"] -.-> Rig
   S1 --> ShapeChoice["형상 검증 · 윤곽·비례 오차 측정<br/>미결 비례·깊이를 정밀 작업 전에 선택"]
   ShapeChoice --> S2["S2 · Stage 2 · 위상 · UV (Retopo & UV)<br/>total-retopo · Blender · xatlas/LSCM"]
   ShapeChoice -->|게임 메시 직출 · UV와 슬롯 확인 완료| SurfaceChoice
@@ -37,7 +39,7 @@ flowchart TB
   S4 --> Assemble["Assemble · Stage 5 · 조립 · 절차 배치 (Assemble / PCG)<br/>소켓 조립 · GN/PCG · 룩 보정"]
   Assemble -->|정적 · 엔진 요청| Engine["Engine · Stage 6 · 엔진 임포트 (Engine Import)<br/>UE 메시 · 재질 · 충돌체 · 소켓"]
   Engine --> Handoff["전체·파츠 재측정 및 미감 검수<br/>조절과 복원 검증"]
-  Handoff --> Done["Done · 납품 & ART.md 갱신<br/>요청 범위 검증 · 채택본 기록"]
+  Handoff --> Done["Done · 납품 & handoff.md 갱신<br/>요청 범위 검증 · 채택본 기록"]
   Assemble -->|정적 · 파일만| Handoff
   Assemble -->|가동| Rig["Rig · Stage 7 · 리깅 (Rigging · 가동 시)<br/>기존 리그 · 직접 리깅 · 초벌 AI 리그"]
   Rig --> TimingChoice["동작 검증 · 대표 구간 궤적·타이밍 측정"]
@@ -57,7 +59,7 @@ flowchart TB
 
 | 어떤 입력이 있나? | 어디서 시작하나? | 무엇을 확인하나? |
 |---|---|---|
-| 아이디어·컨셉 시트 | 전체 기준 → [파츠별 제작표](../../../skills/COMMON.md#파츠별-제작표) → Step 0에서 메시 분할 | 카메라 거리, 실척, 스타일, 삼각형·슬롯 예산 |
+| 아이디어·컨셉 시트 | 전체 기준 → [파츠별 제작표](../../../skills/total/SKILL.md#파츠별-제작표) → Step 0에서 메시 분할 | 카메라 거리, 실척, 스타일, 삼각형·슬롯 예산 |
 | 외부 하이폴리 | Stage 2 | 분리할 파츠, 변형 부위, 베이크용 원본 |
 | 게임용 GLB와 UV | Stage 3 또는 맵이 있으면 Stage 4 | 노드·슬롯·표면·맵별 UV, 가림과 재질 경계 |
 | 채택한 파츠·조립본 | 조립 또는 UE 임포트 | 채택한 버전과 배치·레시피의 일치 |
@@ -65,7 +67,7 @@ flowchart TB
 
 **중간 진입은 재제작을 생략하는 것**이다. 입력 적합성과 해당 납품 범위의 필수 검사는 생략하지 않는다. 게임 적용 시 정적 에셋은 검수 1~3, 가동 에셋은 검수 1~5가 기준이다. 기존 승인본은 입력과 사용 조건이 일치하는 범위에서 재사용한다. 원본은 보존하고 입력 해시와 재현 설정은 자동 기록한다. 용도에 맞는 권리가 없으면 해당 분기를 열지 않는다.
 
-**검수 1~5에 공통으로 적용한다.** Canvas에서 자동 검수와 사람 검수를 독립 설정한다. 둘 다 켜면 자동 검수 후 사람이 해당 버전을 승인한다. 자동 수정은 최대 3회다. 필수 기술 검사 실패나 승인 대기를 통과로 기록하지 않는다. 실패한 결과는 마지막 정상본을 대체하지 않는다. Canvas 실행 토글과 관계없이 에이전트는 [정량 대조와 재검증](../../../skills/COMMON.md#1-정량-검증과-수정-루프)을 수행한다.
+**검수 1~5에 공통으로 적용한다.** Canvas를 선택했다면 자동 검수와 사람 검수를 독립 설정한다. 둘 다 켜면 자동 검수 후 사람이 해당 버전을 승인한다. Canvas의 자동 수정 설정은 에이전트의 제작·검수 반복 횟수를 정하지 않는다. 필수 기술 검사 실패나 승인 대기를 통과로 기록하지 않는다. 실패한 결과는 마지막 정상본을 대체하지 않는다. Canvas 실행 토글과 관계없이 에이전트는 [정량 대조와 재검증](../../../skills/total/SKILL.md#정량-검증과-수정-루프)을 수행한다.
 
 텍스트와 주석본을 버전·뷰·프레임에 연결한다. 원본과 주석을 분리하고 같은 조건에서 변경 부위·보호 영역·전체를 다시 측정한다. 이전 승인을 새 버전에 승계하지 않는다.
 
@@ -297,4 +299,4 @@ flowchart TB
 | 클립은 정상인데 게임 전환이 어색함 | 검색 후보·본 마스크·가중치·워프 구간 | 이중 이동, 포즈 튐, 이벤트 중복·누락, 신규 관통 0건 |
 | 실플레이 비용 초과 | 검색 범위·보정 빈도·LOD | 동일 기기·캐릭터 수·경로에서 프레임당 애니메이션 시간 중앙값·p95와 최대 메모리 |
 
-**납품**: 정적 에셋은 메시·재질·충돌·배치, 가동 에셋은 여기에 리그·승인 동작·게임 설정을 포함한다. 필요한 UAF 모듈·데이터 에셋·프리팹과 실제 사용 지점을 [Canvas 인계 규칙](../../../skills/total-board/SKILL.md)에 따라 연결한다.
+**납품**: 정적 에셋은 메시·재질·충돌·배치, 가동 에셋은 여기에 리그·승인 동작·게임 설정을 포함한다. 필요한 UAF 모듈·데이터 에셋·프리팹과 실제 사용 지점을 에셋 Handoff에 기록한다. 보드를 선택했다면 [Canvas 인계 규칙](../../../skills/total-board/SKILL.md)에 따라 연결한다.

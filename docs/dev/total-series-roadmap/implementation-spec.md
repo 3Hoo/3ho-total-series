@@ -3,7 +3,7 @@
 > 상태: in-progress | 최종 갱신: 2026-12-28 | 기획: [functional-spec.md](functional-spec.md) · E2E 흐름도: [3d-pipeline-flow.md](3d-pipeline-flow.md)
 
 ## 접근
-[전체 진행 지도](handoff.md)의 최우선 과제는 3D 제작 스킬과 지원 도구가 새 세션에서 실제로 작동하게 하는 것이다. 기술별 마일스톤과 개별 에셋 납품은 별도로 판정한다.
+[전체 진행 지도](handoff.md)의 최우선 과제는 통합 제작 스킬과 3D 지원 도구가 새 세션에서 실제로 작동하게 하는 것이다. 기술별 마일스톤과 개별 에셋 납품은 별도로 판정한다.
 
 ### Total의 구조와 책임
 | 계층 | 책임 |
@@ -17,7 +17,7 @@
 
 ## 기준 코드 지도
 - 공용 코어와 경로 해석: [TotalCore](../../../packages/total-core/README.md)의 GLB 로더·기하·소켓·UV·FK·IK와 `total_core.paths`. Stage 2는 [TotalRetopo](../../../packages/total-retopo/README.md)에서 처리한다.
-- 내장 프로덕션 스킬 허브: `skills/{README.md,COMMON.md,ART_TEMPLATE.md,STYLE_TEMPLATE.md}`, `skills/shared/{probe_env,review_sheet,compile_style_sheet}.py`, `skills/total-board/{SKILL.md,canvas/}`, `skills/total-3d/{SKILL.md,tracks/,modules/,scripts/clash_check.py}`, `skills/total-pixel/{SKILL.md,pixel-composer/}`, `skills/total-vfx/`, `skills/total-comfy/{SKILL.md,samples.md,run_workflow.py,nodes.txt,models.txt,workflows/}`.
+- 제작 진입: [Total](../../../skills/total/SKILL.md)과 [게임 리포 작업 공간](../../../skills/README.md#게임-프로젝트의-작업-공간). 매체별 기술 참조는 `skills/total/references/`, 양식은 `skills/total/templates/`, 공용 진단은 `skills/shared/`, 도구별 실행은 각 패키지나 독립 스킬에서 관리한다.
 - 에이전트 스킬 링크 스크립트: `scripts/{link_skills.ps1,link_skills.sh}`.
 - 초기 부위별 검증 아카이브 (Tier 3 `research/legacy-models/`, 읽기 전용):
   - `research/legacy-models/total-head/` (`T5` 졸업, UE 5.9 4/4 케이스 `verified`, [세부 명세](../../../research/legacy-models/total-head/docs/dev/e2e-training/implementation-spec.md))
@@ -28,7 +28,7 @@
 ### 기존 기술 기준과 후속 후보
 아래는 경로별 참고 기법이다. 권리와 현재 구현을 확인하고 [공정별 선택 기준](3d-pipeline-flow.md)에 따라 생략한다. 적격 기존 베이스나 직접 만든 게임 메시를 쓰면 하이폴리 생성·리토포를 건너뛸 수 있다. 학습과 전용 생성 모델은 선행 조건이 아니다.
 
-#### 1. High / Mid-Poly 지오메트리 생성 (`total-3d` Geometry Core)
+#### 1. High / Mid-Poly 지오메트리 생성 (3D 형상)
 - **Stage 0–1 (하이폴리 형상 복원)**: `SAM 3 + P-H3` 2-Pass 디라이팅 직교 시트 → `TRELLIS.2 MV` / `Pixal3D MV` → 프로세스 격리 `blender_voxel`(기본, `MeshLib`은 `allow_meshlib=True` 옵트인 게이트) → `Direct3D-V3 1.1` 풀 캐스케이드(`512→1024→1536`).
 - **Stage 2 (무마스터 미드폴리 리토폴로지)**:
   - *히어로·가동 파츠*: 마스터 위상 재사용 없이 얼굴·관절 루프와 소켓, 두께 심, 크리즈를 정한다. 분리 실행한 OpenClare의 결과는 올쿼드·소켓·변형 기준을 별도로 검사하고 필요시 직접 보정한다.
@@ -57,7 +57,7 @@
 | 파일/모듈 | 무엇을 | 왜 |
 |---|---|---|
 | `.gitignore`, `packages/total-core/total_core/paths.py`, `packages/total-core/total_core/__init__.py` | `.local/` 무시 규칙 및 환경변수+리포 상대 공용 경로 해석기 추가 | AC-09 (전 리포 무개인경로 이식성) |
-| `skills/{total-board,total-3d,total-pixel,total-vfx,total-comfy,shared}`, `skills/total-board/canvas/`, `scripts/link_skills.{ps1,sh}` | 스킬 허브 통합, `total-board` 및 공용 Unreal Canvas 내장 Script 템플릿 3종, `total-comfy` 개명, `pixel-composer` 내장, `3HoComfyCustomNodes` 자동 설치 | AC-09 (단일 허브 통합 및 감독 UX) |
+| `skills/{total,total-board,total-3d,total-pixel,total-vfx,total-comfy,shared}`, `skills/total-board/canvas/`, `scripts/link_skills.{ps1,sh}` | 스킬 허브 통합, `total-board` 및 공용 Unreal Canvas 내장 Script 템플릿 3종, `total-comfy` 개명, `pixel-composer` 내장, `3HoComfyCustomNodes` 자동 설치 | AC-09 (단일 허브 통합 및 감독 UX) |
 | `packages/`, `models/{total-head,total-prop,total-body}/`, `models/*/showcase/*.json`, `research/rig-graph-head/` | 모든 개인 절대/상대 경로를 `total_core.paths`/리포 상대 경로로 치환 및 `total-head` `asset.json` SHA-256 재동기화 | AC-09 (코드·JSON·문서 개인 경로 0건) |
 | `AGENTS.md`, `README.md`, `models/*/README.md`, `docs/decisions/`, `docs/dev/total-series-roadmap/`, `docs/learn/index.html` | 3단 생태계, `T10`~`T13` 마일스톤, 전역 ADR 및 C4 학습 청사진 동기화 | `3ho-docs-spec` + `3ho-docs-wrapup` |
 
@@ -81,7 +81,7 @@
 ### 새 세션에서 제작 흐름 검증
 
 - **입력**: 짧은 의뢰, 게임 프로젝트의 아트 기준, 허용된 원본·공용 자산, 사용 가능한 스킬과 도구만 제공한다. 개발 대화·비공개 정답·특정 제작법을 적은 상세 지시서·이전 제작자의 임시 스크립트는 주지 않는다. 참고 견본과 승인된 재사용 자산을 구분한다.
-- **관찰**: 에이전트가 필요한 기준을 스스로 구체화하고 파츠별 재사용·직접 조형·절차 생성·ComfyUI 중 방법을 고르는지 본다. 같은 실물에서 가동·교체·재질 경계를 유지한 조립, 게임 크기 대조, 국소 수정과 재임포트까지 추적한다. 실제 엔진 미검증은 그대로 남긴다.
+- **관찰**: 에이전트가 필요한 기준을 스스로 구체화하고 파츠별 재사용·직접 조형·절차 생성·ComfyUI 중 방법을 고르는지 본다. 같은 실물에서 가동·교체·재질 경계를 유지한 조립, 게임 크기 대조, 국소 수정과 재임포트까지 추적한다. 실제 엔진 미검증은 그대로 남긴다. 분해 직후와 파츠 수정 직후 각각 대화 없는 세션에서 `ART.md → handoff.md → part.md`로 다음 행동과 보호 영역을 찾고 실물의 최신 상태를 대조하는지 확인한다.
 - **도구 판정**: ComfyUI는 적합한 실제 파츠가 있을 때 워크플로 하나를 골라 입력부터 결과 파일과 조립까지 확인한다. 노드 조회, 모델 준비, 실행, 출력 품질, 사용권을 구분한다. 불필요한 공정을 생략해도 제작은 성공할 수 있지만 실행하지 않은 도구가 검증되는 것은 아니다.
 - **개선 순서**: 추가 설명·탐색·재시도·수작업이 필요했던 지점과 시간을 기록한다. 판단이 부족하면 스킬을, 동일 정밀 작업이 반복되면 기존 도구나 얇은 호출 경로를 고친다. 같은 막힘을 새 세션에서 다시 확인한다. 전체 비교 기준은 AC-15 (제작물별 검증과 인계)를 따른다.
 
@@ -170,16 +170,16 @@
 ### T23: Artist Controls — 미감 선택과 조절
 상태: done · [공용 단계와 매체별 분기](tasks/T23.md) · 지침 도입과 독립 세션의 상황별 판단 검증 범위다.
 - 목표: AC-17 (미감 선택과 조절). 단계마다 일괄 승인하거나 마지막에만 확인하는 대신, 미결 선택의 수정 비용이 급증하기 전에 대표안을 비교한다.
-- 범위: [공통 규칙](../../../skills/COMMON.md#artist-controls), 프로젝트 기록 양식, 3D·픽셀 실행 지침과 흐름도. 기존 도구와 원본에서 조정하고 별도 UI·승인 서버를 요구하지 않는다.
+- 범위: [공통 규칙](../../../skills/total/SKILL.md#artist-controls), 프로젝트 기록 양식, 3D·픽셀 실행 지침과 흐름도. 기존 도구와 원본에서 조정하고 별도 UI·승인 서버를 요구하지 않는다.
 - 검증: 스킬·단계도 일치, 선택·보류·위임·복원 상황의 독립 판독. 실제 에셋을 이용한 사용자 조작과 재작업 절감은 별도로 검증한다.
 <!-- task:T23:end -->
 
 <!-- task:T24:start -->
 ### T24: 공용 제작 코어와 저폴리 캐릭터 대조
 상태: in-progress · [정량 측정과 실증 범위](tasks/T24.md). 원화 준비·정량 검증은 공통 규칙이며 개별 에셋의 채택과 별개다.
-- 목표: AC-18 (최종 원화와 정량 검증), AC-17 (미감 선택과 조절). [제작 코어](../../../skills/COMMON.md#공용-규칙)와 전 매체 진입 지침을 맞춘다.
+- 목표: AC-18 (최종 원화와 정량 검증), AC-17 (미감 선택과 조절). [제작 코어](../../../skills/total/SKILL.md#공용-규칙)와 전 매체 진입 지침을 맞춘다.
 - 구현: [고정 좌표 PNG 비교](../../../skills/shared/reference_diff.py)는 측정만 한다. 프로젝트가 허용 오차·영역·시간축을 결정한다. 캐릭터 전용 추출·피팅 코드는 프로젝트에 둔다.
-- 제작 경계: [파츠별 제작표](../../../skills/COMMON.md#파츠별-제작표)와 [작화 적용 시험](../../../recipes/artwork-transfer.md)을 3D·픽셀 제작에 연결한다. 고유 작화와 절차 입력을 분리하고 새 디자인 단위와 메시·셀의 실제 대응을 확인한다.
+- 제작 경계: [파츠별 제작표](../../../skills/total/SKILL.md#파츠별-제작표)와 [작화 적용 시험](../../../recipes/artwork-transfer.md)을 3D·픽셀 제작에 연결한다. 고유 작화와 절차 입력을 분리하고 새 디자인 단위와 메시·셀의 실제 대응을 확인한다.
 - 검증: 배달원·고블린·Ink의 국소 측정 한계와 원화 적용 누락을 구분했다. 새 절차의 3D 재작업·독립 2D 실물과 영상 시간축은 미검증이다.
 <!-- task:T24:end -->
 

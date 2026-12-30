@@ -1,62 +1,67 @@
-# Total Series Production Skills (`skills/`)
+# Total · 게임 에셋 제작
 
-`3ho-total-series`의 메인 에셋 제작 스킬(**`total-3d`**, **`total-pixel`**), 교체 가능한 지원·특화 스킬, 공용 규약·보조 스크립트 모음입니다.
+의뢰와 재개는 **[total](total/SKILL.md)** 하나로 시작합니다. 3D·픽셀·모션·VFX가 섞여도 같은 에셋이라면 진행 지도는 하나입니다. 설정·설치·조사는 아래 도구만 사용해도 됩니다.
 
-- **공용 진입점**: [제작 코어](COMMON.md#공용-규칙)에 따라 전체와 파츠의 최종 룩 원화·영상, 비교 조건과 허용 오차를 준비합니다. 지원 스킬도 이 기준을 이어받습니다. [요소별 레시피](../recipes/README.md)는 필요한 것만 사용합니다.
-- **[Artist Controls](COMMON.md#artist-controls)**: 컨셉에서 조절할 항목을 정하고, 재작업 비용이 큰 미결 선택만 대표 시안으로 확인합니다. 인계 전에는 조절과 복원을 검증합니다.
-- **읽는 순서**: 프로젝트 `ART.md`와 공용 코어, 해당 매체 `SKILL.md`로 시작합니다. 요소별 선택표에서 필요한 기법만 열고, 도구를 고른 뒤 실행법을 확인합니다. 전체 흐름과 단계별 모듈은 각 `README.md`에서 찾습니다.
+## 게임 프로젝트의 작업 공간
+
+```text
+ART.md                         프로젝트 공통 스타일·규격
+.game-asset/
+  INDEX.md                     에셋별 상태와 재개 링크
+  <이름>/
+    handoff.md                 목표·결정·모든 파츠의 마일스톤·다음 행동
+    concept.md                 텍스트 컨셉·전체 기준·원본 권리
+    artwork/                   전체·방향별 기준 원화나 영상
+    parts/<파츠>/
+      part.md                  제작 전략·검수 결과·편집과 복원
+      artwork/  source/  review/
+    assembly/  review/  delivery/
+```
+
+새 작업은 [프로젝트 기준](total/templates/ART.md)과 [목록](total/templates/INDEX.md)을 확인하고 에셋 폴더에 [Handoff](total/templates/handoff.md)와 [컨셉](total/templates/concept.md)을 만듭니다. 분해한 단위마다 [파츠 양식](total/templates/part.md)을 사용합니다. 필요한 폴더만 만들고 양식의 예시 행은 실제 상대 링크로 바꿉니다. 같은 이름의 기존 작업을 덮어쓰지 않습니다.
+
+재개할 때는 **프로젝트 기준 → 에셋 Handoff → 현재 파츠 기록 → 실제 입력·결과**를 봅니다. 상세 판단은 해당 파츠에서만 관리합니다. 원화·코드·작업에 필요한 편집 원본과 근거는 팀원이 접근할 수 있는 프로젝트 저장소나 승인된 아트 저장소에 보존합니다. 대용량 중간물·캐시는 프로젝트 정책에 따라 분리하고, 재개에 필요한 문서까지 일괄 제외하지 않습니다.
 
 ```mermaid
 flowchart TB
-  ART["프로젝트 ART.md<br/>기존 자료·권리 확인"] --> Concept["전체·파츠별 최종 룩 원화 또는 영상<br/>뷰·시간·허용 오차 고정"]
-  Concept --> Parts["파츠별 원화와 특징 확인<br/>작화 · 절차 · 혼합 선택"]
-  Parts --> ArtistControls["Artist Controls<br/>세부 조절 범위 설계"]
-  ArtistControls --> Plan["파츠별 레시피·도구 선택"]
-  Plan --> T3D["total-3d<br/>파츠 조형·조립·가동"]
-  Plan --> TPX["total-pixel<br/>작화·레이어·프레임"]
-  Plan --> TVFX["total-vfx<br/>효과 레이어·시간 연출"]
-  T3D --> Trial["대표 부위 · 원화와 적용본 대조"]
-  TPX --> Trial
-  TVFX --> Trial
-  Trial -.->|입력 누락| Parts
-  Trial -->|확인 후 확장| Check["세부 작화·전체 정량 대조<br/>미감 검수"]
-  Check -->|오차·피드백| Fix["텍스트·화면 주석 확인<br/>원인 부위만 수정"]
-  Fix -->|전체·보호 영역 재측정| Check
-  Check -->|필수 기준 충족| Handoff["세부 조절 및 복원 확인"]
-  Handoff --> Save["ART.md 갱신<br/>채택 결과 · 다음 작업 기록"]
-  Check -.->|재작업이 커질 미결 선택| ArtistControls
+  ART["ART.md · 프로젝트 스타일<br/>INDEX.md · 에셋 목록"] --> Resume{"기존 작업인가?"}
+  Resume -->|신규| Start["Handoff 생성 · 텍스트 컨셉"]
+  Start --> Concept["전체 최종 룩 원화 · 기본자세와 시점"]
+  Concept --> Split["파츠·부품 분리 · 전략과 조절 설계"]
+  Split --> Map["모든 파츠 마일스톤을 Handoff에 기록"]
+  Resume -->|재개| Read["Handoff · 담당 파츠 · 실물 대조"]
+  Read -.->|분해 변경| Split
+  Read -.->|현재 작업| Checkpoint{"해당 부위 기준이 준비됐나?"}
+  Map --> Checkpoint
+  Checkpoint -->|보완| Art["파츠별 세부·가림 해제 원화와 전체 정합"]
+  Art --> Checkpoint
+  Checkpoint -->|준비| Trial["필요한 공정만 · 대표 부위 적용과 복원"]
+  Trial --> Part["부위별 제작 · 정량 및 미감 검수"]
+  Part -.->|원인 수정| Trial
+  Part --> Assembly["시험 조립 · 전체와 보호 영역 재검수"]
+  Assembly -.->|영향받은 부위| Checkpoint
+  Assembly --> Delivery["인계 · 근거와 남은 차이 기록"]
 ```
 
-## 1. 메인 파이프라인 스킬
+## 매체별 참조
 
-| 스킬 | 파이프라인 Mermaid (SSOT) | 실행 라우터 | 핵심 범위 |
-| :--- | :--- | :--- | :--- |
-| **`total-3d`** | [total-3d/README.md](total-3d/README.md) | [total-3d/SKILL.md](total-3d/SKILL.md) | 컨셉 이후 3D 파츠 분할, 형상·위상/UV·텍스처·재질·조립/PCG·UE 임포트·리깅·모션 |
-| **`total-pixel`** | [total-pixel/README.md](total-pixel/README.md) | [total-pixel/SKILL.md](total-pixel/SKILL.md) | 컨셉 이후 픽셀/HD-2D 규격·분할(`FrameSet`), 초안/작화, 스타일/리깅/VFX, HD-2D 번들, 엔진 적용 |
+필요한 매체의 기술 규칙과 요소별 선택표만 엽니다. [3D](total/references/3d.md) · [픽셀·HD-2D](total/references/pixel.md) · [모션](total/references/motion.md) · [VFX](total/references/vfx.md)
 
-## 2. 지원 · 도구 · 특화 스킬
+전체 단계별 모듈 카탈로그와 흐름도는 [3D·모션](total-3d/README.md)과 [픽셀](total-pixel/README.md)에 있습니다. 공용 실행 규칙은 통합 스킬, 기법은 [레시피](../recipes/README.md), 실행법은 해당 도구에서만 관리합니다.
+
+## 지원·특화 도구
 
 | 스킬 | 경로 | 역할 |
 | :--- | :--- | :--- |
 | **`total-comfy`** | [total-comfy/SKILL.md](total-comfy/SKILL.md) | 교체 가능한 로컬 ComfyUI 워크플로 카탈로그([samples.md](total-comfy/samples.md)), `run_workflow.py`, 커스텀 노드 설치 |
 | **`total-board`** | [total-board/SKILL.md](total-board/SKILL.md) | 선택적 Unreal Canvas 시각화 보드: 후보 비교·버전 계보·내장 Script 템플릿(`total-board/canvas/`) |
-| **`total-vfx`** | [total-vfx/SKILL.md](total-vfx/SKILL.md) | Unreal Engine Niagara / Substrate / Sequencer 게임 VFX 특화 파이프라인 |
 | **`total-scout`** | [total-scout/SKILL.md](total-scout/SKILL.md) · [README](total-scout/README.md) | 외부 신기술(Git·논문·블로그·문서) 단계 매핑, 라이선스·대체 가능성 비교·검수 및 관련 경로와 실행 계약 갱신 |
 | **`animation-12-law`** | [animation-12-law/SKILL.md](animation-12-law/SKILL.md) | 애니메이션 12원칙 기반 타이밍·모션 비평 및 프리셋 참고 |
 | **`blender-ucupaint-texturing`** | [blender-ucupaint-texturing/SKILL.md](blender-ucupaint-texturing/SKILL.md) | Blender Ucupaint 레이어 기반 텍스처 페인팅 보조 |
 
-## 3. 공용 규약 · 템플릿 · 보조 스크립트
-
-| 경로 | 역할 |
-| :--- | :--- |
-| [COMMON.md](COMMON.md) | 모든 매체의 원화 준비·정량 검증·화면 주석·조절 기준 |
-| [ART_TEMPLATE.md](ART_TEMPLATE.md) | 각 게임 프로젝트 리포 루트에 둘 `ART.md` 표준 템플릿 |
-| [STYLE_TEMPLATE.md](STYLE_TEMPLATE.md) | 세부 6블록 스타일 명세가 필요할 때 쓰는 확장 템플릿 |
-| `shared/` | [원화 수치 비교](shared/reference_diff.py) · [비교 시트](shared/review_sheet.py) · [UE 촬영](shared/ue_capture.py) · 환경 탐지와 스타일 시트 컴파일 |
-
 ## 도구와 작업 환경
 
-프로젝트 원본과 작업 사본을 분리합니다. 별도 작업실은 `ASSET_PATH`(기본 `~/.game-assets`)에서 찾고, 프로젝트 기록에는 재개 가능한 상대 경로를 씁니다. 엔진 작업에서만 [Unreal 폴더 규약](shared/unreal-layout.md)을 적용합니다. [고정 시점 비교](shared/reference-diff.md)는 원화와 결과를 정렬한 뒤 사용합니다.
+[고정 시점 비교](shared/reference-diff.md) · [비교 시트](shared/review_sheet.py) · [Unreal 프로젝트 폴더](shared/unreal-layout.md) · [엔진 촬영](shared/ue_capture.py) · [선택 스타일 명세](STYLE_TEMPLATE.md)
 
 | 도구 | 연결 및 용도 |
 |---|---|
@@ -83,16 +88,12 @@ pwsh scripts/link_skills.ps1 -TargetSkillsDir "<YOUR_AGENT_SKILLS_DIR>"
 bash scripts/link_skills.sh "<YOUR_AGENT_SKILLS_DIR>"
 ```
 
-링크 설치에서는 **원본 리포에 읽기 권한**이 필요합니다. 먼저 연결된 스킬 파일의 실제 경로를 확인합니다. 예: `python -c "from pathlib import Path; import sys; print(Path(sys.argv[1]).resolve(strict=True))" "<SKILL.md>"`. 이 파일이 있는 디렉터리를 기준으로 `../COMMON.md`, `../../recipes/`, `../../packages/`를 찾습니다. 접근이 차단되면 필요한 원본 읽기 권한을 요청합니다. 외부 스킬은 `AGENT_SKILLS_DIR` 아래에 별도로 연결합니다.
+기본 연결은 `total`과 독립 도구 `total-board`, `total-comfy`, `total-scout`입니다. 같은 리포의 매체별 링크는 통합 링크 확인 후 정리합니다. 다른 대상이나 일반 폴더는 그대로 둡니다. 링크 환경에서는 원본 리포 읽기 권한이 필요합니다. `Path(skill_file).resolve(strict=True)`로 실제 파일 위치를 확인하고 그 폴더에서 상대 링크를 해석합니다. 외부 스킬은 `AGENT_SKILLS_DIR` 아래에 별도 연결합니다.
 
-## 프로젝트 리포에 `ART.md` 두기
+## 스타일 시트 만들기
 
-프로젝트별 아트 스타일과 에셋 작업 이력은 이 `total` 리포가 아니라 **각 게임 프로젝트 리포 루트**에서 관리합니다.
-
-1. [ART_TEMPLATE.md](ART_TEMPLATE.md)를 프로젝트 루트에 `ART.md`로 복사하고 프로젝트 개요·팔레트·카메라 기준·Do/Don't를 간단히 채웁니다.
-2. 새 에셋을 시작하거나 이어갈 때 에이전트가 `ART.md`를 먼저 읽고, 진행 결과와 주요 결정을 `ART.md`의 작업 이력 표에 짧게 갱신합니다.
-3. 레퍼런스 이미지를 묶은 시트나 1D LUT가 필요하면 프로젝트 내부(예: `art/style/<style_id>/raw/`)에 이미지를 두고 아래 명령을 실행합니다.
-   ```powershell
-   uv run --no-project --with numpy --with pillow python skills/shared/compile_style_sheet.py `
-     --style-dir <project_root>/art/style/<style_id> --init-doc
-   ```
+레퍼런스 이미지를 묶은 시트나 1D LUT가 필요하면 프로젝트 내부(예: `art/style/<style_id>/raw/`)에 이미지를 두고 아래 명령을 실행합니다.
+```powershell
+uv run --no-project --with numpy --with pillow python skills/shared/compile_style_sheet.py `
+  --style-dir <project_root>/art/style/<style_id> --init-doc
+```

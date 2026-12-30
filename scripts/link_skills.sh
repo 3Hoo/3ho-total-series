@@ -40,12 +40,20 @@ link_one() {
   echo "LINKED ${dst} -> ${src}"
 }
 
+link_one "total" "${SOURCE_SKILLS}/total"
 link_one "total-board" "${SOURCE_SKILLS}/total-board"
-link_one "total-3d" "${SOURCE_SKILLS}/total-3d"
-link_one "total-pixel" "${SOURCE_SKILLS}/total-pixel"
-link_one "total-vfx" "${SOURCE_SKILLS}/total-vfx"
 link_one "total-comfy" "${SOURCE_SKILLS}/total-comfy"
 link_one "total-scout" "${SOURCE_SKILLS}/total-scout"
+
+if [ -L "${TARGET_DIR}/total" ] && [ "${TARGET_DIR}/total" -ef "${SOURCE_SKILLS}/total" ]; then
+  for name in total-3d total-pixel total-vfx; do
+    old="${TARGET_DIR}/${name}"
+    if [ -L "${old}" ] && [ "${old}" -ef "${SOURCE_SKILLS}/${name}" ]; then
+      unlink "${old}"
+      echo "UNLINKED ${old}"
+    fi
+  done
+fi
 
 if [ "${LEGACY}" -eq 1 ]; then
   link_one "comfyui-workflows" "${SOURCE_SKILLS}/total-comfy"

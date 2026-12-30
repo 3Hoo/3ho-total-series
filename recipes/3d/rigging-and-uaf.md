@@ -1,6 +1,6 @@
 # Rigging, Modular Control Rig & Animation Recipes (`TA-Animator`)
 
-하드서피스/유기체 에셋의 블렌더 리깅 구속조건 구성, 인씬 가동 범위(ROM) 검증, 그리고 **UE 5.8 → UE6 이관 대비 `Modular Control Rig` (`RigVM`) + `UAF`** 솔버 및 Sequencer 베이킹 방법론이다. (에셋 유형별 기본 바인딩 라우팅은 **[SKILL.md](../../skills/total-3d/SKILL.md)** 참조)
+하드서피스/유기체 에셋의 블렌더 리깅 구속조건 구성, 인씬 가동 범위(ROM) 검증, 그리고 **UE 5.8 → UE6 이관 대비 `Modular Control Rig` (`RigVM`) + `UAF`** 솔버 및 Sequencer 베이킹 방법론이다. (에셋 유형별 기본 바인딩 라우팅은 **[3D 기술 참조](../../skills/total/references/3d.md)** 참조)
 
 ---
 

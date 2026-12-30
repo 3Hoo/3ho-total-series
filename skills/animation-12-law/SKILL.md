@@ -14,7 +14,7 @@ Replace dead constant-velocity interpolation with a global six-stage motion spin
 ## Scope & Production Boundary
 
 - **Prompt text only:** Never invoke paid external video APIs without user approval. For separately authorized local execution use [total-comfy](../total-comfy/SKILL.md) with licensed weights.
-- **Production & pixel gates:** Actual reference or asset delivery requires [COMMON.md](../COMMON.md) (rights, approved reference art locked in `SUBJECT`, verification). Never use raw AI video as finished pixel art or game VFX, or bypass [total-pixel](../total-pixel/SKILL.md) and [total-vfx](../total-vfx/SKILL.md) part tables, palette/grid rules, and `.aseprite` raw assets.
+- **Production & pixel gates:** Actual reference or asset delivery requires [total/SKILL.md](../total/SKILL.md) (rights, approved reference art locked in `SUBJECT`, verification). Never use raw AI video as finished pixel art or game VFX, or bypass [total-pixel](../total/references/pixel.md) and [total-vfx](../total/references/vfx.md) part tables, palette/grid rules, and `.aseprite` raw assets.
 
 ## Execution Flow
 

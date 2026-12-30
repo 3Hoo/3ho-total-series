@@ -1,5 +1,7 @@
 # Architecture Decision Records
 
+- [20261229-asset-handoff.md](20261229-asset-handoff.md) — 단일 제작 진입점과 게임 리포의 에셋별 Handoff
+
 - [20261229-production-reading-scope.md](20261229-production-reading-scope.md) — 제작 진입과 참조 범위: 실행 흐름과 기법 선택, 단계별 기술 목록의 정본 분리
 
 - [20261228-reference-driven-production.md](20261228-reference-driven-production.md) — 최종 원화와 정량 검증: 모든 매체에 공통인 제작 전 기준과 부분 수정·재검증

@@ -23,10 +23,8 @@ if (-not (Test-Path $TargetSkillsDir)) {
 $ResolvedTarget = (Resolve-Path $TargetSkillsDir).Path
 
 $LinkMap = [ordered]@{
+    "total"       = Join-Path $SourceSkills "total"
     "total-board" = Join-Path $SourceSkills "total-board"
-    "total-3d"    = Join-Path $SourceSkills "total-3d"
-    "total-pixel" = Join-Path $SourceSkills "total-pixel"
-    "total-vfx"   = Join-Path $SourceSkills "total-vfx"
     "total-comfy" = Join-Path $SourceSkills "total-comfy"
     "total-scout" = Join-Path $SourceSkills "total-scout"
 }
@@ -55,4 +53,16 @@ foreach ($entry in $LinkMap.GetEnumerator()) {
     }
     New-Item -ItemType Junction -Path $dst -Target $src | Out-Null
     Write-Output "LINKED $dst -> $src"
+}
+
+$entryPoint = Get-Item -LiteralPath (Join-Path $ResolvedTarget "total") -Force
+if ($entryPoint.LinkType -and $entryPoint.ResolveLinkTarget($true).FullName -eq $LinkMap["total"]) {
+    foreach ($name in "total-3d", "total-pixel", "total-vfx") {
+        $old = Get-Item -LiteralPath (Join-Path $ResolvedTarget $name) -Force -ErrorAction SilentlyContinue
+        if ($old.LinkType -in "Junction", "SymbolicLink" -and $old.PSIsContainer -and
+            $old.ResolveLinkTarget($true).FullName -eq (Join-Path $SourceSkills $name)) {
+            $old.Delete()
+            Write-Output "UNLINKED $($old.FullName)"
+        }
+    }
 }
