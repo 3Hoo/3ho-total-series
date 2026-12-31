@@ -2,7 +2,7 @@
 
 export ROOT="${ROOT:-/data1}"
 export MAMBA_ROOT_PREFIX="${ROOT}/opt/mamba"
-export CUDA_HOME="${ROOT}/opt/mamba/envs/sys"
+export CUDA_HOME="${ROOT}/opt/cuda"  # link to the env setup_once.sh selected
 export PATH="${ROOT}/opt/blender:${ROOT}/opt/pwsh:${ROOT}/opt/uv:${CUDA_HOME}/bin:${PATH}"
 export LD_LIBRARY_PATH="${CUDA_HOME}/lib:${CUDA_HOME}/lib64:${LD_LIBRARY_PATH:-}"
 
@@ -17,8 +17,8 @@ export TMPDIR="${ROOT}/cache/tmp"
 ln -sf "${ROOT}/opt/blender/blender" /usr/local/bin/blender 2>/dev/null || true
 ln -sf "${ROOT}/opt/pwsh/pwsh" /usr/local/bin/pwsh 2>/dev/null || true
 ln -sf "${ROOT}/opt/uv/uv" /usr/local/bin/uv 2>/dev/null || true
-if [ ! -e /usr/local/cuda ]; then
-  ln -s "${CUDA_HOME}" /usr/local/cuda 2>/dev/null || true
+if [ ! -e /usr/local/cuda ] || [[ "$(readlink /usr/local/cuda)" == "${ROOT}/opt/"* ]]; then
+  ln -sfn "${CUDA_HOME}" /usr/local/cuda 2>/dev/null || true
 fi
 
 # A new pod resets the container root and its apt packages: reinstall them once per container.

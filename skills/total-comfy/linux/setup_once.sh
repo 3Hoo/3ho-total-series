@@ -39,8 +39,15 @@ if [ ! -f "${ROOT}/opt/mamba/bin/micromamba" ]; then
 fi
 
 export MAMBA_ROOT_PREFIX="${ROOT}/opt/mamba"
-"${ROOT}/opt/mamba/bin/micromamba" create -y -n sys -c "${CUDA_CHANNEL}" -c conda-forge \
-  cuda-nvcc cuda-cudart-dev cuda-libraries-dev icu git ffmpeg curl unzip xz
+# One env per CUDA build. Shells that sourced init.sh keep its libraries open, so an env in use is never rebuilt
+# (NFS cannot delete open files); switching builds only moves the $ROOT/opt/cuda link.
+TOOLCHAIN="${MAMBA_ROOT_PREFIX}/envs/${BACKEND}"
+if [ ! -f "${TOOLCHAIN}/.total-comfy-ready" ]; then
+  "${ROOT}/opt/mamba/bin/micromamba" create -y -n "${BACKEND}" -c "${CUDA_CHANNEL}" -c conda-forge \
+    cuda-nvcc cuda-cudart-dev cuda-libraries-dev icu git ffmpeg curl unzip xz
+  touch "${TOOLCHAIN}/.total-comfy-ready"
+fi
+ln -sfn "${TOOLCHAIN}" "${ROOT}/opt/cuda"
 
 # 3. Portable PowerShell 7 (pwsh) in $ROOT/opt/pwsh
 if [ ! -f "${ROOT}/opt/pwsh/pwsh" ]; then
@@ -57,7 +64,7 @@ if [ ! -f "${ROOT}/opt/blender/blender" ]; then
   mkdir -p "${ROOT}/opt/blender"
   curl -fL -o /tmp/blender.tar.xz \
     "https://download.blender.org/release/Blender${BLENDER_SERIES}/blender-${BLENDER_VER}-linux-x64.tar.xz"
-  PATH="${ROOT}/opt/mamba/envs/sys/bin:$PATH" tar -xJf /tmp/blender.tar.xz -C "${ROOT}/opt/blender" --strip-components=1
+  PATH="${ROOT}/opt/cuda/bin:$PATH" tar -xJf /tmp/blender.tar.xz -C "${ROOT}/opt/blender" --strip-components=1
   rm -f /tmp/blender.tar.xz
 fi
 

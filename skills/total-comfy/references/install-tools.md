@@ -111,7 +111,7 @@ MoCapAnything V2 pins Torch 2.9.0, so `install_nodes.ps1` runs `comfy_3ho_anim/i
 Follow the [command sequence](../install.md#linux-container). Keep this repository on the persistent volume (`$ROOT`, default `/data1`), because the container root (`/`, `/usr`, `/root`) resets on restart.
 
 - `setup_once.sh` installs apt X libraries, uv, nvcc, pwsh and Blender, then creates `$ROOT/ComfyUI` with [setup_uv.py](../setup_uv.py). The CUDA Toolkit follows the ComfyUI runtime: an existing one keeps its Torch build, a new one gets cu130 on driver R580 or later and cu128 otherwise. `python setup_uv.py <dir> --print-backend` shows the choice.
-- Set `COMFY_DIR` for every script to use a folder other than `$ROOT/ComfyUI`. The toolkit in `$ROOT` matches one runtime at a time; rerun `setup_once.sh` with the other `COMFY_DIR` before building nodes there.
+- Set `COMFY_DIR` for every script to use a folder other than `$ROOT/ComfyUI`. Toolkits live in `$ROOT/opt/mamba/envs/<cu130|cu128>`, and `$ROOT/opt/cuda` links to the one in use. It matches one runtime at a time; rerun `setup_once.sh` with the other `COMFY_DIR` before building nodes there.
 - `install_workflows.sh` copies `workflows/*.json` with `/` model paths; the originals use `\` and show missing models in the UI. Rerun it after the workflows change.
 - [linux/init.sh](../linux/init.sh) registers itself in `~/.bashrc`, restores `PATH` and `CUDA_HOME`, and keeps uv/pip/HF/torch caches on `$ROOT`. On a fresh pod it reinstalls system packages through [apt_packages.sh](../linux/apt_packages.sh) (`sudo -n`, log: `$ROOT/logs/apt_packages.log`, stamp: `/var/tmp/3ho-apt-packages.done`). If that warns, rerun `setup_once.sh`.
 
