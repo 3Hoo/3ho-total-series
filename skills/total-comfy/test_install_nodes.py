@@ -238,7 +238,7 @@ class Trellis2RecipeTests(unittest.TestCase):
             node = Path(directory)
             source = node / "_build/CuMesh"
             (source / "Eigen").mkdir(parents=True)
-            installed = {"nvdiffrast", "nvdiffrast.torch", "flex_gemm"}
+            installed = {"nvdiffrast.torch", "flex_gemm"}
             builds = []
 
             def run(*args, env=None):
@@ -261,20 +261,23 @@ class Trellis2RecipeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             node = Path(directory)
             tag = f"cp{sys.version_info.major}{sys.version_info.minor}"
-            wheel = node / "wheels" / f"cumesh-1.0-{tag}-{tag}-linux_x86_64.whl"
-            wheel.parent.mkdir()
-            wheel.touch()
-            for loads, expected in ((True, [wheel]), (False, [wheel, node / "_build/CuMesh"])):
-                installed = {"nvdiffrast", "nvdiffrast.torch", "flex_gemm", "o_voxel"}
+            (node / "wheels").mkdir()
+            for module, folder, loads in (("cumesh", "CuMesh", True), ("cumesh", "CuMesh", False),
+                                          ("nvdiffrast.torch", "nvdiffrast", False)):
+                wheel = node / "wheels" / f"{module.split('.')[0]}-1.0-{tag}-{tag}-linux_x86_64.whl"
+                wheel.touch()
+                expected = [wheel] if loads else [wheel, node / "_build" / folder]
+                # The package itself imports although its CUDA extension does not.
+                installed = {"nvdiffrast", *trellis.SOURCES} - {module}
                 steps = []
 
                 def run(*args, env=None):
                     if "-r" not in args:
                         steps.append(Path(args[-1]))
                         if loads or args[-1] != str(wheel):
-                            installed.add("cumesh")
+                            installed.add(module)
 
-                with self.subTest(loads=loads), \
+                with self.subTest(module=module, loads=loads), \
                      patch.object(trellis.platform, "system", return_value="Linux"), \
                      patch.object(trellis, "wheel_dir", return_value=wheel.parent), \
                      patch.object(trellis, "ensure"), \
