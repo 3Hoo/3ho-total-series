@@ -17,7 +17,7 @@
 모델 그룹 `video`, `video-long`(RIFE). 커스텀 노드 KJNodes와 3HoComfyCustomNodes. 약 15초가 넘으면 앞 구간의 소리를 이어받는 창으로 나눠 생성한다. 대사의 입 모양 일치는 보장하지 않는다.
 
 ## 실행 예시
-RTX 6000 Ada에서 864×480·24fps·22.9초 영상을 292.6초에 처리했고 소리 길이는 22.875초로 같았다. 장면과 소리가 맞는지는 사람이 들어 확인해야 한다.
+RTX 6000 Ada에서 864×480·24fps·22.9초 영상을 292.6초에 처리했고 소리 길이는 22.875초로 같았다. Wan의 16fps·9.8초 영상도 114초에 처리했다. 장면과 소리가 맞는지는 사람이 들어 확인해야 한다.
 
 ```powershell
 uv run python "$skill/run_workflow.py" audio-from-video-minimaxh3.json --var input_video=./output/final.mp4 `

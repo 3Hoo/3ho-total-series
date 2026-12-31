@@ -17,10 +17,11 @@
 겹치는 부분을 잘라 낸 무음 MP4와 다음 구간용 `*_up_*.latent`. 소리는 바뀌지 않으므로 원래 FLAC을 그대로 쓴다.
 
 ## 실행 환경·주의사항
-모델 그룹 `video`, `video-long`. **모델을 설치하기 전이라 실제로 실행하지 않았다.** 서버 검증에서 빠진 것은 모델 파일뿐이었다. 기본 `sigmas`는 공개 사례의 값이며 이 그래프로 조정하지 않았다.
+모델 그룹 `video`, `video-long`. 기본 `sigmas`는 공개 사례의 값이며 다른 값과 비교하지 않았다.
 
 ## 실행 예시
-미실행 예시:
+RTX 6000 Ada에서 864×480 두 구간을 1344×736으로 키웠다. 8초 171초(모델 읽기 포함), 이어지는 6.4초 119초. 윤곽과 건물 디테일이 선명해졌고 이음새는 끊기지 않았다.
+
 ```powershell
 uv run python "$skill/run_workflow.py" video-upscale-minimaxh3-latent.json --var "video_latent=video/fox1_video_00001_.latent [output]" `
   --var "audio_latent=video/fox1_audio_00001_.latent [output]" --var "prompt=A fox trots through snow." `

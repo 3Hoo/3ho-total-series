@@ -17,10 +17,10 @@
 ## 실행 환경·주의사항
 - 모델 그룹 `wan22-vace`(40.1 GiB, `wan22-svi`와 5.5 GiB 공유). 커스텀 노드 KJNodes.
 - 이 연장은 latent가 아니라 **픽셀 겹침** 방식이다. 구간이 많아지면 색과 선명도가 변할 수 있으니 짧은 장면에 쓴다.
-- **모델을 설치하기 전이라 실제로 실행하지 않았다.** 서버 검증에서 빠진 것은 모델 파일뿐이었다.
 
 ## 실행 예시
-미실행 예시:
+RTX 6000 Ada, 832×480, turbo 4스텝에서 참조 이미지와 Depth 가이드로 49 + 32프레임 두 구간을 141초(모델 읽기 포함)에 만들었다. 기둥·인물·카메라가 모형을 따랐고 이음새의 밝기와 움직임도 유지됐다. 가이드 없는 텍스트 생성은 실행하지 않았다.
+
 ```powershell
 blender -b blockout.blend --python-exit-code 1 --python "$skill/render_depth_guide.py" -- --out ./input/guide.mp4 --size 832x480 --fps 16
 uv run python "$skill/run_workflow.py" video-guide-wan22-vace.json --var guide_video=./input/guide.mp4 `

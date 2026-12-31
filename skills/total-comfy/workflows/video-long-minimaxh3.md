@@ -13,7 +13,7 @@ MiniMax H3로 영상을 원하는 길이까지 이어서 만든다. 텍스트, �
 - `continue`: 첫 구간은 `false`. 다음 구간은 `true`로 하고 앞 구간의 `prev_video_latent`, `prev_audio_latent`를 준다. 값은 실행기가 `LATENT`로 출력한 `경로 [output]`이다. 해상도는 앞 구간과 같아야 한다.
 - `ref_count=0..3`, `ref1_image`~`ref3_image`: 프롬프트에서 `<Picture 1>`처럼 부른다.
 - `use_guide`, `guide_video`(24fps), `guide_strength`(기본 1.0), `guide_start`: 가이드에서 읽기 시작할 프레임. 이어 만들 때는 `지금까지 만든 프레임 − 39`.
-- `turbo=true`, `steps=4`: 4스텝 가속. 참조를 더 정확히 따르게 하려면 `turbo=false`, `steps=20`.
+- `turbo=true`, `steps=4`: 초안용 4스텝 가속. 색이 과하고 털·피부가 뭉개진다. 완성본은 `turbo=false`, `steps=12`, `width=1344`, `height=768`을 쓴다([비교](../references/long-video.md#화질)). 참조를 더 정확히 따르게 하려면 `steps=20`.
 - `use_extra_lora`, `extra_lora`(파일명), `extra_lora_strength`: 추가 LoRA 한 개.
 - `unet`: 다른 H3 모델. 성인용 파인튜닝은 `unet=10Eros_Max_8stepTurbo_v1.0_ref2va_orthfix_int8.safetensors`, `turbo=false`, `steps=8`(모델 그룹 `video-h3-adult`).
 
@@ -31,7 +31,8 @@ RTX 6000 Ada 48GB, ComfyUI 0.48.0, torch 2.11 cu128, 864×480, turbo 4스텝에�
 - 첫 구간 8초 61.7초, 이어 붙인 6.4초 61.0초(모델이 이미 올라온 상태). 다른 워크플로 뒤의 첫 실행은 모델을 다시 읽어 수 분이 더 걸릴 수 있다.
 - 네 구간 22.9초에서 인물·의상·조명이 유지됐고, 이음새의 프레임 차이가 주변과 같았다.
 - 참조 이미지 한 장(`ref_count=1`)으로 3.75초를 35.7초에 만들었고 대상이 유지됐다.
-- `use_guide=true`와 10Eros 모델은 아직 실행하지 않았다.
+- Depth 가이드는 구도·인물 위치·카메라를 모형대로 따랐고, `guide_start`로 이어 만든 두 번째 구간도 같았다. Pose·Canny는 실행하지 않았다.
+- 10Eros 8스텝은 일반 장면으로만 시험했다. 성인 장면의 품질은 확인하지 않았다.
 
 ```powershell
 uv run python "$skill/run_workflow.py" video-long-minimaxh3.json --var "prompt=A fox trots through snow. Sound: soft steps, wind." `
