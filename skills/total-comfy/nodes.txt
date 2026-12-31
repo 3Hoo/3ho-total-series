@@ -20,8 +20,7 @@ ArcAnima/SnapRef@0bf68558b01d58e0b0be5392ade77abdefae66dd  -> ComfyUI-SnapRef-Mo
 crystian/comfyui-crystools
 # SkinTokens imports diffusers without declaring it: <= 0.27 breaks on huggingface_hub >= 0.26 (cached_download removed),
 # >= 0.43 drops diffusers.models.normalization.LayerNorm. 0.42.1 imports cleanly with huggingface_hub 2.4.
-Aero-Ex/ComfyUI-SkinTokens@92d844dec46a210e22940deb8c1eef7088a1e598  windows  installer install_skintokens.py  ! download.py --model  ! -m pip install -q diffusers==0.42.1
-Aero-Ex/ComfyUI-SkinTokens@92d844dec46a210e22940deb8c1eef7088a1e598  linux  ! install.py  ! download.py --model  ! -m pip install -q diffusers==0.42.1
+Aero-Ex/ComfyUI-SkinTokens@92d844dec46a210e22940deb8c1eef7088a1e598  installer install_skintokens.py  ! download.py --model  ! -m pip install -q diffusers==0.42.1
 visualbruno/ComfyUI-UltraTex
 
 # pixel-art-moss (both postprocess options are validated even when not selected)
@@ -41,9 +40,12 @@ visualbruno/ComfyUI-HairDeck@745b0264315fef860749930db1056bc6b2376189  installer
 Mstafa-awad/ComfyUI-Memory-Cleaner@3357282290278c96ffa0da180d43bc5eac5f2286
 
 # TRELLIS.2 multiview generation, multiview texturing, remesh and fill-holes nodes.
-# Linux: the recipe builds its CUDA packages from the sources below when the node ships no wheels for this torch.
+# Linux: the recipe builds its CUDA packages from the sources below when its wheels do not match this torch and CUDA.
 visualbruno/ComfyUI-Trellis2@b0e84c0f29857a444e8bcb5b9be2ea218e96efd0  linux  installer install_trellis2.py
 visualbruno/CuMesh@d10e54c30ddd03d11472c1431693f985501c7966  linux  -> ComfyUI-Trellis2/_build/CuMesh
 visualbruno/TRELLIS.2@65d1e13b4a92296036044df0633242bb9e95abf6  linux  -> ComfyUI-Trellis2/_build/TRELLIS.2
 visualbruno/FlexGEMM@db388bd17c34abc697792aa718dca780734c2783  linux  -> ComfyUI-Trellis2/_build/FlexGEMM
 NVlabs/nvdiffrast@253ac4fcea7de5f396371124af597e6cc957bfae  linux  -> ComfyUI-Trellis2/_build/nvdiffrast
+
+# 3d-refine-direct3d-v3-visualbruno(-mv). Windows: see references/uv-3d.md.
+visualbruno/ComfyUI-Direct3D-V3@e83a652b2301052b7113f83fd037c57f883fed78  linux  installer install_direct3d.py

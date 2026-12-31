@@ -19,8 +19,8 @@
 `Save3DAdvanced` #900. `Direct3DV3RefineMesh` → `MeshToFile3D`로 정제된 형상용 GLB 1개를 저장합니다. 최종 UV/텍스처·리토폴로지를 보장하지 않습니다.
 
 ## 실행 환경·주의사항
-- [별도 설치](../references/uv-3d.md) 후 `COMFY_URL` 또는 `--url`로 해당 노드를 설치한 서버를 지정하세요. Linux용 번들 휠은 cu128입니다. cu130에서는 일치하는 빌드가 필요합니다.
-- **별도 opt-in 노드 필수:** 기본 `nodes.txt`·`models.txt`에는 포함되지 않습니다. `visualbruno/ComfyUI-Direct3D-V3`의 지오메트리 전용 커밋 `e83a652b2301052b7113f83fd037c57f883fed78`과 텍스처 노드가 추가된 `18f04d8f` 모두에서 `Direct3DV3ModelLoader`·`Direct3DV3RefineMesh` 스키마가 동일합니다.
+- Linux는 `install_nodes`가 `ComfyUI-Direct3D-V3`를 자동 설치합니다([휠·빌드 구분](../references/uv-3d.md#linux-builds)). Windows는 [별도 설치](../references/uv-3d.md)가 필요합니다. `COMFY_URL` 또는 `--url`로 해당 노드를 설치한 서버를 지정하세요.
+- **노드·모델:** `nodes.txt`의 Linux 목록에만 포함되며, 전용 모델은 `models.txt`에 없습니다. `visualbruno/ComfyUI-Direct3D-V3`의 지오메트리 전용 커밋 `e83a652b2301052b7113f83fd037c57f883fed78`과 텍스처 노드가 추가된 `18f04d8f` 모두에서 `Direct3DV3ModelLoader`·`Direct3DV3RefineMesh` 스키마가 동일합니다.
 - **CUDA 확장 ABI:** `e83a652b`는 `fillhole_cpp`·`cudavoxelize` 2종(`18f04d8f`는 `direct3d_texture_voxelization` + `nvdiffrast`/`xatlas` 추가)을 요구합니다. 업스트림 프리빌드 휠은 Windows `cp313` (`torch2.10.cu130` / `torch2.11.cu128`) 및 Linux `cp313` (`torch2.11.cu128`)만 포함하므로, 다른 Python/Torch/CUDA 조합에서는 호환 휠 또는 소스 빌드가 필요합니다(OS·ABI 불일치 휠 설치 금지).
 - **오프라인 모델 배치·라이선스:** `models/direct3d_v3/Direct3D-V3-1.1-INT8/`에 `visualbruno/Direct3D-V3-1.1-int8`(MIT)의 `config.json`·`model_index.json`·`shape_transformers_512/`·`shape_transformers_1024/`(1536 실행 시 `shape_transformers_1536/` 추가)를 두고, 로컬 `image_encoder/`(`visualbruno/dinov3-vith16plus-pretrain-lvd1689m`, Meta DINOv3 License)를 배치해 `model_index.json`의 `"image_encoder": "./image_encoder"`로 지정하면 런타임 HF 다운로드 없이 실행됩니다.
 

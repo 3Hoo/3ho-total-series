@@ -18,33 +18,48 @@ class UvRuntimeTests(unittest.TestCase):
         self.target = self.root / 'new comfy'
 
     def test_builds_target_local_venv_with_matching_cuda_wheels(self):
-        for system, torch, vision, executable in (
-            ('win32', '2.10.0', '0.25.0', 'Scripts/python.exe'),
-            ('linux', '2.11.0', '0.26.0', 'bin/python'),
+        for system, backend, torch, vision, executable in (
+            ('win32', 'cu130', '2.10.0', '0.25.0', 'Scripts/python.exe'),
+            ('linux', 'cu130', '2.11.0', '0.26.0', 'bin/python'),
+            ('linux', 'cu128', '2.11.0', '0.26.0', 'bin/python'),
         ):
-            target = self.target / system
-            with self.subTest(system=system), patch.object(sys, 'platform', system), \
+            target = self.target / f'{system}-{backend}'
+            with self.subTest(system=system, backend=backend), patch.object(sys, 'platform', system), \
                     patch.object(setup, 'run') as run, patch.object(setup, 'verify') as verify:
-                setup.create(target, None)
+                setup.create(target, None, backend)
                 commands = [args.args for args in run.call_args_list]
                 self.assertTrue(all(cmd[0] == target for cmd in commands))
                 self.assertIn((target, 'git', 'checkout', '--detach', setup.REVISION), commands)
                 self.assertIn((target, 'uv', 'venv', '--seed', '--python', '3.13', '.venv'), commands)
                 pip, = (cmd for cmd in commands if cmd[1:4] == ('uv', 'pip', 'install'))
-                self.assertEqual(pip[4:8], ('--python', target / '.venv' / executable, '--torch-backend', 'cu130'))
+                self.assertEqual(pip[4:8], ('--python', target / '.venv' / executable, '--torch-backend', backend))
                 for pkg, version in (('torch', torch), ('torchvision', vision), ('torchaudio', torch)):
-                    self.assertIn(f'{pkg}=={version}+cu130', pip)
+                    self.assertIn(f'{pkg}=={version}+{backend}', pip)
                 verify.assert_called_once_with(target)
                 self.assertEqual((target / '.total-comfy-uv').read_text(), 'ready')
                 self.assertFalse((target / 'extra_model_paths.yaml').exists())
+
+    def test_backend_follows_existing_runtime_then_driver(self):
+        with patch.object(sys, 'platform', 'linux'), patch.object(setup.subprocess, 'check_output') as output:
+            for driver, backend in (('570.133.20', 'cu128'), ('580.65.06', 'cu130'), ('595.79\n595.79', 'cu130')):
+                output.return_value = driver + '\n'
+                self.assertEqual(setup.select_backend(self.target), backend)
+            python = setup.runtime_python(self.target)
+            python.parent.mkdir(parents=True)
+            python.touch()
+            output.return_value = '12.8\n'
+            self.assertEqual(setup.select_backend(self.target), 'cu128')
+            self.assertEqual(output.call_args.args[0][0], python)
+        with patch.object(sys, 'platform', 'win32'):
+            self.assertEqual(setup.select_backend(self.root / 'new'), 'cu130')
 
     def test_existing_install_and_missing_model_root_are_not_modified(self):
         self.target.mkdir()
         with patch.object(setup, 'run') as run:
             with self.assertRaises(FileExistsError):
-                setup.create(self.target, None)
+                setup.create(self.target, None, 'cu130')
             with self.assertRaises(ValueError):
-                setup.create(self.root / 'clean', self.root / 'missing')
+                setup.create(self.root / 'clean', self.root / 'missing', 'cu130')
             run.assert_not_called()
         self.assertEqual(list(self.root.iterdir()), [self.target])
         self.assertEqual(list(self.target.iterdir()), [])
@@ -52,14 +67,14 @@ class UvRuntimeTests(unittest.TestCase):
     def test_failed_check_does_not_select_incomplete_install(self):
         with patch.object(setup, 'run'), patch.object(setup, 'verify', side_effect=RuntimeError):
             with self.assertRaises(RuntimeError):
-                setup.create(self.target, None)
+                setup.create(self.target, None, 'cu130')
         self.assertEqual((self.target / '.total-comfy-uv').read_text(), 'installing')
 
     def test_only_known_model_categories_are_registered(self):
         models = self.root / "artist's models #1"
         (models / 'custom_nodes').mkdir(parents=True)
         with patch.object(setup, 'run'), patch.object(setup, 'verify'):
-            setup.create(self.target, models)
+            setup.create(self.target, models, 'cu130')
         lines = (self.target / 'extra_model_paths.yaml').read_text(encoding='utf-8').splitlines()
         self.assertEqual(json.loads(lines[1].split(': ', 1)[1]), models.resolve().as_posix())
         self.assertIn('  clip_vision: clip_vision', lines)

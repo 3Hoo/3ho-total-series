@@ -36,4 +36,12 @@ The Windows run used `triton-windows==3.6.0.post26` and these community wheels, 
 
 ## Linux builds
 
-Follow the [Linux toolchain steps](../install.md#linux-container) for source builds. TRELLIS.2 has [Linux Torch 2.11/cu130 wheels](https://github.com/visualbruno/ComfyUI-Trellis2/commit/a7d9f88cde509a9c5c57568cf818cc713386c130), but FlashAttention and the other extensions must match separately. The pinned visualbruno Direct3D-V3 Linux wheels are **cu128**, not cu130. On cu130, use the native implementation or build matching extensions. For Hi3D, use the same local loader and model layout as on Windows, but install Linux builds of FlashAttention, Triton, spconv and cumm for the target Torch and GPU. Never replace the shared Torch installation to resolve one missing extension.
+[install_nodes](../install.md#linux-container) installs these extensions on Python 3.13 / Torch 2.11, for both cu130 and cu128. The container scripts provide the CUDA Toolkit; elsewhere, put a matching `nvcc`, a C++ compiler and Ninja on `PATH` and set `CUDA_HOME` before running [install_nodes.ps1](../install_nodes.ps1).
+
+| Extension | cu130 | cu128 |
+|---|---|---|
+| FlashAttention, spconv, cumm | [pinned wheels](../install_cuda_wheels.py) | [pinned wheels](../install_cuda_wheels.py) |
+| TRELLIS.2: CuMesh, nvdiffrast, FlexGEMM, o_voxel | node's `Torch2110` wheels | built from the pinned sources in [nodes.txt](../nodes.txt) |
+| Direct3D-V3, visualbruno: `fillhole_cpp`, `cudavoxelize` | built from the node's `third_party/` | node's bundled wheels |
+
+`-Only ComfyUI-Trellis2` is enough when its wheels match. For a source build, also select its `ComfyUI-Trellis2/_build/...` entries. Builds target the installed GPU through `TORCH_CUDA_ARCH_LIST`. Never replace the shared Torch installation to resolve one missing extension.

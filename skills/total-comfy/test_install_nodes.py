@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import install_cuda_wheels as cuda_wheels
 import install_hairdeck as hairdeck
 import install_skintokens as skin
 import install_nvidia_vfx as vfx
@@ -247,12 +248,65 @@ class Trellis2RecipeTests(unittest.TestCase):
 
             with patch.object(trellis.platform, "system", return_value="Linux"), \
                  patch.object(trellis, "wheel_dir", return_value=node / "wheels"), \
+                 patch.object(trellis, "ensure"), \
                  patch.object(trellis, "import_error", side_effect=lambda m: "" if m in installed else "missing"), \
                  patch.dict(os.environ, {"CPATH": "cuda-include"}), \
                  patch.object(trellis, "run", side_effect=run) as calls:
                 trellis.install(node)
             self.assertEqual(calls.call_count, 2)
             self.assertEqual(builds[0]["CPATH"], os.pathsep.join([str(source), "cuda-include"]))
+
+
+    def test_wheel_for_another_cuda_falls_back_to_a_source_build(self):
+        with tempfile.TemporaryDirectory() as directory:
+            node = Path(directory)
+            tag = f"cp{sys.version_info.major}{sys.version_info.minor}"
+            wheel = node / "wheels" / f"cumesh-1.0-{tag}-{tag}-linux_x86_64.whl"
+            wheel.parent.mkdir()
+            wheel.touch()
+            for loads, expected in ((True, [wheel]), (False, [wheel, node / "_build/CuMesh"])):
+                installed = {"nvdiffrast", "nvdiffrast.torch", "flex_gemm", "o_voxel"}
+                steps = []
+
+                def run(*args, env=None):
+                    if "-r" not in args:
+                        steps.append(Path(args[-1]))
+                        if loads or args[-1] != str(wheel):
+                            installed.add("cumesh")
+
+                with self.subTest(loads=loads), \
+                     patch.object(trellis.platform, "system", return_value="Linux"), \
+                     patch.object(trellis, "wheel_dir", return_value=wheel.parent), \
+                     patch.object(trellis, "ensure"), \
+                     patch.object(trellis, "import_error", side_effect=lambda m: "" if m in installed else "missing"), \
+                     patch.object(trellis, "run", side_effect=run):
+                    trellis.install(node)
+                    self.assertEqual(steps, expected)
+
+
+class CudaWheelTests(unittest.TestCase):
+    def ensure(self, version, cuda, *modules, present=()):
+        torch = type("torch", (), {"__version__": version, "version": type("version", (), {"cuda": cuda})})
+        with patch.dict(sys.modules, {"torch": torch}), \
+             patch.object(cuda_wheels.sys, "version_info", (3, 13, 0)), \
+             patch.object(cuda_wheels, "find_spec", side_effect=lambda m: object() if m in present else None), \
+             patch.object(cuda_wheels.subprocess, "run") as run:
+            cuda_wheels.ensure(*modules)
+        return [c.args[0] for c in run.call_args_list]
+
+    def test_wheels_match_the_cuda_build_and_are_hash_pinned(self):
+        for backend, cuda in (("cu130", "13.0"), ("cu128", "12.8")):
+            calls = self.ensure(f"2.11.0+{backend}", cuda, "flash_attn", "spconv")
+            urls = [arg for call in calls for arg in call if arg.startswith("https://")]
+            self.assertEqual(len(urls), 3)
+            for url in urls:
+                self.assertIn(backend, url)
+                self.assertRegex(url, r"cp313-cp313-.*#sha256=[0-9a-f]{64}$")
+
+    def test_installed_builds_are_kept_and_unknown_stacks_fail(self):
+        self.assertEqual(self.ensure("2.12.0+cu130", "13.0", "flash_attn", present={"flash_attn"}), [])
+        with self.assertRaises(RuntimeError):
+            self.ensure("2.12.0+cu130", "13.0", "flash_attn")
 
 
 class HairDeckRecipeTests(unittest.TestCase):

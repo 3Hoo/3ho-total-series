@@ -1,10 +1,13 @@
-"""Windows recipe for the pinned SkinTokens node; no upstream installer side effects."""
+"""Recipe for the pinned SkinTokens node; no upstream installer side effects."""
 import argparse
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+
+sys.path.insert(0, str(Path(__file__).parent))  # python -I leaves the script folder out
+from install_cuda_wheels import ensure
 
 # Shared NumPy also satisfies llama-cpp-python (<=2.3.2) and numba (<2.5).
 NUMPY = "numpy==2.3.2"
@@ -41,13 +44,12 @@ def patch_blender_launches(source, bootstrap):
 
 
 def install(node):
-    if sys.platform != "win32":
-        raise RuntimeError("This recipe is validated only on Windows; keep the Linux recipe unchanged")
     blender = os.environ.get("SKINTOKENS_BLENDER_PATH") or shutil.which("blender")
     uv = shutil.which("uv")
     if not blender or not uv:
         raise RuntimeError("Blender and uv must be on PATH (or set SKINTOKENS_BLENDER_PATH)")
-    candidates = list(Path(blender).resolve().parent.glob("*/python/bin/python.exe"))
+    pattern = "python.exe" if sys.platform == "win32" else "python3.[0-9][0-9]"
+    candidates = list(Path(blender).resolve().parent.glob(f"*/python/bin/{pattern}"))
     if len(candidates) != 1:
         raise RuntimeError(f"Expected one bundled Blender Python, found: {candidates}")
     git_dir = Path(subprocess.check_output(
@@ -64,7 +66,9 @@ def install(node):
     req.write_text(requirements, encoding="utf-8")
     subprocess.run([sys.executable, "-I", "-m", "pip", "install", "-r", str(req)],
                    cwd=node, check=True)
-    # A separate target uses Blender's ABI without touching Program Files or user add-ons.
+    if sys.platform == "linux":
+        ensure("flash_attn")
+    # A separate target uses Blender's ABI without touching its installation or user add-ons.
     deps = runtime / "blender-deps"
     subprocess.run([uv, "pip", "install", "--python", str(candidates[0]),
                     "--target", str(deps), *BLENDER_DEPS], check=True)

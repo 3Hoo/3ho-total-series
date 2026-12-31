@@ -6,7 +6,7 @@ set -euo pipefail
 
 export ROOT="${ROOT:-/data1}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CUDA_CHANNEL="${CUDA_CHANNEL:-nvidia/label/cuda-12.8.0}"
+COMFY_DIR="${COMFY_DIR:-${ROOT}/ComfyUI}"
 BLENDER_VER="${BLENDER_VER:-5.2.2}"
 BLENDER_SERIES="${BLENDER_VER%.*}"
 
@@ -16,7 +16,22 @@ mkdir -p "${ROOT}/opt" "${ROOT}/opt/uv-python" \
 # 0. apt packages on the container root (init.sh reinstalls them once per new pod)
 bash "${SCRIPT_DIR}/apt_packages.sh"
 
-# 1. Micromamba in $ROOT/opt/mamba (persistent nvcc, icu, git, ffmpeg without apt)
+# 1. uv in $ROOT/opt/uv
+if [ ! -f "${ROOT}/opt/uv/uv" ]; then
+  curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="${ROOT}/opt/uv" sh
+fi
+
+# 2. Micromamba in $ROOT/opt/mamba (persistent nvcc, icu, git, ffmpeg without apt).
+#    nvcc must match torch's CUDA. setup_uv.py picks it: the existing ComfyUI's build, otherwise by NVIDIA driver.
+export UV_PYTHON_INSTALL_DIR="${ROOT}/opt/uv-python" UV_CACHE_DIR="${ROOT}/cache/uv"
+SETUP_UV=("${ROOT}/opt/uv/uv" run --no-project --python 3.13 "${SCRIPT_DIR}/../setup_uv.py" "${COMFY_DIR}")
+BACKEND="$("${SETUP_UV[@]}" --print-backend)"
+case "${BACKEND}" in
+  cu130) CUDA_CHANNEL="nvidia/label/cuda-13.0.0" ;;
+  cu128) CUDA_CHANNEL="nvidia/label/cuda-12.8.0" ;;
+  *) echo "Unsupported torch CUDA build in ${COMFY_DIR}: ${BACKEND}" >&2; exit 1 ;;
+esac
+echo "CUDA build: ${BACKEND}"
 if [ ! -f "${ROOT}/opt/mamba/bin/micromamba" ]; then
   mkdir -p "${ROOT}/opt/mamba/bin"
   curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest \
@@ -27,7 +42,7 @@ export MAMBA_ROOT_PREFIX="${ROOT}/opt/mamba"
 "${ROOT}/opt/mamba/bin/micromamba" create -y -n sys -c "${CUDA_CHANNEL}" -c conda-forge \
   cuda-nvcc cuda-cudart-dev cuda-libraries-dev icu git ffmpeg curl unzip xz
 
-# 2. Portable PowerShell 7 (pwsh) in $ROOT/opt/pwsh
+# 3. Portable PowerShell 7 (pwsh) in $ROOT/opt/pwsh
 if [ ! -f "${ROOT}/opt/pwsh/pwsh" ]; then
   mkdir -p "${ROOT}/opt/pwsh"
   curl -fL -o /tmp/pwsh.tar.gz \
@@ -35,11 +50,6 @@ if [ ! -f "${ROOT}/opt/pwsh/pwsh" ]; then
   tar -xzf /tmp/pwsh.tar.gz -C "${ROOT}/opt/pwsh"
   chmod +x "${ROOT}/opt/pwsh/pwsh"
   rm -f /tmp/pwsh.tar.gz
-fi
-
-# 3. uv in $ROOT/opt/uv
-if [ ! -f "${ROOT}/opt/uv/uv" ]; then
-  curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="${ROOT}/opt/uv" sh
 fi
 
 # 4. Portable Blender 5.2.2 in $ROOT/opt/blender
@@ -53,18 +63,11 @@ fi
 
 source "${SCRIPT_DIR}/init.sh"
 
-# 5. ComfyUI (latest) in $ROOT/ComfyUI with its own venv. torch cu128 matches the nvcc above (CuMesh build)
-#    and the Trellis2/Pixal3D stack; comfy_launch.py guards ComfyUI's cu130 expectation at runtime.
-COMFY_DIR="${COMFY_DIR:-${ROOT}/ComfyUI}"
-if [ ! -d "${COMFY_DIR}/.git" ]; then
-  git clone https://github.com/Comfy-Org/ComfyUI "${COMFY_DIR}"
+# 5. ComfyUI with its own venv, created by setup_uv.py (same pins as install.md). An existing runtime is kept as is.
+VENV_PYTHON="${COMFY_DIR}/.venv/bin/python"
+if [ ! -x "${VENV_PYTHON}" ] || [ "$(cat "${COMFY_DIR}/.total-comfy-uv" 2>/dev/null)" = "installing" ]; then
+  "${SETUP_UV[@]}"
 fi
-if [ ! -x "${COMFY_DIR}/.venv/bin/python" ]; then
-  # --seed adds pip, which node install scripts need
-  (cd "${COMFY_DIR}" && uv venv --seed --python 3.12 .venv)
-  VIRTUAL_ENV="${COMFY_DIR}/.venv" uv pip install torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 \
-    --index-url https://download.pytorch.org/whl/cu128
-  VIRTUAL_ENV="${COMFY_DIR}/.venv" uv pip install -r "${COMFY_DIR}/requirements.txt" -r "${COMFY_DIR}/manager_requirements.txt" setuptools wheel ninja
-fi
+uv pip install --python "${VENV_PYTHON}" -r "${COMFY_DIR}/manager_requirements.txt" setuptools wheel ninja
 
-echo "✅ Toolchain under ${ROOT}/opt, ComfyUI at ${COMFY_DIR}"
+echo "✅ Toolchain under ${ROOT}/opt, ComfyUI at ${COMFY_DIR} ($("${VENV_PYTHON}" -c 'import sys, torch; print("Python %d.%d, torch %s" % (*sys.version_info[:2], torch.__version__))'))"

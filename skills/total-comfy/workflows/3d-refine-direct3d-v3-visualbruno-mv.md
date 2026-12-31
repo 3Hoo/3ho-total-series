@@ -20,8 +20,8 @@
 `Save3DAdvanced` #900. `Direct3DV3RefineMeshMultiview` → `MeshToFile3D`로 정제된 형상용 GLB 1개를 저장합니다. 최종 UV/텍스처·리토폴로지를 보장하지 않습니다.
 
 ## 실행 환경·주의사항
-- [별도 설치](../references/uv-3d.md) 후 `COMFY_URL` 또는 `--url`로 해당 노드를 설치한 서버를 지정하세요. Linux용 번들 휠은 cu128입니다. cu130에서는 일치하는 빌드가 필요합니다.
-- **별도 opt-in 노드 필수:** 기본 `nodes.txt`·`models.txt`에는 포함되지 않습니다. `visualbruno/ComfyUI-Direct3D-V3` `e83a652b`(지오메트리 전용)와 `18f04d8f`(텍스처 추가) 모두에서 `Direct3DV3RefineMeshMultiview` 입출력 스키마가 호환됩니다.
+- Linux는 `install_nodes`가 `ComfyUI-Direct3D-V3`를 자동 설치합니다([휠·빌드 구분](../references/uv-3d.md#linux-builds)). Windows는 [별도 설치](../references/uv-3d.md)가 필요합니다. `COMFY_URL` 또는 `--url`로 해당 노드를 설치한 서버를 지정하세요.
+- **노드·모델:** `nodes.txt`의 Linux 목록에만 포함되며, 전용 모델은 `models.txt`에 없습니다. `visualbruno/ComfyUI-Direct3D-V3` `e83a652b`(지오메트리 전용)와 `18f04d8f`(텍스처 추가) 모두에서 `Direct3DV3RefineMeshMultiview` 입출력 스키마가 호환됩니다.
 - **CUDA 확장·오프라인 모델·라이선스:** 단일뷰 [3d-refine-direct3d-v3-visualbruno](3d-refine-direct3d-v3-visualbruno.md)와 동일하게 `Direct3D-V3-1.1-INT8`(MIT) + 로컬 `image_encoder/`(Meta DINOv3 License)를 사용하며, 전경 마스크를 항상 공급해 런타임 BiRefNet 다운로드를 방지합니다.
 
 ## 실행 예시

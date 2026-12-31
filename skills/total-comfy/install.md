@@ -14,13 +14,13 @@
 | 이미지 편집 대안 · Qwen | `ComfyUI-Easy-Use` | `qwen` | 39.03 GiB |
 | 영상 생성 · MiniMax H3 | `ComfyUI-Easy-Use` | `video` | 39.14 GiB |
 
-> **노드**는 실행 코드, **모델**은 가중치입니다. 워크플로 JSON을 복사해도 둘은 설치되지 않습니다. 두 설치 명령 모두 `-Only`를 빼면 전체 목록이 대상입니다. 특히 전체 노드 목록에는 cu128 전용 설치 절차가 포함됩니다.
+> **노드**는 실행 코드, **모델**은 가중치입니다. 워크플로 JSON을 복사해도 둘은 설치되지 않습니다. 두 설치 명령 모두 `-Only`를 빼면 전체 목록이 대상입니다. Windows의 전체 노드 목록에는 cu128 전용 설치 절차가 포함됩니다.
 
 ## 1. 공식 ComfyUI 설치
 
-Windows와 Linux 모두 리포지토리 루트에서 [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/install-powershell)(`pwsh`)을 열고 실행합니다. Windows 기본 PowerShell 5.1과 다릅니다.
+원격 Linux 컨테이너는 [전용 스크립트](#linux-container)로 한 번에 설치합니다. Windows와 일반 Linux·WSL2는 리포지토리 루트에서 [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/install-powershell)(`pwsh`)을 열고 실행합니다. Windows 기본 PowerShell 5.1과 다릅니다.
 
-**준비물:** Git, [uv](https://docs.astral.sh/uv/getting-started/installation/), curl, NVIDIA 드라이버 R580 이상. WSL2에서는 Windows 호스트 드라이버를 사용하세요. `uv pip install --help | Select-String cu130`에 결과가 없으면 uv를 업데이트합니다.
+**준비물:** Git, [uv](https://docs.astral.sh/uv/getting-started/installation/), curl, NVIDIA 드라이버 R580 이상(Linux는 그 미만이면 cu128로 설치). WSL2에서는 Windows 호스트 드라이버를 사용하세요. `uv pip install --help | Select-String cu130`에 결과가 없으면 uv를 업데이트합니다.
 
 **경로 지정 · 공통**
 
@@ -32,7 +32,7 @@ $models = '.local/models'
 
 기존 환경이라면 `$comfy`는 `main.py`가 있는 폴더, `$models`는 `diffusion_models/` 등이 들어 있는 모델 루트로 바꾸세요.
 
-**신규 설치만 실행** · `$comfy`는 아직 없는 폴더여야 합니다. [setup_uv.py](setup_uv.py)가 Python 3.13, Torch cu130(Windows 2.10 / Linux 2.11)을 설치하고 GPU 연산을 확인합니다.
+**신규 설치만 실행** · `$comfy`는 아직 없는 폴더여야 합니다. [setup_uv.py](setup_uv.py)가 Python 3.13과 Torch(Windows 2.10 / Linux 2.11)를 설치하고 GPU 연산을 확인합니다.
 
 ```powershell
 uv run --no-project --python 3.13 "$skill/setup_uv.py" $comfy
@@ -87,7 +87,7 @@ uv run --no-project --python 3.13 skills/total-comfy/run_workflow.py $workflow -
 
 [3D 형상 경로](samples.md#3d-형상-경로)에서 초벌 생성과 형상 정제를 따로 고르세요. 기존 GLB의 [복구·전사](../total-3d/modules/highpoly.md)에는 ComfyUI가 필요 없습니다. 내장 Direct3D 가중치는 visualbruno 전용 모델 폴더를 대신하지 않습니다.
 
-2단계에는 **노드 폴더명**, 3단계에는 **모델 그룹명**을 넣습니다. 여러 이름은 쉼표로 연결해 작은따옴표로 감싸세요. `별도 설치`는 일반 설치 명령 대신 링크의 확장 절차를 따릅니다.
+2단계에는 **노드 폴더명**, 3단계에는 **모델 그룹명**을 넣습니다. 여러 이름은 쉼표로 연결해 작은따옴표로 감싸세요. `별도 설치`는 일반 설치 명령 대신 링크의 확장 절차를 따릅니다. 단, Linux에서는 이 항목들도 2단계 전체 설치(`-Only` 없이)에 포함됩니다.
 
 | 작업 | 노드 `-Only` 또는 별도 설치 | 모델 `-Only` |
 |---|---|---|
@@ -99,7 +99,7 @@ uv run --no-project --python 3.13 skills/total-comfy/run_workflow.py $workflow -
 | 연구용 [Hi3D](workflows/3d-refine-hi3d.md) | [별도 설치](references/uv-3d.md) · 약관 확인 | `hi3d` |
 | [UltraTex](workflows/3d-texture-ultratex.md) | `ComfyUI-UltraTex,ComfyUI-KJNodes,3HoComfyCustomNodes` | `basic-texture` |
 | [HairDeck](workflows/3d-hair-hairdeck.md) | `ComfyUI-HairDeck` | `hairdeck` · 노드 먼저 설치 |
-| [SkinTokens](workflows/3d-rig-skintokens.md) | [별도 설치](references/install-tools.md#skintokens-windows) | `rigging` |
+| [SkinTokens](workflows/3d-rig-skintokens.md) | `ComfyUI-SkinTokens` · [주의사항](references/install-tools.md#skintokens) | `rigging` |
 | [SQuadGen](workflows/3d-retopo-squadgen.md) | `3HoComfyCustomNodes` + SkinTokens | `retopology` |
 | [MoCapAnything](workflows/3d-animate-mocapanything.md) | `3HoComfyCustomNodes` | `animating` |
 | P-H3 · Qwen · MiniMax H3 | `ComfyUI-Easy-Use` | 각각 `p-h3` · `qwen` · `video` |
@@ -113,9 +113,41 @@ uv run --no-project --python 3.13 skills/total-comfy/run_workflow.py $workflow -
 
 ## Linux container
 
-체크아웃, 모델과 `UV_CACHE_DIR`은 영구 볼륨에 둡니다. 원격 접속은 포트를 공개하지 말고 `ssh -L 8188:127.0.0.1:8188 <host>`를 사용하세요.
+원격 GPU 컨테이너(Kubeflow·Jupyter 등)에서는 1~4단계 대신 아래 스크립트를 순서대로 실행합니다. PowerShell, uv, CUDA Toolkit, Blender, ComfyUI를 모두 영구 볼륨 `$ROOT`에 설치하므로 미리 준비할 것은 `nvidia-smi`, `sudo`, `apt-get`, `g++`뿐입니다. 이 저장소도 영구 볼륨에 두세요.
 
-CuMesh 등은 Python·Torch·CUDA·GPU 아키텍처에 맞는 Linux 휠을 사용합니다. 맞는 휠이 없으면 CUDA Toolkit(`nvcc`), C++ 컴파일러, Ninja를 설치하고 `CUDA_HOME`, `TORCH_CUDA_ARCH_LIST`를 설정해 해당 환경의 Torch로 빌드하세요. [Linux 빌드 안내](references/uv-3d.md#linux-builds)
+```bash
+export ROOT=/data1                      # 영구 볼륨 경로
+cd <저장소>/skills/total-comfy/linux
+bash setup_once.sh                      # 도구 + ComfyUI. 볼륨마다 한 번
+bash install_nodes.sh                   # nodes.txt의 Linux 노드 전체
+bash install_models.sh -Only p-h3       # 필요한 모델 그룹만. 먼저 -DryRun으로 용량 확인
+bash install_workflows.sh
+bash start_comfy.sh --bg                # 종료: --stop, 로그: $ROOT/logs/comfyui.log
+```
+
+`setup_once.sh`는 NVIDIA 드라이버를 보고 CUDA 빌드를 고릅니다. 두 경우 모두 Python 3.13과 Torch 2.11입니다.
+
+| `nvidia-smi` 드라이버 | Torch | 차이 |
+|---|---|---|
+| 580 이상 | `2.11.0+cu130` | TRELLIS.2 확장은 배포 휠 사용, Direct3D-V3 확장은 빌드 |
+| 580 미만 | `2.11.0+cu128` | TRELLIS.2 확장은 빌드, Direct3D-V3 확장은 배포 휠 사용. INT8 가속(comfy-kitchen CUDA)이 꺼져 INT8 모델이 느림 |
+
+드라이버는 호스트가 정하므로 컨테이너 안에서 올릴 수 없습니다. 새 Pod에서는 `source init.sh`로 경로와 apt 패키지를 복구합니다. 원격 접속은 포트를 공개하지 말고 `ssh -L 8188:127.0.0.1:8188 <host>`를 사용하세요. [스크립트 상세와 점검 명령](references/install-tools.md#linux-container-scripts)
+
+### 기존 Linux 설치를 새 Torch로 옮기기
+
+`setup_once.sh`는 이미 있는 `$ROOT/ComfyUI`의 Python과 Torch를 바꾸지 않습니다. 옮기려면 서버를 멈추고 기존 폴더의 이름을 바꾼 뒤 다시 설치합니다.
+
+```bash
+bash start_comfy.sh --stop
+mv "$ROOT/ComfyUI" "$ROOT/ComfyUI-old"
+bash setup_once.sh && bash install_nodes.sh
+cp -a "$ROOT/ComfyUI-old/"{input,output,user} "$ROOT/ComfyUI/"
+bash install_models.sh -Only p-h3       # 쓰던 모델 그룹. 새 폴더에 모델 경로를 등록
+bash install_workflows.sh
+```
+
+`$ROOT/models`의 모델은 다시 받지 않습니다. `ComfyUI-old/models`에 직접 넣은 모델은 `$ROOT/models`로 옮기세요. 되돌리려면 새 폴더를 치우고 이름을 원래대로 바꾼 뒤 `setup_once.sh`를 다시 실행해 CUDA Toolkit을 맞춥니다. 새 환경을 확인한 다음 `ComfyUI-old`를 지우세요.
 
 ## 업데이트
 

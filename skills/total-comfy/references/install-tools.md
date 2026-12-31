@@ -1,6 +1,6 @@
 # Installer reference
 
-Start with the [shared uv setup](../install.md). The full node sync and container scripts below target the separate Python 3.12 / Torch 2.8 / cu128 stack. Do not run them on a cu130 checkout. For cu130 extensions, follow the [3D recipes](uv-3d.md).
+Start with the [shared uv setup](../install.md). On Linux, the full node sync and [container scripts](#linux-container-scripts) target Python 3.13 / Torch 2.11 with cu130 or cu128, and still accept an existing Python 3.12 / Torch 2.8 / cu128 runtime. On Windows, the full node sync targets the separate Python 3.12 / Torch 2.8 / cu128 stack. Do not run it on a Windows cu130 checkout; follow the [3D recipes](uv-3d.md) instead.
 
 ## Model catalog
 
@@ -62,7 +62,7 @@ Pass destination names from [nodes.txt](../nodes.txt) to `-Only` (the path after
 pwsh skills/total-comfy/install_nodes.ps1 -ComfyUI .local/ComfyUI -Only ComfyUI-VecShape -DryRun
 ```
 
-### Full node sync for cu128
+### Full node sync
 
 [nodes.txt](../nodes.txt) → [install_nodes.ps1](../install_nodes.ps1). Add `owner/repo` (latest) or `owner/repo@<commit>` (pinned) and rerun.
 
@@ -76,15 +76,15 @@ pwsh skills/total-comfy/install_nodes.ps1 -ComfyUI .local/ComfyUI -Only ComfyUI-
 
 ## Auto-installed runtimes
 
-These recipes describe the cu128 bundle. SQuadGen and MoCapAnything use independent Python environments.
+SQuadGen and MoCapAnything use independent Python environments.
 
-### SkinTokens (Windows)
+### SkinTokens
 
-Uses shared ComfyUI NumPy **2.3.2** and isolated Blender dependencies with NumPy **2.5.4** outside Program Files; use **Headless (Blender)** in `3d-rig-skintokens`. Do not run SkinTokens' upstream requirements/installer or Manager reinstall (can restore `numpy<2`). [Validation and patch maintenance](validation.md#skintokens-on-windows).
+The same recipe runs on Windows and Linux. Uses shared ComfyUI NumPy **2.3.2** and isolated Blender dependencies with NumPy **2.5.4** outside the Blender installation; use **Headless (Blender)** in `3d-rig-skintokens`. Do not run SkinTokens' upstream requirements/installer or Manager reinstall (can restore `numpy<2`). [Validation and patch maintenance](validation.md#skintokens-on-windows).
 
 ### Hi3D (optional refinement)
 
-For cu130, see the [Windows wheels](uv-3d.md#windows-extension-matrix) or [Linux builds](uv-3d.md#linux-builds). For cu128, the node sync installs the pinned local-folder loader and shared recipe for Windows and Linux x86_64 GPU containers (CPython 3.12, Torch 2.8/cu128, CUDA SM 8.0+). It keeps existing FlashAttention/Triton builds (installing FlashAttention 2.8.3 on the Linux stack when absent), installs `spconv-cu126==2.3.8` and `cumm-cu126==0.7.11` if absent, and verifies a Hi3D sparse convolution on the GPU before recording success. `[hi3d]` in `models.txt` installs the eight official Hi3D files plus DINOv2 and CLIP encoders under `hi3d/` (pass `-Skip hi3d` to omit). Restart ComfyUI after syncing nodes and refresh UI copies with `install_workflows.ps1` if needed.
+For Windows cu130, see the [extension matrix](uv-3d.md#windows-extension-matrix). Otherwise the node sync installs the pinned local-folder loader on Linux x86_64 and Windows cu128 (CUDA SM 8.0+). It keeps existing FlashAttention, Triton and spconv builds, installs missing ones from the pinned table in [install_cuda_wheels.py](../install_cuda_wheels.py), and verifies a Hi3D sparse convolution on the GPU before recording success. `[hi3d]` in `models.txt` installs the eight official Hi3D files plus DINOv2 and CLIP encoders under `hi3d/` (pass `-Skip hi3d` to omit). Restart ComfyUI after syncing nodes and refresh UI copies with `install_workflows.ps1` if needed.
 
 [Hi3D Open License v1.0 §9](https://github.com/hi3d-official/Hi3Dv1.0/blob/13657ad09afaa92e350b461a1cd66399e44a59c4/LICENSE): shipping only the resulting game assets is distinct from shipping the code/weights or offering generation to players; source images, coarse generators, and external encoders retain their own terms.
 
@@ -106,25 +106,20 @@ MoCapAnything V2 pins Torch 2.9.0, so `install_nodes.ps1` runs `comfy_3ho_anim/i
 - **Models & exclusions:** `[animating]` puts the checkpoint (`kehong/MoCapAnythingV2-weights`, MIT, 464 MB), `t5-base/`, and `dinov2-large/` (~2 GB) in `models/mocapanything` and runs with `HF_HUB_OFFLINE=1`. BRIA RMBG-1.4 and TripoSG are not installed (the workflow mattes with BiRefNet).
 - **Needs on `PATH`:** `git`, `uv`, and Blender 4.x/5.x (or `MOCAPANYTHING_BLENDER_PATH`) at run time. Force rebuild with `install_nodes.ps1 -Force`.
 
-## Container scripts for cu128
+## Linux container scripts
 
-Requires working `nvidia-smi`, `sudo`, and `apt-get`. Keep this skill folder on the persistent volume (`$ROOT`), because the container root (`/`, `/usr`, `/root`) resets on restart.
+Follow the [command sequence](../install.md#linux-container). Keep this repository on the persistent volume (`$ROOT`, default `/data1`), because the container root (`/`, `/usr`, `/root`) resets on restart.
 
-```bash
-export ROOT=/data1
-<skill>/linux/setup_once.sh             # apt X libs, nvcc, pwsh, uv, Blender, ComfyUI + venv. Once per persistent volume.
-<skill>/linux/install_nodes.sh
-<skill>/linux/install_models.sh -DryRun # check sizes vs. free space, then run again without -DryRun
-<skill>/linux/install_workflows.sh      # copies workflows/*.json with "/" model paths; the originals use "\" and show missing models in the UI. Rerun after the workflows change.
-<skill>/linux/start_comfy.sh            # foreground on 127.0.0.1:8188; --bg (log: $ROOT/logs/comfyui.log) / --stop
-```
-
-`setup_once.sh` registers [linux/init.sh](../linux/init.sh) in `~/.bashrc` to restore `PATH` and `CUDA_HOME` and keep uv/pip/HF/torch caches on `$ROOT`. On a fresh pod, the first `init.sh` reinstalls system packages via [apt_packages.sh](../linux/apt_packages.sh) (`sudo -n`, log: `$ROOT/logs/apt_packages.log`, stamped at `/var/tmp/3ho-apt-packages.done`); if that warns, rerun `setup_once.sh`.
+- `setup_once.sh` installs apt X libraries, uv, nvcc, pwsh and Blender, then creates `$ROOT/ComfyUI` with [setup_uv.py](../setup_uv.py). The CUDA Toolkit follows the ComfyUI runtime: an existing one keeps its Torch build, a new one gets cu130 on driver R580 or later and cu128 otherwise. `python setup_uv.py <dir> --print-backend` shows the choice.
+- Set `COMFY_DIR` for every script to use a folder other than `$ROOT/ComfyUI`. The toolkit in `$ROOT` matches one runtime at a time; rerun `setup_once.sh` with the other `COMFY_DIR` before building nodes there.
+- `install_workflows.sh` copies `workflows/*.json` with `/` model paths; the originals use `\` and show missing models in the UI. Rerun it after the workflows change.
+- [linux/init.sh](../linux/init.sh) registers itself in `~/.bashrc`, restores `PATH` and `CUDA_HOME`, and keeps uv/pip/HF/torch caches on `$ROOT`. On a fresh pod it reinstalls system packages through [apt_packages.sh](../linux/apt_packages.sh) (`sudo -n`, log: `$ROOT/logs/apt_packages.log`, stamp: `/var/tmp/3ho-apt-packages.done`). If that warns, rerun `setup_once.sh`.
 
 Checks:
 ```bash
-source <skill>/linux/init.sh && cd "$ROOT/ComfyUI" && . .venv/bin/activate
-python -c "import cumesh; print('cumesh OK')"
+source <skill>/linux/init.sh && cd "${COMFY_DIR:-$ROOT/ComfyUI}" && . .venv/bin/activate
+python -c "import torch; print(torch.__version__, torch.cuda.get_device_name())"
+python -c "import torch, cumesh, o_voxel, flash_attn, fillhole_cpp, cudavoxelize; print('3D extensions OK')"
 xvfb-run -a python -c "import moderngl; c=moderngl.create_standalone_context(require=330); print(c.info['GL_RENDERER'])"
 python -c "import sys; sys.path.insert(0,'custom_nodes/ComfyUI-UltraTex'); from ultratex_core.optim import check_sparse_attention as c; print(c() or 'OK')"
 ```

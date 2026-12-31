@@ -1,6 +1,6 @@
-"""Linux recipe for visualbruno/ComfyUI-Trellis2: its requirements, then the CUDA packages its
-nodes import. Each package comes from the node's own wheels when they were built for this Python
-and torch, otherwise it is built here from the source nodes.txt checks out under _build/."""
+"""Linux recipe for visualbruno/ComfyUI-Trellis2: its requirements, FlashAttention, then the CUDA packages
+its nodes import. Each package comes from the node's own wheels when they work with this Python, torch and
+CUDA, otherwise it is built here from the source nodes.txt checks out under _build/."""
 import argparse
 import os
 from pathlib import Path
@@ -8,6 +8,9 @@ import platform
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, str(Path(__file__).parent))  # python -I leaves the script folder out
+from install_cuda_wheels import ensure
 
 # import name -> source folder under <node>/_build (see nodes.txt).
 # o_voxel imports the other three, so it must come last.
@@ -50,6 +53,7 @@ def install(node):
     if platform.system() != "Linux":
         raise RuntimeError("This recipe is for Linux; on Windows install the node's wheels as its README says")
     run("-m", "pip", "install", "-q", "-r", str(node / "requirements.txt"))
+    ensure("flash_attn")
     tag = f"cp{sys.version_info.major}{sys.version_info.minor}"
     wheels = wheel_dir(node)
     for module, source in SOURCES.items():
@@ -58,7 +62,8 @@ def install(node):
         built = sorted(wheels.glob(f"{module}-*-{tag}-{tag}-linux_x86_64.whl"))
         if built:
             run("-m", "pip", "install", "-q", "--no-deps", str(built[-1]))
-        else:
+        # The wheel folder names torch but not CUDA: Torch2110 holds cu130 wheels, which cannot load on cu128.
+        if not built or import_error(module):
             # Builds for TORCH_CUDA_ARCH_LIST (install_nodes.sh sets it to this GPU).
             path = node / "_build" / source
             run("-m", "pip", "install", "--no-build-isolation", "--no-cache-dir", str(path), env=build_env(path))
