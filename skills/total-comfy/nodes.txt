@@ -43,6 +43,7 @@ Mstafa-awad/ComfyUI-Memory-Cleaner@3357282290278c96ffa0da180d43bc5eac5f2286
 # TRELLIS.2 multiview generation, multiview texturing, remesh and fill-holes nodes.
 # Linux: the recipe builds its CUDA packages from the sources below when the node ships no wheels for this torch.
 visualbruno/ComfyUI-Trellis2@b0e84c0f29857a444e8bcb5b9be2ea218e96efd0  linux  installer install_trellis2.py
+visualbruno/CuMesh@d10e54c30ddd03d11472c1431693f985501c7966  linux  -> ComfyUI-Trellis2/_build/CuMesh
 visualbruno/TRELLIS.2@65d1e13b4a92296036044df0633242bb9e95abf6  linux  -> ComfyUI-Trellis2/_build/TRELLIS.2
 visualbruno/FlexGEMM@db388bd17c34abc697792aa718dca780734c2783  linux  -> ComfyUI-Trellis2/_build/FlexGEMM
 NVlabs/nvdiffrast@253ac4fcea7de5f396371124af597e6cc957bfae  linux  -> ComfyUI-Trellis2/_build/nvdiffrast

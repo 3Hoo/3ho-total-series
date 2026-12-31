@@ -2,28 +2,42 @@
 nodes import. Each package comes from the node's own wheels when they were built for this Python
 and torch, otherwise it is built here from the source nodes.txt checks out under _build/."""
 import argparse
+import os
 from pathlib import Path
 import platform
 import re
 import subprocess
 import sys
 
-# import name -> source folder under <node>/_build (see nodes.txt)
+# import name -> source folder under <node>/_build (see nodes.txt).
+# o_voxel imports the other three, so it must come last.
 SOURCES = {
+    "cumesh": "CuMesh",
     "nvdiffrast": "nvdiffrast",
     "flex_gemm": "FlexGEMM",
     "o_voxel": "TRELLIS.2/o-voxel",
 }
 
 
-def run(*args):
+def run(*args, env=None):
     print("[Trellis2 Installer]", " ".join(map(str, args)), flush=True)
-    subprocess.run([sys.executable, *args], check=True)
+    subprocess.run([sys.executable, *args], check=True, env=env)
 
 
-def imports(module):
-    return subprocess.run([sys.executable, "-I", "-c", f"import {module}"],
-                          capture_output=True).returncode == 0
+def import_error(module):
+    """Last line of the import's traceback, or "" when it imports."""
+    result = subprocess.run([sys.executable, "-I", "-c", f"import {module}"],
+                            capture_output=True, text=True)
+    if result.returncode == 0:
+        return ""
+    return (result.stderr.strip().splitlines() or [f"exit code {result.returncode}"])[-1]
+
+
+def build_env(source):
+    # CuMesh vendors Eigen at its repo root, but its setup.py looks in third_party/cubvh/third_party/eigen.
+    if not (source / "Eigen").is_dir():
+        return None
+    return {**os.environ, "CPATH": os.pathsep.join(filter(None, [str(source), os.environ.get("CPATH")]))}
 
 
 def wheel_dir(node):
@@ -39,16 +53,17 @@ def install(node):
     tag = f"cp{sys.version_info.major}{sys.version_info.minor}"
     wheels = wheel_dir(node)
     for module, source in SOURCES.items():
-        if imports(module):
+        if not import_error(module):
             continue
         built = sorted(wheels.glob(f"{module}-*-{tag}-{tag}-linux_x86_64.whl"))
         if built:
             run("-m", "pip", "install", "-q", "--no-deps", str(built[-1]))
         else:
             # Builds for TORCH_CUDA_ARCH_LIST (install_nodes.sh sets it to this GPU).
-            run("-m", "pip", "install", "--no-build-isolation", "--no-cache-dir", str(node / "_build" / source))
-    # cumesh comes from ComfyUI-Mesh-Quad-Reconstruct's install (listed earlier in nodes.txt).
-    missing = [m for m in ["cumesh", "nvdiffrast.torch", *SOURCES] if not imports(m)]
+            path = node / "_build" / source
+            run("-m", "pip", "install", "--no-build-isolation", "--no-cache-dir", str(path), env=build_env(path))
+    errors = {m: import_error(m) for m in ["nvdiffrast.torch", *SOURCES]}
+    missing = [f"{m} ({error})" for m, error in errors.items() if error]
     if missing:
         raise RuntimeError(f"Still not importable: {', '.join(missing)}")
 

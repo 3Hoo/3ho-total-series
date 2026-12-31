@@ -12,6 +12,7 @@ from unittest.mock import patch
 import install_hairdeck as hairdeck
 import install_skintokens as skin
 import install_nvidia_vfx as vfx
+import install_trellis2 as trellis
 
 HERE = Path(__file__).parent
 SOURCE = '''import os, shutil
@@ -223,6 +224,35 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("Dependency conflicts remain", result.stdout + result.stderr)
         self.assertIn("pip|check", self.log.read_text())
+
+
+class Trellis2RecipeTests(unittest.TestCase):
+    def test_every_source_is_checked_out_by_nodes_txt(self):
+        nodes = (HERE / "nodes.txt").read_text(encoding="utf-8")
+        for source in trellis.SOURCES.values():
+            self.assertIn(f"linux  -> ComfyUI-Trellis2/_build/{source.split('/')[0]}\n", nodes)
+
+    def test_missing_cumesh_is_built_with_its_eigen_and_unblocks_o_voxel(self):
+        with tempfile.TemporaryDirectory() as directory:
+            node = Path(directory)
+            source = node / "_build/CuMesh"
+            (source / "Eigen").mkdir(parents=True)
+            installed = {"nvdiffrast", "nvdiffrast.torch", "flex_gemm"}
+            builds = []
+
+            def run(*args, env=None):
+                if args[-1] == str(source):
+                    installed.update({"cumesh", "o_voxel"})
+                    builds.append(env)
+
+            with patch.object(trellis.platform, "system", return_value="Linux"), \
+                 patch.object(trellis, "wheel_dir", return_value=node / "wheels"), \
+                 patch.object(trellis, "import_error", side_effect=lambda m: "" if m in installed else "missing"), \
+                 patch.dict(os.environ, {"CPATH": "cuda-include"}), \
+                 patch.object(trellis, "run", side_effect=run) as calls:
+                trellis.install(node)
+            self.assertEqual(calls.call_count, 2)
+            self.assertEqual(builds[0]["CPATH"], os.pathsep.join([str(source), "cuda-include"]))
 
 
 class HairDeckRecipeTests(unittest.TestCase):
