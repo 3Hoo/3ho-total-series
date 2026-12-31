@@ -5,11 +5,12 @@
 
 Fixes (all idempotent, none hard-require a particular ComfyUI version):
 
-1. comfy-kitchen guard (runtime, no ComfyUI source edit). ComfyUI targets torch cu130+, but existing
-   Easy-Install and Linux environments may still use cu128. ComfyUI only calls ck.registry.disable("cuda") for CUDA < 13, so comfy-kitchen's
-   cu130-built extension must also be marked unavailable. Being runtime, it survives ComfyUI updates.
-     COMFY_KITCHEN_GUARD=auto (default): on whenever torch CUDA < 13, on any OS.
-     COMFY_KITCHEN_GUARD=on|off          force it.
+1. comfy-kitchen guard (runtime, no ComfyUI source edit). ComfyUI targets torch cu130+, but Easy-Install and Linux
+   hosts with older drivers use cu128. ComfyUI only calls ck.registry.disable("cuda") for CUDA < 13, so comfy-kitchen's
+   cu130-built extension must also be marked unavailable. An extension built for CUDA 12 (install_comfy_kitchen.py)
+   works there, so ComfyUI's disable call is ignored instead. Being runtime, it survives ComfyUI updates.
+     COMFY_KITCHEN_GUARD=auto (default): as above whenever torch CUDA < 13, on any OS.
+     COMFY_KITCHEN_GUARD=on|off          always mark the extension unavailable | change nothing.
    torch is never imported here: ComfyUI's main.py sets PYTORCH_CUDA_ALLOC_CONF before its first torch import.
 2. Path-style file route (runtime, every OS): GET /view/{type}/{subfolder/.../filename}. The Kubeflow/Jupyter proxy
    breaks '/' inside query values, so /view?subfolder=a/b cannot reach nested output folders through it; run_workflow.py
@@ -104,6 +105,19 @@ def _disable_kitchen_extension(module):
     print("[comfy_launch] comfy-kitchen CUDA extension disabled (torch CUDA < 13)")
 
 
+def _has_cuda12_kitchen():
+    """Whether comfy-kitchen's extension was built by install_comfy_kitchen.py, judged by the cuBLASLt it loads."""
+    spec = importlib.util.find_spec("comfy_kitchen")
+    extension = Path(spec.origin).parent / "backends/cuda/_C.abi3.so" if spec and spec.origin else None
+    return bool(extension and extension.is_file() and b"libcublasLt.so.12" in extension.read_bytes())
+
+
+def _keep_kitchen_enabled(module):
+    disable = module.registry.disable
+    module.registry.disable = lambda name: None if name == "cuda" else disable(name)
+    print("[comfy_launch] comfy-kitchen CUDA extension enabled (CUDA 12 build); ignore ComfyUI's cu130 warning")
+
+
 def guard_comfy_kitchen():
     mode = _mode("COMFY_KITCHEN_GUARD")
     if mode == "off":
@@ -111,6 +125,9 @@ def guard_comfy_kitchen():
     try:
         cuda = _torch_cuda_version()
         if mode == "auto" and (cuda is None or cuda >= (13, 0)):
+            return
+        if mode == "auto" and _has_cuda12_kitchen():
+            sys.meta_path.insert(0, _PostImportHook("comfy_kitchen", _keep_kitchen_enabled))
             return
         sys.meta_path.insert(0, _PostImportHook("comfy_kitchen.backends.cuda", _disable_kitchen_extension))
     except Exception as exc:  # torch layout unexpected: ComfyUI still starts

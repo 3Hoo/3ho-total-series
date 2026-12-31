@@ -58,7 +58,7 @@ def probe():
                            f"got {sys.version} / {torch.__version__}")
     if not torch.cuda.is_available():
         raise RuntimeError(f"torch {torch.__version__} cannot use the GPU. Check the NVIDIA driver version.")
-    # comfy-kitchen's extension is built for CUDA 13; comfy_launch.py turns it off on cu128.
+    # comfy-kitchen's PyPI extension is built for CUDA 13; on cu128 install_comfy_kitchen.py replaces it.
     kitchen = torch.version.cuda == "13.0"
     if kitchen:
         backend = comfy_kitchen.list_backends()["cuda"]

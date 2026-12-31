@@ -130,7 +130,7 @@ bash start_comfy.sh --bg                # 종료: --stop, 로그: $ROOT/logs/com
 | `nvidia-smi` 드라이버 | Torch | 차이 |
 |---|---|---|
 | 580 이상 | `2.11.0+cu130` | TRELLIS.2 확장은 배포 휠 사용, Direct3D-V3 확장은 빌드 |
-| 580 미만 | `2.11.0+cu128` | TRELLIS.2 확장은 빌드, Direct3D-V3 확장은 배포 휠 사용. INT8 가속(comfy-kitchen CUDA)이 꺼져 INT8 모델이 느림 |
+| 580 미만 | `2.11.0+cu128` | TRELLIS.2 확장은 빌드, Direct3D-V3 확장은 배포 휠 사용. INT8 가속 라이브러리(comfy-kitchen)도 cu128용으로 빌드 |
 
 드라이버는 호스트가 정하므로 컨테이너 안에서 올릴 수 없습니다. 새 Pod에서는 `source init.sh`로 경로와 apt 패키지를 복구합니다. 원격 접속은 포트를 공개하지 말고 `ssh -L 8188:127.0.0.1:8188 <host>`를 사용하세요. [스크립트 상세와 점검 명령](references/install-tools.md#linux-container-scripts)
 

@@ -76,5 +76,9 @@ if [ ! -x "${VENV_PYTHON}" ] || [ "$(cat "${COMFY_DIR}/.total-comfy-uv" 2>/dev/n
   "${SETUP_UV[@]}"
 fi
 uv pip install --python "${VENV_PYTHON}" -r "${COMFY_DIR}/manager_requirements.txt" setuptools wheel ninja
+if [ "${BACKEND}" = cu128 ]; then
+  # Without this, INT8 models run on comfy-kitchen's slow fallback.
+  "${VENV_PYTHON}" -I "${SCRIPT_DIR}/../install_comfy_kitchen.py"
+fi
 
 echo "✅ Toolchain under ${ROOT}/opt, ComfyUI at ${COMFY_DIR} ($("${VENV_PYTHON}" -c 'import sys, torch; print("Python %d.%d, torch %s" % (*sys.version_info[:2], torch.__version__))'))"
