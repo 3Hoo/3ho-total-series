@@ -252,7 +252,7 @@ def main():
         assert "COMFY_COOKIE" in str(e)
 
     # Only a missing LoadImage that feeds If/Else switches alone is an optional slot that gets a placeholder.
-    from run_workflow import gated_missing_images
+    from run_workflow import gated_missing_inputs
     obj = {"LoadImage": {"input": {"required": {"image": [["ok.png"]]}}}}
     gated = {
         "1": {"class_type": "LoadImage", "inputs": {"image": "example.png"}},
@@ -262,8 +262,20 @@ def main():
         "5": {"class_type": "ComfySwitchNode", "inputs": {"switch": True, "on_true": ["2", 0]}},
         "6": {"class_type": "VAEEncode", "inputs": {"pixels": ["3", 0]}},
     }
-    assert gated_missing_images(gated, obj) == ["1"]
-    assert gated_missing_images(gated, {}) == [], "no server schema -> leave everything"
+    assert gated_missing_inputs(gated, obj) == ["1"]
+    assert gated_missing_inputs(gated, {}) == [], "no server schema -> leave everything"
+
+    # Optional video and latent slots work the same way; "[output]" files are checked by the server itself.
+    slots = {"LoadVideo": {"input": {"required": {"file": ["COMBO", {"options": []}]}}},
+             "LoadLatent": {"input": {"required": {"latent": [[]]}}}}
+    gated = {
+        "1": {"class_type": "LoadVideo", "inputs": {"file": "none.mp4"}},
+        "2": {"class_type": "LoadLatent", "inputs": {"latent": "none.latent"}},
+        "3": {"class_type": "LoadLatent", "inputs": {"latent": "video/a.latent [output]"}},
+        "4": {"class_type": "ComfySwitchNode", "inputs": {"switch": False, "on_true": ["1", 0]}},
+        "5": {"class_type": "ComfySwitchNode", "inputs": {"switch": False, "on_true": ["2", 0], "on_false": ["3", 0]}},
+    }
+    assert gated_missing_inputs(gated, slots) == ["1", "2"]
 
     # A saved list widget is sent wrapped like the frontend does; a bare list would be read as a link.
     from run_workflow import map_node_widgets

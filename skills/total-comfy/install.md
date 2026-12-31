@@ -107,6 +107,7 @@ uv run --no-project --python 3.13 skills/total-comfy/run_workflow.py $workflow -
 | SnapRef | `ComfyUI-Easy-Use,3HoComfyCustomNodes,ComfyUI-SnapRef-Moss/_upstream` | `moss-snapref` |
 | 픽셀 아트 | `ComfyUI-Easy-Use,ComfyUI-SpriteFusion-PixelSnapper,ComfyUI-PixelArt-Unfaker` | `pixel-art` |
 | 영상 후처리 | `ComfyUI-Easy-Use,ComfyUI-KJNodes,3HoComfyCustomNodes` | `video-postprocess` |
+| [긴 영상·3D 가이드·소리 생성](references/long-video.md) | `ComfyUI-KJNodes,3HoComfyCustomNodes` | H3: `video,video-long`(성인용 `video-h3-adult` 추가) · Wan: `wan22-svi`, `wan22-vace` |
 | 4뷰 시트 분할 · 메모리 정리 | 각각 `3HoComfyCustomNodes` · `ComfyUI-Memory-Cleaner` | 없음 |
 
 `3HoComfyCustomNodes`는 [SQuadGen과 MoCapAnything 전용 환경](references/install-tools.md#auto-installed-runtimes)도 설치합니다. C++ 컴파일러와 Blender 요구사항을 먼저 확인하세요. [전체 모델 용량과 설치 옵션](references/install-tools.md#model-catalog)

@@ -72,7 +72,7 @@ class SnapRefGraphTests(unittest.TestCase):
                         self.assertEqual(upstream(pic["on_true"])["image"], f"cat{i}.png")
                 schema = {"LoadImage": {"input": {"required": {"image": [[f"cat{i}.png" for i in range(1,count+1)]]}}}}
                 self.assertEqual(
-                    {api[n]["_meta"]["title"] for n in run_workflow.gated_missing_images(api, schema)},
+                    {api[n]["_meta"]["title"] for n in run_workflow.gated_missing_inputs(api, schema)},
                     {f"ref{i}_image" for i in range(count + 1, 5)},
                 )
 

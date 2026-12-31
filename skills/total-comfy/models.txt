@@ -66,6 +66,31 @@ https://huggingface.co/Comfy-Org/Frame-Interpolation/resolve/main/frame_interpol
 https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_3b_int8_convrot.safetensors     diffusion_models/seedvr2_3b_int8_convrot.safetensors
 https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors                     vae/seedvr2_ema_vae_fp16.safetensors
 
+[video-long]  video-long-minimaxh3, audio-from-video-minimaxh3, video-upscale-minimaxh3-latent (with [video]) — depth/pose/canny guide + latent upscaler + RIFE. MiniMax H3 licence excludes Korea, US, EU, UK
+https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/model_patches/minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors  model_patches/minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors
+https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/latent_upscale_models/minimax_h3_latent_upscaler_3d_v1_bf16.safetensors       latent_upscale_models/minimax_h3_latent_upscaler_3d_v1_bf16.safetensors
+https://huggingface.co/Comfy-Org/Frame-Interpolation/resolve/main/frame_interpolation/rife_v4.26.safetensors                          frame_interpolation/rife_v4.26.safetensors
+
+[video-h3-adult]  Optional uncensored H3 finetune for video-long-minimaxh3: unet=10Eros_Max_8stepTurbo_v1.0_ref2va_orthfix_int8.safetensors turbo=false steps=8 (8-step turbo already merged; H3 licence applies)
+https://huggingface.co/TenStrip/10Eros-Max/resolve/main/10Eros_Max_8stepTurbo_v1.0_ref2va_orthfix_int8.safetensors  diffusion_models/10Eros_Max_8stepTurbo_v1.0_ref2va_orthfix_int8.safetensors
+
+[wan22-svi]  video-long-wan22-svi — Wan 2.2 I2V 14B + SVI 2 Pro + 4-step LoRAs (Apache-2.0 base)
+https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors  diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors
+https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors   diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors
+https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors    loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors
+https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors     loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors
+https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/LoRAs/Stable-Video-Infinity/v2.0/SVI_v2_PRO_Wan2.2-I2V-A14B_HIGH_lora_rank_128_fp16.safetensors  loras/svi/SVI_v2_PRO_Wan2.2-I2V-A14B_HIGH_lora_rank_128_fp16.safetensors
+https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/LoRAs/Stable-Video-Infinity/v2.0/SVI_v2_PRO_Wan2.2-I2V-A14B_LOW_lora_rank_128_fp16.safetensors   loras/svi/SVI_v2_PRO_Wan2.2-I2V-A14B_LOW_lora_rank_128_fp16.safetensors
+https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/text_encoders/umt5_xxl_int8_convrot.safetensors                    text_encoders/umt5_xxl_int8_convrot.safetensors
+https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/vae/wan_2.1_vae.safetensors                                        vae/wan_2.1_vae.safetensors
+
+[wan22-vace]  video-guide-wan22-vace — Wan 2.2 Fun VACE 14B + 4-step T2V LoRAs (Apache-2.0)
+https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/diffusion_models/wan2.2_fun_vace_high_noise_14B_fp8_scaled.safetensors  diffusion_models/wan2.2_fun_vace_high_noise_14B_fp8_scaled.safetensors
+https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/diffusion_models/wan2.2_fun_vace_low_noise_14B_fp8_scaled.safetensors   diffusion_models/wan2.2_fun_vace_low_noise_14B_fp8_scaled.safetensors
+https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors       loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors
+https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors        loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors
+https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/text_encoders/umt5_xxl_int8_convrot.safetensors                        text_encoders/umt5_xxl_int8_convrot.safetensors
+https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/vae/wan_2.1_vae.safetensors                                            vae/wan_2.1_vae.safetensors
 [lora-caption]  Qwen3-VL for LoRA auto-captioning (not used by the bundled workflows)
 https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors  text_encoders/qwen3vl_8b_int8_convrot.safetensors
 

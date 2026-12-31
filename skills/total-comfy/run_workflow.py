@@ -356,7 +356,7 @@ def apply_ui_var_overrides(
             sys.exit(f"--var {var_name}: no matching SetNode, titled node, or unique input node found in workflow")
 
         ttype = target_node.get("type", "")
-        if ttype in ("LoadImage", "LoadVideo") and isinstance(val, str):
+        if ttype in GATED_LOADERS and isinstance(val, str):
             p = Path(val)
             if p.exists() and p.is_file():
                 val = upload_image(base_url, p.resolve(), token) if can_upload else p.name
@@ -735,15 +735,16 @@ def match_combo_path_separators(api_prompt: dict, obj_info: dict) -> None:
                 inputs[key] = hits.pop()
 
 
-def gated_missing_images(api_prompt: dict, obj_info: dict) -> list[str]:
-    """LoadImage nodes whose file is not on the server and whose IMAGE only feeds If/Else switches.
+# Loader inputs the server validates even when an If/Else switch leaves them unused.
+GATED_LOADERS = {"LoadImage": "image", "LoadVideo": "file", "LoadLatent": "latent"}
 
-    Optional reference slots (ref_count gating) are such nodes: the server validates them even when their
-    switch is off. A LoadImage that feeds anything else is a real input, so a missing file must stay an error.
+
+def gated_missing_inputs(api_prompt: dict, obj_info: dict) -> list[str]:
+    """Loader nodes whose file is not on the server and whose output only feeds If/Else switches.
+
+    Optional slots (ref_count, continue, use_guide) are such nodes: the server validates them even when their
+    switch is off. A loader that feeds anything else is a real input, so a missing file must stay an error.
     """
-    options = _combo_options(((obj_info.get("LoadImage") or {}).get("input", {}).get("required", {})).get("image"))
-    if not options:
-        return []
     consumers: dict[str, set[str]] = {}
     for node in api_prompt.values():
         if not isinstance(node, dict):
@@ -751,41 +752,57 @@ def gated_missing_images(api_prompt: dict, obj_info: dict) -> list[str]:
         for val in node.get("inputs", {}).values():
             if isinstance(val, list) and len(val) == 2:
                 consumers.setdefault(str(val[0]), set()).add(node.get("class_type", ""))
-    return [
-        nid for nid, node in api_prompt.items()
-        if isinstance(node, dict) and node.get("class_type") == "LoadImage"
-        and node.get("inputs", {}).get("image") not in options
-        and consumers.get(nid) == {"ComfySwitchNode"}
-    ]
+    missing = []
+    for nid, node in api_prompt.items():
+        kind = node.get("class_type") if isinstance(node, dict) else None
+        if kind not in GATED_LOADERS or consumers.get(nid) != {"ComfySwitchNode"}:
+            continue
+        key = GATED_LOADERS[kind]
+        spec = obj_info.get(kind, {}).get("input", {}).get("required", {}).get(key)
+        options = _combo_options(spec)
+        value = str(node.get("inputs", {}).get(key))
+        # Files addressed as "name [output]" are not in the input folder list; the server checks them itself.
+        if options is not None and (options or kind != "LoadImage") and value not in options and not value.endswith("]"):
+            missing.append(nid)
+    return missing
 
 
-def fill_gated_image_placeholders(api_prompt: dict, obj_info: dict, base_url: str, token: str | None) -> None:
-    """Point unused optional LoadImage slots at an uploaded 1x1 PNG so validation passes without dummy files."""
+def fill_gated_placeholders(api_prompt: dict, obj_info: dict, base_url: str, token: str | None) -> None:
+    """Point unused optional loader slots at an uploaded placeholder so validation passes without dummy files."""
+    kinds = {n.get("class_type") for n in api_prompt.values() if isinstance(n, dict)} & set(GATED_LOADERS)
     # obj_info was fetched before --var uploads; re-read the input folder list so just-uploaded files count.
-    try:
-        obj_info = json.loads(request(f"{base_url}/object_info/LoadImage", token=token, timeout=10))
-    except Exception:
-        pass
-    nids = gated_missing_images(api_prompt, obj_info)
+    obj_info = dict(obj_info)
+    for kind in kinds:
+        try:
+            obj_info.update(json.loads(request(f"{base_url}/object_info/{kind}", token=token, timeout=10)))
+        except Exception:
+            pass
+    nids = gated_missing_inputs(api_prompt, obj_info)
     if not nids:
         return
     row = b"\x00\x00\x00\x00"  # filter byte + one black RGB pixel
     chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
     png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
            + chunk(b"IDAT", zlib.compress(row)) + chunk(b"IEND", b""))
-    with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "_comfy_placeholder.png"
-        path.write_bytes(png)
-        name = upload_image(base_url, path, token)
+    # Only LoadImage is decoded by the UI; the server just checks that the other two exist.
+    files = {"LoadImage": ("_comfy_placeholder.png", png), "LoadVideo": ("_comfy_placeholder.mp4", b"0"),
+             "LoadLatent": ("_comfy_placeholder.latent", b"0")}
+    names: dict[str, str] = {}
     for nid in nids:
-        api_prompt[nid]["inputs"]["image"] = name
+        kind = api_prompt[nid]["class_type"]
+        if kind not in names:
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / files[kind][0]
+                path.write_bytes(files[kind][1])
+                names[kind] = upload_image(base_url, path, token)
+        api_prompt[nid]["inputs"][GATED_LOADERS[kind]] = names[kind]
         print("PLACEHOLDER", nid)
 
 
 def output_files(node_out: dict) -> list[dict]:
     """The files one node of a finished job left: images, 3D files, and those told only by
     their address (SkinTokensRigPreviewer: `/view?filename=...`). Previews of an input are not results."""
-    items = [i for key in ("images", "3d", "gltf", "meshes") for i in node_out.get(key, [])]
+    items = [i for key in ("images", "audio", "3d", "gltf", "meshes") for i in node_out.get(key, [])]
     for address in node_out.get("skintokens_mesh", []):
         items.append(dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(address).query)))
     return [i for i in items if isinstance(i, dict) and i.get("filename") and i.get("type") != "input"]
@@ -918,7 +935,7 @@ def main(argv=None):
 
     if not a.out:
         sys.exit("--out <dir> is required when executing a workflow")
-    fill_gated_image_placeholders(wf, obj_info, base, token)
+    fill_gated_placeholders(wf, obj_info, base, token)
 
     payload = {"prompt": wf, "client_id": uuid.uuid4().hex}
     comfy_org_key = os.environ.get("COMFY_ORG_API_KEY")
@@ -984,6 +1001,10 @@ def main(argv=None):
                         saved += 1
                     except Exception:
                         pass
+        # SaveLatent results stay on the server; this is the value LoadLatent takes to continue from them.
+        for item in node_out.get("latents", []):
+            print("LATENT", "/".join(filter(None, (item.get("subfolder", "").replace("\\", "/"), item["filename"]))) + " [output]")
+            saved += 1
         # Also report direct string paths returned by Save3DAdvanced / 3D export nodes
         for r_item in node_out.get("result", []):
             if isinstance(r_item, str) and r_item.lower().endswith((".glb", ".gltf", ".fbx", ".obj", ".png")):

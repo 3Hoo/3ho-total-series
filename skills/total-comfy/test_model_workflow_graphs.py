@@ -20,6 +20,11 @@ EXPORTS = {
     **{f'image-edit-{model}': (4082, 'SaveImage') for model in ('qwen', 'ph3')},
     'ref-to-image-moss-snapref': (10, 'SaveImage'),
     'video-gen-minimaxh3': (108, 'SaveVideo'),
+    'video-long-minimaxh3': (80, 'SaveVideo'),
+    'audio-from-video-minimaxh3': (43, 'SaveVideo'),
+    'video-upscale-minimaxh3-latent': (48, 'SaveVideo'),
+    'video-long-wan22-svi': (48, 'SaveVideo'),
+    'video-guide-wan22-vace': (70, 'SaveVideo'),
 }
 
 VISUALBRUNO_EXPORTS = {
@@ -200,6 +205,32 @@ class ModelWorkflows(unittest.TestCase):
         self.assertEqual(pixel['21']['inputs']['unet_name'], 'moss\\moss_image_sft_bf16.safetensors')
         self.assertEqual(pixel['24']['inputs']['clip_name'], 'qwen\\qwen3.5_9b_w4a8_gptq.safetensors')
         self.assertEqual(pixel['25']['inputs']['vae_name'], 'flux2-vae.safetensors')
+
+    def test_h3_continuation_freezes_the_carried_latent(self):
+        api = compile('video-long-minimaxh3', 'continue=true', 'prev_video_latent=a_video_1.latent [output]')
+        of = lambda kind: [n['inputs'] for n in api.values() if n['class_type'] == kind]
+        # 39 frames are 12 video latents and 65 audio latents; the same counts are kept, regenerated after and cut off.
+        cuts = {(c['dim'], c['index'], c['amount']) for c in of('LatentCut')}
+        self.assertEqual(cuts, {('t', -12, 12), ('t', 12, 16384), ('x', -65, 65), ('x', 65, 16384)})
+        expressions = {e['expression'] for e in of('ComfyMathExpression')}
+        self.assertIn('a - 12', expressions)
+        self.assertIn('39 if a else 0', expressions)
+        # Every reachable length holds a whole number of audio latents (5/3 per frame), so parts never drift.
+        for step in range(1, 8):
+            frames = 39 + 51 * step
+            self.assertEqual((frames % 17, frames * 5 % 3), (5, 0))
+        self.assertEqual({c.get('audio') is None for c in of('CreateVideo')}, {True})
+        self.assertEqual(len(of('SaveAudio')), 1)
+
+    def test_optional_video_inputs_only_feed_switches(self):
+        for name in ('video-long-minimaxh3', 'video-upscale-minimaxh3-latent', 'video-long-wan22-svi', 'video-guide-wan22-vace'):
+            with self.subTest(workflow=name):
+                api = compile(name)
+                for nid, node in api.items():
+                    if node['class_type'] not in ('LoadVideo', 'LoadLatent') or node['_meta']['title'] in ('video_latent', 'audio_latent'):
+                        continue
+                    users = {n['class_type'] for n in api.values() for v in n['inputs'].values() if v == [nid, 0]}
+                    self.assertEqual(users, {'ComfySwitchNode'}, node['_meta']['title'])
 
     def test_video_presets_share_the_same_graph(self):
         text = compile('video-gen-minimaxh3','ref_count=0')

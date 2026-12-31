@@ -48,6 +48,10 @@ Read the linked contract before running a workflow.
 | Character references → new image | [MOSS SnapRef](workflows/ref-to-image-moss-snapref.md) |
 | Generate or clean up pixel art | [MOSS + pixel-art LoRA](workflows/pixel-art-moss.md), with SpriteFusion or Pixel Unfaker cleanup |
 | Text or image references → video with audio | [MiniMax H3](workflows/video-gen-minimaxh3.md): `ref_count=0` for text only, `1`–`9` for image references |
+| Story → video of any length, parts continued in latent space or from a start image | [Long video guide](references/long-video.md): [H3](workflows/video-long-minimaxh3.md) with separate sound · [Wan 2.2 SVI](workflows/video-long-wan22-svi.md) without the H3 licence limits |
+| 3D blockout (depth, pose, canny) → guided video | [Wan 2.2 VACE](workflows/video-guide-wan22-vace.md) · [H3](workflows/video-long-minimaxh3.md) with `use_guide=true`; `render_depth_guide.py` renders the guide |
+| Finished silent video → sound only | [H3 sound](workflows/audio-from-video-minimaxh3.md) |
+| H3 latent → higher resolution without a decode round trip | [H3 latent upscale](workflows/video-upscale-minimaxh3-latent.md) |
 | Finished video → FPS conversion and upscale | [Video postprocess](workflows/video-postprocess.md): RIFE, SeedVR2 or RTX VSR, audio kept |
 | Free RAM/VRAM between workflows | [Clear memory](workflows/system-clear-memory.md) |
 
