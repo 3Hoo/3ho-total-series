@@ -4,7 +4,7 @@
 
 [![심해룡의 향로 제작 계보: 아홉 가지 원화에서 한 안을 골라 세 가지 조형 방법을 비교한 모습](examples/maps/atlas.webp)](examples/README.md)
 
-**[다섯 작품의 제작 계보 보기 →](examples/README.md)** — Meridian에서 파츠를 나누고 제작법을 골라 다시 고친 과정입니다. 현행 스킬을 정립하기 전의 실험도 포함합니다.
+**[여섯 작품의 제작 계보 보기 →](examples/README.md)** — Meridian 소품 다섯 점과 [SF 부유체 Vesper](examples/maps/vesper.webp)의 분해·제작·검수 과정입니다. 현행 스킬을 정립하기 전의 실험도 포함합니다.
 
 ## 시작하기
 

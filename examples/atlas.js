@@ -30,6 +30,7 @@ function renderPlate(item, i) {
 function showCase() {
   const index = Math.max(0, cases.findIndex(c => c.id === location.hash.slice(1)));
   current = cases[index];
+  $('.folio span').textContent = current.series || 'MERIDIAN';
   const next = cases[(index + 1) % cases.length];
   if (dialog.open) dialog.close();
   document.title = `${current.title} · Total 제작 계보`;
