@@ -2,6 +2,12 @@
 
 This records observed checks, not a permanent server readiness guarantee.
 
+## Single-image shape selection
+
+[The Kandinsky3D graph](../workflows/3d-gen-kandinsky3d.md) ran on Windows cu130 with the official DINOv3 ViT-H/16+ encoder. On the Corsair skull, the 800×880 RGBA input produced the same conditioning pixels as a manually padded 880² cutout. Server time was 190.25 s (seed 51603, INT8, disk, 32,768 tokens). The [profile solver](../../total-3d/modules/highpoly.md#profile-fit) improved the input-view IoU from 95.98% to 98.97%. Blender reopened 599,726 triangles without detected nonadjacent contacts. Six components remained; this is not proof of attachment or a delivery pass.
+
+For the same sculpt rendered frontally and at 40°, the oblique input gave 82.12% vs 58.09% mean IoU on six shared held-out views after symmetry alignment. This does not establish a universal angle. On [Nacre](../../../docs/dev/total-series-roadmap/tasks/T21.md), matching width and refining translation and rotation only, TRELLIS.2 visualbruno had lower mean sampled surface distance (1.74 vs 2.42 mm). Keep it for comparisons. Pixal3D and VecShape timings below refer to [archived graphs](../workflows/deprecated/README.md).
+
 ## CUDA 13 runtime
 
 [Isolated setup](../install.md#1-공식-comfyui-설치) checks out [ComfyUI 0.48.0](https://github.com/Comfy-Org/ComfyUI/tree/e9046258e6b3b08f4b22e7b1cd6c99dca31b6d69). Windows and Ubuntu 22.04 on WSL2 used the **same physical RTX 5070 Ti 16 GB**, driver 610.88. Python 3.13 and comfy-kitchen 0.2.43 reported the CUDA backend enabled on both. The isolated bootstrap was tested from Git; the six timed cu130 runs used separate environments with a source archive of that same commit and the same Torch pins. No remote Linux container, RTX 3090 or end-to-end deployment was tested here.

@@ -10,11 +10,11 @@
 
 | 입력과 목적 | 한 장 | 정렬된 4뷰 |
 |---|---|---|
-| **본제작 생성 초벌 · TRELLIS.2 visualbruno** | [SV · 특징과 깊이가 잘 보이는 한 장](workflows/3d-gen-trellis2-visualbruno.md) | [MV · 폭과 뒷면까지 일관된 4뷰](workflows/3d-gen-trellis2-mv-visualbruno.md) |
-| 빠른 형태 탐색이 우선일 때 | [VecShape](workflows/3d-gen-vecshape.md) | 다방향 제약이 필요하면 위 MV |
+| **형상 초벌 기본** | [Kandinsky3D · 알파와 종횡비 보존](workflows/3d-gen-kandinsky3d.md) | [TRELLIS.2 visualbruno MV · 폭과 뒷면 제약](workflows/3d-gen-trellis2-mv-visualbruno.md) |
+| 깊이·비례가 맞지 않거나 다른 실루엣이 필요할 때 | [TRELLIS.2 visualbruno SV](workflows/3d-gen-trellis2-visualbruno.md) | 먼저 네 방향의 정합 확인 |
 | 치수·체결·가동 구조 | Blender 직접·절차 조형 | 같은 파츠를 여러 방향에서 대조 |
 
-**하이폴리 복구·디테일**은 [코드 기반 체적 복구·표면 전사](../total-3d/modules/highpoly.md)와 [국소 조형](../../recipes/3d/highpoly.md#공통-마감과-판정)을 우선합니다. Direct3D-V3는 원본 파일을 그대로 두고 사본으로 생성형 정제를 비교할 때만 사용합니다. 초벌 뒤에 자동으로 붙이는 단계가 아닙니다.
+**하이폴리 복구·디테일**은 [윤곽·교차 보정, 체적 복구·표면 전사](../total-3d/modules/highpoly.md)와 [국소 조형](../../recipes/3d/highpoly.md#공통-마감과-판정)을 우선합니다. Direct3D-V3는 원본 파일을 그대로 두고 사본으로 생성형 정제를 비교할 때만 사용합니다. 초벌 뒤에 자동으로 붙이는 단계가 아닙니다.
 
 | 별도 비교 | 한 장 | 정렬된 4뷰 |
 |---|---|---|
@@ -28,10 +28,11 @@
 |---|---|
 | Linux 등에서 정제 확장이 없거나 빠른 비교가 필요함 | 내장 Direct3D-V3 [한 장](workflows/3d-refine-direct3d-v3.md) / [4뷰](workflows/3d-refine-direct3d-v3-mv.md). 기본은 1536까지이므로 1024는 각 안내서의 `--set` 사용 |
 | TRELLIS.2 후처리 전 형상이나 기존 설정을 비교함 | 기존 [한 장](workflows/3d-gen-trellis2.md) / [4뷰](workflows/3d-gen-trellis2-mv.md). 같은 노드 패키지가 필요하며 샘플러도 다릅니다. |
-| 두께·실루엣이 부족해 다른 생성기가 필요함 | 내장 Pixal3D [한 장](workflows/3d-gen-pixal3d.md) / [4뷰](workflows/3d-gen-pixal3d-mv.md). 상용 작업은 비상업용 MoGe2 대신 실제 수평 화각을 직접 지정합니다. |
 | 연구용 표면 비교 | [Hi3D](workflows/3d-refine-hi3d.md). 정면 한 장, 약관과 해당 작업의 승인을 별도로 확인합니다. |
 
-[확장 설치](references/uv-3d.md)와 사용권을 확인하세요. VecShape는 FlashVDM 파생 코드가 없는 Mstafa-awad 구현을 사용합니다. TRELLIS.2의 MeshLib 임포트 등 의존성까지 확인하며, 호환 경로로 자동 전환하지 않습니다.
+[확장 설치](references/uv-3d.md)와 전이 의존성의 사용권을 확인하세요. 다른 구현으로 자동 전환하지 않습니다.
+
+**보관만 유지:** [Pixal3D·VecShape](workflows/deprecated/README.md)는 이전 비교를 재현할 때만 사용합니다. 기본 설치·추천에서 제외합니다.
 
 ## Other workflows
 

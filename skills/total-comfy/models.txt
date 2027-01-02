@@ -1,14 +1,14 @@
 # Models used by the bundled workflows. install_models.ps1 downloads every active URL line.
 #
 #   [section]  starts a weight group. Section names are stable across workflow renames.
-#              Select groups with -Only vecshape,direct3d-v3, or exclude groups with -Skip moss,qwen.
+#              Select groups with -Only highpoly,direct3d-v3, or exclude groups with -Skip moss,qwen.
 #              Clean non-active/commented/skipped files in -ModelsDir with: install_models.ps1 -Delete (-DryRun to preview)
 #   <url>  <path under the models folder>  [gated] [comfy]
 #              gated: needs HF_TOKEN; skipped without it.
 #              comfy: the node only looks under ComfyUI/models and ignores extra_model_paths.yaml.
 #                     With a separate -ModelsDir, its top folder is linked into ComfyUI/models.
-#   [windows|linux] keep <dir>
-#              Protects <ModelsDir>/<dir> from -Delete while this section is active (not -Skip'd).
+#   [windows|linux] keep <dir-or-file>
+#              Protects this exact path and its descendants from -Delete while the section is active.
 #   [windows|linux] link <comfy-relpath> -> <models-relpath>
 #              Links <ComfyUI>/<comfy-relpath> to <ModelsDir>/<models-relpath> (Junction on Windows, symlink on Linux).
 #   [windows|linux] installer <script-path> [args...]
@@ -103,33 +103,49 @@ https://www.modelscope.ai/models/Yibo-Zhang/UltraTex/resolve/master/flux2/decode
 https://www.modelscope.ai/models/Yibo-Zhang/UltraTex/resolve/master/flux2/lora/dit_lora.safetensors                  loras/ultratex_flux2.safetensors
 https://www.modelscope.ai/models/Yibo-Zhang/UltraTex/resolve/master/flux2_mr/lora/dit_lora.safetensors               loras/ultratex_flux2_mr.safetensors
 
-[highpoly]  3d-gen-pixal3d and 3d-gen-pixal3d-mv — Pixal3D + MoGe + DINOv3. 3d-gen-trellis2 selects its own TRELLIS.2 checkpoint.
+[highpoly]  TRELLIS.2 visualbruno — DINOv3; TRELLIS.2 weights are separate.
 https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors              background_removal/birefnet.safetensors
-https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors  geometry_estimation/moge_2_vitl_normal_fp16.safetensors
-https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/clip_vision/dino_v3_L_naf_fp32.safetensors            clip_vision/dino_v3_L_naf_fp32.safetensors
-https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/diffusion_models/pixal3d_bf16.safetensors             diffusion_models/pixal3d_bf16.safetensors
-https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/diffusion_models/pixal3d_multiview_bf16.safetensors   diffusion_models/pixal3d_multiview_bf16.safetensors
-https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_shape_vae_bf16.safetensors              vae/trellis_2_shape_vae_bf16.safetensors
-https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_texture_vae_bf16.safetensors            vae/trellis_2_texture_vae_bf16.safetensors
 # DINOv3 for Generator=trellis2 (ComfyUI-Trellis2 reads ComfyUI/models/facebook directly, ignoring extra_model_paths.yaml)
 https://huggingface.co/visualbruno/dinov3-vitl16-pretrain-lvd1689m/resolve/main/config.json               facebook/dinov3-vitl16-pretrain-lvd1689m/config.json  comfy
 https://huggingface.co/visualbruno/dinov3-vitl16-pretrain-lvd1689m/resolve/main/model.safetensors         facebook/dinov3-vitl16-pretrain-lvd1689m/model.safetensors  comfy
 https://huggingface.co/visualbruno/dinov3-vitl16-pretrain-lvd1689m/resolve/main/preprocessor_config.json  facebook/dinov3-vitl16-pretrain-lvd1689m/preprocessor_config.json  comfy
 
-[vecshape]  3d-gen-vecshape — prequantized INT8 DiT + FP16 decoder + DINOv2-L + BiRefNet
-# VecShape reads VecShape_int8 and facebook/dinov2-large directly under ComfyUI/models (ignoring extra_model_paths.yaml).
-https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors  background_removal/birefnet.safetensors
-https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/config.json  VecShape_int8/config.json  comfy
-https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/model_index.json  VecShape_int8/model_index.json  comfy
-https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/quantization.json  VecShape_int8/quantization.json  comfy
-https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/LICENSE  VecShape_int8/LICENSE  comfy
-https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/dit/config.json  VecShape_int8/dit/config.json  comfy
-https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/dit/model.safetensors  VecShape_int8/dit/model.safetensors  comfy
-https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/vea/config.json  VecShape_int8/vea/config.json  comfy
-https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/vea/model.safetensors  VecShape_int8/vea/model.safetensors  comfy
-https://huggingface.co/facebook/dinov2-large/resolve/47b73eefe95e8d44ec3623f8890bd894b6ea2d6c/config.json               facebook/dinov2-large/config.json  comfy
-https://huggingface.co/facebook/dinov2-large/resolve/47b73eefe95e8d44ec3623f8890bd894b6ea2d6c/model.safetensors         facebook/dinov2-large/model.safetensors  comfy
-https://huggingface.co/facebook/dinov2-large/resolve/47b73eefe95e8d44ec3623f8890bd894b6ea2d6c/preprocessor_config.json  facebook/dinov2-large/preprocessor_config.json  comfy
+[preserve-3d]  Locally managed weights; do not download or prune with full sync.
+keep Kandinsky3D
+keep VecShape_int8
+keep facebook/dinov2-large
+keep geometry_estimation/moge_2_vitl_normal_fp16.safetensors
+keep clip_vision/dino_v3_L_naf_fp32.safetensors
+keep diffusion_models/pixal3d_bf16.safetensors
+keep diffusion_models/pixal3d_multiview_bf16.safetensors
+keep vae/trellis_2_shape_vae_bf16.safetensors
+keep vae/trellis_2_texture_vae_bf16.safetensors
+
+# Archived routes. Restore only in a private -List copy. MoGe2 is not a commercial dependency.
+# [pixal3d]  Native Pixal3D SV/MV — use manual FOV, not MoGe2.
+# https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors              background_removal/birefnet.safetensors
+# https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/clip_vision/dino_v3_L_naf_fp32.safetensors            clip_vision/dino_v3_L_naf_fp32.safetensors
+# https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/diffusion_models/pixal3d_bf16.safetensors             diffusion_models/pixal3d_bf16.safetensors
+# https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/diffusion_models/pixal3d_multiview_bf16.safetensors   diffusion_models/pixal3d_multiview_bf16.safetensors
+# https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_shape_vae_bf16.safetensors              vae/trellis_2_shape_vae_bf16.safetensors
+# https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_texture_vae_bf16.safetensors            vae/trellis_2_texture_vae_bf16.safetensors
+# Non-commercial estimator (leave disabled):
+# https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors  geometry_estimation/moge_2_vitl_normal_fp16.safetensors
+
+# [vecshape]  3d-gen-vecshape — prequantized INT8 DiT + FP16 decoder + DINOv2-L + BiRefNet
+# # VecShape reads VecShape_int8 and facebook/dinov2-large directly under ComfyUI/models (ignoring extra_model_paths.yaml).
+# https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors  background_removal/birefnet.safetensors
+# https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/config.json  VecShape_int8/config.json  comfy
+# https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/model_index.json  VecShape_int8/model_index.json  comfy
+# https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/quantization.json  VecShape_int8/quantization.json  comfy
+# https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/LICENSE  VecShape_int8/LICENSE  comfy
+# https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/dit/config.json  VecShape_int8/dit/config.json  comfy
+# https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/dit/model.safetensors  VecShape_int8/dit/model.safetensors  comfy
+# https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/vea/config.json  VecShape_int8/vea/config.json  comfy
+# https://huggingface.co/MostAadTech/VecShape_int8/resolve/a0fe031d8b21b3f6e87f3127dfb1cee37de39182/vea/model.safetensors  VecShape_int8/vea/model.safetensors  comfy
+# https://huggingface.co/facebook/dinov2-large/resolve/47b73eefe95e8d44ec3623f8890bd894b6ea2d6c/config.json               facebook/dinov2-large/config.json  comfy
+# https://huggingface.co/facebook/dinov2-large/resolve/47b73eefe95e8d44ec3623f8890bd894b6ea2d6c/model.safetensors         facebook/dinov2-large/model.safetensors  comfy
+# https://huggingface.co/facebook/dinov2-large/resolve/47b73eefe95e8d44ec3623f8890bd894b6ea2d6c/preprocessor_config.json  facebook/dinov2-large/preprocessor_config.json  comfy
 
 [direct3d-v3]  3d-refine-direct3d-v3 and 3d-refine-direct3d-v3-mv — ComfyUI built-in Direct3D-V3 1.1 INT8 cascade (512/1024/1536) + DINOv3 ViT-H/16+ + BiRefNet
 https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors                                 background_removal/birefnet.safetensors

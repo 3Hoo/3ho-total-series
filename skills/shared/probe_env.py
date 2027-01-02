@@ -107,8 +107,8 @@ COMFY_WORKFLOW_TASKS = {
     "image-edit-ph3.json": ["image_edit", "multiview"],
     "image-split-multiview-2x2.json": ["multiview"],
     **{f"3d-gen-{variant}.json": ["image_to_3d"] for variant in (
-        "vecshape", "trellis2-visualbruno", "trellis2-mv-visualbruno",
-        "trellis2", "trellis2-mv", "pixal3d", "pixal3d-mv",
+        "kandinsky3d", "trellis2-mv-visualbruno", "trellis2-visualbruno",
+        "trellis2", "trellis2-mv",
     )},
     **{f"3d-refine-direct3d-v3{suffix}.json": ["mesh_refine"] for suffix in (
         "-visualbruno", "-visualbruno-mv", "", "-mv",

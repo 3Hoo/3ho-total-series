@@ -12,9 +12,7 @@ Start with the [shared uv setup](../install.md#1-공식-comfyui-설치). Add onl
 
 **Direct3D-V3 1.1, native.** Use the [single-view graph](../workflows/3d-refine-direct3d-v3.md). To reproduce the two-stage 16 GB test, override `--set '145.inputs.samples=["141",0]'` (or `--set '175.inputs.samples=["171",0]'` for [four views](../workflows/3d-refine-direct3d-v3-mv.md)) to decode the 1024 sampler, not the 1536 sampler. Confirm the effective link with `--dump-api` before submitting. Use `--var RemoveBackground=false` for a true alpha cutout. The 1536 nodes can remain in the graph but are no longer ancestors of the save node. Save 1024 separately before attempting 1536.
 
-**Pixal3D, native.** Use [manual horizontal FOV](../workflows/3d-gen-pixal3d.md) and verified RGBA instead of the noncommercial MoGe2 estimator. For the single-view 1024 comparison also set `--set 4422.inputs.target_resolution=1024`. A narrow FOV approximates orthographic input; it is not an appropriate constant for every reference.
-
-**VecShape.** The [visualbruno fork’s NOTICE](https://github.com/visualbruno/ComfyUI-VecShape/blob/c25106be7d94e15d83ae6cc05f7f2d3ee6e1a355/NOTICE) retains FlashVDM terms excluding South Korea. Use `Mstafa-awad/VecShape-ComfyUI-nodes` at `3afe2c5b9dfb72bb77a5b35ee727d23457c8b9a8`, folder `custom_nodes/ComfyUI-VecShape`. Supply `models/VecShape_int8` and `models/facebook/dinov2-large` from the [VecShape section](../models.txt). A directory junction on Windows or symlink on Linux works. The tested [graph](../workflows/3d-gen-vecshape.md) overrides are `--var RemoveBackground=false --set 7.inputs.decoder_attention=sdpa --set 9.inputs.marching_cubes=cpu`. This route does not need FlashAttention, SageAttention or diso.
+**Single-view geometry.** [Kandinsky3D](../workflows/3d-gen-kandinsky3d.md) has a separate ABI and install procedure. See the [archive](../workflows/deprecated/README.md) for retired Pixal3D and VecShape graphs.
 
 ## Windows extension matrix
 

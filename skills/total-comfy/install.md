@@ -1,14 +1,14 @@
 # ComfyUI 설치 · Windows / Linux
 
-**[작업 경로](samples.md)를 먼저 고르고 필요한 항목만 설치하세요.** 이미지 편집은 P-H3, 본제작 3D 생성 초벌은 TRELLIS.2 visualbruno가 기본입니다. TRELLIS.2는 1단계 후 [전용 확장 설치](references/uv-3d.md)를 따르고 4단계로 돌아오세요. 아래 2·3·5단계 예시는 P-H3 기준입니다. 기존 설치는 경로를 지정한 뒤 노드와 모델부터 확인하세요.
+**[작업 경로](samples.md)를 먼저 고르고 필요한 항목만 설치하세요.** 이미지 편집은 P-H3가 기본입니다. 3D는 1단계 후 단일뷰 [Kandinsky3D](workflows/3d-gen-kandinsky3d.md) 또는 4뷰 [TRELLIS.2](references/uv-3d.md)의 전용 설치 절차를 따르세요. 아래 2·3·5단계 예시는 P-H3 기준입니다.
 
 [1. 환경](#1-공식-comfyui-설치) → [2. 노드](#2-노드-설치) → [3. 모델](#3-모델-설치) → [4. 실행](#4-서버-실행) → [5. 확인](#5-설치-확인) · [다른 워크플로](#워크플로별-설치표)
 
 | 원하는 작업 | 노드 `-Only` | 모델 `-Only` | 모델 용량 |
 |---|---|---|---:|
 | [이미지 편집 · P-H3](workflows/image-edit-ph3.md) | `ComfyUI-Easy-Use` | `p-h3` | 35.3 GiB |
-| 3D 생성 초벌 · TRELLIS.2 [SV](workflows/3d-gen-trellis2-visualbruno.md) / [MV](workflows/3d-gen-trellis2-mv-visualbruno.md) | [별도 확장](references/uv-3d.md) | `highpoly`에 DINOv3 포함 · TRELLIS.2 본체 별도 | 구성별 상이 |
-| 빠른 형태 탐색 · VecShape | `ComfyUI-VecShape` | `vecshape` | 6.58 GiB |
+| 3D 단일뷰 · [Kandinsky3D](workflows/3d-gen-kandinsky3d.md) | 별도 격리 설치 | 공식 geo + DINOv3 ViT-H/16+ | 약 16.8 GiB |
+| 3D 4뷰 · TRELLIS.2 [MV](workflows/3d-gen-trellis2-mv-visualbruno.md) / [SV 비교](workflows/3d-gen-trellis2-visualbruno.md) | [별도 확장](references/uv-3d.md) | `highpoly`에 DINOv3 포함 · TRELLIS.2 본체 별도 | 구성별 상이 |
 | [생성형 정제 비교 · Direct3D](workflows/3d-refine-direct3d-v3-visualbruno.md) | [별도 확장](references/uv-3d.md#windows-extension-matrix) | 전용 512·1024 + 인코더 | 해상도별 상이 |
 | 생성형 정제 비교 · 내장 호환 경로 | 내장, 2단계 생략 | `direct3d-v3` | 6.81 GiB |
 | 이미지 편집 대안 · Qwen | `ComfyUI-Easy-Use` | `qwen` | 39.03 GiB |
@@ -60,7 +60,7 @@ pwsh "$skill/install_models.ps1" -ComfyUI $comfy -ModelsDir $models -Only p-h3
 
 별도 모델 루트를 쓰면 설치기가 `extra_model_paths.yaml`에 검색 경로를 추가합니다. 이후에도 **같은 `$models`**를 사용하세요.
 
-- 빠른 탐색용 VecShape를 선택했다면 2단계는 `-Only ComfyUI-VecShape`, 3단계는 `-Only vecshape`입니다. VecShape INT8, DINOv2-L, BiRefNet을 받으며 별도 모델 루트에는 `models/VecShape_int8`과 `models/facebook` 연결이 필요합니다. 내장 정제까지 비교할 때만 3단계 두 줄 모두 `-Only 'vecshape,direct3d-v3'`로 변경합니다. 공유 파일을 제외한 합계는 약 **12.57 GiB**입니다.
+- Pixal3D·VecShape는 [보관 경로](workflows/deprecated/README.md)입니다. 기존 로컬 설치를 제거하지 않습니다.
 - `skip (gated: set HF_TOKEN)`이면 해당 모델의 접근 승인을 받고 `$env:HF_TOKEN = Read-Host -MaskInput`으로 읽기용 토큰을 입력한 뒤 다시 실행합니다. 완료 후 `Remove-Item Env:HF_TOKEN`으로 해제하세요. `-Only`는 `-Delete`, `-Skip`과 함께 쓸 수 없습니다.
 
 ## 4. 서버 실행
@@ -76,7 +76,7 @@ pwsh "$skill/start_comfy.ps1" -ComfyDir $comfy --disable-auto-launch
 
 ## 5. 설치 확인
 
-리포지토리 루트에서 **새 터미널**을 열고 설치한 경로만 확인합니다. `NODE_TYPES_OK`는 노드 등록만 뜻합니다. P-H3는 [편집 예시](references/runner.md), TRELLIS.2와 VecShape는 [3D 실행 예시](references/shape-examples.md)로 실제 입력까지 확인하세요.
+리포지토리 루트에서 **새 터미널**을 열고 설치한 경로만 확인합니다. `NODE_TYPES_OK`는 노드 등록만 뜻합니다. P-H3는 [편집 예시](references/runner.md), Kandinsky3D와 TRELLIS.2는 [3D 실행 예시](references/shape-examples.md)로 실제 입력까지 확인하세요.
 
 ```powershell
 $workflow = 'image-edit-ph3.json'  # 다른 작업이면 선택한 JSON으로 교체
@@ -87,14 +87,13 @@ uv run --no-project --python 3.13 skills/total-comfy/run_workflow.py $workflow -
 
 [3D 형상 경로](samples.md#3d-형상-경로)에서 초벌 생성과 형상 정제를 따로 고르세요. 기존 GLB의 [복구·전사](../total-3d/modules/highpoly.md)에는 ComfyUI가 필요 없습니다. 내장 Direct3D 가중치는 visualbruno 전용 모델 폴더를 대신하지 않습니다.
 
-2단계에는 **노드 폴더명**, 3단계에는 **모델 그룹명**을 넣습니다. 여러 이름은 쉼표로 연결해 작은따옴표로 감싸세요. `별도 설치`는 일반 설치 명령 대신 링크의 확장 절차를 따릅니다. 단, Linux에서는 이 항목들도 2단계 전체 설치(`-Only` 없이)에 포함됩니다.
+2단계에는 **노드 폴더명**, 3단계에는 **모델 그룹명**을 넣습니다. 여러 이름은 쉼표로 연결해 작은따옴표로 감싸세요. `별도 설치`는 일반 설치 명령 대신 링크의 확장 절차를 따릅니다. Linux 전체 설치에도 Kandinsky3D는 포함되지 않습니다.
 
 | 작업 | 노드 `-Only` 또는 별도 설치 | 모델 `-Only` |
 |---|---|---|
 | [TRELLIS.2 SV](workflows/3d-gen-trellis2-visualbruno.md) · [MV](workflows/3d-gen-trellis2-mv-visualbruno.md) | [별도 설치](references/uv-3d.md) | `highpoly`에 DINOv3 포함 · TRELLIS.2 본체 별도 |
-| [VecShape](workflows/3d-gen-vecshape.md) · 빠른 탐색 | `ComfyUI-VecShape` | `vecshape` |
+| [Kandinsky3D SV](workflows/3d-gen-kandinsky3d.md) | 별도 설치 | 공식 geo + DINOv3 ViT-H/16+ |
 | [Direct3D 내장](workflows/3d-refine-direct3d-v3.md) | 내장 | `direct3d-v3` |
-| [Pixal3D 내장](workflows/3d-gen-pixal3d.md) | 내장 · 상용 작업은 MoGe 대신 수동 FOV 사용 | `highpoly` (MoGe 포함) |
 | [Direct3D visualbruno](workflows/3d-refine-direct3d-v3-visualbruno.md) | [별도 설치](references/uv-3d.md) | 전용 모델 폴더 필요 · 내장용과 다름 |
 | 연구용 [Hi3D](workflows/3d-refine-hi3d.md) | [별도 설치](references/uv-3d.md) · 약관 확인 | `hi3d` |
 | [UltraTex](workflows/3d-texture-ultratex.md) | `ComfyUI-UltraTex,ComfyUI-KJNodes,3HoComfyCustomNodes` | `basic-texture` |

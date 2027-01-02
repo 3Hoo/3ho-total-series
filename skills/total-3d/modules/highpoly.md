@@ -2,7 +2,7 @@
 
 [선택과 조형 레시피](../../../recipes/3d/highpoly.md) · [highpoly.py](../scripts/highpoly.py)
 
-**정적 한 파츠의 기하만** 처리한다. `field`, `repair`, `transfer`는 독립 명령이다. 각 명령은 새 출력 폴더에 검토용 `candidate.glb`와 `report.json`을 만든다. 입력을 덮어쓰지 않는다. `.blend`의 작업 이력·피벗 계층·셰이프 키·리그·UV·재질·슬롯을 이 파일로 대체하지 않는다.
+**정적 한 파츠의 기하만** 처리한다. `field`, `repair`, `transfer`와 [윤곽 보정](#profile-fit)은 독립 실행한다. 각 명령은 새 출력 폴더에 검토용 `candidate.glb`와 `report.json`을 만든다. 입력을 덮어쓰지 않는다. `.blend`의 작업 이력·피벗 계층·셰이프 키·리그·UV·재질·슬롯을 이 파일로 대체하지 않는다.
 
 ## 준비
 
@@ -19,7 +19,23 @@ if (!(Test-Path $py)) {
 & $py $tool --help
 ```
 
-ComfyUI·Blender 없이 실행 가능하다. 설치가 막히면 직접 만든 메시나 Blender의 국소 편집을 쓰고 아래 검증은 유지한다.
+ComfyUI는 필요 없다. Blender는 아래 교차 보정과 별도 검수에만 필요하다. 설치가 막히면 Blender에서 직접 국소 편집하고 같은 기준으로 검사한다.
+
+## Profile fit
+
+[profile_fit.py](../scripts/profile_fit.py)는 한 시점의 **정투영** 실루엣을 보정한다. 먼저 GLB를 기준 시점에 맞춘다(Blender 정면 −Y, 위 +Z). 입력 PNG는 투명 여백이 있는 8비트 RGBA 단독 컷이다. 사선 입력으로 생성해도 출력 축이 다를 수 있다. 사진의 원근이나 틀린 방향을 윤곽 변형으로 메우지 않는다.
+
+**추가 설치**: `uv pip install --python $py opencv-python-headless moderngl`
+
+```powershell
+& $py "$repo/skills/total-3d/scripts/profile_fit.py" draft.glb profile.png `
+  --height-mm 118.88 --max-shift-mm 2 --holes 2 --close-mm 0.3 --polish-mm 0.25 --out fitted
+```
+
+- 예시 수치는 해룡 골장식용이다. 지정 높이로 원점 기준 균일 배율을 적용하고, 투영한 경계 상자의 중심과 높이를 알파에 맞춘 후 그 카메라를 고정한다. 렌더는 OpenGL 3.3(리눅스 EGL)을 쓴다. 여러 표면 중 하나만 쓰려면 `--surface`로 선택한다.
+- 가장 큰 외곽과 `--holes N`개 큰 구멍(기본 0)을 양방향 최근접 윤곽으로 맞춘다. 개구부의 개수와 대응을 먼저 확인한다. 깊이 방향은 유지하지만 같은 픽셀 뒤쪽 정점도 움직인다. `--max-shift-mm`는 윤곽 이동 상한이다. `--weights`는 [전사](#transfer)와 같은 정점별 NPY이며, 0은 실척 조정 뒤 위치를 보호한다.
+- 선택: `--close-mm`는 지정 변 길이 이내의 역방향 중복 돌출면 쌍을 제거하고 작은 삼각·사각 구멍의 덮개를 시도한다. 의도한 열린 면에는 쓰지 않는다. `--polish-mm`는 Blender BVH의 비인접 교차 후보 주변만 추가 이동시키는 별도 상한이다. 남은 교차나 면 뒤집힘으로 실패하면 접촉부를 직접 검토한다. 이 옵션은 떠 있는 부품을 연결하지 않는다.
+- `before.png`와 `after.png`는 2배 표본으로 계산한 투영 차이(주황: 부족, 청록: 초과)다. 보고서의 IoU와 원화 픽셀 단위 윤곽 p95는 입력 시점만 평가한다. `bvh_pairs`는 보정 중 검사다. 저장한 GLB는 아래의 Blender 검사로 다시 연다. 다른 시점·접합부·보호 영역에서 퇴행하면 채택하지 않는다.
 
 ## field
 

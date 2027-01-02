@@ -28,6 +28,7 @@ EXPORTS = {
 }
 
 VISUALBRUNO_EXPORTS = {
+    '3d-gen-kandinsky3d': (5, 'SaveGLB'),
     '3d-gen-trellis2-visualbruno': (900, 'Trellis2ExportMesh'),
     '3d-gen-trellis2-mv-visualbruno': (900, 'Trellis2ExportMesh'),
     '3d-refine-direct3d-v3-visualbruno': (900, 'Save3DAdvanced'),
@@ -77,6 +78,37 @@ class ModelWorkflows(unittest.TestCase):
                     self.assertEqual(panel[src], panel[dst], f'long cable between panels: {src} -> {dst}')
                 for (x, y, w, h), (u, v, b, d) in combinations(group_boxes, 2):
                     self.assertTrue(x + w <= u or u + b <= x or y + h <= v or v + d <= y)
+
+    def test_retired_generators_only_resolve_in_archive(self):
+        for name in ('pixal3d', 'pixal3d-mv', 'vecshape'):
+            path = resolve_workflow(f'3d-gen-{name}.json')
+            self.assertEqual(path.parent.name, 'deprecated')
+            self.assertTrue(path.with_suffix('.md').is_file())
+        catalog = (Path(__file__).parent / 'nodes.txt').read_text(encoding='utf-8')
+        self.assertFalse(any('VecShape' in line.split('#')[0] for line in catalog.splitlines()))
+
+    def test_kandinsky_cutout_keeps_aspect_and_binds_both_outputs(self):
+        name = '3d-gen-kandinsky3d'
+        api = compile(name, 'image=bone.png', 'seed=51603', 'triangles=650000',
+                      'SavePath=asset/part', 'ConditionPath=proof/input')
+        self.assertEqual(api['1']['inputs']['image'], 'bone.png')
+        self.assertEqual(api['2']['inputs'], {'image': ['1', 0], 'alpha': ['1', 1]})
+        self.assertEqual(api['9']['inputs']['image'], ['1', 0])
+        self.assertEqual(api['10']['inputs'], {'values.a': ['9', 0], 'values.b': ['9', 1],
+                                              'expression': 'max(a, b)'})
+        pad = api['11']['inputs']
+        self.assertEqual(pad['image'], ['2', 0])
+        self.assertEqual(pad['padding_color'], 'black')
+        self.assertEqual(pad['target_width'], ['10', 1])
+        self.assertEqual(pad['target_height'], pad['target_width'])
+        self.assertEqual(api['3']['inputs'], {'model': 'Kandinsky3D-geo', 'precision': 'int8', 'offload': 'disk'})
+        self.assertEqual(api['4']['inputs'], {'kandinsky3d_model': ['3', 0], 'image': ['11', 0],
+                                              'tokens': 32768, 'seed': ['12', 0], 'steps': 10,
+                                              'coarse_steps': 20, 'guidance_scale': 3})
+        self.assertEqual(api['12']['inputs']['value'], 51603)
+        self.assertEqual(api['7']['inputs']['target_face_count'], 650000)
+        self.assertEqual(api['5']['inputs'], {'mesh': ['7', 0], 'filename_prefix': 'asset/part'})
+        self.assertEqual(api['6']['inputs'], {'images': ['4', 1], 'filename_prefix': 'proof/input'})
 
     def test_3d_geometry_stages_and_view_binding(self):
         for name in (s for s in EXPORTS if s.startswith('3d-')):
@@ -383,8 +415,8 @@ class ModelWorkflows(unittest.TestCase):
             here / 'samples.md',
             here / 'SKILL.md',
             *[here / 'workflows' / f'{name}.{ext}' for name in VISUALBRUNO_EXPORTS for ext in ('json', 'md')],
-            here / 'workflows' / '3d-gen-pixal3d.md',
-            here / 'workflows' / '3d-gen-pixal3d-mv.md',
+            here / 'workflows' / 'deprecated' / '3d-gen-pixal3d.md',
+            here / 'workflows' / 'deprecated' / '3d-gen-pixal3d-mv.md',
         ]
         for path in targets:
             text = path.read_text(encoding='utf-8')

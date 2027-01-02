@@ -1,0 +1,759 @@
+{
+  "last_node_id": 12,
+  "last_link_id": 14,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        30,
+        90
+      ],
+      "size": [
+        310,
+        380
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1,
+            3
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            2
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "part.png",
+        "image"
+      ],
+      "title": "image"
+    },
+    {
+      "id": 2,
+      "type": "JoinImageWithAlpha",
+      "pos": [
+        405,
+        90
+      ],
+      "size": [
+        235,
+        81
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "alpha",
+          "type": "MASK",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            6
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "JoinImageWithAlpha"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 9,
+      "type": "GetImageSize",
+      "pos": [
+        405,
+        285
+      ],
+      "size": [
+        220,
+        105
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "links": [
+            4
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": [
+            5
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "batch_size",
+          "type": "INT",
+          "links": [],
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetImageSize"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 10,
+      "type": "ComfyMathExpression",
+      "pos": [
+        718,
+        291
+      ],
+      "size": [
+        251,
+        164
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "values.a",
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 4,
+          "label": "a"
+        },
+        {
+          "name": "values.b",
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 5,
+          "label": "b"
+        },
+        {
+          "name": "expression",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "expression"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": [],
+          "slot_index": 0
+        },
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            7,
+            8
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "BOOL",
+          "type": "BOOLEAN",
+          "links": [],
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyMathExpression"
+      },
+      "widgets_values": [
+        "max(a, b)"
+      ]
+    },
+    {
+      "id": 11,
+      "type": "ResizeAndPadImage",
+      "pos": [
+        1045,
+        90
+      ],
+      "size": [
+        293,
+        183
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 6
+        },
+        {
+          "name": "target_width",
+          "type": "INT",
+          "link": 7,
+          "widget": {
+            "name": "target_width"
+          }
+        },
+        {
+          "name": "target_height",
+          "type": "INT",
+          "link": 8,
+          "widget": {
+            "name": "target_height"
+          }
+        },
+        {
+          "name": "padding_color",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "padding_color"
+          }
+        },
+        {
+          "name": "interpolation",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "interpolation"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            10
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResizeAndPadImage"
+      },
+      "widgets_values": [
+        1024,
+        1024,
+        "black",
+        "nearest-exact"
+      ],
+      "title": "Square · preserve alpha and scale"
+    },
+    {
+      "id": 3,
+      "type": "Kandinsky3DModelLoader",
+      "pos": [
+        1045,
+        371
+      ],
+      "size": [
+        307,
+        134
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "model"
+          }
+        },
+        {
+          "name": "precision",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "precision"
+          }
+        },
+        {
+          "name": "offload",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "offload"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "kandinsky3d_model",
+          "type": "KANDINSKY3D_MODEL",
+          "links": [
+            9
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Kandinsky3DModelLoader"
+      },
+      "widgets_values": [
+        "Kandinsky3D-geo",
+        "int8",
+        "disk"
+      ]
+    },
+    {
+      "id": 12,
+      "type": "PrimitiveInt",
+      "pos": [
+        1045,
+        606
+      ],
+      "size": [
+        268,
+        104
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            11
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveInt"
+      },
+      "widgets_values": [
+        42,
+        "fixed"
+      ],
+      "title": "seed"
+    },
+    {
+      "id": 4,
+      "type": "Kandinsky3DImageToMesh",
+      "pos": [
+        1440,
+        208
+      ],
+      "size": [
+        336,
+        257
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "kandinsky3d_model",
+          "type": "KANDINSKY3D_MODEL",
+          "link": 9
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 10
+        },
+        {
+          "name": "tokens",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "tokens"
+          }
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": 11,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "steps"
+          }
+        },
+        {
+          "name": "coarse_steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "coarse_steps"
+          }
+        },
+        {
+          "name": "guidance_scale",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "guidance_scale"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            12
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "conditioning_image",
+          "type": "IMAGE",
+          "links": [
+            14
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Kandinsky3DImageToMesh"
+      },
+      "widgets_values": [
+        32768,
+        42,
+        "fixed",
+        10,
+        20,
+        3
+      ]
+    },
+    {
+      "id": 7,
+      "type": "DecimateMesh",
+      "pos": [
+        1860,
+        100
+      ],
+      "size": [
+        285,
+        132
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 12
+        },
+        {
+          "name": "target_face_count",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "target_face_count"
+          }
+        },
+        {
+          "name": "placement_mode",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "link": null,
+          "widget": {
+            "name": "placement_mode"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            13
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "DecimateMesh"
+      },
+      "widgets_values": [
+        600000,
+        "midpoint"
+      ],
+      "title": "triangles"
+    },
+    {
+      "id": 5,
+      "type": "SaveGLB",
+      "pos": [
+        2220,
+        100
+      ],
+      "size": [
+        333,
+        370
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 13
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveGLB"
+      },
+      "widgets_values": [
+        "3d/Kandinsky3D/Shape"
+      ],
+      "title": "SavePath"
+    },
+    {
+      "id": 6,
+      "type": "SaveImage",
+      "pos": [
+        1860,
+        380
+      ],
+      "size": [
+        302,
+        330
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 14
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "3d/Kandinsky3D/Condition"
+      ],
+      "title": "ConditionPath"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      1,
+      1,
+      2,
+      1,
+      "MASK"
+    ],
+    [
+      3,
+      1,
+      0,
+      9,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      9,
+      0,
+      10,
+      0,
+      "INT"
+    ],
+    [
+      5,
+      9,
+      1,
+      10,
+      1,
+      "INT"
+    ],
+    [
+      6,
+      2,
+      0,
+      11,
+      0,
+      "IMAGE"
+    ],
+    [
+      7,
+      10,
+      1,
+      11,
+      1,
+      "INT"
+    ],
+    [
+      8,
+      10,
+      1,
+      11,
+      2,
+      "INT"
+    ],
+    [
+      9,
+      3,
+      0,
+      4,
+      0,
+      "KANDINSKY3D_MODEL"
+    ],
+    [
+      10,
+      11,
+      0,
+      4,
+      1,
+      "IMAGE"
+    ],
+    [
+      11,
+      12,
+      0,
+      4,
+      3,
+      "INT"
+    ],
+    [
+      12,
+      4,
+      0,
+      7,
+      0,
+      "MESH"
+    ],
+    [
+      13,
+      7,
+      0,
+      5,
+      0,
+      "MESH"
+    ],
+    [
+      14,
+      4,
+      1,
+      6,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Kandinsky3D · single RGBA cutout / untextured mesh",
+      "bounding": [
+        0,
+        0,
+        2610,
+        780
+      ],
+      "color": "#357669",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.65,
+      "offset": [
+        30,
+        65
+      ]
+    }
+  },
+  "version": 0.4
+}

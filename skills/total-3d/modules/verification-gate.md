@@ -77,6 +77,8 @@ uv run --no-project --with pillow --with numpy python "skills/shared/review_shee
 ## 3. 조립 단계 정합 & 이종 파츠 룩뎁 캘리브레이션
 
 1. **총 예산 & 접합 정합**: 조립본 전체 삼각형 수·머티리얼 슬롯 예산 준수, 기준 원점·접합 소켓 직경·`owner`/`mate` 소유권 일치 확인.
+   - [접합 의도](../../../recipes/3d/kinematic-clearance.md#접합부-설계)마다 단면·사선·게임 거리에서 체결부, 의도한 겹침과 간격, 반사선 연속성을 확인한다.
+   - **교차 0은 부착 증거가 아니다.** 연결 성분별 지지점과 실제 간격을 재고, 절차 배치의 극값과 가동 전후에도 대조한다.
 2. **이종 파츠 룩뎁 캘리브레이션**: AI 텍스처(`UltraTex`) 유기체 파츠와 Blender 베이크·절차적 하드서피스 파츠를 합칠 때 중립 HDRI 아래에서 함께 렌더해 **BaseColor 명도/채도 대역과 Roughness 평균값**이 튀지 않도록 맞춘다.
 3. **웨더링 경계 유지**: 텍스처 베이킹 단계에서 `BaseColor`에 과도한 웨더링을 고정 굽지 않고 UE `Substrate` 절차적 웨더링에 넘긴다([baking-pbr.md](../../../recipes/3d/baking-pbr.md) §3-C).
 

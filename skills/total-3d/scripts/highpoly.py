@@ -292,12 +292,16 @@ def run(args):
                 report["weights_sha256"] = digest(args.weights)
         if args.strength:
             v, report["transfer"] = restore(v, f, adj, donor, pitch, args.strength, weights)
-    output = args.out / "candidate.glb"
+    write_candidate(args.out, v, f, report, start)
+
+
+def write_candidate(out, v, f, report, start):
+    output = out / "candidate.glb"
     xyz = (v[:, [0, 2, 1]] * [0.001, 0.001, -0.001]).astype("f")
     if not np.isfinite(xyz).all():
         raise ValueError("Invalid output positions")
     mesh = trimesh.Trimesh(xyz, f, process=False)
-    args.out.mkdir(parents=True, exist_ok=False)
+    out.mkdir(parents=True, exist_ok=False)
     with output.open("xb") as stream:
         stream.write(trimesh.exchange.gltf.export_glb(mesh, include_normals=False))
     saved, indices, info = read_surface(output, None)
@@ -307,7 +311,7 @@ def run(args):
         raise ValueError("Geometry changed on GLB round trip")
     report["output"] = dict(sha256=info["sha256"], **describe(saved, indices))
     report["seconds"] = perf_counter() - start
-    (args.out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report["output"]))
 
 

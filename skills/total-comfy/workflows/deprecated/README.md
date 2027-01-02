@@ -4,11 +4,18 @@ These graphs retain their original IDs and settings for old jobs. They are not o
 
 | Archived graph | Active route |
 |---|---|
+| [Pixal3D SV](3d-gen-pixal3d.md), [MV](3d-gen-pixal3d-mv.md), [VecShape](3d-gen-vecshape.md) | [Kandinsky3D SV](../3d-gen-kandinsky3d.md) or [TRELLIS.2 MV](../3d-gen-trellis2-mv-visualbruno.md) |
 | `Highpoly`, `Highpoly-Multiview` | Pick a `3d-gen-*` graph, inspect its coarse GLB, then optionally use `3d-refine-*`. Treat cleanup and low-poly conversion as separate decisions. |
 | `ImageGeneration` | Pick `text-to-image-{moss,krea2}`. |
 | `ImageGenerationMossRef` | `ref-to-image-moss-snapref` |
 | `ImageEdit` | Pick `image-edit-{qwen,ph3}`. |
 | `VideoGeneration` | `video-gen-minimaxh3`, text-only and reference-image presets in one graph. |
+
+## Pixal3D and VecShape
+
+For an old job, copy only the relevant commented section from [models.txt](../../models.txt) into a private list. Uncomment the section header and required URL lines. Leave MoGe2 disabled: supply the actual horizontal FOV in the native graph. For VecShape, also copy and uncomment the pinned Mstafa-awad entry from [nodes.txt](../../nodes.txt) in a separate list. The [visualbruno fork](https://github.com/visualbruno/ComfyUI-VecShape/blob/c25106be7d94e15d83ae6cc05f7f2d3ee6e1a355/NOTICE) retains FlashVDM restrictions. Use each installer's `-List` and `-Only` with `-DryRun` first, never `-Delete` with these partial lists.
+
+## Highpoly
 
 After the normal node setup, install the archived Highpoly extras with `pwsh "$skill/install_nodes.ps1" -ComfyUI <ComfyUI-root> -List "$skill/workflows/deprecated/nodes.txt"`. WTiVo requires Windows; on Linux pass `--var PostProcess=none` or `--var PostProcess=fillholes` when the fill node is installed. MeshLib license terms apply to the fill operation.
 

@@ -7,15 +7,15 @@ Start with the [shared uv setup](../install.md). On Linux, the full node sync an
 Use `-Only` with section names from [models.txt](../models.txt). To combine groups, quote a comma-separated list. Preview the selection first, then remove `-DryRun` to download.
 
 ```powershell
-pwsh skills/total-comfy/install_models.ps1 -ComfyUI .local/ComfyUI -ModelsDir .local/models -Only 'vecshape,direct3d-v3' -DryRun
+pwsh skills/total-comfy/install_models.ps1 -ComfyUI .local/ComfyUI -ModelsDir .local/models -Only 'highpoly,direct3d-v3' -DryRun
 ```
 
 Without `-ModelsDir`, weights go under the checkout’s `models/`. Use the same shared root across incremental installs. `-Only` preserves other registered folders and rejects `-Delete` and `-Skip`. Use `-List <file>` for a custom catalog; never combine a partial catalog with `-Delete`.
 
-[models.txt](../models.txt) → [install_models.ps1](../install_models.ps1) downloads active entries (~278 GiB for the entire catalog) into `-ModelsDir` and refuses to start if missing files exceed free space.
+[models.txt](../models.txt) → [install_models.ps1](../install_models.ps1) downloads active entries into `-ModelsDir` and refuses to start if missing files exceed free space.
 
-- **Shared path discovery:** Generates a block in `<ComfyUI>/extra_model_paths.yaml` (preserving the rest of the file). Lines marked `comfy` (SkinTokens, Trellis2 DINOv3, SnapRef Moss, VecShape) link `<ComfyUI>/models/<folder>` → `<ModelsDir>/<folder>` (junction on Windows, symlink on Linux).
-- **Scripted & linked sections:** Active sections may also declare `[windows|linux] keep <dir>` (protected from `-Delete`), `link <comfy-relpath> -> <models-relpath>` (junction/symlink), and `installer <script> [args...]` (runs `.py` via ComfyUI Python or `.ps1` via pwsh after URL downloads, skipped by `-DryRun`).
+- **Shared path discovery:** Generates a block in `<ComfyUI>/extra_model_paths.yaml` (preserving the rest of the file). Lines marked `comfy` (SkinTokens, Trellis2 DINOv3, SnapRef Moss) link `<ComfyUI>/models/<folder>` → `<ModelsDir>/<folder>` (junction on Windows, symlink on Linux).
+- **Scripted & linked sections:** Active sections may also declare `[windows|linux] keep <dir-or-file>` (protected from `-Delete`), `link <comfy-relpath> -> <models-relpath>` (junction/symlink), and `installer <script> [args...]` (runs `.py` via ComfyUI Python or `.ps1` via pwsh after URL downloads, skipped by `-DryRun`).
 - **Existing local models:** Listed files still in `<ComfyUI>/models` are moved into `-ModelsDir` instead of re-downloaded. Keep `<ComfyUI>/models` for unlisted or runtime-managed weights.
 - **Flags:**
   - `-DryRun`: per-file size, total, to download/move, and free space.
@@ -34,8 +34,7 @@ Without `-ModelsDir`, weights go under the checkout’s `models/`. Use the same 
 | `video-postprocess` | `video-postprocess` | 3.7 |
 | `lora-caption` | Qwen3-VL for LoRA auto-captioning (no bundled workflow) | 8.7 |
 | `basic-texture` | `3d-texture-ultratex` | 9.5 + Klein (gated, needs `HF_TOKEN`) |
-| `highpoly` | `3d-gen-pixal3d` / `3d-gen-pixal3d-mv` | 26.09 |
-| `vecshape` | `3d-gen-vecshape` (INT8 + DINOv2-L + BiRefNet) | 6.58 (5.75 if `birefnet` is already installed) |
+| `highpoly` | TRELLIS.2 image encoder + BiRefNet, not the TRELLIS.2 checkpoint | See `-DryRun` |
 | `direct3d-v3` | `3d-refine-direct3d-v3` / `3d-refine-direct3d-v3-mv` (ComfyUI built-in Direct3D-V3 1.1 INT8 512/1024/1536 + DINOv3 ViT-H/16+ + BiRefNet) | 6.81 (5.99 if `birefnet` is already installed) |
 | `hi3d` | `3d-refine-hi3d` | 9.9 |
 | `rigging` | `3d-rig-skintokens` | 1.5 |
@@ -59,7 +58,7 @@ Download models on the server rather than uploading them. Move small files with 
 Pass destination names from [nodes.txt](../nodes.txt) to `-Only` (the path after `->`, otherwise the repository name). Previewing lists the platform-specific repositories, pins and install hooks without cloning or running them. A selection does not add other repositories automatically.
 
 ```powershell
-pwsh skills/total-comfy/install_nodes.ps1 -ComfyUI .local/ComfyUI -Only ComfyUI-VecShape -DryRun
+pwsh skills/total-comfy/install_nodes.ps1 -ComfyUI .local/ComfyUI -Only ComfyUI-Hi3D -DryRun
 ```
 
 ### Full node sync

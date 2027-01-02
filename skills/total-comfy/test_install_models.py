@@ -172,6 +172,27 @@ class InstallModelsDeleteTests(unittest.TestCase):
         self.assertFalse(del_ext.exists())
         self.assertTrue(comfy_unlisted.exists(), "Unlisted files under ComfyUI/models must not be touched")
 
+    def test_retired_weights_are_not_downloaded_or_deleted(self):
+        catalog = (HERE / "models.txt").read_text(encoding="utf-8")
+        active = [line for line in catalog.splitlines() if line.startswith("https://")]
+        self.assertFalse(any(word in line.lower() for line in active
+                             for word in ("pixal3d", "vecshape", "/moge/")))
+        keep = self.root / "preserve.txt"
+        keep.write_text("[preserve]\n" + "\n".join(
+            line for line in catalog.splitlines() if line.startswith("keep ")
+        ), encoding="utf-8")
+        models = self.comfy / "models"
+        saved = [write_file(models / path) for path in (
+            "Kandinsky3D/geo/config.json", "VecShape_int8/dit/model.safetensors",
+            "facebook/dinov2-large/config.json", "diffusion_models/pixal3d_bf16.safetensors",
+            "vae/trellis_2_shape_vae_bf16.safetensors.part",
+        )]
+        stale = write_file(models / "diffusion_models/pixal3d_bf16.safetensors.old")
+        result = run_install_models(self.comfy, keep, "-Delete")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue(all(path.exists() for path in saved))
+        self.assertFalse(stale.exists())
+
     def test_keep_protects_managed_dir_unless_skipped_and_links_custom_paths(self):
         comfy_models = self.comfy / "models"
         ext_models = self.root / "shared_models"

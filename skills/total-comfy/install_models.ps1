@@ -17,7 +17,7 @@ When -ModelsDir is a separate folder (e.g. another volume), ComfyUI/models is no
   (e.g. skintoken) is linked as <ComfyUI>/models/<folder> -> <ModelsDir>/<folder>.
 
 .EXAMPLE
-pwsh install_models.ps1 -ComfyUI <COMFYUI_DIR> -ModelsDir <MODELS_DIR> -Only vecshape,direct3d-v3 -DryRun
+pwsh install_models.ps1 -ComfyUI <COMFYUI_DIR> -ModelsDir <MODELS_DIR> -Only highpoly,direct3d-v3 -DryRun
 pwsh install_models.ps1 -ComfyUI /data1/ComfyUI -ModelsDir /data2/models -Skip moss,qwen
 pwsh install_models.ps1 -ComfyUI <COMFYUI_DIR> -ModelsDir <MODELS_DIR> -Delete -DryRun
 #>
@@ -78,7 +78,7 @@ function Resolve-ComfyPython {
 # Parse models.txt:
 #   [section] ...
 #   <url> <path> [gated] [comfy]
-#   [windows|linux] keep <dir-under-ModelsDir>
+#   [windows|linux] keep <dir-or-file-under-ModelsDir>
 #   [windows|linux] link <comfy-relpath> -> <models-relpath>
 #   [windows|linux] installer <skill-relative-script> [args...]
 $entries = [ordered]@{}
@@ -250,6 +250,10 @@ if ($Delete -and (Test-Path -LiteralPath $ModelsDir)) {
         [void]$keepPaths.Add($e.Path)
         [void]$keepPaths.Add("$($e.Path).part")
     }
+    foreach ($path in $keepDirs) {
+        [void]$keepPaths.Add($path)
+        [void]$keepPaths.Add("$path.part")
+    }
     $keepPrefixes = @($keepDirs | ForEach-Object { "$_/" } | Select-Object -Unique)
     $toDelete = @(
         Get-ChildItem -LiteralPath $ModelsDir -Recurse -File -Force |
@@ -279,7 +283,7 @@ if ($separate) {
     Write-Host "ComfyUI finds it via: $(Join-Path $resolvedComfy 'extra_model_paths.yaml') ($($extraFolders -join ', '))"
     if ($comfyFolders) { Write-Host "Linked into ComfyUI/models (nodes ignore extra paths): $($comfyFolders -join ', ')" }
 }
-if ($keepDirs.Count) { Write-Host "Protected dirs (-Delete kept): $($keepDirs -join ', ')" }
+if ($keepDirs.Count) { Write-Host "Protected paths (-Delete kept): $($keepDirs -join ', ')" }
 if ($customLinks.Count) {
     Write-Host "Custom links: $(($customLinks | ForEach-Object { "$($_.ComfyRel) -> $($_.ModelsRel)" }) -join ', ')"
 }

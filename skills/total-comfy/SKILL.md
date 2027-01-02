@@ -1,11 +1,11 @@
 ---
 name: total-comfy
-description: ComfyUI로 이미지 생성·편집(기본 P-H3), 픽셀아트, 영상, 멀티뷰 분할, 3D 생성 초벌(기본 TRELLIS.2 visualbruno SV/MV)·리토포·PBR·리깅 작업을 선택하고 run_workflow.py로 실행한다.
+description: ComfyUI로 이미지 생성·편집(기본 P-H3), 픽셀아트, 영상, 3D 초벌(단일뷰 Kandinsky3D, 정렬된 4뷰 TRELLIS.2)·리토포·PBR·리깅 작업을 선택하고 run_workflow.py로 실행한다.
 ---
 
 # Total Comfy (`total-comfy`)
 
-**본제작 기본 선택** · 기존 이미지 편집은 [P-H3](workflows/image-edit-ph3.md), 3D 생성 초벌은 TRELLIS.2 visualbruno [한 장(SV)](workflows/3d-gen-trellis2-visualbruno.md) 또는 [정렬된 4뷰(MV)](workflows/3d-gen-trellis2-mv-visualbruno.md)입니다. 기존 형상은 [코드 기반 복구·전사](../total-3d/modules/highpoly.md)를 먼저 검토합니다. 사용자 지정이나 입력·사용권·실행 환경·품질상 이유가 있으면 [카탈로그](samples.md)의 대안을 선택하고 이유를 짧게 남깁니다.
+**기본 선택** · 기존 이미지 편집은 [P-H3](workflows/image-edit-ph3.md), 3D 형상 생성은 사용권과 환경이 맞을 때 [한 장: Kandinsky3D](workflows/3d-gen-kandinsky3d.md) / [정렬된 4뷰: TRELLIS.2 visualbruno](workflows/3d-gen-trellis2-mv-visualbruno.md)를 우선합니다. 기존 GLB는 [윤곽 정합·교차 보정·복구·전사](../total-3d/modules/highpoly.md)부터 검토합니다. 다른 경로가 유리하면 [카탈로그](samples.md)에서 골라 이유를 남깁니다.
 
 작업에 맞는 워크플로를 고른 뒤 해당 `workflows/<name>.md` **단일 설명서**만 읽어 입출력 계약을 확인합니다([구형 아카이브](workflows/deprecated/README.md)는 기존 그래프 유지·마이그레이션 전용). 기존 디자인의 포즈·시점·세부를 바꿀 때는 반드시 원본 이미지를 [이미지 편집 워크플로](samples.md#이미지-편집)의 **실제 입력**으로 연결하고 입력 바인딩과 원본 대비 변경·보존 영역을 대조합니다. 원본을 말로 묘사한 텍스트 생성 프롬프트는 편집이 아닙니다.
 
@@ -22,6 +22,6 @@ description: ComfyUI로 이미지 생성·편집(기본 P-H3), 픽셀아트, 영
 
 [3D 형상 경로](samples.md#3d-형상-경로)에서 입력을 고르고 선택한 그래프의 경로·정렬·해상도 계약을 따릅니다.
 
-상용 작업에서 비상용 `MoGe2`는 금지하며, visualbruno `Pixal3D` 로더에 수동 FOV를 넣어도 `MoGe2`가 우회되지 않으므로 수평 화각을 아는 내장 `Pixal3D`만 씁니다. `Hi3D`(별도 승인 연구 비교용)와 `MoCapAnything V2`(연구 전용)는 본제작에 쓰지 않습니다. `SQuadGen`은 UV를 만들지 않으며, `UltraTex`는 호환 UV 메시만 받고 실행 전 선택 분기의 상용 권리를 확인합니다. 가중치·ABI·권리·정렬을 별도 점검하고 다른 구현으로 무음 전환하지 않습니다.
+상용 작업에 비상업용 `MoGe2`를 쓰지 않습니다. `Hi3D`(별도 승인 연구 비교용)와 `MoCapAnything V2`(연구 전용)는 본제작에 쓰지 않습니다. `SQuadGen`은 UV를 만들지 않으며, `UltraTex`는 호환 UV 메시만 받고 실행 전 선택 분기의 상용 권리를 확인합니다. 가중치·ABI·권리·정렬을 별도 점검하고 다른 구현으로 무음 전환하지 않습니다.
 
 캐릭터·프롭은 [Total의 필수 사용자 확인](../total/SKILL.md#캐릭터와-프롭의-필수-사용자-확인)을 따릅니다. 계획 합의 후 각도별 제작용 원화를 모두 생성하고 디자인 승인 뒤 현재 파츠만 제작합니다. 워크플로마다 별도 승인을 추가하지 않으며 모호한 필수 입력이나 고비용 미결 선택은 확인합니다(설명서가 없어도 그래프 계약이 명확하면 실행 가능하나 모호한 의미 추측 금지). 카탈로그 갱신 시 `describe_workflow.py`, `test_run_workflow.py`, `test_describe_workflow.py`로 점검하고, 사이드카 계약은 생성 스텁이 아니라 [작성 가이드](references/workflow-spec-template.md)에 따라 수기로 유지합니다.

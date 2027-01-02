@@ -8,7 +8,7 @@ and left alone afterwards unless -Update is given. requirements.txt and the line
 until they succeed once for the current commit (or again for all nodes with -Force).
 
 .EXAMPLE
-pwsh install_nodes.ps1 -ComfyUI <COMFYUI_DIR> -Only ComfyUI-VecShape -DryRun
+pwsh install_nodes.ps1 -ComfyUI <COMFYUI_DIR> -Only ComfyUI-Hi3D -DryRun
 pwsh install_nodes.ps1 -ComfyUI $ROOT/ComfyUI
 #>
 param(

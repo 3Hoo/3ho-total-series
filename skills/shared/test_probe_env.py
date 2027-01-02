@@ -153,7 +153,9 @@ class ExecutableAndComfyContractTests(unittest.TestCase):
         self.assertEqual(mapped["text-to-image-moss.json"], ["image_gen"])
         self.assertEqual(mapped["video-gen-minimaxh3.json"], ["video_gen"])
         self.assertIn("3d-gen-trellis2-mv.json", mapped)
-        for name in ("vecshape", "trellis2-visualbruno", "trellis2-mv-visualbruno"):
+        for name in ("vecshape", "pixal3d", "pixal3d-mv"):
+            self.assertNotIn(f"3d-gen-{name}.json", mapped)
+        for name in ("kandinsky3d", "trellis2-visualbruno", "trellis2-mv-visualbruno"):
             self.assertEqual(mapped[f"3d-gen-{name}.json"], ["image_to_3d"])
         for suffix in ("", "-mv", "-visualbruno", "-visualbruno-mv"):
             self.assertEqual(mapped[f"3d-refine-direct3d-v3{suffix}.json"], ["mesh_refine"])

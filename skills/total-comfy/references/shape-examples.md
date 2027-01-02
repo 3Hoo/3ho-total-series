@@ -6,9 +6,19 @@
 $run = 'skills/total-comfy/run_workflow.py'
 ```
 
-## 본제작 생성 초벌 · TRELLIS.2 visualbruno
+## 단일뷰 기본 · Kandinsky3D
 
-**한 장(SV)** · 한 시점에서 특징과 입체가 잘 읽힐 때 사용합니다.
+[격리 설치와 사용 조건](../workflows/3d-gen-kandinsky3d.md)을 확인합니다. 투명 여백이 있는 원본 RGBA 한 장을 넣습니다. 아래 GLB와 조건 PNG를 함께 확인합니다.
+
+```powershell
+uv run --no-project --python 3.13 $run 3d-gen-kandinsky3d.json `
+  --var "image=part.png" --var seed=51603 --var SavePath=3d/part --var ConditionPath=3d/input `
+  --timeout 1200 --out ./output/shape
+```
+
+## 4뷰 기본 · TRELLIS.2 visualbruno
+
+**한 장(SV) 비교** · 단일뷰 대안이 필요할 때만 사용합니다.
 
 ```powershell
 uv run --no-project --python 3.13 $run 3d-gen-trellis2-visualbruno.json `
@@ -24,12 +34,6 @@ uv run --no-project --python 3.13 $run 3d-gen-trellis2-mv-visualbruno.json @imag
 ```
 
 ## 대안과 별도 비교
-
-**빠른 형태 탐색 · VecShape** · 단일뷰에서 속도가 우선일 때 사용합니다. SageAttention과 diso 대신 SDPA와 CPU 마칭 큐브를 쓰는 예시입니다.
-
-```powershell
-uv run --no-project --python 3.13 $run 3d-gen-vecshape.json --var "image=front.png" --var RemoveBackground=false --set 7.inputs.decoder_attention=sdpa --set 9.inputs.marching_cubes=cpu --out ./output/explore
-```
 
 **생성형 정제 비교 · Direct3D-V3** · 기존 GLB는 [코드 기반 복구·전사](../../total-3d/modules/highpoly.md)를 우선합니다. 별도 정제본이 필요할 때만 실행하세요. 직접 조형한 GLB도 받으므로 위 생성기를 먼저 실행할 필요가 없습니다.
 

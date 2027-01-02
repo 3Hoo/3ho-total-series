@@ -1,7 +1,7 @@
 # 3d-gen-trellis2-visualbruno
 
 ## 용도
-`visualbruno/ComfyUI-Trellis2` 업스트림 `MeshOnly.json` 세팅을 그대로 따르는 TRELLIS.2 단일뷰 형상 생성 + 선택형 CuMesh 후처리(구멍 메움·내부 셸 제거·선택 감면) 워크플로. 본제작 단일뷰 생성 초벌의 기본입니다. 기존 설정의 원시 출력은 [3d-gen-trellis2](3d-gen-trellis2.md)로 비교합니다.
+`visualbruno/ComfyUI-Trellis2` 업스트림 `MeshOnly.json` 세팅을 그대로 따르는 TRELLIS.2 단일뷰 형상 생성 + 선택형 CuMesh 후처리(구멍 메움·내부 셸 제거·선택 감면) 워크플로. [Kandinsky3D](3d-gen-kandinsky3d.md)와 비교할 단일뷰 대안입니다. 기존 설정의 원시 출력은 [3d-gen-trellis2](3d-gen-trellis2.md)로 비교합니다.
 
 ## 입력 설명
 - `image`: 이미지 1장. 투명 배경 RGBA PNG라면 `RemoveBackground=false`(기본)로 두고 `image`에만 전달합니다(`image_alpha`는 내부용 슬롯이므로 직접 덮어쓰지 않습니다).
